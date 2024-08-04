@@ -20,7 +20,6 @@
 plugins {
     id("java")
     id("base")
-    id("application")
 
     id("com.github.johnrengelman.shadow")
 }
@@ -34,10 +33,6 @@ tasks.compileJava {
 
 tasks.build {
     finalizedBy(tasks.shadowJar)
-}
-
-tasks.compileJava {
-    options.encoding = "UTF-8"
 }
 
 java {
