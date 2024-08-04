@@ -19,3 +19,4 @@
 
 rootProject.name = "SteamWar"
 
+include("CommonCore")
