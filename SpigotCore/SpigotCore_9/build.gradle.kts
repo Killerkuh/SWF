@@ -54,4 +54,6 @@ dependencies {
     compileOnly(project(":SpigotCore:SpigotCore_8"))
 
     compileOnly("de.steamwar:spigot:1.9")
+
+    compileOnly("com.viaversion:viaversion-api:4.3.1")
 }
