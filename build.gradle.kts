@@ -29,11 +29,6 @@ plugins {
 group = "de.steamwar"
 version = ""
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
 allprojects {
     repositories {
         mavenCentral()

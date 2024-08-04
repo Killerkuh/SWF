@@ -27,7 +27,11 @@ version = ""
 
 java {
     sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+tasks.compileJava {
+    options.encoding = "UTF-8"
 }
 
 sourceSets {
