@@ -4,4 +4,4 @@ build:
   - "./gradlew build"
   - "./gradlew --stop"
 
-artifacts:
+artifacts: {}
