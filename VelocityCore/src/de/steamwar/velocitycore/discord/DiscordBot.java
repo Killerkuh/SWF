@@ -1,0 +1,218 @@
+/*
+    This file is a part of the SteamWar software.
+
+    Copyright (C) 2020  SteamWar.de-Serverteam
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package de.steamwar.velocitycore.discord;
+
+import de.steamwar.command.SWCommand;
+import de.steamwar.messages.Chatter;
+import de.steamwar.sql.Event;
+import de.steamwar.velocitycore.VelocityCore;
+import de.steamwar.velocitycore.discord.channels.*;
+import de.steamwar.velocitycore.discord.listeners.ChannelListener;
+import de.steamwar.velocitycore.discord.listeners.DiscordSchemUpload;
+import de.steamwar.velocitycore.discord.listeners.DiscordTeamEvent;
+import de.steamwar.velocitycore.discord.listeners.DiscordTicketHandler;
+import de.steamwar.velocitycore.discord.util.AuthManager;
+import lombok.Getter;
+import net.dv8tion.jda.api.*;
+import net.dv8tion.jda.api.entities.*;
+import net.dv8tion.jda.api.events.message.guild.GuildMessageReceivedEvent;
+import net.dv8tion.jda.api.exceptions.ErrorResponseException;
+import net.dv8tion.jda.api.interactions.commands.Command;
+import net.dv8tion.jda.api.interactions.commands.OptionType;
+import net.dv8tion.jda.api.interactions.commands.build.CommandData;
+import net.dv8tion.jda.api.interactions.commands.build.OptionData;
+import net.dv8tion.jda.api.interactions.components.ActionRow;
+import net.dv8tion.jda.api.interactions.components.Button;
+import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
+import net.dv8tion.jda.api.utils.MemberCachePolicy;
+
+import javax.security.auth.login.LoginException;
+import java.awt.*;
+import java.util.List;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+
+public class DiscordBot {
+    public static final String ARGUMENT_NAME = "arguments";
+
+    @Getter
+    private static DiscordBot instance;
+
+    @Getter
+    private static final Map<String, SWCommand> commands = new HashMap<>();
+
+    public static void withBot(Consumer<DiscordBot> consumer) {
+        if(instance != null)
+            consumer.accept(instance);
+    }
+
+    public static Guild getGuild() {
+        return instance.jda.getGuildById(instance.config.getGuild());
+    }
+
+    @Getter
+    private DiscordChannel announcementChannel;
+    @Getter
+    private DiscordChatRoom ingameChat;
+    @Getter
+    private DiscordChatRoom serverTeamChat;
+    @Getter
+    private StaticMessageChannel eventChannel;
+    @Getter
+    private ChecklistChannel checklistChannel;
+
+    @Getter
+    private final DiscordConfig config;
+    @Getter
+    private final JDA jda;
+
+    public DiscordBot(DiscordConfig config) {
+        this.config = config;
+
+        try {
+            jda = JDABuilder
+                    .createDefault(config.getToken())
+                    .setStatus(OnlineStatus.ONLINE)
+                    .setMemberCachePolicy(MemberCachePolicy.ONLINE)
+                    .build();
+        } catch (LoginException e) {
+            throw new SecurityException("Could not login", e);
+        }
+
+        instance = this;
+        VelocityCore.schedule(this::asyncInit).schedule();
+    }
+
+    private void asyncInit() {
+        try {
+            jda.awaitReady();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        activity();
+        new StaticMessageChannel(config.channel("roles"), () -> new MessageBuilder()
+                .setContent("**Rollenvergabe**\nKlicke um eine Rolle zu bekommen:")
+                .setActionRows(ActionRow.of(config.getRoles().values().stream().map(DiscordConfig.DiscordRole::toButton).toArray(Button[]::new))), event -> InteractionReply.reply(event, reply -> {
+            Member member = event.getMember();
+            Guild guild = event.getGuild();
+            Role role = guild.getRoleById(event.getComponentId());
+
+            if (member.getRoles().stream().anyMatch(role::equals)) {
+                guild.removeRoleFromMember(member, role).queue();
+                reply.system("DC_ROLE_REMOVED", role.getAsMention());
+            } else {
+                guild.addRoleToMember(member, role).queue();
+                reply.system("DC_ROLE_ADDED", role.getAsMention());
+            }
+        }));
+        new StaticMessageChannel(config.channel("rules"), () -> new MessageBuilder()
+                .setEmbeds(new EmbedBuilder()
+                        .setDescription(String.join("\n", config.getRules()))
+                        .setColor(Color.GRAY)
+                        .setAuthor("SteamWar", "https://steamwar.de")
+                        .setTitle("Regeln und Infos")
+                        .build())
+                .setActionRows(
+                        ActionRow.of(Button.link("https://steamwar.de", "Website"), Button.link("https://steamwar.de/youtube", "YouTube")),
+                        ActionRow.of(Button.primary("auth", Emoji.fromUnicode("U+2705")).withLabel("Minecraft verknüpfen"))
+                ), event -> {
+            if(event.getComponentId().equals("auth"))
+                event.reply("Gebe innerhalb der nächsten 10 Minuten ``/verify " + AuthManager.createDiscordAuthToken(event.getUser()) + "`` auf dem Minecraft Server ein").setEphemeral(true).queue();
+        });
+        new StaticMessageChannel(config.channel("ticket"), () -> new MessageBuilder()
+                .setEmbeds(new EmbedBuilder()
+                        .setDescription("Hier kannst du Tickets öffnen, welche nur von dir und Teammitgliedern eingesehen werden können.")
+                        .setTitle("SteamWar Tickets")
+                        .setColor(Color.RED)
+                        .build())
+                .setActionRows(ActionRow.of(Arrays.stream(DiscordTicketType.values()).map(DiscordTicketType::toButton).toArray(Button[]::new))), DiscordTicketHandler::openTicket);
+        eventChannel = new StaticMessageChannel(config.channel("events"), EventChannel::get);
+        checklistChannel = new ChecklistChannel(config.channel("checklist"));
+
+        announcementChannel = new DiscordChannel(config.channel("announcement")) {
+            @Override
+            public void received(GuildMessageReceivedEvent event) {
+                Chatter.broadcast().system("ALERT", event.getMessage().getContentDisplay());
+            }
+        };
+        ingameChat = new DiscordChatRoom(config.channel("ingame"), "CHAT_DISCORD_GLOBAL", Chatter::broadcast);
+        serverTeamChat = new DiscordChatRoom(config.channel("serverteam"), "CHAT_SERVERTEAM", Chatter::serverteam);
+
+        VelocityCore.schedule(() -> {
+            try {
+                activity();
+                eventChannel.update();
+                checklistChannel.update();
+            } catch (ErrorResponseException e) {
+                //ignored
+            }
+        }).repeat(30, TimeUnit.SECONDS).schedule();
+
+        jda.addEventListener(
+                new DiscordTicketHandler(),
+                new DiscordTeamEvent(),
+                new ChannelListener(),
+                new DiscordSchemUpload()
+        );
+
+        commandSetup(jda.retrieveCommands().complete(), jda.updateCommands());
+    }
+
+    private final OptionData commandArgument = new OptionData(OptionType.STRING, ARGUMENT_NAME, "Command arguments", false);
+    private void commandSetup(List<Command> existing, CommandListUpdateAction updateCommands) {
+        Set<String> correctCommands = new HashSet<>();
+        for(Command command : existing) {
+            if(!commands.containsKey(command.getName())) {
+                command.delete().complete();
+                continue;
+            }
+
+            List<Command.Option> options = command.getOptions();
+            if(options.size() != 1 || options.get(0).getType() != OptionType.STRING)
+                command.editCommand().clearOptions().addOptions(commandArgument).complete();
+
+            correctCommands.add(command.getName());
+        }
+
+        updateCommands
+                .addCommands(commands
+                        .keySet().stream()
+                        .filter(command -> !correctCommands.contains(command))
+                        .filter(command -> command.matches("^[\\w-]+$"))
+                        .map(command -> new CommandData(command, command).addOptions(commandArgument))
+                        .toArray(CommandData[]::new))
+                .queue();
+    }
+
+    private boolean activityToggle = false;
+    private void activity() {
+        if(activityToggle) {
+            Event event = Event.get();
+            jda.getPresence().setActivity(event != null ? Activity.competing("dem Event " + event.getEventName()) : Activity.playing("auf SteamWar.de"));
+        } else {
+            int count = VelocityCore.getProxy().getPlayerCount();
+            jda.getPresence().setActivity(Activity.playing(count == 1 ? "mit 1 Spieler" : ("mit " + count + " Spielern")));
+        }
+
+        activityToggle = !activityToggle;
+    }
+}

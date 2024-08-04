@@ -21,3 +21,5 @@ rootProject.name = "SteamWar"
 
 include("CommandFramework")
 include("CommonCore")
+include("VelocityCore")
+include("VelocityCore:Persistent")
