@@ -36,3 +36,4 @@ include("SpigotCore:SpigotCore_Main")
 
 include("VelocityCore")
 include("VelocityCore:Persistent")
+include("SpigotCore:CRIUDummy")

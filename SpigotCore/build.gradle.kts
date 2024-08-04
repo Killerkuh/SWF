@@ -27,10 +27,6 @@ plugins {
 group = "de.steamwar"
 version = ""
 
-tasks.build {
-    finalizedBy(tasks.shadowJar)
-}
-
 tasks.compileJava {
     options.encoding = "UTF-8"
 }

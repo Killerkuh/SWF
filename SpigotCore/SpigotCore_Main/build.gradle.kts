@@ -62,4 +62,10 @@ dependencies {
     compileOnly("com.viaversion:viaversion-api:4.3.1")
     compileOnly("it.unimi.dsi:fastutil:8.5.6")
     implementation("net.wesjd:anvilgui:1.7.0-SNAPSHOT")
+
+    try {
+        Class.forName("org.eclipse.openj9.criu.CRIUSupport")
+    } catch (e: ClassNotFoundException) {
+        compileOnly(project(":SpigotCore:CRIUDummy"))
+    }
 }
