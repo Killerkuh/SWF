@@ -21,5 +21,18 @@ rootProject.name = "SteamWar"
 
 include("CommandFramework")
 include("CommonCore")
+
+include("SpigotCore")
+include("SpigotCore:SpigotCore_8")
+include("SpigotCore:SpigotCore_9")
+include("SpigotCore:SpigotCore_10")
+include("SpigotCore:SpigotCore_12")
+include("SpigotCore:SpigotCore_14")
+include("SpigotCore:SpigotCore_15")
+include("SpigotCore:SpigotCore_18")
+include("SpigotCore:SpigotCore_19")
+include("SpigotCore:SpigotCore_20")
+include("SpigotCore:SpigotCore_Main")
+
 include("VelocityCore")
 include("VelocityCore:Persistent")

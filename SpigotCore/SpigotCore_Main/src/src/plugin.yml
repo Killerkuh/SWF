@@ -1,0 +1,12 @@
+name: SpigotCore
+version: "2.0"
+author: Lixfel
+api-version: "1.13"
+load: STARTUP
+softdepend:
+  - ViaVersion
+  - WorldEdit
+
+main: de.steamwar.core.Core
+libraries:
+  - mysql:mysql-connector-java:5.1.49
