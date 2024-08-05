@@ -20,7 +20,21 @@
 rootProject.name = "SteamWar"
 
 include("CommandFramework")
+
 include("CommonCore")
+
+include("FightSystem")
+include("FightSystem:FightSystem_8")
+include("FightSystem:FightSystem_9")
+include("FightSystem:FightSystem_10")
+include("FightSystem:FightSystem_12")
+include("FightSystem:FightSystem_14")
+include("FightSystem:FightSystem_15")
+include("FightSystem:FightSystem_18")
+include("FightSystem:FightSystem_19")
+include("FightSystem:FightSystem_20")
+include("FightSystem:FightSystem_Core")
+include("FightSystem:FightSystem_Standalone")
 
 // include("KotlinCore")
 

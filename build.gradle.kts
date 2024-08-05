@@ -50,7 +50,6 @@ plugins {
 group = "de.steamwar"
 version = ""
 
-
 private val isInCi by lazy { Os.isFamily(Os.FAMILY_UNIX) && ProcessBuilder("hostname").start().inputStream.bufferedReader().readText().startsWith("steamwar.de") }
 
 allprojects {
@@ -109,6 +108,17 @@ allprojects {
 
         maven {
             url = URI("https://repo.viaversion.com")
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs()
+        }
+        resources {
+            srcDirs()
         }
     }
 }
