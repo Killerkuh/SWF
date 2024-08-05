@@ -18,6 +18,7 @@
  */
 
 plugins {
+    id("java")
     kotlin("jvm") version "2.0.0"
 
     id("com.github.johnrengelman.shadow")
@@ -26,12 +27,21 @@ plugins {
 group = "de.steamwar"
 version = ""
 
+tasks.compileJava {
+    options.encoding = "UTF-8"
+}
+
 tasks.build {
     finalizedBy(tasks.shadowJar)
 }
 
 tasks.shadowJar {
     exclude("org/**")
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
 }
 
 sourceSets {
