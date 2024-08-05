@@ -56,7 +56,7 @@ dependencies {
     compileOnly("de.steamwar:spigot:1.18")
     compileOnly("de.steamwar:worldedit:1.15")
 
-    compileOnly("org.spigotmc:spigot-api:1.18-R0.1")
+    compileOnly("org.spigotmc:spigot-api:1.18-R0.1-SNAPSHOT")
     compileOnly("it.unimi.dsi:fastutil:8.5.6")
     compileOnly("com.mojang:datafixerupper:4.0.26")
     compileOnly("io.netty:netty-all:4.1.68.Final")

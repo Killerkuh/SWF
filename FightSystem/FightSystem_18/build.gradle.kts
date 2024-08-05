@@ -56,7 +56,7 @@ dependencies {
     compileOnly("de.steamwar:fastasyncworldedit:1.18")
     compileOnly("de.steamwar:spigot:1.18")
 
-    compileOnly("org.spigotmc:spigot-api:1.18-R0.1")
+    compileOnly("org.spigotmc:spigot-api:1.18-R0.1-SNAPSHOT")
     compileOnly("com.mojang:datafixerupper:4.0.26")
     compileOnly("io.netty:netty-all:4.1.68.Final")
     compileOnly("com.mojang:authlib:1.5.25")
