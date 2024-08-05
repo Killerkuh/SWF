@@ -47,5 +47,7 @@ include("Teamserver")
 
 include("TowerRun")
 
+include("TutorialSystem")
+
 include("VelocityCore")
 include("VelocityCore:Persistent")
