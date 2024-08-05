@@ -34,7 +34,7 @@ public class Table<T> {
     private final Map<String, TableField<?>> fieldsByIdentifier = new HashMap<>();
     final Constructor<T> constructor;
 
-    private final Map<String, Table.TableField<?>[]> keys;
+    private final Map<String, TableField<?>[]> keys;
 
 
     public Table(Class<T> clazz) {

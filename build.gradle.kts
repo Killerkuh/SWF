@@ -110,12 +110,4 @@ allprojects {
 }
 
 sourceSets {
-    main {
-        java {
-            srcDirs()
-        }
-        resources {
-            srcDirs()
-        }
-    }
 }

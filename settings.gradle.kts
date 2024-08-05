@@ -22,6 +22,9 @@ rootProject.name = "SteamWar"
 include("CommandFramework")
 
 include("CommonCore")
+include("CommonCore:SQL")
+include("CommonCore:Linkage")
+include("CommonCore:Network")
 
 include("FightSystem")
 include("FightSystem:FightSystem_8")

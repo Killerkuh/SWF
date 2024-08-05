@@ -19,7 +19,7 @@
 
 plugins {
     id("base")
-    id("java")
+    id("java-library")
 }
 
 group = "de.steamwar"
@@ -35,24 +35,6 @@ tasks.compileJava {
 }
 
 sourceSets {
-    main {
-        java {
-            srcDirs("src/")
-        }
-        resources {
-            srcDirs("src/")
-            exclude("**/*.java", "**/*.kt")
-        }
-    }
-    test {
-        java {
-            srcDirs("testsrc/")
-        }
-        resources {
-            srcDirs("testsrc/")
-            exclude("**/*.java", "**/*.kt")
-        }
-    }
 }
 
 dependencies {
@@ -61,8 +43,9 @@ dependencies {
     testCompileOnly("org.projectlombok:lombok:1.18.32")
     testAnnotationProcessor("org.projectlombok:lombok:1.18.32")
 
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.hamcrest:hamcrest:2.2")
-
     compileOnly("org.xerial:sqlite-jdbc:3.46.0.0")
+
+    api(project(":CommonCore:SQL"))
+    api(project(":CommonCore:Linkage"))
+    api(project(":CommonCore:Network"))
 }

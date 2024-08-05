@@ -19,7 +19,6 @@
 
 package de.steamwar.lobby;
 
-import com.google.common.io.ByteArrayDataInput;
 import de.steamwar.lobby.portal.FightserverPortal;
 import de.steamwar.network.packets.common.FightInfoPacket;
 import org.bukkit.Bukkit;
