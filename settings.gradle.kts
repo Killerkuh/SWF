@@ -22,6 +22,8 @@ rootProject.name = "SteamWar"
 include("CommandFramework")
 include("CommonCore")
 
+include("LobbySystem_2")
+
 include("MissileWars")
 
 include("SpigotCore")

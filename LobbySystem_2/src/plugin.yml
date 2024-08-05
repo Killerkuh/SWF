@@ -1,0 +1,8 @@
+name: LobbySystem
+version: "1.0"
+authors:
+  - Lixfel
+  - YoyoNow
+main: de.steamwar.lobby.LobbySystem
+depend: [SpigotCore, WorldEdit]
+api-version: "1.13"
