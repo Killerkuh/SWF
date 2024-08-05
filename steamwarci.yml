@@ -1,8 +1,7 @@
 setup: []
 
 build:
-  - "JAVA_HOME=/usr/lib/jvm/java-17-openj9-amd64 ./gradlew build"
-  - "./gradlew --stop"
+  - "JAVA_HOME=/usr/lib/jvm/java-17-openj9-amd64 ./gradlew build --no-daemon"
 
 artifacts:
   "/binarys/bausystem2.0.jar": "BauSystem/build/libs/BauSystem-all.jar"
