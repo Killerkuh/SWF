@@ -1,7 +1,7 @@
 setup: []
 
 build:
-  - "./gradlew build"
+  - "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ./gradlew build"
   - "./gradlew --stop"
 
 artifacts: {}

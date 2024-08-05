@@ -1,0 +1,11 @@
+name: BauSystem
+authors: [ Lixfel, YoyoNow, Chaoscaot, Zeanon, D4rkr34lm ]
+version: "2.0"
+depend: [ WorldEdit, SpigotCore ]
+load: POSTWORLD
+main: de.steamwar.bausystem.BauSystem
+api-version: "1.13"
+website: "https://steamwar.de"
+description: "So unseriös wie wir sind: BauSystem nur besser."
+
+commands:
