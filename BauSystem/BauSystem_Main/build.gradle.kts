@@ -28,6 +28,7 @@ version = ""
 tasks.compileJava {
     options.encoding = "UTF-8"
     options.isWarnings = false
+    options.compilerArgs.add("-AprojectDir=$projectDir")
 }
 
 java {
