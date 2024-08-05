@@ -41,6 +41,8 @@ include("SpigotCore:SpigotCore_19")
 include("SpigotCore:SpigotCore_20")
 include("SpigotCore:SpigotCore_Main")
 
+include("Teamserver")
+
 include("TowerRun")
 
 include("VelocityCore")
