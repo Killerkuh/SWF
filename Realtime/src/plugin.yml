@@ -1,0 +1,5 @@
+name: RealTime
+version: "1.0"
+author: Lixfel
+main: de.steamwar.realtime.Realtime
+api-version: "1.13"

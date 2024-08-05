@@ -28,6 +28,8 @@ include("LobbySystem_2")
 
 include("MissileWars")
 
+include("Realtime")
+
 include("SpigotCore")
 include("SpigotCore:CRIUDummy")
 include("SpigotCore:SpigotCore_8")
