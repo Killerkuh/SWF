@@ -22,7 +22,7 @@ package de.steamwar.towerrun.commands;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeValidator;
 import de.steamwar.sql.SteamwarUser;
-import de.steamwar.sql.UserGroup;
+import de.steamwar.sql.UserPerm;
 import de.steamwar.towerrun.TowerRun;
 import de.steamwar.towerrun.countdowns.LobbyCountdown;
 import org.bukkit.entity.Player;
@@ -46,6 +46,6 @@ public class StartCommand extends SWCommand {
 
     @ClassValidator(value = Player.class, local = true)
     public TypeValidator<Player> playerValidator() {
-        return (commandSender, player, messageSender) -> SteamwarUser.get(player.getUniqueId()).getUserGroup() != UserGroup.Member;
+        return (sender, player, messageSender) -> SteamwarUser.get(player.getUniqueId()).hasPerm(UserPerm.TEAM);
     }
 }
