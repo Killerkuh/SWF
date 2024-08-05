@@ -27,6 +27,7 @@ version = ""
 
 tasks.compileJava {
     options.encoding = "UTF-8"
+    options.isWarnings = false
 }
 
 java {
