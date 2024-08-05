@@ -27,6 +27,7 @@ include("LobbySystem_2")
 include("MissileWars")
 
 include("SpigotCore")
+include("SpigotCore:CRIUDummy")
 include("SpigotCore:SpigotCore_8")
 include("SpigotCore:SpigotCore_9")
 include("SpigotCore:SpigotCore_10")
@@ -38,6 +39,7 @@ include("SpigotCore:SpigotCore_19")
 include("SpigotCore:SpigotCore_20")
 include("SpigotCore:SpigotCore_Main")
 
+include("TowerRun")
+
 include("VelocityCore")
 include("VelocityCore:Persistent")
-include("SpigotCore:CRIUDummy")
