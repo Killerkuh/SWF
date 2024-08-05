@@ -57,13 +57,6 @@ allprojects {
         mavenCentral()
 
         maven {
-            url = URI("https://repo.papermc.io/repository/maven-public/")
-            content {
-                includeGroup("com.velocitypowered")
-            }
-        }
-
-        maven {
             url = URI("https://m2.dv8tion.net/releases")
             content {
                 includeGroup("net.dv8tion")
@@ -108,6 +101,10 @@ allprojects {
 
         maven {
             url = URI("https://repo.viaversion.com")
+        }
+
+        maven {
+            url = URI("https://repo.papermc.io/repository/maven-public/")
         }
     }
 }
