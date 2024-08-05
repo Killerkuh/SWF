@@ -1,0 +1,28 @@
+CheckPart:
+    - fix
+    - check
+MemberPart:
+    - addmember
+    - delmember
+    - addteam
+    - delteam
+    - clearmember
+    - delallmember
+ModifyPart:
+    - changetype
+    - move
+    - rename
+    - delete
+    - lockreplay
+    - replacecolor
+SavePart:
+    - save
+    - ordner
+SearchPart:
+    - search
+ViewPart:
+    - list
+    - info
+    - load
+    - gui
+    - download

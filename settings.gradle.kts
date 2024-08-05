@@ -44,6 +44,11 @@ include("MissileWars")
 
 include("Realtime")
 
+include("SchematicSystem")
+include("SchematicSystem:SchematicSystem_8")
+include("SchematicSystem:SchematicSystem_15")
+include("SchematicSystem:SchematicSystem_Core")
+
 include("SpigotCore")
 include("SpigotCore:CRIUDummy")
 include("SpigotCore:SpigotCore_8")
