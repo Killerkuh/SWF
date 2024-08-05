@@ -29,4 +29,4 @@ artifacts:
   "/binarys/tutorialsystem.jar": "TutorialSystem/build/libs/TutorialSystem-all.jar"
 
   "/binarys/PersistentVelocityCore.jar": "VelocityCore/Persistent/build/libs/Persistent.jar"
-  "/binarys/VelocityCore.jar": "VelocityCore/Persistent/build/libs/VelocityCore-all.jar"
+  "/binarys/VelocityCore.jar": "VelocityCore/build/libs/VelocityCore-all.jar"
