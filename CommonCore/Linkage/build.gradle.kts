@@ -39,15 +39,6 @@ sourceSets {
             exclude("**/*.java", "**/*.kt")
         }
     }
-    test {
-        java {
-            srcDirs("testsrc/")
-        }
-        resources {
-            srcDirs("testsrc/")
-            exclude("**/*.java", "**/*.kt")
-        }
-    }
 }
 
 dependencies {
