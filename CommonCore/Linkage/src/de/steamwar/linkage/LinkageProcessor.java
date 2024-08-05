@@ -161,7 +161,6 @@ public class LinkageProcessor extends AbstractProcessor {
                 })
                 .peek(typeElement -> System.out.println("Found element: " + typeElement.getQualifiedName().toString()))
                 .collect(Collectors.toSet());
-        System.out.println(elements);
 
         Map<Set<String>, List<TypeElement>> groupedByChecks = elements.stream()
                 .collect(Collectors.groupingBy(element -> checks(element, buildPlan)));
