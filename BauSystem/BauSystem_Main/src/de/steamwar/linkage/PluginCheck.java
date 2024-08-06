@@ -17,28 +17,25 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.linkage.plan;
+package de.steamwar.linkage;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import java.lang.annotation.*;
 
-import java.io.BufferedWriter;
-import java.io.IOException;
+@Retention(RetentionPolicy.RUNTIME)
+@Target({ElementType.TYPE})
+@Repeatable(PluginCheck.PluginChecks.class)
+public @interface PluginCheck {
+    Has has() default Has.THIS;
+    String value();
 
-@RequiredArgsConstructor
-@AllArgsConstructor
-public class FieldBuilder {
-    @Getter
-    private final String type;
-    private final String name;
-    private String initializer;
-
-    public String getFieldName() {
-        return name;
+    enum Has {
+        THIS,
+        NOT
     }
 
-    public void write(BufferedWriter writer) throws IOException {
-        writer.write("    private static " + type + " " + getFieldName() + (initializer == null ? "" : " = " + initializer) + ";\n");
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target({ElementType.TYPE})
+    @interface PluginChecks {
+        @SuppressWarnings("unused") PluginCheck[] value() default {};
     }
 }

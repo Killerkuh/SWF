@@ -17,15 +17,8 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-plugins {
-    steamwar.java
-}
+package de.steamwar.linkage.api;
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
-dependencies {
-    compileOnly(project(":SpigotCore"))
+public interface Enable {
+    void enable();
 }

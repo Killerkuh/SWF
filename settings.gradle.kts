@@ -147,7 +147,6 @@ include(
     "BauSystem:BauSystem_18",
     "BauSystem:BauSystem_19",
     "BauSystem:BauSystem_20",
-    "BauSystem:BauSystem_Linkage",
     "BauSystem:BauSystem_Main"
 )
 
@@ -156,7 +155,6 @@ include("CommandFramework")
 include(
     "CommonCore",
     "CommonCore:SQL",
-    "CommonCore:Linkage",
     "CommonCore:Network"
 )
 
