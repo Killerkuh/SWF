@@ -89,8 +89,9 @@ public class ChatListener extends BasicListener {
             cmdLogger.log(Level.INFO, "%s -> executed command /%s".formatted(name, command));
         } else if (e.getCommandSource() instanceof Player player) {
             System.out.println("spoofChatInput " + e);
-            player.spoofChatInput("/" + command);
-            e.setResult(CommandExecuteEvent.CommandResult.denied());
+            // player.spoofChatInput("/" + command);
+            // e.setResult(CommandExecuteEvent.CommandResult.denied());
+            e.setResult(CommandExecuteEvent.CommandResult.forwardToServer(e.getCommand()));
         }
     }
 
