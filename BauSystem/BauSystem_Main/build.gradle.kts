@@ -31,6 +31,8 @@ java {
 }
 
 dependencies {
+    compileOnly(libs.classindex)
+    annotationProcessor(libs.classindex)
     compileOnly(project(":SpigotCore"))
 
     compileOnly(libs.spigotapi)
@@ -39,9 +41,6 @@ dependencies {
 
     compileOnly(libs.nms20)
     compileOnly(libs.fawe18)
-
-    compileOnly("org.atteo.classindex:classindex:3.13")
-    annotationProcessor("org.atteo.classindex:classindex:3.13")
 
     implementation(libs.luaj)
     implementation(files("$projectDir/../libs/YAPION-SNAPSHOT.jar"))
