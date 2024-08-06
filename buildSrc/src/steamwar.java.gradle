@@ -33,7 +33,7 @@ tasks.compileJava {
 sourceSets {
     main {
         java {
-            srcDirs("src/", "build/generated/sources/annotationProcessor/java/main/") //TODO remove generated when LinkageUtils removed
+            srcDirs("src/")
         }
         resources {
             srcDirs("src/")

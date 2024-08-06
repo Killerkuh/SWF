@@ -23,6 +23,5 @@ plugins {
 
 dependencies {
     api(project(":CommonCore:SQL"))
-    api(project(":CommonCore:Linkage"))
     api(project(":CommonCore:Network"))
 }

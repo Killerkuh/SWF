@@ -108,6 +108,7 @@ dependencyResolutionManagement {
             library("hamcrest", "org.hamcrest:hamcrest:2.2")
             library("jda", "net.dv8tion:JDA:4.4.0_352")
             library("msgpack", "org.msgpack:msgpack-core:0.9.8")
+            library("classindex", "org.atteo.classindex:classindex:3.13")
 
             library("spigotapi", "org.spigotmc:spigot-api:1.20-R0.1-SNAPSHOT")
             library("spigotannotations", "org.spigotmc:plugin-annotations:1.2.3-SNAPSHOT")
@@ -147,7 +148,6 @@ include(
     "BauSystem:BauSystem_18",
     "BauSystem:BauSystem_19",
     "BauSystem:BauSystem_20",
-    "BauSystem:BauSystem_Linkage",
     "BauSystem:BauSystem_Main"
 )
 
@@ -156,7 +156,6 @@ include("CommandFramework")
 include(
     "CommonCore",
     "CommonCore:SQL",
-    "CommonCore:Linkage",
     "CommonCore:Network"
 )
 
