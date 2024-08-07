@@ -22,7 +22,7 @@ package de.steamwar.velocitycore.tablist;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
-import com.velocitypowered.api.event.player.ServerPostConnectEvent;
+import com.velocitypowered.api.event.player.ServerConnectedEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import de.steamwar.network.packets.common.FightInfoPacket;
@@ -67,7 +67,7 @@ public class TablistManager extends BasicListener {
     }
 
     @Subscribe
-    public void onServerConnection(ServerPostConnectEvent event) {
+    public void onServerConnection(ServerConnectedEvent event) {
         synchronized (tablists) {
             tablists.get(event.getPlayer()).onServerSwitch();
         }
