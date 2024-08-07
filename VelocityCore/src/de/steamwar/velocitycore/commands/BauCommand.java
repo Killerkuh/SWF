@@ -126,8 +126,8 @@ public class BauCommand extends SWCommand {
         });
     }
 
-    @Register("setbuild")
-    public void setBuild(Chatter sender, @Mapper("addedUsers") @AllowNull @OptionalValue("") SteamwarUser user) {
+    @Register("setbuilder")
+    public void setBuilder(Chatter sender, @Mapper("addedUsers") @AllowNull @OptionalValue("") SteamwarUser user) {
         setPerms(sender, user, "setbuild", "BAU_MEMBER_SET_BUILDER", member -> {
             member.setBuild(true);
             member.setSupervisor(false);
