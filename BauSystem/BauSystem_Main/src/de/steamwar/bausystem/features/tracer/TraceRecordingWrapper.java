@@ -29,6 +29,7 @@ import java.util.List;
 
 public class TraceRecordingWrapper {
 
+    @Getter
     private final Trace trace;
 
     @Getter

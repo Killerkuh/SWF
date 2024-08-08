@@ -30,6 +30,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.server.PluginEnableEvent;
 
 import java.io.File;
 import java.util.*;
@@ -46,7 +47,8 @@ public class TraceManager implements Listener {
 
     public static File tracesFolder = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "traces");
 
-    public TraceManager() {
+    @EventHandler
+    public void init(PluginEnableEvent event) {
         if (!tracesFolder.exists())
             tracesFolder.mkdir();
 
