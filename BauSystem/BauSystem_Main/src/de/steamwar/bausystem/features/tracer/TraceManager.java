@@ -58,7 +58,7 @@ public class TraceManager implements Listener {
             if (traceFile.getName().contains(".records"))
                 continue;
 
-            add(new Trace(traceFile));
+            add(TraceRepository.readTrace(traceFile));
         }
     }
 

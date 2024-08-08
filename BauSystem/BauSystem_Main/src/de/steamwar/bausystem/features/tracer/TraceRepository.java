@@ -7,10 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.util.Vector;
 
-import java.io.EOFException;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.ObjectInputStream;
+import java.io.*;
 import java.util.*;
 import java.util.zip.GZIPInputStream;
 
@@ -37,7 +34,7 @@ public class TraceRepository {
     }
 
     @SneakyThrows
-    protected static Trace readTrace(File metadataFile) {
+    public static Trace readTrace(File metadataFile) {
         @Cleanup
         ObjectInputStream reader = new ObjectInputStream(new FileInputStream(metadataFile));
         UUID uuid = UUID.fromString(reader.readUTF());
@@ -47,6 +44,43 @@ public class TraceRepository {
         int recordsCount = reader.readInt();
 
         return new Trace(uuid, region, date, metadataFile, recordsFile, recordsCount);
+    }
+
+    @SneakyThrows
+    protected static void writeTrace(Trace trace, List<TNTPoint> records) {
+        @Cleanup
+        ObjectOutputStream outputStream = new ObjectOutputStream(new FileOutputStream(trace.getMetadataSaveFile()));
+        outputStream.writeUTF(trace.getUuid().toString());
+        outputStream.writeUTF(trace.getRegion().getName());
+        outputStream.writeObject(trace.getDate());
+        outputStream.writeInt(SERIALISATION_VERSION);
+        outputStream.writeInt(records.size());
+
+
+        writeTraceRecords(trace.getRecordsSaveFile(), records);
+    }
+
+    @SneakyThrows
+    protected static void writeTraceRecords(File recordsFile, List<TNTPoint> records) {
+        ObjectOutputStream outputStream = new ObjectOutputStream(new FileOutputStream(recordsFile));
+        for (TNTPoint record : records) {
+            outputStream.writeInt(record.getTntId());
+            outputStream.writeBoolean(record.isExplosion());
+            outputStream.writeBoolean(record.isInWater());
+            outputStream.writeBoolean(record.isAfterFirstExplosion());
+            outputStream.writeBoolean(record.isDestroyedBuildArea());
+            outputStream.writeBoolean(record.isDestroyedTestBlock());
+            outputStream.writeLong(record.getTicksSinceStart());
+            outputStream.writeInt(record.getFuse());
+            Location location = record.getLocation();
+            outputStream.writeDouble(location.getX());
+            outputStream.writeDouble(location.getY());
+            outputStream.writeDouble(location.getZ());
+            Vector velocity = record.getVelocity();
+            outputStream.writeDouble(velocity.getX());
+            outputStream.writeDouble(velocity.getY());
+            outputStream.writeDouble(velocity.getZ());
+        }
     }
 
     @SneakyThrows
@@ -60,10 +94,12 @@ public class TraceRepository {
         boolean destroyedTestBlock = objectInput.readBoolean();
         long ticksSinceStart = objectInput.readLong();
         int fuse = objectInput.readInt();
+
         double locX = objectInput.readDouble();
         double locY = objectInput.readDouble();
         double locZ = objectInput.readDouble();
         Location location = new Location(Bukkit.getWorlds().get(0), locX, locY, locZ);
+        
         double velX = objectInput.readDouble();
         double velY = objectInput.readDouble();
         double velZ = objectInput.readDouble();

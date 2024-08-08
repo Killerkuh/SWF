@@ -99,7 +99,25 @@ public class TNTPoint implements Externalizable {
     /**
      * Constructor for deserialization only !! Do not Call !!
      */
-    public TNTPoint() {
+    protected TNTPoint(int tntId, boolean explosion,
+                       boolean inWater,
+                       boolean afterFirstExplosion,
+                       boolean destroyedBuildArea,
+                       boolean destroyedTestBlock,
+                       long ticksSinceStart,
+                       int fuse,
+                       Location location,
+                       Vector velocity) {
+        this.tntId = tntId;
+        this.explosion = explosion;
+        this.inWater = inWater;
+        this.afterFirstExplosion = afterFirstExplosion;
+        this.destroyedBuildArea = destroyedBuildArea;
+        this.destroyedTestBlock = destroyedTestBlock;
+        this.ticksSinceStart = ticksSinceStart;
+        this.fuse = fuse;
+        this.location = location;
+        this.velocity = velocity;
     }
 
     public TNTPoint(int tntId, TNTPrimed tnt, boolean explosion, boolean afterFirstExplosion, long ticksSinceStart,

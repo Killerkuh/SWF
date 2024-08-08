@@ -26,20 +26,15 @@ import de.steamwar.bausystem.features.tracer.rendering.ViewFlag;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.entity.REntity;
 import de.steamwar.entity.REntityServer;
-import lombok.Cleanup;
 import lombok.Getter;
 import lombok.SneakyThrows;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.io.*;
+import java.io.File;
 import java.lang.ref.SoftReference;
 import java.util.*;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import java.util.zip.GZIPInputStream;
 
 public class Trace {
     /**
@@ -77,6 +72,9 @@ public class Trace {
      */
     private SoftReference<List<TNTPoint>> records;
 
+    @Getter
+    private final int recordsCount;
+
     /**
      * A map of all REntityServers rendering this trace
      */
@@ -91,46 +89,26 @@ public class Trace {
     @SneakyThrows
     public Trace(Region region, List<TNTPoint> recordList) {
         this.uuid = UUID.randomUUID();
-        recordsSaveFile = new File(TraceManager.tracesFolder, uuid + ".records");
         this.region = region;
         this.date = new Date();
+        recordsCount = recordList.size();
         records = new SoftReference<>(recordList);
+        recordsSaveFile = new File(TraceManager.tracesFolder, uuid + ".records");
         metadataSaveFile = new File(TraceManager.tracesFolder, uuid + ".meta");
-
-        @Cleanup
-        ObjectOutputStream outputStream = new ObjectOutputStream(new FileOutputStream(metadataSaveFile));
-        outputStream.writeUTF(uuid.toString());
-        outputStream.writeUTF(region.getName());
-        outputStream.writeObject(date);
     }
 
     /**
-     * Constructor for serialising a trace from the file system
-     *
-     * @param metadataSaveFile the file for this traces metadata
+     * Constructor for deserialising a trace from the file system
      */
     @SneakyThrows
-    public Trace(File metadataSaveFile) {
-        String uuid = null;
-        Region region = null;
-        Date date = null;
-
-        this.metadataSaveFile = metadataSaveFile;
-
-        try {
-            @Cleanup
-            ObjectInputStream inputStream = new ObjectInputStream(new FileInputStream(metadataSaveFile));
-            uuid = inputStream.readUTF();
-            region = Region.getREGION_MAP().get(inputStream.readUTF());
-            date = (Date) inputStream.readObject();
-            inputStream.close();
-        } finally {
-            this.uuid = UUID.fromString(uuid);
-            this.region = region;
-            this.date = date;
-            recordsSaveFile = new File(TraceManager.tracesFolder, uuid + ".records");
-            this.records = new SoftReference<>(null);
-        }
+    protected Trace(UUID uuid, Region region, Date date, File metadataFile, File recordsFile, int recordsCount) {
+        this.metadataSaveFile = metadataFile;
+        recordsSaveFile = recordsFile;
+        this.uuid = uuid;
+        this.region = region;
+        this.date = date;
+        this.records = new SoftReference<>(null);
+        this.recordsCount = recordsCount;
     }
 
     /**
@@ -173,7 +151,8 @@ public class Trace {
             entityServer = new REntityServer();
             entityServer.addPlayer(player);
             entityServer.setCallback((p, rEntity, entityAction) -> {
-                if (entityAction != REntityServer.EntityAction.INTERACT) return;
+                if (entityAction != REntityServer.EntityAction.INTERACT)
+                    return;
                 if (rEntity instanceof TraceEntity) {
                     ((TraceEntity) rEntity).printIntoChat(p);
                 }
@@ -195,7 +174,8 @@ public class Trace {
             REntityServer newEntityServer = new REntityServer();
             newEntityServer.addPlayer(k);
             newEntityServer.setCallback((p, rEntity, entityAction) -> {
-                if (entityAction != REntityServer.EntityAction.INTERACT) return;
+                if (entityAction != REntityServer.EntityAction.INTERACT)
+                    return;
                 if (rEntity instanceof TraceEntity) {
                     ((TraceEntity) rEntity).printIntoChat(p);
                 }
@@ -234,7 +214,8 @@ public class Trace {
         List<TraceEntity> entities = new LinkedList<>();
 
         for (List<TNTPoint> bundle : bundles) {
-            entities.add(new TraceEntity(entityServer, bundle.get(0).getLocation(), bundle.get(0).isExplosion(), bundle, this));
+            entities.add(new TraceEntity(entityServer, bundle.get(0).getLocation(), bundle.get(0).isExplosion(), bundle,
+                    this));
         }
 
         // Apply modifiers
@@ -312,38 +293,7 @@ public class Trace {
      * Loads the records of this trace from storage to memory
      */
     private void loadRecords() {
-        List<TNTPoint> records = new ArrayList<>();
-        long readBytes = 0;
-        try {
-            FileInputStream fileInputStream = new FileInputStream(recordsSaveFile);
-
-            @Cleanup
-            ObjectInputStream inputStream = new ObjectInputStream(new GZIPInputStream(fileInputStream));
-            long fileLenght = recordsSaveFile.length();
-            while (fileInputStream.getChannel().position() < fileLenght) {
-                records.add((TNTPoint) inputStream.readObject());
-                readBytes = fileInputStream.getChannel().position();
-            }
-        } catch (EOFException e) {
-            Logger logger = Bukkit.getLogger();
-            logger.log(Level.WARNING, "EOF in trace read detected in " + uuid);
-            logger.log(Level.WARNING, "Read " + readBytes + "/" + recordsSaveFile.length() + " Bytes");
-            logger.log(Level.WARNING, "Read so far: " + records);
-
-            e.printStackTrace();
-        } catch (IOException | ClassNotFoundException e) {
-            e.printStackTrace();
-        }
-
-        Map<Integer, List<TNTPoint>> histories = new HashMap<>();
-        for (TNTPoint record : records) {
-            int tntId = record.getTntId();
-            List<TNTPoint> history = histories.computeIfAbsent(tntId, id -> new ArrayList<>());
-            history.add(record);
-            record.setHistory(history);
-        }
-
-        this.records = new SoftReference<>(records);
+        records = new SoftReference<>(TraceRepository.readTraceRecords(this));
     }
 
     public synchronized List<TNTPoint> getRecords() {
