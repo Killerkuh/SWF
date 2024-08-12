@@ -23,6 +23,7 @@ import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.ViaAPI;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.linkage.Linked;
+import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -43,6 +44,6 @@ public class VersionAnnouncer implements Listener {
         if(via.getServerVersion().supportedVersions().contains(via.getPlayerVersion(player)))
             return;
 
-        BauSystem.MESSAGE.send("SERVER_VERSION", player, versionString);
+        BauSystem.MESSAGE.send("SERVER_VERSION", player, ChatMessageType.ACTION_BAR, versionString);
     }
 }
