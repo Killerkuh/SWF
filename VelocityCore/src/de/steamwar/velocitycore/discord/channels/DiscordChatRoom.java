@@ -24,7 +24,7 @@ import de.steamwar.messages.Chatter;
 import de.steamwar.messages.ChatterGroup;
 import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SteamwarUser;
-import net.dv8tion.jda.api.events.message.guild.GuildMessageReceivedEvent;
+import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 
 import java.util.function.Supplier;
 
@@ -40,7 +40,9 @@ public class DiscordChatRoom extends DiscordChannel {
     }
 
     @Override
-    public void received(GuildMessageReceivedEvent event) {
+    public void received(MessageReceivedEvent event) {
+        if (!event.isFromGuild()) return;
+
         SteamwarUser user = SteamwarUser.get(event.getAuthor().getIdLong());
         if (user == null || event.getMessage().getContentRaw().length() > 250 || user.isPunished(Punishment.PunishmentType.Ban) || user.isPunished(Punishment.PunishmentType.Mute)) {
             event.getMessage().delete().queue();

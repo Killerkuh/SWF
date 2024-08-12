@@ -25,10 +25,10 @@ import de.steamwar.sql.Team;
 import de.steamwar.sql.TeamTeilnahme;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.MessageBuilder;
-import net.dv8tion.jda.api.entities.Emoji;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.selections.SelectionMenu;
+import net.dv8tion.jda.api.interactions.components.selections.StringSelectMenu;
+import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 
 import java.awt.*;
 import java.sql.Timestamp;
@@ -40,21 +40,21 @@ import java.util.stream.Collectors;
 @UtilityClass
 public class EventChannel {
 
-    public MessageBuilder get() {
+    public MessageCreateBuilder get() {
         if (Event.get() == null)
             return updateComing();
 
         return updateCurrent();
     }
 
-    private MessageBuilder updateComing() {
+    private MessageCreateBuilder updateComing() {
         EmbedBuilder embedBuilder = new EmbedBuilder()
                 .setColor(Color.GRAY)
                 .setTitle("Zukünftige Events")
                 .setAuthor("SteamWar", "https://www.steamwar.de");
 
 
-        SelectionMenu.Builder menuBuilder = SelectionMenu.create("eventName")
+        StringSelectMenu.Builder menuBuilder = StringSelectMenu.create("eventName")
                 .setPlaceholder("Wähle ein Event aus!")
                 .setMinValues(1)
                 .setMaxValues(1);
@@ -77,16 +77,16 @@ public class EventChannel {
             }
         });
 
-        MessageBuilder messageBuilder = new MessageBuilder()
+        MessageCreateBuilder messageBuilder = new MessageCreateBuilder()
                 .setEmbeds(embedBuilder.build());
 
         if(events.stream().anyMatch(event -> event.getDeadline().after(Timestamp.from(Instant.now())))) {
-            messageBuilder.setActionRows(ActionRow.of(menuBuilder.build()));
+            messageBuilder.setComponents(ActionRow.of(menuBuilder.build()));
         }
         return messageBuilder;
     }
 
-    private MessageBuilder updateCurrent() {
+    private MessageCreateBuilder updateCurrent() {
         Event event = Event.get();
         EmbedBuilder embedBuilder = new EmbedBuilder()
                 .setColor(Color.GRAY)
