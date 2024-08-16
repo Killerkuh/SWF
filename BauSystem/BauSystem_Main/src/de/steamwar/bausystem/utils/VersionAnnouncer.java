@@ -44,6 +44,6 @@ public class VersionAnnouncer implements Listener {
         if(via.getServerVersion().supportedVersions().contains(via.getPlayerVersion(player)))
             return;
 
-        BauSystem.MESSAGE.send("SERVER_VERSION", player, ChatMessageType.ACTION_BAR, versionString);
+        BauSystem.MESSAGE.sendPrefixless("SERVER_VERSION", player, ChatMessageType.ACTION_BAR, versionString);
     }
 }
