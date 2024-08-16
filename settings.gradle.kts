@@ -216,3 +216,5 @@ include(
     "VelocityCore",
     "VelocityCore:Persistent"
 )
+
+include("TNTLeague")
