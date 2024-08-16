@@ -16,6 +16,7 @@ public class TraceRepository {
      * Increment this when changing serialisation format
      */
     public static final int SERIALISATION_VERSION = 1;
+    public static File tracesFolder = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "traces");
 
     @SneakyThrows
     protected static int getVersion(File metadataFile) {
@@ -39,7 +40,7 @@ public class TraceRepository {
         UUID uuid = UUID.fromString(reader.readUTF());
         Region region = Region.getREGION_MAP().get(reader.readUTF());
         Date date = (Date) reader.readObject();
-        File recordsFile = new File(uuid + ".records");
+        File recordsFile = new File(tracesFolder,uuid + ".records");
         int recordsCount = reader.readInt();
 
         return new Trace(uuid, region, date, metadataFile, recordsFile, recordsCount);

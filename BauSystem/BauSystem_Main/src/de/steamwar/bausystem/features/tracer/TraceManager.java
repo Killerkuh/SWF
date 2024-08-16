@@ -36,6 +36,8 @@ import java.io.File;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static de.steamwar.bausystem.features.tracer.TraceRepository.tracesFolder;
+
 @Linked
 public class TraceManager implements Listener {
 
@@ -45,10 +47,11 @@ public class TraceManager implements Listener {
         instance = this;
     }
 
-    public static File tracesFolder = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "traces");
+
 
     @EventHandler
     public void init(PluginEnableEvent event) {
+        if(!event.getPlugin().getName().equalsIgnoreCase("BauSystem")) {return;}
         if (!tracesFolder.exists())
             tracesFolder.mkdir();
 
@@ -61,12 +64,14 @@ public class TraceManager implements Listener {
                 continue;
 
             if (TraceRepository.getVersion(traceFile) == TraceRepository.SERIALISATION_VERSION) {
-                add(TraceRepository.readTrace(traceFile));
+                Trace t  = TraceRepository.readTrace(traceFile);
+                add(t);
+                System.out.println(t);
             } else {
-                String uuid = traceFile.getName().replace(".records", "");
+                String uuid = traceFile.getName().replace(".meta", "");
 
-                new File(tracesFolder, uuid + ".records").delete();
-                new File(tracesFolder, uuid + ".meta").delete();
+                new File(tracesFolder, uuid + ".records").deleteOnExit();
+                new File(tracesFolder, uuid + ".meta").deleteOnExit();
             }
 
         }
@@ -170,8 +175,8 @@ public class TraceManager implements Listener {
         tracesByRegion.getOrDefault(region, new HashMap<>())
                 .forEach((i, trace) -> {
                     if (trace.getRegion() != region) return;
-                    trace.getMetadataSaveFile().delete();
-                    trace.getRecordsSaveFile().delete();
+                    trace.getMetadataSaveFile().deleteOnExit();
+                    trace.getRecordsSaveFile().deleteOnExit();
                 });
         tracesByRegion.getOrDefault(region, new HashMap<>()).clear();
     }

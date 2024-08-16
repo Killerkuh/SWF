@@ -73,6 +73,7 @@ public class TraceRecorder implements Listener {
 
     @EventHandler
     public void init(PluginEnableEvent event) {
+        if(!event.getPlugin().getName().equalsIgnoreCase("BauSystem")) {return;}
         BauSystem.runTaskTimer(BauSystem.getInstance(), () -> {
             record();
             checkForAutoTraceFinish();

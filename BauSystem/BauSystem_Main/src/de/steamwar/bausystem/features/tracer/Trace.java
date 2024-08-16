@@ -93,8 +93,8 @@ public class Trace {
         this.date = new Date();
         recordsCount = recordList.size();
         records = new SoftReference<>(recordList);
-        recordsSaveFile = new File(TraceManager.tracesFolder, uuid + ".records");
-        metadataSaveFile = new File(TraceManager.tracesFolder, uuid + ".meta");
+        recordsSaveFile = new File(TraceRepository.tracesFolder, uuid + ".records");
+        metadataSaveFile = new File(TraceRepository.tracesFolder, uuid + ".meta");
     }
 
     /**
