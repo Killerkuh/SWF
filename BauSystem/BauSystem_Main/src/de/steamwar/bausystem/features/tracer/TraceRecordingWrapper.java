@@ -65,6 +65,7 @@ public class TraceRecordingWrapper {
         TraceManager.instance.showPartial(trace, recordsToAdd);
 
         recordList.addAll(recordsToAdd);
+        trace.setRecordsCount(recordList.size());
         recordsToAdd.clear();
     }
 
