@@ -41,6 +41,7 @@ public class TraceRepository {
         Region region = Region.getREGION_MAP().get(reader.readUTF());
         Date date = (Date) reader.readObject();
         File recordsFile = new File(tracesFolder,uuid + ".records");
+        reader.readInt();
         int recordsCount = reader.readInt();
 
         return new Trace(uuid, region, date, metadataFile, recordsFile, recordsCount);
