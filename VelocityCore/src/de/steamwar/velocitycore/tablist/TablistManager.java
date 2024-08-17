@@ -21,9 +21,9 @@ package de.steamwar.velocitycore.tablist;
 
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
-import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.player.ServerConnectedEvent;
 import com.velocitypowered.api.event.player.ServerPostConnectEvent;
+import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import de.steamwar.network.packets.common.FightInfoPacket;
@@ -60,19 +60,13 @@ public class TablistManager extends BasicListener {
     }
 
     @Subscribe
-    public void onJoin(PostLoginEvent event) {
-        Tablist.sendPacket(event.getPlayer(), Tablist.createTeamPacket);
-    }
-
-    @Subscribe
     public void onServerConnection(ServerConnectedEvent event) {
         synchronized (tablists) {
-            if (tablists.containsKey(event.getPlayer())) {
-                tablists.get(event.getPlayer()).onServerSwitch();
-            } else {
-                tablists.put(event.getPlayer(), new Tablist(event.getPlayer()));
-            }
+            tablists.computeIfAbsent(event.getPlayer(), Tablist::new).onServerSwitch();
         }
+
+        if(event.getPlayer().getProtocolVersion().noGreaterThan(ProtocolVersion.MINECRAFT_1_20))
+            Tablist.sendPacket(event.getPlayer(), Tablist.createTeamPacket);
     }
 
     @Subscribe
