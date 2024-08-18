@@ -64,9 +64,7 @@ public class TraceManager implements Listener {
                 continue;
 
             if (TraceRepository.getVersion(traceFile) == TraceRepository.SERIALISATION_VERSION) {
-                Trace t  = TraceRepository.readTrace(traceFile);
-                add(t);
-                System.out.println(t);
+                add(TraceRepository.readTrace(traceFile));
             } else {
                 String uuid = traceFile.getName().replace(".meta", "");
 
