@@ -30,10 +30,13 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.server.PluginEnableEvent;
 
 import java.io.File;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static de.steamwar.bausystem.features.tracer.TraceRepository.tracesFolder;
 
 @Linked
 public class TraceManager implements Listener {
@@ -44,9 +47,9 @@ public class TraceManager implements Listener {
         instance = this;
     }
 
-    public static File tracesFolder = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "traces");
 
-    public TraceManager() {
+
+    public void init() {
         if (!tracesFolder.exists())
             tracesFolder.mkdir();
 
@@ -58,7 +61,15 @@ public class TraceManager implements Listener {
             if (traceFile.getName().contains(".records"))
                 continue;
 
-            add(new Trace(traceFile));
+            if (TraceRepository.getVersion(traceFile) == TraceRepository.SERIALISATION_VERSION) {
+                add(TraceRepository.readTrace(traceFile));
+            } else {
+                String uuid = traceFile.getName().replace(".meta", "");
+
+                new File(tracesFolder, uuid + ".records").deleteOnExit();
+                new File(tracesFolder, uuid + ".meta").deleteOnExit();
+            }
+
         }
     }
 
@@ -160,8 +171,8 @@ public class TraceManager implements Listener {
         tracesByRegion.getOrDefault(region, new HashMap<>())
                 .forEach((i, trace) -> {
                     if (trace.getRegion() != region) return;
-                    trace.getMetadataSaveFile().delete();
-                    trace.getRecordsSaveFile().delete();
+                    trace.getMetadataSaveFile().deleteOnExit();
+                    trace.getRecordsSaveFile().deleteOnExit();
                 });
         tracesByRegion.getOrDefault(region, new HashMap<>()).clear();
     }
