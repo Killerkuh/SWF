@@ -49,9 +49,7 @@ public class TraceManager implements Listener {
 
 
 
-    @EventHandler
-    public void init(PluginEnableEvent event) {
-        if(!event.getPlugin().getName().equalsIgnoreCase("BauSystem")) {return;}
+    public void init() {
         if (!tracesFolder.exists())
             tracesFolder.mkdir();
 

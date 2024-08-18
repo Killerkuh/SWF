@@ -71,9 +71,7 @@ public class TraceRecorder implements Listener {
      */
     private final Set<Region> autoTraceRegions = new HashSet<>();
 
-    @EventHandler
-    public void init(PluginEnableEvent event) {
-        if(!event.getPlugin().getName().equalsIgnoreCase("BauSystem")) {return;}
+    public void init() {
         BauSystem.runTaskTimer(BauSystem.getInstance(), () -> {
             record();
             checkForAutoTraceFinish();
