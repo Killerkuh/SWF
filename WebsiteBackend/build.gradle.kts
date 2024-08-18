@@ -26,15 +26,6 @@ plugins {
 
 application {
     mainClass.set("de.steamwar.ApplicationKt")
-
-    val isDevelopment: Boolean = project.ext.has("development")
-    applicationDefaultJvmArgs = listOf("-Dio.ktor.development=$isDevelopment")
-}
-
-ktor {
-    fatJar {
-        archiveFileName.set("api.jar")
-    }
 }
 
 tasks.build {

@@ -99,6 +99,7 @@ Message: ${cause.message}
 }
         """
 
+        SWException.log(msg, cause.stackTraceToString())
         call.response.headers.append("X-Caught", "1")
     }
 }

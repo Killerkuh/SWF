@@ -373,6 +373,6 @@ public class SteamwarUser {
 	}
 
     public static List<SteamwarUser> getAll() {
-        return null;
+        return getAll.listSelect();
     }
 }

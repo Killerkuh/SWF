@@ -44,7 +44,6 @@ data class Config(val giteaToken: String)
 val config = Json.decodeFromStream<Config>(File("config.json").inputStream())
 
 fun main() {
-    SchematicType.Normal.name().length
     Thread {
         while (true) {
             Thread.sleep(1000 * 10)
