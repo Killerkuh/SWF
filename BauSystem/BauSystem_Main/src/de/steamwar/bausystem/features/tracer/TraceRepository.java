@@ -109,7 +109,7 @@ public class TraceRepository {
         double velZ = objectInput.readDouble();
         Vector velocity = new Vector(velX, velY, velZ);
 
-        return new TNTPoint(tntId, explosion, inWater, afterFirstExplosion, destroyedBuildArea, destroyedTestBlock, ticksSinceStart, fuse, location, velocity);
+        return new TNTPoint(tntId, explosion, inWater, afterFirstExplosion, destroyedBuildArea, destroyedTestBlock, ticksSinceStart, fuse, location, velocity, Collections.emptyList());
     }
 
     @SneakyThrows
