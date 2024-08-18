@@ -108,15 +108,15 @@ fun Route.configureDataRoutes() {
             get("/groups") {
                 call.respond(Groups.getAllGroups())
             }
-            get("/server") {
-                try {
-                    val server = fetchData(InetSocketAddress("steamwar.de", 25565), 100)
-                    call.respond(server)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    call.respond(HttpStatusCode.InternalServerError, ResponseError(e.message ?: "Unknown error"))
-                    return@get
-                }
+        }
+        get("/server") {
+            try {
+                val server = fetchData(InetSocketAddress("steamwar.de", 25565), 100)
+                call.respond(server)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                call.respond(HttpStatusCode.InternalServerError, ResponseError(e.message ?: "Unknown error"))
+                return@get
             }
         }
         get("/team") {
