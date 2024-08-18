@@ -25,6 +25,7 @@ import de.steamwar.sql.internal.Statement;
 import de.steamwar.sql.internal.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.sql.Timestamp;
 import java.util.*;
@@ -42,6 +43,11 @@ public class EventFight implements Comparable<EventFight> {
     private static final Statement setResult = table.update(Table.PRIMARY, "Ergebnis");
     private static final Statement setFight = table.update(Table.PRIMARY, "Fight");
 
+    private static final Statement create = table.insertAll(true);
+    private static final Statement update = table.update(Table.PRIMARY, "startTime", "spielModus", "map", "teamBlue", "teamRed", "spectatePort");
+    private static final Statement delete = table.delete(Table.PRIMARY);
+
+    @Getter
     private static final Queue<EventFight> fights = new PriorityQueue<>();
 
     public static EventFight get(int fightID) {
@@ -57,8 +63,8 @@ public class EventFight implements Comparable<EventFight> {
         return event.listSelect(eventID);
     }
 
-    public static Queue<EventFight> getFights() {
-        return fights;
+    public static EventFight create(int event, Timestamp from, String spielmodus, String map, int blueTeam, int redTeam, Integer spectatePort) {
+        return get(create.insertGetKey(event, from, spielmodus, map, blueTeam, redTeam, spectatePort));
     }
 
     @Getter
@@ -68,27 +74,29 @@ public class EventFight implements Comparable<EventFight> {
     @Field(keys = {Table.PRIMARY}, autoincrement = true)
     private final int fightID;
     @Getter
+    @Setter
     @Field
     private Timestamp startTime;
     @Getter
+    @Setter
     @Field
-    private final String spielmodus;
+    private String spielmodus;
     @Getter
+    @Setter
     @Field
-    private final String map;
+    private String map;
     @Getter
+    @Setter
     @Field
-    private final int teamBlue;
+    private int teamBlue;
     @Getter
+    @Setter
     @Field
-    private final int teamRed;
+    private int teamRed;
     @Getter
-    @Field
-    @Deprecated
-    private final int kampfleiter;
-    @Getter
-    @Field
-    private final int spectatePort;
+    @Setter
+    @Field(nullable = true)
+    private int spectatePort;
     @Getter
     @Field(def = "0")
     private int ergebnis;
@@ -132,5 +140,19 @@ public class EventFight implements Comparable<EventFight> {
     @Override
     public int compareTo(EventFight o) {
         return startTime.compareTo(o.startTime);
+    }
+
+    public void update(Timestamp startTime, String spielmodus, String map, int teamBlue, int teamRed, Integer spectatePort) {
+        update.update(startTime, spielmodus, map, teamBlue, teamRed, spectatePort, fightID);
+        this.startTime = startTime;
+        this.spielmodus = spielmodus;
+        this.map = map;
+        this.teamBlue = teamBlue;
+        this.teamRed = teamRed;
+        this.spectatePort = spectatePort;
+    }
+
+    public void delete() {
+        delete.update(fightID);
     }
 }

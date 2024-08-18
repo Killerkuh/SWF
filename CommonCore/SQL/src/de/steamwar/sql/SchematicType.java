@@ -108,7 +108,7 @@ public class SchematicType {
 		return name.toLowerCase();
 	}
 
-	public static SchematicType fromDB(String input){
+	public static SchematicType fromDB(String input) {
 		return fromDB.get(input.toLowerCase());
 	}
 

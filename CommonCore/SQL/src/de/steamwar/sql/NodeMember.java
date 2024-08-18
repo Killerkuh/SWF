@@ -72,6 +72,10 @@ public class NodeMember {
         return new NodeMember(node, member, null);
     }
 
+    public static NodeMember getNodeMember(int node, SteamwarUser member) {
+        return getNodeMember(node, member.getId());
+    }
+
     public static NodeMember getNodeMember(int node, int member) {
         return getNodeMember.select(node, member);
     }
