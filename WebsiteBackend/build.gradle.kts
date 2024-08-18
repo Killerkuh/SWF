@@ -37,6 +37,10 @@ ktor {
     }
 }
 
+tasks.build {
+    finalizedBy(tasks.buildFatJar)
+}
+
 dependencies {
     implementation(libs.logback)
     implementation(libs.ktor)
