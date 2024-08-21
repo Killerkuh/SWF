@@ -69,7 +69,7 @@ public class WorldEditSelectionSaver implements Listener {
     public void onPlayerQuit(PlayerQuitEvent event) {
         SteamwarUser steamwarUser = SteamwarUser.get(event.getPlayer().getUniqueId());
         Pair<Class<? extends RegionSelector>, List<Location>> data = WorldEditUtils.getVertices(event.getPlayer());
-        File file = new File(WORLD_EDIT_SELECTIONS, steamwarUser.getId() + "");
+        File file = new File(WORLD_EDIT_SELECTIONS, Integer.toString(steamwarUser.getId()));
         try {
             BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(file)));
             bufferedWriter.write(data.getKey().getTypeName());
