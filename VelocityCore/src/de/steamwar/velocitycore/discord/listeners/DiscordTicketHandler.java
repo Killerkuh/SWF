@@ -131,8 +131,6 @@ public class DiscordTicketHandler extends ListenerAdapter {
 
     @Override
     public void onMessageReceived(@NotNull MessageReceivedEvent event) {
-        if (!event.isFromGuild()) return;
-
         MessageChannel channel = event.getChannel();
         if(
                 channel instanceof TextChannel textChannel &&

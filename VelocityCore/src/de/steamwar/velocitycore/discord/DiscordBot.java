@@ -149,8 +149,6 @@ public class DiscordBot {
         announcementChannel = new DiscordChannel(config.channel("announcement")) {
             @Override
             public void received(MessageReceivedEvent event) {
-                if (!event.isFromGuild()) return;
-
                 Chatter.broadcast().system("ALERT", event.getMessage().getContentDisplay());
             }
         };

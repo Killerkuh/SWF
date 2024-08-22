@@ -41,8 +41,6 @@ public class DiscordChatRoom extends DiscordChannel {
 
     @Override
     public void received(MessageReceivedEvent event) {
-        if (!event.isFromGuild()) return;
-
         SteamwarUser user = SteamwarUser.get(event.getAuthor().getIdLong());
         if (user == null || event.getMessage().getContentRaw().length() > 250 || user.isPunished(Punishment.PunishmentType.Ban) || user.isPunished(Punishment.PunishmentType.Mute)) {
             event.getMessage().delete().queue();
