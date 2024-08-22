@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2024  SteamWar.de-Serverteam
+ *   Copyright (C) 2024 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -17,23 +17,40 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.core
+plugins {
+    id "org.jetbrains.kotlin.jvm"
+}
 
-import org.bukkit.plugin.java.JavaPlugin
+kotlin {
+    jvmToolchain(21)
+}
 
-class KotlinCore : JavaPlugin() {
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
 
-    companion object {
-        lateinit var plugin: KotlinCore
+tasks.compileJava {
+    options.encoding "UTF-8"
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs("src/")
+        }
+        resources {
+            srcDirs("src/")
+            exclude("**/*.java", "**/*.kt")
+        }
     }
-
-    init {
-        plugin = this
-    }
-
-    override fun onEnable() {
-    }
-
-    override fun onDisable() {
+    test {
+        java {
+            srcDirs("testsrc/")
+        }
+        resources {
+            srcDirs("testsrc/")
+            exclude("**/*.java", "**/*.kt")
+        }
     }
 }

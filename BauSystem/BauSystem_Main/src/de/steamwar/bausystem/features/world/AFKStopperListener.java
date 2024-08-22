@@ -20,6 +20,7 @@
 package de.steamwar.bausystem.features.world;
 
 import de.steamwar.bausystem.BauSystem;
+import de.steamwar.core.CRIUWakeupEvent;
 import de.steamwar.core.CheckpointUtils;
 import de.steamwar.linkage.Linked;
 import org.bukkit.Bukkit;
@@ -35,20 +36,16 @@ import org.bukkit.event.player.PlayerQuitEvent;
 @Linked
 public class AFKStopperListener implements Listener {
 
-    private int afkTicks = 0;
+    private long lastMovementTime = System.currentTimeMillis();
 
     public AFKStopperListener() {
         Bukkit.getScheduler().runTaskTimer(BauSystem.getInstance(), () -> {
-            switch (afkTicks) {
-                case 15:
-                    for (Player p : Bukkit.getOnlinePlayers()) {
-                        p.kickPlayer(BauSystem.MESSAGE.parse("AFK_KICK_MESSAGE", p));
-                    }
-                case 14:
-                    BauSystem.MESSAGE.broadcast("AFK_WARNING_MESSAGE");
-                default:
-                    afkTicks++;
-            }
+            long currentTime = System.currentTimeMillis();
+            if(currentTime - lastMovementTime > 10*60000) { // 10 Minutes
+                for (Player p : Bukkit.getOnlinePlayers())
+                    p.kickPlayer(BauSystem.MESSAGE.parse("AFK_KICK_MESSAGE", p));
+            } else if(currentTime - lastMovementTime > 9*60000)
+                BauSystem.MESSAGE.broadcast("AFK_WARNING_MESSAGE");
         }, 1200, 1200); //every minute
     }
 
@@ -60,7 +57,7 @@ public class AFKStopperListener implements Listener {
 
         Location from = event.getFrom();
         if (from.getPitch() != to.getPitch() || from.getYaw() != to.getYaw())
-            afkTicks = 0;
+            lastMovementTime = System.currentTimeMillis();
     }
 
     @EventHandler(priority = EventPriority.LOWEST) //Potential fix for potential race condition with WE axe spontaneously not working
@@ -72,5 +69,10 @@ public class AFKStopperListener implements Listener {
     public void onPlayerQuit(PlayerQuitEvent event) {
         if(Bukkit.getOnlinePlayers().isEmpty() || (Bukkit.getOnlinePlayers().size() == 1 && Bukkit.getOnlinePlayers().contains(event.getPlayer())))
             CheckpointUtils.freeze();
+    }
+
+    @EventHandler
+    public void onCRIUWakeup(CRIUWakeupEvent event) {
+        lastMovementTime = System.currentTimeMillis();
     }
 }

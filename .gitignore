@@ -11,5 +11,9 @@ steamwar.properties
 .idea
 *.iml
 
+# VSCode
+bin/
+.vscode
+
 # Other
 lib
