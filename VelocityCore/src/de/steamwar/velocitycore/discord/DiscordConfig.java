@@ -23,9 +23,9 @@ import de.steamwar.velocitycore.Config;
 import de.steamwar.velocitycore.VelocityCore;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import net.dv8tion.jda.api.entities.Emoji;
-import net.dv8tion.jda.api.interactions.components.Button;
-import net.dv8tion.jda.api.interactions.components.ButtonStyle;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
+import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.interactions.components.buttons.ButtonStyle;
 
 import java.io.File;
 import java.util.List;

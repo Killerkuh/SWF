@@ -20,35 +20,36 @@
 package de.steamwar.velocitycore.discord.channels;
 
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.MessageBuilder;
 import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.events.interaction.GenericComponentInteractionCreateEvent;
+import net.dv8tion.jda.api.events.interaction.component.GenericComponentInteractionCreateEvent;
+import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
+import net.dv8tion.jda.api.utils.messages.MessageEditData;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class StaticMessageChannel extends DiscordChannel {
 
-    public static MessageBuilder toMessageBuilder(EmbedBuilder embedBuilder) {
-        MessageBuilder messageBuilder = new MessageBuilder();
+    public static MessageCreateBuilder toMessageBuilder(EmbedBuilder embedBuilder) {
+        MessageCreateBuilder messageBuilder = new MessageCreateBuilder();
         messageBuilder.setEmbeds(embedBuilder.build());
         return messageBuilder;
     }
 
     private Message message;
-    private final Supplier<MessageBuilder> supplier;
+    private final Supplier<MessageCreateBuilder> supplier;
     private final Consumer<GenericComponentInteractionCreateEvent> interaction;
 
-    public StaticMessageChannel(String channel, Supplier<MessageBuilder> supplier) {
+    public StaticMessageChannel(String channel, Supplier<MessageCreateBuilder> supplier) {
         this(channel, supplier, event -> {});
     }
 
-    public StaticMessageChannel(String channel, Supplier<MessageBuilder> supplier, Consumer<GenericComponentInteractionCreateEvent> interaction) {
+    public StaticMessageChannel(String channel, Supplier<MessageCreateBuilder> supplier, Consumer<GenericComponentInteractionCreateEvent> interaction) {
         super(channel);
         this.supplier = supplier;
         this.interaction = interaction;
 
-        if(getChannel().hasLatestMessage())
+        if(getChannel().getLatestMessageIdLong() != 0)
             message = getChannel().getIterableHistory().complete().stream().filter(m -> m.getAuthor().isBot()).findFirst().orElse(null);
 
         update();
@@ -58,7 +59,7 @@ public class StaticMessageChannel extends DiscordChannel {
         if (message == null) {
             getChannel().sendMessage(supplier.get().build()).queue(m -> message = m);
         } else {
-            message.editMessage(supplier.get().build()).queue();
+            message.editMessage(MessageEditData.fromCreateData(supplier.get().build())).queue();
         }
     }
 

@@ -19,7 +19,8 @@
 
 package de.steamwar.velocitycore.discord.channels;
 
-import net.dv8tion.jda.api.interactions.Interaction;
+import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
+import net.dv8tion.jda.api.interactions.components.ComponentInteraction;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
@@ -29,18 +30,18 @@ import java.util.function.Consumer;
 
 public class InteractionReply extends DiscordChannel {
 
-    public static void reply(Interaction interaction, Consumer<InteractionReply> consumer) {
+    public static void reply(IReplyCallback interaction, Consumer<InteractionReply> consumer) {
         InteractionReply reply = new InteractionReply(interaction);
         consumer.accept(reply);
         reply.submit();
     }
 
-    private final Interaction interaction;
+    private final IReplyCallback interaction;
 
     private boolean replied = false;
     private final List<String> messages = new ArrayList<>();
 
-    private InteractionReply(Interaction interaction) {
+    private InteractionReply(IReplyCallback interaction) {
         super(interaction.getUser());
         this.interaction = interaction;
     }
