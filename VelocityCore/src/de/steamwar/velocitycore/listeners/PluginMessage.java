@@ -22,9 +22,12 @@ package de.steamwar.velocitycore.listeners;
 import com.lunarclient.apollo.ApolloManager;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.PluginMessageEvent;
+import com.velocitypowered.api.event.player.PlayerChannelRegisterEvent;
+import com.velocitypowered.api.event.player.PlayerClientBrandEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ServerConnection;
+import com.velocitypowered.api.proxy.messages.ChannelIdentifier;
 import com.velocitypowered.api.proxy.messages.ChannelMessageSource;
 import com.velocitypowered.api.proxy.messages.LegacyChannelIdentifier;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
@@ -373,11 +376,11 @@ public class PluginMessage extends BasicListener {
         ))
             register(channel, false, directional(UNKNOWN, DROP));
 
-        register("REGISTER", false, directional(this::serverRegistersChannel, this::clientRegistersChannel));
-        register("minecraft:register", false, directional(this::serverRegistersChannel, this::clientRegistersChannel));
+        register("REGISTER", false, directional(this::serverRegistersChannel, UNKNOWN));
+        register("minecraft:register", false, directional(this::serverRegistersChannel, UNKNOWN));
 
-        register("MC|Brand", false, directional(this::steamWarBrand, this::userBrand));
-        register("minecraft:brand", false, directional(this::steamWarBrand, this::userBrand));
+        register("MC|Brand", false, directional(this::steamWarBrand, UNKNOWN));
+        register("minecraft:brand", false, directional(this::steamWarBrand, UNKNOWN));
 
         //Needs to be registered cause paper refuses to send PluginMessages on unregistered channels...
         register("sw:bridge", true, directional(onlySWSource(async(event -> NetworkPacket.handle(new ServerMetaInfo((ServerConnection) event.getSource()), event.getData()))), UNKNOWN));
@@ -402,6 +405,15 @@ public class PluginMessage extends BasicListener {
     }
 
     @Subscribe
+    public void onClientChannelRegister(PlayerChannelRegisterEvent event) {
+        Player player = event.getPlayer();
+
+        for(ChannelIdentifier channel : event.getChannels()) {
+            channelRegisterHandlers.getOrDefault(channel.getId(), p -> VelocityCore.getLogger().log(Level.WARNING, () -> p.getUsername() + " registered unknown channel " + channel)).accept(player);
+        }
+    }
+
+    @Subscribe
     public void onPluginMessage(PluginMessageEvent event) {
         event.setResult(PluginMessageEvent.ForwardResult.handled());
 
@@ -410,6 +422,20 @@ public class PluginMessage extends BasicListener {
         } catch (Exception e) {
             throw new SecurityException("PluginMessage handling exception: " + event + "\n" + Arrays.toString(event.getData()), e);
         }
+    }
+
+    @Subscribe
+    public void onClientBrand(PlayerClientBrandEvent event) {
+        Player player = event.getPlayer();
+
+        String brand = event.getBrand();
+        boolean lunarclient = brand.startsWith("lunarclient:");
+
+        VelocityCore.getLogger().log(knownBrands.contains(brand) || lunarclient ? Level.INFO : Level.WARNING, () -> player.getUsername() + " joins with brand: " + brand);
+        if(lunarclient)
+            lunar.sendRestrictions(player);
+        if(brand.equals("badlion"))
+            badlion.sendRestrictions(player);
     }
 
     private void registerPassthroughToClient(String... channels) {
@@ -437,38 +463,12 @@ public class PluginMessage extends BasicListener {
             VelocityCore.getProxy().getChannelRegistrar().register(channel.indexOf(':') != -1 ? MinecraftChannelIdentifier.from(channel) : new LegacyChannelIdentifier(channel));
     }
 
-    private void clientRegistersChannel(PluginMessageEvent event) {
-        Player player = (Player) event.getSource();
-
-        for(String channel : new String(event.getData()).split("\0")) {
-            channelRegisterHandlers.getOrDefault(channel, p -> VelocityCore.getLogger().log(Level.WARNING, () -> p.getUsername() + " registered unknown channel " + channel)).accept(player);
-        }
-
-        PASS_THROUGH.handle(event);
-    }
-
     private void serverRegistersChannel(PluginMessageEvent event) {
         Player player = (Player) event.getTarget();
 
         List<String> channels = new ArrayList<>(Arrays.asList(new String(event.getData()).split("\0")));
         channels.removeIf(channel -> channel.equals("sw:bridge"));
         send(player, "REGISTER", "minecraft:register", String.join("\0", channels).getBytes());
-    }
-
-    private void userBrand(PluginMessageEvent event) {
-        Player player = (Player) event.getSource();
-
-        ByteBuf buf = Unpooled.wrappedBuffer(event.getData());
-        String brand = ProtocolUtils.readString(buf);
-        boolean lunarclient = brand.startsWith("lunarclient:");
-
-        VelocityCore.getLogger().log(knownBrands.contains(brand) || lunarclient ? Level.INFO : Level.WARNING, () -> player.getUsername() + " joins with brand: " + brand);
-        if(lunarclient)
-            lunar.sendRestrictions(player);
-        if(brand.equals("badlion"))
-            badlion.sendRestrictions(player);
-
-        PASS_THROUGH.handle(event);
     }
 
     private void steamWarBrand(PluginMessageEvent event) {

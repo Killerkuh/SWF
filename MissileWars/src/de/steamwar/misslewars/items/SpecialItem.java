@@ -111,11 +111,11 @@ public abstract class SpecialItem {
 	}
 
 	public static ItemStack getRandomItem() {
-		if (Config.MissileChance == 0 || consecutiveSupportItems > 1) {
-			consecutiveSupportItems = 0;
+		if (Config.MissileChance == 0) {
 			return supportItems.get(random.nextInt(supportItems.size())).getItem();
 		}
-		if (Config.MissileChance == 1) {
+		if (Config.MissileChance == 1 || consecutiveSupportItems > 1) {
+			consecutiveSupportItems = 0;
 			return missileItems.get(random.nextInt(missileItems.size())).getItem();
 		}
 
