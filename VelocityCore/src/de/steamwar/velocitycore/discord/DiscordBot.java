@@ -32,18 +32,20 @@ import de.steamwar.velocitycore.discord.util.AuthManager;
 import lombok.Getter;
 import net.dv8tion.jda.api.*;
 import net.dv8tion.jda.api.entities.*;
-import net.dv8tion.jda.api.events.message.guild.GuildMessageReceivedEvent;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
+import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.exceptions.ErrorResponseException;
 import net.dv8tion.jda.api.interactions.commands.Command;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.CommandData;
+import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.Button;
+import net.dv8tion.jda.api.interactions.components.buttons.Button;
 import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
 import net.dv8tion.jda.api.utils.MemberCachePolicy;
+import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 
-import javax.security.auth.login.LoginException;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
@@ -87,15 +89,11 @@ public class DiscordBot {
     public DiscordBot(DiscordConfig config) {
         this.config = config;
 
-        try {
-            jda = JDABuilder
-                    .createDefault(config.getToken())
-                    .setStatus(OnlineStatus.ONLINE)
-                    .setMemberCachePolicy(MemberCachePolicy.ONLINE)
-                    .build();
-        } catch (LoginException e) {
-            throw new SecurityException("Could not login", e);
-        }
+        jda = JDABuilder
+                .createDefault(config.getToken())
+                .setStatus(OnlineStatus.ONLINE)
+                .setMemberCachePolicy(MemberCachePolicy.ONLINE)
+                .build();
 
         instance = this;
         VelocityCore.schedule(this::asyncInit).schedule();
@@ -109,9 +107,9 @@ public class DiscordBot {
         }
 
         activity();
-        new StaticMessageChannel(config.channel("roles"), () -> new MessageBuilder()
+        new StaticMessageChannel(config.channel("roles"), () -> new MessageCreateBuilder()
                 .setContent("**Rollenvergabe**\nKlicke um eine Rolle zu bekommen:")
-                .setActionRows(ActionRow.of(config.getRoles().values().stream().map(DiscordConfig.DiscordRole::toButton).toArray(Button[]::new))), event -> InteractionReply.reply(event, reply -> {
+                .setComponents(ActionRow.of(config.getRoles().values().stream().map(DiscordConfig.DiscordRole::toButton).toArray(Button[]::new))), event -> InteractionReply.reply(event, reply -> {
             Member member = event.getMember();
             Guild guild = event.getGuild();
             Role role = guild.getRoleById(event.getComponentId());
@@ -124,33 +122,33 @@ public class DiscordBot {
                 reply.system("DC_ROLE_ADDED", role.getAsMention());
             }
         }));
-        new StaticMessageChannel(config.channel("rules"), () -> new MessageBuilder()
+        new StaticMessageChannel(config.channel("rules"), () -> new MessageCreateBuilder()
                 .setEmbeds(new EmbedBuilder()
                         .setDescription(String.join("\n", config.getRules()))
                         .setColor(Color.GRAY)
                         .setAuthor("SteamWar", "https://steamwar.de")
                         .setTitle("Regeln und Infos")
                         .build())
-                .setActionRows(
+                .setComponents(
                         ActionRow.of(Button.link("https://steamwar.de", "Website"), Button.link("https://steamwar.de/youtube", "YouTube")),
                         ActionRow.of(Button.primary("auth", Emoji.fromUnicode("U+2705")).withLabel("Minecraft verknüpfen"))
                 ), event -> {
             if(event.getComponentId().equals("auth"))
                 event.reply("Gebe innerhalb der nächsten 10 Minuten ``/verify " + AuthManager.createDiscordAuthToken(event.getUser()) + "`` auf dem Minecraft Server ein").setEphemeral(true).queue();
         });
-        new StaticMessageChannel(config.channel("ticket"), () -> new MessageBuilder()
+        new StaticMessageChannel(config.channel("ticket"), () -> new MessageCreateBuilder()
                 .setEmbeds(new EmbedBuilder()
                         .setDescription("Hier kannst du Tickets öffnen, welche nur von dir und Teammitgliedern eingesehen werden können.")
                         .setTitle("SteamWar Tickets")
                         .setColor(Color.RED)
                         .build())
-                .setActionRows(ActionRow.of(Arrays.stream(DiscordTicketType.values()).map(DiscordTicketType::toButton).toArray(Button[]::new))), DiscordTicketHandler::openTicket);
+                .setComponents(ActionRow.of(Arrays.stream(DiscordTicketType.values()).map(DiscordTicketType::toButton).toArray(Button[]::new))), DiscordTicketHandler::openTicket);
         eventChannel = new StaticMessageChannel(config.channel("events"), EventChannel::get);
         checklistChannel = new ChecklistChannel(config.channel("checklist"));
 
         announcementChannel = new DiscordChannel(config.channel("announcement")) {
             @Override
-            public void received(GuildMessageReceivedEvent event) {
+            public void received(MessageReceivedEvent event) {
                 Chatter.broadcast().system("ALERT", event.getMessage().getContentDisplay());
             }
         };
@@ -198,7 +196,7 @@ public class DiscordBot {
                         .keySet().stream()
                         .filter(command -> !correctCommands.contains(command))
                         .filter(command -> command.matches("^[\\w-]+$"))
-                        .map(command -> new CommandData(command, command).addOptions(commandArgument))
+                        .map(command -> Commands.slash(command, command).addOptions(commandArgument))
                         .toArray(CommandData[]::new))
                 .queue();
     }

@@ -26,11 +26,12 @@ import de.steamwar.messages.Message;
 import de.steamwar.sql.SteamwarUser;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.dv8tion.jda.api.MessageBuilder;
-import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.entities.User;
-import net.dv8tion.jda.api.events.interaction.GenericComponentInteractionCreateEvent;
-import net.dv8tion.jda.api.events.message.guild.GuildMessageReceivedEvent;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.events.interaction.component.GenericComponentInteractionCreateEvent;
+import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
+import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
@@ -57,19 +58,19 @@ public class DiscordChannel extends Chatter.PlayerlessChatter {
     }
 
     public void send(String message) {
-        send(new MessageBuilder()
-                .append(message
+        send(new MessageCreateBuilder()
+                .setContent(message
                         .replace("&", "")
                         .replace("@everyone", "`@everyone`")
                         .replace("@here", "`@here`")
                         .replaceAll("<[@#]!?\\d+>", "`$0`")));
     }
 
-    public void send(MessageBuilder builder) {
+    public void send(MessageCreateBuilder builder) {
         channel.sendMessage(builder.build()).queue();
     }
 
-    public void received(GuildMessageReceivedEvent event) {
+    public void received(MessageReceivedEvent event) {
         event.getMessage().delete().queue();
     }
 

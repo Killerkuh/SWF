@@ -29,17 +29,18 @@ import de.steamwar.velocitycore.discord.DiscordTicketType;
 import de.steamwar.velocitycore.discord.channels.DiscordChannel;
 import de.steamwar.velocitycore.discord.channels.InteractionReply;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.MessageBuilder;
 import net.dv8tion.jda.api.Permission;
-import net.dv8tion.jda.api.entities.Emoji;
-import net.dv8tion.jda.api.entities.MessageChannel;
-import net.dv8tion.jda.api.entities.TextChannel;
 import net.dv8tion.jda.api.entities.User;
-import net.dv8tion.jda.api.events.interaction.GenericComponentInteractionCreateEvent;
-import net.dv8tion.jda.api.events.message.guild.GuildMessageReceivedEvent;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
+import net.dv8tion.jda.api.events.interaction.component.GenericComponentInteractionCreateEvent;
+import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.Button;
+import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.utils.SplitUtil;
+import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -59,24 +60,23 @@ public class DiscordTicketHandler extends ListenerAdapter {
         SteamwarUser user = SteamwarUser.get(event.getUser().getIdLong());
 
         TextChannel ticketChannel = event.getGuild().getCategoryById(TICKET_CATEGORY).createTextChannel((user == null ? event.getUser().getName() : user.getUserName()) + "-" + event.getComponentId() + "-" + System.currentTimeMillis() % 1000).complete();
-        ticketChannel.createPermissionOverride(event.getMember()).setAllow(
+        ticketChannel.getPermissionContainer().upsertPermissionOverride(event.getMember()).setAllowed(
                 Permission.VIEW_CHANNEL,
-                Permission.MESSAGE_WRITE,
+                Permission.MESSAGE_SEND,
                 Permission.MESSAGE_ATTACH_FILES,
                 Permission.MESSAGE_ADD_REACTION,
-                Permission.MESSAGE_READ,
                 Permission.MESSAGE_EMBED_LINKS,
                 Permission.MESSAGE_HISTORY).complete();
         ticketChannel.getManager().setTopic(event.getUser().getId()).complete();
 
         DiscordChannel channel = new DiscordChannel(DiscordChannel.userOrPublic(event.getUser()), ticketChannel);
-        channel.send(new MessageBuilder()
+        channel.send(new MessageCreateBuilder()
                 .setEmbeds(new EmbedBuilder()
                         .setTitle(channel.parseToPlain("DC_TICKET_TITLE"))
                         .setDescription(channel.parseToPlain(ticketType.introduction()))
                         .setColor(Color.GREEN)
                         .build())
-                .setActionRows(ActionRow.of(Button.danger("close-" + ticketChannel.getName(), channel.parseToPlain("DC_TICKET_CLOSE")).withEmoji(Emoji.fromUnicode("U+26A0")))));
+                .setComponents(ActionRow.of(Button.danger("close-" + ticketChannel.getName(), channel.parseToPlain("DC_TICKET_CLOSE")).withEmoji(Emoji.fromUnicode("U+26A0")))));
 
         InteractionReply.reply(event, reply -> reply.system("DC_TICKET_CREATED", ticketChannel.getAsMention()));
         Chatter.serverteam().prefixless("DISCORD_TICKET_NEW", ticketChannel.getName());
@@ -85,7 +85,7 @@ public class DiscordTicketHandler extends ListenerAdapter {
     @Override
     public void onGenericComponentInteractionCreate(@NotNull GenericComponentInteractionCreateEvent event) {
         MessageChannel messageChannel = event.getChannel();
-        if(messageChannel instanceof TextChannel channel && channel.getParent() != null && channel.getParent().getId().equals(TICKET_CATEGORY) && event.getComponentId().startsWith("close-")) {
+        if(messageChannel instanceof TextChannel channel && channel.getParentCategoryIdLong() != 0 && channel.getParentCategoryId().equals(TICKET_CATEGORY) && event.getComponentId().startsWith("close-")) {
             LinkedList<StringBuilder> messages = channel.getIterableHistory().complete().stream()
                     .filter(message -> !message.getAuthor().isSystem() && !message.getAuthor().isBot())
                     .map(message -> {
@@ -106,24 +106,10 @@ public class DiscordTicketHandler extends ListenerAdapter {
 
             messages.addFirst(new StringBuilder().append("<t:").append(Instant.now().getEpochSecond()).append("> **").append(event.getUser().getName()).append("**: Ticket closed"));
 
-            LinkedList<StringBuilder> messageBuilders = new LinkedList<>();
-            messageBuilders.add(new StringBuilder());
-            messages.descendingIterator()
-                    .forEachRemaining(stringBuilder -> {
-                        if(stringBuilder.length() >= 4096) {
-                            messageBuilders.getLast().append(stringBuilder.substring(0, 4090));
-                            messageBuilders.add(new StringBuilder(stringBuilder.substring(4090, stringBuilder.length() - 1)));
-                        } else if (stringBuilder.length() + messageBuilders.getLast().length() >= 4096) {
-                            messageBuilders.add(new StringBuilder(stringBuilder.toString()));
-                        } else {
-                            messageBuilders.getLast().append(stringBuilder);
-                        }
-                    });
-
             EmbedBuilder embedBuilder = new EmbedBuilder()
                     .setColor(Color.GREEN)
                     .setTimestamp(Instant.now())
-                    .setTitle(event.getTextChannel().getName());
+                    .setTitle(event.getChannel().getName());
 
             if(channel.getTopic() != null && !channel.getTopic().isEmpty()) {
                 User user = event.getJDA().retrieveUserById(channel.getTopic()).complete();
@@ -131,7 +117,12 @@ public class DiscordTicketHandler extends ListenerAdapter {
             }
 
             TextChannel logChannel = event.getGuild().getTextChannelById(TICKET_LOG);
-            messageBuilders.forEach(stringBuilder -> logChannel.sendMessage(new MessageBuilder().setEmbeds(embedBuilder.setDescription(stringBuilder.toString()).build()).build()).queue());
+            SplitUtil.split(
+                    messages.stream().map(StringBuilder::toString).collect(Collectors.joining("\n")),
+                    2000,
+                    SplitUtil.Strategy.NEWLINE,
+                    SplitUtil.Strategy.ANYWHERE
+            ).stream().map(message -> new MessageCreateBuilder().setEmbeds(embedBuilder.setDescription(message).build())).forEach(builder -> logChannel.sendMessage(builder.build()).queue());
 
             Chatter.serverteam().prefixless("DISCORD_TICKET_CLOSED", channel.getName());
             channel.delete().reason("Closed").queue();
@@ -139,11 +130,12 @@ public class DiscordTicketHandler extends ListenerAdapter {
     }
 
     @Override
-    public void onGuildMessageReceived(@NotNull GuildMessageReceivedEvent event) {
-        TextChannel channel = event.getChannel();
+    public void onMessageReceived(@NotNull MessageReceivedEvent event) {
+        MessageChannel channel = event.getChannel();
         if(
-                channel.getParent() != null &&
-                channel.getParent().getId().equals(TICKET_CATEGORY) &&
+                channel instanceof TextChannel textChannel &&
+                textChannel.getParentCategoryIdLong() != 0 &&
+                textChannel.getParentCategoryId().equals(TICKET_CATEGORY) &&
                 !channel.getId().equals(TICKET_CHANNEL) &&
                 !channel.getId().equals(TICKET_LOG)
         ) {
@@ -152,7 +144,7 @@ public class DiscordTicketHandler extends ListenerAdapter {
 
             ChatterGroup receivers = new ChatterGroup(Chatter.allStream().filter(player -> player.user().hasPerm(UserPerm.TICKET_LOG)));
             try {
-                SteamwarUser user = SteamwarUser.get(Long.parseLong(channel.getTopic()));
+                SteamwarUser user = SteamwarUser.get(Long.parseLong(textChannel.getTopic()));
                 if(user != null && !user.perms().contains(UserPerm.TEAM))
                     receivers = new ChatterGroup(receivers, Chatter.of(user));
             } catch(NumberFormatException e) {
