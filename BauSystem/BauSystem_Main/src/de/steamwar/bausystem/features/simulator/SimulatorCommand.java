@@ -88,6 +88,24 @@ public class SimulatorCommand extends SWCommand {
         SimulatorExecutor.run(simulator);
     }
 
+    @Register(value = "rename", description = "SIMULATOR_RENAME_HELP")
+    public void rename(@Validator Player p, @ErrorMessage("SIMULATOR_NOT_EXISTS") Simulator simulator, String name) {
+        if (SimulatorStorage.getSimulator(name) != null) {
+            BauSystem.MESSAGE.send("SIMULATOR_NAME_ALREADY_EXISTS", p);
+            return;
+        }
+        if (!name.matches("[a-zA-Z_0-9-]+")) {
+            BauSystem.MESSAGE.send("SIMULATOR_NAME_INVALID", p);
+            return;
+        }
+        if (SimulatorStorage.copy(simulator, name)) {
+            SimulatorStorage.delete(simulator);
+            BauSystem.MESSAGE.send("SIMULATOR_RENAMED", p);
+        } else {
+            BauSystem.MESSAGE.send("SIMULATOR_ERROR_COPY", p);
+        }
+    }
+
     @ClassMapper(value = Simulator.class, local = true)
     public TypeMapper<Simulator> allSimulators() {
         return new TypeMapper<>() {
