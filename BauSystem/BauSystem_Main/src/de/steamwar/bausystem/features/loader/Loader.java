@@ -90,9 +90,10 @@ public class Loader implements Listener {
             while (currentElement < elements.size()) {
                 LoaderElement element = elements.get(currentElement);
                 currentElement++;
-                element.execute(delay -> waitTime = delay - 1);
+                element.execute(delay -> waitTime = delay);
                 if (waitTime > 0) {
                     if (element instanceof LoaderTNT) currentElement--;
+                    waitTime--;
                     return;
                 }
             }
