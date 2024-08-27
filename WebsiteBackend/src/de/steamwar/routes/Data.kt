@@ -70,9 +70,6 @@ data class ResponseUser(val name: String, val uuid: String, val prefix: String, 
 
 fun Route.configureDataRoutes() {
     route("/data") {
-        get {
-            call.respondText("Hello World!")
-        }
         route("/admin") {
             install(SWPermissionCheck) {
                 mustAuth = true

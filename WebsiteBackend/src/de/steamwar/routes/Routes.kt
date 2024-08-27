@@ -34,7 +34,6 @@ fun Application.configureRoutes() {
             configurePage()
             configureSchematic()
             configureAuthRoutes()
-            configureUser()
         }
     }
 }
