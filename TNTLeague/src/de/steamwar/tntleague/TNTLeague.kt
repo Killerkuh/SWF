@@ -28,7 +28,7 @@ class TNTLeague : JavaPlugin() {
 
         val bundleDe = ResourceBundle.getBundle("de.steamwar.tntleague.TNTLeague", Locale.GERMAN, UTF8ResourceBundleControl())
         val bundleEn = ResourceBundle.getBundle("de.steamwar.tntleague.TNTLeague", Locale.US, UTF8ResourceBundleControl())
-        registry.defaultLocale(Locale.US)
+        registry.defaultLocale(Locale.GERMAN)
 
         registry.registerAll(Locale.GERMAN, bundleDe, true)
         registry.registerAll(Locale.US, bundleEn, true)
