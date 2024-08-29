@@ -20,7 +20,6 @@
 package de.steamwar.bausystem.features.simulator;
 
 import de.steamwar.bausystem.BauSystem;
-import de.steamwar.bausystem.Permission;
 import de.steamwar.bausystem.SWUtils;
 import de.steamwar.bausystem.features.simulator.data.Simulator;
 import de.steamwar.bausystem.features.simulator.execute.SimulatorExecutor;
@@ -63,15 +62,7 @@ public class SimulatorCommand extends SWCommand {
     }
 
     @Register(value = "copy", description = "SIMULATOR_COPY_HELP")
-    public void copy(@Validator Player p, @ErrorMessage("SIMULATOR_NOT_EXISTS") Simulator simulator, String name) {
-        if (SimulatorStorage.getSimulator(name) != null) {
-            BauSystem.MESSAGE.send("SIMULATOR_NAME_ALREADY_EXISTS", p);
-            return;
-        }
-        if (!name.matches("[a-zA-Z_0-9-]+")) {
-            BauSystem.MESSAGE.send("SIMULATOR_NAME_INVALID", p);
-            return;
-        }
+    public void copy(@Validator Player p, @ErrorMessage("SIMULATOR_NOT_EXISTS") Simulator simulator, @Validator("simulatorName") String name) {
         if (!SimulatorStorage.copy(simulator, name)) {
             BauSystem.MESSAGE.send("SIMULATOR_ERROR_COPY", p);
         }
@@ -88,6 +79,17 @@ public class SimulatorCommand extends SWCommand {
         SimulatorExecutor.run(simulator);
     }
 
+    @Register(value = "rename", description = "SIMULATOR_RENAME_HELP")
+    public void rename(@Validator Player p, @ErrorMessage("SIMULATOR_NOT_EXISTS") Simulator simulator, @Validator("simulatorName") String name) {
+        String oldName = simulator.getName();
+        if (SimulatorStorage.copy(simulator, name)) {
+            SimulatorStorage.delete(simulator);
+            BauSystem.MESSAGE.send("SIMULATOR_RENAMED", p, oldName, name);
+        } else {
+            BauSystem.MESSAGE.send("SIMULATOR_ERROR_COPY", p);
+        }
+    }
+
     @ClassMapper(value = Simulator.class, local = true)
     public TypeMapper<Simulator> allSimulators() {
         return new TypeMapper<>() {
@@ -100,6 +102,21 @@ public class SimulatorCommand extends SWCommand {
             public Collection<String> tabCompletes(CommandSender commandSender, PreviousArguments previousArguments, String s) {
                 return SimulatorStorage.getSimulatorNames();
             }
+        };
+    }
+
+    @Validator(value = "simulatorName", local = true)
+    public TypeValidator<String> simulatorName() {
+        return (commandSender, name, messageSender) -> {
+            if (SimulatorStorage.getSimulator(name) != null) {
+                messageSender.send("SIMULATOR_NAME_ALREADY_EXISTS");
+                return false;
+            }
+            if (!name.matches("[a-zA-Z_0-9-]+")) {
+                messageSender.send("SIMULATOR_NAME_INVALID");
+                return false;
+            }
+            return true;
         };
     }
 }
