@@ -46,6 +46,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
 import java.time.Instant;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.stream.Collectors;
 
@@ -118,7 +119,9 @@ public class DiscordTicketHandler extends ListenerAdapter {
 
             TextChannel logChannel = event.getGuild().getTextChannelById(TICKET_LOG);
             SplitUtil.split(
-                    messages.stream().map(StringBuilder::toString).collect(Collectors.joining("\n")),
+                    messages.stream()
+                            .sorted(Collections.reverseOrder())
+                            .map(StringBuilder::toString).collect(Collectors.joining()),
                     2000,
                     SplitUtil.Strategy.NEWLINE,
                     SplitUtil.Strategy.ANYWHERE
