@@ -20,7 +20,7 @@
 package de.steamwar.bausystem.features.observer;
 
 import de.steamwar.Reflection;
-import de.steamwar.bausystem.region.Point;
+import de.steamwar.bausystem.regionnew.Point;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;

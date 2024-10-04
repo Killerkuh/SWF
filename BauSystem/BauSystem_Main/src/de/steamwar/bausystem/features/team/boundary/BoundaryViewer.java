@@ -20,7 +20,7 @@
 package de.steamwar.bausystem.features.team.boundary;
 
 import de.steamwar.bausystem.BauSystem;
-import de.steamwar.bausystem.region.Point;
+import de.steamwar.bausystem.regionnew.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.utils.RegionType;
 import de.steamwar.core.TrickyParticleWrapper;

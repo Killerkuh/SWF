@@ -27,6 +27,7 @@ tasks.build {
 }
 
 dependencies {
+    implementation(project(":BauSystem:BauSystem_RegionFixed"))
     implementation(project(":BauSystem:BauSystem_Main"))
     implementation(project(":BauSystem:BauSystem_15"))
     implementation(project(":BauSystem:BauSystem_18"))

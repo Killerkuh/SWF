@@ -19,7 +19,7 @@
 
 package de.steamwar.bausystem.region.flags.flagvalues;
 
-import de.steamwar.bausystem.region.Color;
+import de.steamwar.bausystem.regionnew.Color;
 import de.steamwar.bausystem.region.flags.Flag;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
