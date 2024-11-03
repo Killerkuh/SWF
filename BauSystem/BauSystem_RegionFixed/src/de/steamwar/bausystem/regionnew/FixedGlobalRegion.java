@@ -93,7 +93,7 @@ public final class FixedGlobalRegion implements Region {
     }
 
     @Override
-    public boolean inBuildRegion(boolean extension) {
+    public boolean inBuildRegion(Location location, boolean extension) {
         return false;
     }
 
@@ -108,7 +108,7 @@ public final class FixedGlobalRegion implements Region {
     }
 
     @Override
-    public boolean inTestblockRegion(boolean extension) {
+    public boolean inTestblockRegion(Location location, boolean extension) {
         return false;
     }
 

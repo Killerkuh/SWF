@@ -77,7 +77,7 @@ public class FixedRegion implements Region { // TODO: Implement!
     }
 
     @Override
-    public boolean inBuildRegion(boolean extension) {
+    public boolean inBuildRegion(Location location, boolean extension) {
         return false;
     }
 
@@ -92,7 +92,7 @@ public class FixedRegion implements Region { // TODO: Implement!
     }
 
     @Override
-    public boolean inTestblockRegion(boolean extension) {
+    public boolean inTestblockRegion(Location location, boolean extension) {
         return false;
     }
 
