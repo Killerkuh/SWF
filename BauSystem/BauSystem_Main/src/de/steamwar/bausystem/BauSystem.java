@@ -25,6 +25,7 @@ import de.steamwar.bausystem.configplayer.ConfigConverter;
 import de.steamwar.bausystem.features.gui.BauGUI;
 import de.steamwar.bausystem.features.script.lua.SteamWarLuaPlugin;
 import de.steamwar.bausystem.features.script.lua.libs.LuaLib;
+import de.steamwar.bausystem.features.slaves.laufbau.BoundingBoxLoader;
 import de.steamwar.bausystem.features.slaves.panzern.Panzern;
 import de.steamwar.bausystem.features.slaves.panzern.PanzernAlgorithm;
 import de.steamwar.bausystem.features.tpslimit.TPSFreezeUtils;
@@ -183,6 +184,9 @@ public class BauSystem extends JavaPlugin {
             }
             if (any instanceof ConfigConverter) {
                 Config.addConfigConverter((ConfigConverter) any);
+            }
+            if (any instanceof BoundingBoxLoader) {
+                ((BoundingBoxLoader) any).load();
             }
         });
 
