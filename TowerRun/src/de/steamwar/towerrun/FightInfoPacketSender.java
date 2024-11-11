@@ -42,8 +42,8 @@ public class FightInfoPacketSender implements Runnable {
     private final String serverName = Bukkit.getServer().getName();
     private final String gameMode = "towerrun";
     private final String worldName = world.getName();
-    private final String blueName = "§3Alive";
-    private final String redName = "§fEscaped";
+    private final String blueName = "§3Escaped";
+    private final String redName = "§cAlive";
 
     @Override
     public void run() {
@@ -61,6 +61,6 @@ public class FightInfoPacketSender implements Runnable {
             }
         }
 
-        NetworkSender.send(new FightInfoPacket(serverName, gameMode, worldName, blueName, redName, GameState.getCurrentState().name().toLowerCase(), TowerRun.getGameCountdown().getPlayTimeInSeconds(), 0, 0, 0, 0, alivePlayers, escapedPlayers, spectatorPlayers));
+        NetworkSender.send(new FightInfoPacket(serverName, gameMode, worldName, blueName, redName, GameState.getCurrentState().name().toLowerCase(), TowerRun.getGameCountdown().getPlayTimeInSeconds(), 0, 0, 0, 0, escapedPlayers, alivePlayers, spectatorPlayers));
     }
 }
