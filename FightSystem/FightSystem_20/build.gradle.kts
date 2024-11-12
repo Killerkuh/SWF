@@ -22,8 +22,8 @@ plugins {
 }
 
 dependencies {
-    compileOnly(project(":FightSystem:FightSystem_Core"))
-    compileOnly(project(":FightSystem:FightSystem_18"))
+    compileOnly(project(":FightSystem:FightSystem_Core", "default"))
+    compileOnly(project(":FightSystem:FightSystem_18", "default"))
 
     compileOnly(libs.spigotapi)
 

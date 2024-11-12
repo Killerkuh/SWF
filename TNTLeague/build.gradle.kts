@@ -4,6 +4,6 @@ plugins {
 
 dependencies {
     compileOnly(libs.paperapi21)
-    compileOnly(project(":SpigotCore"))
-    compileOnly(project(":KotlinCore"))
+    compileOnly(project(":SpigotCore", "default"))
+    compileOnly(project(":KotlinCore", "default"))
 }
