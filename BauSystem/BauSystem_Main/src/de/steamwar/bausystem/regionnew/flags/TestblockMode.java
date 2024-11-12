@@ -26,15 +26,12 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum TestblockMode implements Flag.Value<TestblockMode> {
 
-	NO_VALUE("FLAG_TESTBLOCK_NO_VALUE", false, false),
-	NORTH("FLAG_TESTBLOCK_NORTH", false, true),
-	SOUTH("FLAG_TESTBLOCK_SOUTH", false, false),
-	FIXED_NORTH("FLAG_TESTBLOCK_NORTH", true, true),
-	FIXED_SOUTH("FLAG_TESTBLOCK_SOUTH", true, false);
+	NO_VALUE("FLAG_TESTBLOCK_NO_VALUE", false),
+	NORTH("FLAG_TESTBLOCK_NORTH", true),
+	SOUTH("FLAG_TESTBLOCK_SOUTH", false);
 
 	private static TestblockMode[] values;
 	private final String chatValue;
-	private final boolean fixed;
 	private final boolean north;
 
 	@Override
