@@ -22,9 +22,9 @@ plugins {
 }
 
 dependencies {
-    compileOnly(project(":SpigotCore:SpigotCore_Main"))
-    compileOnly(project(":SpigotCore:SpigotCore_14"))
-    compileOnly(project(":SpigotCore:SpigotCore_18"))
+    compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_14", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_18", "default"))
 
     compileOnly(libs.worldedit15)
     compileOnly(libs.nms19)

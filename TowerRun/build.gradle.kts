@@ -30,7 +30,7 @@ dependencies {
     annotationProcessor(libs.spigotannotations)
     compileOnly(libs.spigotannotations)
 
-    compileOnly(project(":SpigotCore"))
+    compileOnly(project(":SpigotCore", "default"))
 
     compileOnly(libs.nms19)
     compileOnly(libs.worldedit15)

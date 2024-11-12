@@ -22,9 +22,9 @@ plugins {
 }
 
 dependencies {
-    compileOnly(project(":SpigotCore"))
-    compileOnly(project(":FightSystem:FightSystem_Core"))
-    compileOnly(project(":FightSystem:FightSystem_8"))
+    compileOnly(project(":SpigotCore", "default"))
+    compileOnly(project(":FightSystem:FightSystem_Core", "default"))
+    compileOnly(project(":FightSystem:FightSystem_8", "default"))
 
     compileOnly(libs.nms12)
     compileOnly(libs.worldedit12)
