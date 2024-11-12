@@ -49,7 +49,7 @@ public class TowerRunGame {
     }
 
     public static void prepareTowerOrStart() {
-        if (GameState.getCurrentState() == GameStates.LOBBY) {
+        if (GameState.getCurrentState() == GameStates.WAITING) {
             GameState.nextState();
             if (TowerRun.getTowerGenerator() == null) {
                 start();

@@ -34,7 +34,7 @@ public abstract class WinCondition extends GameStateBukkitListener {
     private boolean active = false;
 
     protected WinCondition(String name) {
-        super(EnumSet.of(GameStates.INGAME));
+        super(EnumSet.of(GameStates.RUNNING));
         this.name = name;
     }
 

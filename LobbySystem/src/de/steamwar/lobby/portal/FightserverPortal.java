@@ -222,11 +222,13 @@ public class FightserverPortal implements PortalHandler, Comparable<FightserverP
             case "PRE_SCHEM_SETUP":
                 return "Schemauswahl";
             case "POST_SCHEM_SETUP":
+            case "generating_tower":
                 return "Vorbereitung";
             case "PRE_RUNNING":
                 return "Kampfbeginn in";
             case "fighting":
             case "RUNNING":
+            case "running":
                 return "Kampf läuft";
             case "end":
             case "SPECTATE":
