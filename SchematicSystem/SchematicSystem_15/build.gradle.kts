@@ -22,8 +22,8 @@ plugins {
 }
 
 dependencies {
-    compileOnly(project(":SpigotCore"))
-    compileOnly(project(":SchematicSystem:SchematicSystem_Core"))
+    compileOnly(project(":SpigotCore", "default"))
+    compileOnly(project(":SchematicSystem:SchematicSystem_Core", "default"))
 
     compileOnly(libs.nms15)
     compileOnly(libs.worldedit15)
