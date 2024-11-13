@@ -60,11 +60,6 @@ public class TeamPlayer extends BasicListener {
     private Set<Player> players = new HashSet<>();
 
     private Random random = new Random();
-    private List<String> strings = new ArrayList<>();
-    {
-        strings.add("NPC_CHAT_1");
-        strings.add("NPC_CHAT_2");
-    }
 
     public static void spawnTeamPlayer(World world, SteamwarUser steamwarUser) {
         Location location = new Location(world, 2790.5, 69, 1311.5);
@@ -150,9 +145,7 @@ public class TeamPlayer extends BasicListener {
             return;
         }
 
-        int randomNum = random.nextInt(6);
-        String message = "NPC_Chat_" + randomNum;
-
+        String message = "NPC_Chat_" + random.nextInt(6);
         SteamwarUser user = SteamwarUser.get(event.getRightClicked().getName());
         UserPerm.Prefix prefix = user.prefix();
         LobbySystem.getMessage().send(message, event.getPlayer(), event.getRightClicked().getName(), prefix.getColorCode() + prefix.getChatPrefix());
