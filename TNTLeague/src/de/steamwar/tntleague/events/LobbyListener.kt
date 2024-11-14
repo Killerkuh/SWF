@@ -20,7 +20,7 @@ import org.bukkit.event.player.PlayerQuitEvent
 
 object LobbyListener: Listener {
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler
     fun onPlayerJoin(e: PlayerJoinEvent) {
         TNTLeagueGame.getFreeTeam()?.run {
             join(e.player)

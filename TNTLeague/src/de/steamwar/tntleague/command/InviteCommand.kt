@@ -37,7 +37,7 @@ object InviteCommand: SWCommand("invite") {
         val team = TNTLeagueGame.getTeam(sender)!!
         team.invites.add(target)
 
-        target.sendMessage(translate("invited", sender, sender.name.yellow(), translate(team.name, sender).colorByTeam(team)).basic().clickEvent(
+        target.sendMessage(translate("invited", sender.name.yellow(), translate(team.name).colorByTeam(team)).basic().clickEvent(
             ClickEvent.callback {
                 if (target !in team.invites) return@callback
 
@@ -45,8 +45,8 @@ object InviteCommand: SWCommand("invite") {
                 team.opposite.invites.remove(target)
                 team.join(target)
             })
-            .hoverEvent(HoverEvent.showText(translate("invitedHover", sender, translate(team.name, sender).colorByTeam(team)).green())))
-        sender.sendMessage(translate("invitedPlayer", sender, target.name.yellow()).basic())
+            .hoverEvent(HoverEvent.showText(translate("invitedHover", translate(team.name).colorByTeam(team)).green())))
+        sender.sendMessage(translate("invitedPlayer", target.name.yellow()).basic())
     }
 
     @Validator("isLeader", local = false)

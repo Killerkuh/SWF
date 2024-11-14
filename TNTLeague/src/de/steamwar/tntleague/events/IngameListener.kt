@@ -26,7 +26,7 @@ object IngameListener: Listener {
     fun onEntityInteract(e: PlayerInteractEntityEvent) {
         if (e.player.gameMode == GameMode.SPECTATOR) return
 
-        if(e.rightClicked.type == EntityType.WANDERING_TRADER) {
+        if(e.rightClicked.type == EntityType.VILLAGER) {
             e.isCancelled = true
             e.player.openInventory(DealerInventory(e.player).getInventory())
         }

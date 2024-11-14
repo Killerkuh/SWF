@@ -58,7 +58,7 @@ public class Message {
         return parse(message, false, sender, params);
     }
 
-    public MessageFormat parseRaw(String message, boolean prefixed, CommandSender sender) {
+    private String parse(String message, boolean prefixed, CommandSender sender, Object... params){
         Locale locale;
         if(sender instanceof Player)
             locale = getLocale((Player) sender);
@@ -71,12 +71,7 @@ public class Message {
             pattern = fromRB(resourceBundle, "PREFIX") + " ";
         pattern += fromRB(resourceBundle, message);
 
-        return new MessageFormat(pattern, locale);
-    }
-
-    private String parse(String message, boolean prefixed, CommandSender sender, Object... params){
-
-        return parseRaw(message, prefixed, sender).format(params);
+        return new MessageFormat(pattern, locale).format(params);
     }
 
     private String fromRB(ResourceBundle bundle, String key) {
