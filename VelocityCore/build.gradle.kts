@@ -48,7 +48,7 @@ dependencies {
     annotationProcessor(libs.velocityapi)
     compileOnly(libs.velocity)
 
-    compileOnly(project(":VelocityCore:Persistent"))
+    compileOnly(project(":VelocityCore:Persistent", "default"))
 
     implementation(project(":CommonCore"))
     implementation(project(":CommandFramework"))

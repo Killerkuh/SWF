@@ -25,10 +25,10 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public enum GameStates {
-    ENDING(null),
-    INGAME(ENDING),
-    GENERATING_TOWER(INGAME),
-    LOBBY(GENERATING_TOWER);
+    END(null),
+    RUNNING(END),
+    GENERATING_TOWER(RUNNING),
+    WAITING(GENERATING_TOWER);
 
     private final GameStates nextState;
 }

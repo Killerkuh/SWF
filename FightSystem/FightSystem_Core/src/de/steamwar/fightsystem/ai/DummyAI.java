@@ -19,42 +19,42 @@
 
 package de.steamwar.fightsystem.ai;
 
+import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.fight.FightTeam;
+import de.steamwar.fightsystem.states.FightState;
+import de.steamwar.fightsystem.utils.FightStatistics;
 import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SteamwarUser;
-import org.bukkit.util.Vector;
 
 import java.util.List;
 import java.util.Random;
 
-public class LixfelAI extends AI {
+public class DummyAI extends AI {
 
-    private final Random random = new Random();
-    private LixfelPathplanner pathplanner;
+    private static final Random random = new Random();
 
-    public LixfelAI(FightTeam team, String user) {
-        super(team, SteamwarUser.get(user));
+    public DummyAI(FightTeam team) {
+        super(team, SteamwarUser.get("public"));
+
+        FightStatistics.unrank();
+        getEntity().setInvulnerable(true);
     }
-
 
     @Override
     public SchematicNode chooseSchematic() {
         List<SchematicNode> publics = SchematicNode.getAllSchematicsOfType(0, Config.SchematicType.toDB());
-        SchematicNode schem = publics.get(new Random().nextInt(publics.size()));
-        pathplanner = new LixfelPathplanner(schem);
-        return schem;
+        return publics.get(random.nextInt(publics.size()));
+    }
+
+    @Override
+    public void schematic(Clipboard clipboard) {
+        //does nothing
     }
 
     @Override
     protected void plan() {
-        setReady();
-        Vector destination = pathplanner.getWalkable().get(random.nextInt(pathplanner.getWalkable().size()));
-        List<Vector> path = pathplanner.plan(getPosition(), destination);
-        if(!path.isEmpty())
-            chat("Path size: " + path.size());
-        for(Vector p : path) {
-            move(p);
-        }
+        if(FightState.getFightState() == FightState.POST_SCHEM_SETUP)
+            setReady();
     }
 }

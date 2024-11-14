@@ -22,8 +22,8 @@ plugins {
 }
 
 dependencies {
-    compileOnly(project(":CommonCore"))
-    compileOnly(project(":SpigotCore:SpigotCore_Main"))
+    compileOnly(project(":CommonCore", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
 
     compileOnly(libs.nms12)
 }

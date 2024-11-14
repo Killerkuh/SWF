@@ -28,8 +28,10 @@ import java.util.EnumSet;
 
 public class GameCountdown extends Countdown {
 
+    private long startTime = 0;
+
     public GameCountdown() {
-        super(EnumSet.of(GameStates.INGAME));
+        super(EnumSet.of(GameStates.RUNNING));
     }
 
     @Override
@@ -60,8 +62,20 @@ public class GameCountdown extends Countdown {
     }
 
     @Override
+    public void enable() {
+        super.enable();
+        startTime = System.currentTimeMillis();
+    }
+
+    @Override
     public void disable() {
         super.disable();
         setTime(defaultTime());
+        startTime = 0;
+    }
+
+    public int getPlayTimeInSeconds() {
+        if (startTime == 0) return 0;
+        return (int) ((System.currentTimeMillis() - startTime) / 1000);
     }
 }

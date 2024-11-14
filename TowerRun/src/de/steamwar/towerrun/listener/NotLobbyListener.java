@@ -31,7 +31,7 @@ import java.util.EnumSet;
 
 public class NotLobbyListener extends GameStateBukkitListener {
     public NotLobbyListener() {
-        super(EnumSet.complementOf(EnumSet.of(GameStates.LOBBY)));
+        super(EnumSet.complementOf(EnumSet.of(GameStates.WAITING)));
     }
 
     @EventHandler

@@ -22,10 +22,10 @@ plugins {
 }
 
 dependencies {
-    compileOnly(project(":CommonCore"))
-    compileOnly(project(":SpigotCore:SpigotCore_Main"))
-    compileOnly(project(":SpigotCore:SpigotCore_8"))
-    compileOnly(project(":SpigotCore:SpigotCore_9"))
+    compileOnly(project(":CommonCore", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_8", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_9", "default"))
 
     compileOnly(libs.nms14)
     compileOnly(libs.worldedit15)

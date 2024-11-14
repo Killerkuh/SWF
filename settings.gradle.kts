@@ -107,7 +107,7 @@ dependencyResolutionManagement {
             library("netty", "io.netty:netty-all:4.1.68.Final")
             library("junit", "junit:junit:4.13.2")
             library("hamcrest", "org.hamcrest:hamcrest:2.2")
-            library("jda", "net.dv8tion:JDA:5.0.2")
+            library("jda", "net.dv8tion:JDA:5.2.0")
             library("msgpack", "org.msgpack:msgpack-core:0.9.8")
             library("classindex", "org.atteo.classindex:classindex:3.13")
 
@@ -130,6 +130,7 @@ dependencyResolutionManagement {
             library("nms18", "de.steamwar:spigot:1.18")
             library("nms19", "de.steamwar:spigot:1.19")
             library("nms20", "de.steamwar:spigot:1.20")
+            library("nms21", "de.steamwar:spigot:1.21")
 
             library("axiom", "de.steamwar:axiompaper:RELEASE")
             library("worldedit12", "de.steamwar:worldedit:1.12")

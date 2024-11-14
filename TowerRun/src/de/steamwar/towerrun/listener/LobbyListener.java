@@ -37,7 +37,7 @@ import java.util.EnumSet;
 
 public class LobbyListener extends GameStateBukkitListener {
     public LobbyListener() {
-        super(EnumSet.of(GameStates.LOBBY));
+        super(EnumSet.of(GameStates.WAITING));
     }
 
     @EventHandler

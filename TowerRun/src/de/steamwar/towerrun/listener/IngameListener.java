@@ -52,7 +52,7 @@ public class IngameListener extends GameStateBukkitListener {
     private BukkitRunnable antiCampRunnable;
 
     public IngameListener() {
-        super(EnumSet.of(GameStates.INGAME));
+        super(EnumSet.of(GameStates.RUNNING));
     }
 
     @Override
