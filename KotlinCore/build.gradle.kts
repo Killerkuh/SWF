@@ -32,4 +32,6 @@ tasks.shadowJar {
 
 dependencies {
     compileOnly(libs.paperapi21)
+    compileOnly(libs.nms21)
+    compileOnly(project(":SpigotCore"))
 }
