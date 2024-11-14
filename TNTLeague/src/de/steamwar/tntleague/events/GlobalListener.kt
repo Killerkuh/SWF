@@ -21,16 +21,17 @@ import org.bukkit.event.player.PlayerRespawnEvent
 
 object GlobalListener: Listener {
 
-    @EventHandler(priority = EventPriority.LOW)
+    @EventHandler(priority = EventPriority.HIGH)
     fun onPlayerJoin(e: PlayerJoinEvent) {
         e.joinMessage(null)
         with(e.player) {
             teleport(TNTLeagueWorldConfig.lobby)
             inventory.clear()
-            plugin.server.broadcast(translate("join", name.bold()).basic())
+            plugin.server.broadcast(translate("join", this, name.bold()).basic())
             isOp = false
             gameMode = GameMode.SPECTATOR
             respawnLocation = TNTLeagueWorldConfig.lobby
+            println(locale())
         }
     }
 
@@ -76,13 +77,6 @@ object GlobalListener: Listener {
         when (val team = TNTLeagueGame.getTeam(e.player)) {
             is TNTLeagueTeam -> e.respawnLocation = team.config.spawnLocation
             null -> e.respawnLocation = TNTLeagueWorldConfig.lobby
-        }
-    }
-
-    @EventHandler
-    fun onChat(e: AsyncChatEvent) {
-        e.renderer { source, sourceDisplayName, message, _ ->
-            translate("chat", sourceDisplayName.colorByTeam(TNTLeagueGame.getTeam(source)), message).basic()
         }
     }
 }

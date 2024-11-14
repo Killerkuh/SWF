@@ -1,15 +1,21 @@
 package de.steamwar.tntleague.util
 
 import de.steamwar.tntleague.game.TNTLeagueTeam
+import de.steamwar.tntleague.message
+import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.ComponentLike
+import net.kyori.adventure.text.TextComponent
 import net.kyori.adventure.text.TranslatableComponent
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.Style
 import net.kyori.adventure.text.format.TextDecoration
+import net.kyori.adventure.text.renderer.TranslatableComponentRenderer
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
 import net.kyori.adventure.translation.GlobalTranslator
+import net.kyori.adventure.translation.Translator
 import org.bukkit.entity.Player
+import java.text.MessageFormat
 import java.util.Locale
 
 val prefix = Component.text("Steam").yellow()
@@ -23,11 +29,11 @@ val tntLeagueChatPrefix: Component = tntLeaguePrefix
     .append(Component.text("»").darkGray())
     .appendSpace()
 
-fun TranslatableComponent.basic(): Component = tntLeagueChatPrefix.append(this.gray())
+fun Component.basic(): Component = tntLeagueChatPrefix.append(this.gray())
 
-fun TranslatableComponent.error(): Component = tntLeagueChatPrefix.append(this.red())
+fun Component.error(): Component = tntLeagueChatPrefix.append(this.red())
 
-fun TranslatableComponent.success(): Component = tntLeagueChatPrefix.append(this.green())
+fun Component.success(): Component = tntLeagueChatPrefix.append(this.green())
 
 fun String.component(): Component = Component.text(this)
 
@@ -56,8 +62,6 @@ fun Component.darkGray(): Component = this.color(NamedTextColor.DARK_GRAY)
 fun String.darkGray(): Component = this.component().darkGray()
 
 fun Component.gold(): Component = this.color(NamedTextColor.GOLD)
-
-fun translate(key: String, vararg args: ComponentLike): TranslatableComponent = Component.translatable(key, *args).decoration(TextDecoration.ITALIC, false)
 
 fun Component.reset(): Component = this.style(Style.empty())
 
