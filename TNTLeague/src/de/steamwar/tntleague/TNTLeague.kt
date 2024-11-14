@@ -1,5 +1,6 @@
 package de.steamwar.tntleague
 
+import de.steamwar.kotlin.message.ComponentMessage
 import de.steamwar.tntleague.command.AcceptCommand
 import de.steamwar.tntleague.command.InviteCommand
 import de.steamwar.tntleague.command.LeaveCommand
@@ -14,6 +15,7 @@ import org.bukkit.plugin.java.JavaPlugin
 import java.util.*
 
 lateinit var plugin: TNTLeague
+lateinit var message: ComponentMessage
 
 class TNTLeague : JavaPlugin() {
     init {
@@ -24,16 +26,7 @@ class TNTLeague : JavaPlugin() {
         saveResource("config.yml", false)
         saveDefaultConfig()
 
-        val registry = TranslationRegistry.create(Key.key("steamwar:tntleague"))
-
-        val bundleDe = ResourceBundle.getBundle("de.steamwar.tntleague.TNTLeague", Locale.GERMAN, UTF8ResourceBundleControl())
-        val bundleEn = ResourceBundle.getBundle("de.steamwar.tntleague.TNTLeague", Locale.US, UTF8ResourceBundleControl())
-        registry.defaultLocale(Locale.GERMAN)
-
-        registry.registerAll(Locale.GERMAN, bundleDe, true)
-        registry.registerAll(Locale.US, bundleEn, true)
-
-        GlobalTranslator.translator().addSource(registry)
+        message = ComponentMessage("de.steamwar.tntleague.TNTLeague", classLoader)
 
         server.pluginManager.registerEvents(LobbyListener, this)
         server.pluginManager.registerEvents(GlobalListener, this)

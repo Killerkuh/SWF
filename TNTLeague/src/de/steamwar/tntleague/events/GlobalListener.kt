@@ -6,7 +6,6 @@ import de.steamwar.tntleague.game.TNTLeagueTeam
 import de.steamwar.tntleague.inventory.SWInventoryHolder
 import de.steamwar.tntleague.plugin
 import de.steamwar.tntleague.util.*
-import io.papermc.paper.event.player.AsyncChatEvent
 import org.bukkit.GameMode
 import org.bukkit.Material
 import org.bukkit.event.EventHandler
@@ -76,13 +75,6 @@ object GlobalListener: Listener {
         when (val team = TNTLeagueGame.getTeam(e.player)) {
             is TNTLeagueTeam -> e.respawnLocation = team.config.spawnLocation
             null -> e.respawnLocation = TNTLeagueWorldConfig.lobby
-        }
-    }
-
-    @EventHandler
-    fun onChat(e: AsyncChatEvent) {
-        e.renderer { source, sourceDisplayName, message, _ ->
-            translate("chat", sourceDisplayName.colorByTeam(TNTLeagueGame.getTeam(source)), message).basic()
         }
     }
 }

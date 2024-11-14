@@ -4,7 +4,10 @@ main: de.steamwar.tntleague.TNTLeague
 load: POSTWORLD
 api-version: '1.21'
 dependencies:
-  - name: SpigotCore
-    required: true
-  - name: KotlinCore
-    required: true
+  server:
+    SpigotCore:
+      required: true
+      load: BEFORE
+    KotlinCore:
+      required: true
+      load: BEFORE
