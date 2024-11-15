@@ -13,11 +13,14 @@ import org.bukkit.entity.EntityType
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityExplodeEvent
+import org.bukkit.event.entity.EntityPickupItemEvent
 import org.bukkit.event.entity.PlayerDeathEvent
+import org.bukkit.event.player.PlayerAttemptPickupItemEvent
 import org.bukkit.event.player.PlayerDropItemEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerMoveEvent
+import org.bukkit.event.player.PlayerPickupItemEvent
 import org.bukkit.event.player.PlayerQuitEvent
 
 object IngameListener: Listener {
@@ -60,6 +63,17 @@ object IngameListener: Listener {
     fun onDropPickaxe(e: PlayerDropItemEvent) {
         if (e.itemDrop.itemStack.type == Material.DIAMOND_PICKAXE) {
             e.isCancelled = true
+        }
+    }
+
+    @EventHandler
+    fun onPickupCoins(e: PlayerAttemptPickupItemEvent) {
+        if (e.item.itemStack == DealerInventory.coins) {
+            TNTLeagueGame.getTeam(e.player)?.coins?.plus(e.item.itemStack.amount)
+
+            e.item.itemStack.amount = 0
+            e.isCancelled = true
+            e.flyAtPlayer = true
         }
     }
 

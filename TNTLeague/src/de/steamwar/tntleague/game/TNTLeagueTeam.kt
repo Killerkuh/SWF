@@ -63,6 +63,8 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
             }
         }
 
+    var coins: Int = 0
+
     val opposite: TNTLeagueTeam
         get() = when (team) {
             Team.BLUE -> TNTLeagueGame.redTeam
