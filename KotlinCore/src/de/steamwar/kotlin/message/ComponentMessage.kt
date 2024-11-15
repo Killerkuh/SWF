@@ -32,5 +32,13 @@ class ComponentMessage(private val resourceBundleName: String, private val class
 
     override fun name(): Key = Key.key("steamwar", resourceBundleName)
 
-    override fun translate(key: String, locale: Locale): MessageFormat = MessageFormat(ResourceBundle.getBundle(resourceBundleName, locale, classLoader).getString(key), locale)
+    override fun translate(key: String, locale: Locale): MessageFormat? {
+        val rb = ResourceBundle.getBundle(resourceBundleName, locale, classLoader)
+
+        return if (rb.containsKey(key)) {
+            MessageFormat(rb.getString(key), locale)
+        } else {
+            null
+        }
+    }
 }

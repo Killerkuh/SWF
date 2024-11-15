@@ -22,6 +22,7 @@ package de.steamwar.tntleague.util
 import de.steamwar.scoreboard.ScoreboardCallback
 import de.steamwar.tntleague.config.targetedBlocks
 import de.steamwar.tntleague.game.TNTLeagueGame
+import de.steamwar.tntleague.game.TNTLeagueTeam
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
 import kotlin.collections.HashMap
@@ -40,14 +41,23 @@ data class TNTLeagueScoreboard(val p: Player): ScoreboardCallback {
 
         lines.add(Component.space().yellow())
 
-        with(TNTLeagueGame.blueTeam) {
-            lines.add(translate("scoreboardTeam", translate(name).colorByTeam(this), (targetedBlocks - damagedBlocks).toString().yellow()).gray())
+        when (val team = TNTLeagueGame.getTeam(p)) {
+            is TNTLeagueTeam -> lines.add(translate("scoreboardCoins", team.coins.toString().yellow()).gray())
+            else -> lines.add(translate("scoreboardCoins",
+                    Component.text(TNTLeagueGame.blueTeam.coins.toString()).colorByTeam(TNTLeagueGame.blueTeam)
+                        .append(Component.text("/").darkGray())
+                        .append(Component.text(TNTLeagueGame.redTeam.coins.toString()).colorByTeam(TNTLeagueGame.redTeam))
+                ).gray())
         }
+
+        lines.add(Component.space().red())
+
         with(TNTLeagueGame.redTeam) {
             lines.add(translate("scoreboardTeam", translate(name).colorByTeam(this), (targetedBlocks - damagedBlocks).toString().yellow()).gray())
         }
-
-        TNTLeagueGame.getTeam(p)?.coins?.let { lines.add(translate("scoreboardCoins", it.toString().yellow()).gray()) }
+        with(TNTLeagueGame.blueTeam) {
+            lines.add(translate("scoreboardTeam", translate(name).colorByTeam(this), (targetedBlocks - damagedBlocks).toString().yellow()).gray())
+        }
 
         lines.add(Component.space().gray())
 
