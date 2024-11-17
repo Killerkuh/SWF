@@ -19,14 +19,13 @@
 
 package de.steamwar.tntleague.inventory
 
+import de.steamwar.kotlin.inventory.SWInventoryHolder
+import de.steamwar.kotlin.message.*
 import de.steamwar.tntleague.config.TNTLeagueConfig
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.plugin
-import de.steamwar.tntleague.util.*
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.Style
-import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player

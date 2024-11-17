@@ -17,7 +17,7 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.tntleague.util
+package de.steamwar.kotlin.util
 
 import org.bukkit.Location
 import org.bukkit.block.Block

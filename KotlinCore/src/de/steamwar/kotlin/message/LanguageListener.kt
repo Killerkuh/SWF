@@ -19,31 +19,41 @@
 
 package de.steamwar.kotlin.message
 
+import com.comphenix.tinyprotocol.Reflection
 import de.steamwar.kotlin.KotlinCore
 import de.steamwar.sql.SteamwarUser
 import org.bukkit.Bukkit
-import org.bukkit.craftbukkit.v1_21_R1.entity.CraftPlayer
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerLocaleChangeEvent
+import java.util.Locale
 
 object LanguageListener: Listener {
 
+    private val getHandleMethod = Reflection.getMethod("{obc}.entity.CraftPlayer", "getHandle")
+    private val localeField = Reflection.getField("{nms.server.level}.EntityPlayer", "adventure\$locale", Locale::class.java)
+
+    private val Player.handle
+        get() = getHandleMethod.invoke(this)
+
+    private var Player.adventureLocale
+        get() = localeField.get(handle) as Locale
+        set(value) {
+            localeField.set(handle, value)
+        }
+
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
     fun onPlayerJoin(event: PlayerJoinEvent) {
-        val user = SteamwarUser.get(event.player.uniqueId)
-        val player = event.player as CraftPlayer
-        player.handle.`adventure$locale` = user.locale
+        event.player.adventureLocale = SteamwarUser.get(event.player.uniqueId).locale
     }
 
     @EventHandler
     fun onPlayerConfig(event: PlayerLocaleChangeEvent) {
         Bukkit.getScheduler().runTask(KotlinCore.plugin, Runnable {
-            val user = SteamwarUser.get(event.player.uniqueId)
-            val player = event.player as CraftPlayer
-            player.handle.`adventure$locale` = user.locale
+            event.player.adventureLocale = SteamwarUser.get(event.player.uniqueId).locale
         })
     }
 }

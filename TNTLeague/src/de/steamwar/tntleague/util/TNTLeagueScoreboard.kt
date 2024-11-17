@@ -19,10 +19,13 @@
 
 package de.steamwar.tntleague.util
 
+import de.steamwar.kotlin.message.*
 import de.steamwar.scoreboard.ScoreboardCallback
+import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.config.targetedBlocks
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.game.TNTLeagueTeam
+import de.steamwar.tntleague.tntLeaguePrefix
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
 import kotlin.collections.HashMap
@@ -43,7 +46,8 @@ data class TNTLeagueScoreboard(val p: Player): ScoreboardCallback {
 
         when (val team = TNTLeagueGame.getTeam(p)) {
             is TNTLeagueTeam -> lines.add(translate("scoreboardCoins", team.coins.toString().yellow()).gray())
-            else -> lines.add(translate("scoreboardCoins",
+            else -> lines.add(
+                translate("scoreboardCoins",
                     Component.text(TNTLeagueGame.blueTeam.coins.toString()).colorByTeam(TNTLeagueGame.blueTeam)
                         .append(Component.text("/").darkGray())
                         .append(Component.text(TNTLeagueGame.redTeam.coins.toString()).colorByTeam(TNTLeagueGame.redTeam))
