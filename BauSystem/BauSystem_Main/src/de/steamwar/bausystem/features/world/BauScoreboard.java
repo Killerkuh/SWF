@@ -56,7 +56,7 @@ public class BauScoreboard implements Listener {
     public void handlePlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
 
-        SWScoreboard.createScoreboard(player, new ScoreboardCallback() {
+        SWScoreboard.impl.createScoreboard(player, new ScoreboardCallback() {
             @Override
             public HashMap<String, Integer> getData() {
                 Region region = Region.getRegion(player.getLocation());
