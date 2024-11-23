@@ -32,6 +32,7 @@ import de.steamwar.towerrun.listener.IngameListener;
 import de.steamwar.towerrun.listener.LobbyListener;
 import de.steamwar.towerrun.listener.NotLobbyListener;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.java.annotation.dependency.Dependency;
 import org.bukkit.plugin.java.annotation.plugin.ApiVersion;
@@ -78,6 +79,8 @@ public class TowerRun extends JavaPlugin {
         new EndCountdown(lobbyCountdown);
         new StartCommand(lobbyCountdown);
         gameCountdown = new GameCountdown();
+
+        Bukkit.getScheduler().runTaskTimer(this, new FightInfoPacketSender(), 20, 20);
 
         TowerRunGame.reset();
     }

@@ -20,9 +20,9 @@
 package de.steamwar.velocitycore.discord;
 
 import lombok.AllArgsConstructor;
-import net.dv8tion.jda.api.entities.Emoji;
-import net.dv8tion.jda.api.interactions.components.Button;
-import net.dv8tion.jda.api.interactions.components.ButtonStyle;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
+import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.interactions.components.buttons.ButtonStyle;
 
 @AllArgsConstructor
 public enum DiscordTicketType {
@@ -30,7 +30,9 @@ public enum DiscordTicketType {
     IDEA("U+1F4A1", "Feature vorschlagen", ButtonStyle.SUCCESS),
     BUG("U+1F41B", "Bug melden", ButtonStyle.SECONDARY),
     QUESTION("U+2753", "Fragen", ButtonStyle.PRIMARY),
-    APPEAL("U+1F528", "Entbannungsantrag", ButtonStyle.SECONDARY);
+    APPEAL("U+1F528", "Entbannungsantrag", ButtonStyle.SECONDARY),
+    SCHEMATIC("U+1F4BE", "Schematic melden", ButtonStyle.DANGER);
+
 
     private final String emoji;
     private final String label;

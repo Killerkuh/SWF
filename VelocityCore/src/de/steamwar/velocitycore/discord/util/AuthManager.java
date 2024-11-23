@@ -23,11 +23,11 @@ import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.channels.DiscordChannel;
 import de.steamwar.sql.SteamwarUser;
 import lombok.experimental.UtilityClass;
-import net.dv8tion.jda.api.MessageBuilder;
-import net.dv8tion.jda.api.entities.Emoji;
 import net.dv8tion.jda.api.entities.User;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.Button;
+import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 
 import java.util.Base64;
 import java.util.HashMap;
@@ -63,9 +63,9 @@ public class AuthManager {
         user.setDiscordId(dcUser.getIdLong());
 
         DiscordChannel channel = new DiscordChannel(dcUser);
-        channel.send(new MessageBuilder()
+        channel.send(new MessageCreateBuilder()
                 .setContent(channel.parseToPlain("DC_AUTH_SUCCESS", user))
-                .setActionRows(ActionRow.of(Button.success("tada", Emoji.fromUnicode("U+1F389")))));
+                .setComponents(ActionRow.of(Button.success("tada", Emoji.fromUnicode("U+1F389")))));
 
         return dcUser;
     }

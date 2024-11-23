@@ -478,6 +478,7 @@ public class TeamCommand extends SWCommand {
     }
 
     @Register("color")
+    @Register("changecolor")
     public void changeColor(@Validator("isLeader") PlayerChatter sender) {
         Team team = Team.get(sender.user().getTeam());
 

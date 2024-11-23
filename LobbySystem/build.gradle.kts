@@ -27,7 +27,7 @@ java {
 }
 
 dependencies {
-    compileOnly(project(":SpigotCore"))
+    compileOnly(project(":SpigotCore", "default"))
 
     compileOnly(libs.spigotapi)
 

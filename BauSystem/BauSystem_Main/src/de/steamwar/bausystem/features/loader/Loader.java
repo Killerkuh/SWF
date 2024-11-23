@@ -93,6 +93,7 @@ public class Loader implements Listener {
                 element.execute(delay -> waitTime = delay);
                 if (waitTime > 0) {
                     if (element instanceof LoaderTNT) currentElement--;
+                    waitTime--;
                     return;
                 }
             }

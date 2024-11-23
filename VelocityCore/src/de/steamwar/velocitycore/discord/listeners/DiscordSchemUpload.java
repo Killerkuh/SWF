@@ -26,7 +26,7 @@ import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SteamwarUser;
 import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.events.message.priv.PrivateMessageReceivedEvent;
+import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 
 import java.io.IOException;
@@ -41,7 +41,9 @@ public class DiscordSchemUpload extends ListenerAdapter {
     private static final List<String> SCHEM_FILE_ENDINGS = Arrays.asList(".schem", ".schematic");
 
     @Override
-    public void onPrivateMessageReceived(PrivateMessageReceivedEvent event) {
+    public void onMessageReceived(MessageReceivedEvent event) {
+        if (event.isFromGuild()) return;
+
         Message message = event.getMessage();
         if(message.getAttachments().isEmpty())
             return;
@@ -76,7 +78,7 @@ public class DiscordSchemUpload extends ListenerAdapter {
             if(node == null)
                 node = SchematicNode.createSchematic(user.getId(), name, null);
 
-            try (InputStream in = attachment.retrieveInputStream().get()) {
+            try (InputStream in = attachment.getProxy().download().get()) {
                 NodeData.get(node).saveFromStream(in, fileName.substring(dot).equalsIgnoreCase(".schem"));
                 sender.system("DC_SCHEMUPLOAD_SUCCESS", name);
             } catch (InterruptedException e) {

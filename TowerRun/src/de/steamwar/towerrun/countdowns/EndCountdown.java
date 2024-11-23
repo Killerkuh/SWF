@@ -35,7 +35,7 @@ public class EndCountdown extends Countdown {
     private static final boolean RESETS = Objects.requireNonNull(Bukkit.getWorlds().get(0).getWorldFolder().list((dir, name) -> name.equals("backup"))).length > 0;
 
     public EndCountdown(LobbyCountdown lobbyCountdown) {
-        super(EnumSet.of(GameStates.ENDING));
+        super(EnumSet.of(GameStates.END));
         this.lobbyCountdown = lobbyCountdown;
     }
 

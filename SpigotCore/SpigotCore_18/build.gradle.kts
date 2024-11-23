@@ -26,9 +26,9 @@ tasks.compileJava {
 }
 
 dependencies {
-    compileOnly(project(":CommonCore"))
-    compileOnly(project(":SpigotCore:SpigotCore_Main"))
-    compileOnly(project(":SpigotCore:SpigotCore_14"))
+    compileOnly(project(":CommonCore", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_14", "default"))
 
     compileOnly(libs.spigotapi)
     compileOnly(libs.nms18)
