@@ -62,7 +62,7 @@ public class EventStarter {
 
             //Don't start EventServer if not the event bungee
             String command;
-            if(VelocityCore.get().getConfig().isEventmode() || next.getSpectatePort() == 0) {
+            if(VelocityCore.get().getConfig().isEventmode() || next.getSpectatePort() == null) {
                 ServerStarter starter = new ServerStarter().event(next);
 
                 starter.callback(subserver -> {

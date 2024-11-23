@@ -28,3 +28,5 @@ artifacts:
   "/binarys/PersistentVelocityCore.jar": "VelocityCore/Persistent/build/libs/Persistent.jar"
   "/binarys/VelocityCore.jar": "VelocityCore/build/libs/VelocityCore-all.jar"
   "/binarys/deployarena.py": "VelocityCore/deployarena.py"
+
+  "/binarys/website-api.jar": "WebsiteBackend/build/libs/WebsiteBackend-all.jar"

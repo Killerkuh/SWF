@@ -83,7 +83,11 @@ public class Table<T> {
     }
 
     public Statement insertAll() {
-        return insertFields(false, Arrays.stream(fields).map(f -> f.identifier).toArray(String[]::new));
+        return insertAll(false);
+    }
+
+    public Statement insertAll(boolean returnGeneratedKeys) {
+        return insertFields(returnGeneratedKeys, Arrays.stream(fields).map(f -> f.identifier).toArray(String[]::new));
     }
 
     public Statement insertFields(String... fields) {

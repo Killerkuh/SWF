@@ -20,9 +20,11 @@
 package de.steamwar.sql;
 
 import de.steamwar.sql.internal.Field;
+import de.steamwar.sql.internal.SelectStatement;
 import de.steamwar.sql.internal.Statement;
 import de.steamwar.sql.internal.Table;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -38,11 +40,21 @@ public class NodeDownload {
     private static final Table<NodeDownload> table = new Table<>(NodeDownload.class);
     private static final Statement insert = table.insertFields("NodeId", "Link");
 
+    private static final SelectStatement<NodeDownload> select = table.select("link");
+
+    private static final Statement delete = table.delete(Table.PRIMARY);
+
+    public static NodeDownload get(String link) {
+        return select.select(link);
+    }
+
+    @Getter
     @Field(keys = {Table.PRIMARY})
     private final int nodeId;
     @Field
     private final String link;
     @Field(def = "CURRENT_TIMESTAMP")
+    @Getter
     private final Timestamp timestamp;
 
     public static String getLink(SchematicNode schem){
@@ -60,10 +72,15 @@ public class NodeDownload {
         insert.update(schem.getId(), hash);
         return LINK_BASE + hash;
     }
+
     public static String base16encode(byte[] byteArray) {
         StringBuilder hexBuffer = new StringBuilder(byteArray.length * 2);
         for (byte b : byteArray)
             hexBuffer.append(HEX[(b >>> 4) & 0xF]).append(HEX[b & 0xF]);
         return hexBuffer.toString();
+    }
+
+    public void delete() {
+        delete.update(nodeId);
     }
 }
