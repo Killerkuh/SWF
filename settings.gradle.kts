@@ -226,6 +226,7 @@ include(
     "SpigotCore:SpigotCore_18",
     "SpigotCore:SpigotCore_19",
     "SpigotCore:SpigotCore_20",
+    "SpigotCore:SpigotCore_21",
     "SpigotCore:SpigotCore_Main"
 )
 
