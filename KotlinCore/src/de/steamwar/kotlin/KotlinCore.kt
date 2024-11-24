@@ -19,7 +19,6 @@
 
 package de.steamwar.kotlin
 
-import de.steamwar.kotlin.message.LanguageListener
 import org.bukkit.plugin.java.JavaPlugin
 
 class KotlinCore : JavaPlugin() {
@@ -33,7 +32,7 @@ class KotlinCore : JavaPlugin() {
     }
 
     override fun onEnable() {
-        server.pluginManager.registerEvents(LanguageListener, this)
+
     }
 
     override fun onDisable() {

@@ -19,10 +19,7 @@
 
 package de.steamwar.tntleague
 
-import de.steamwar.kotlin.message.ComponentMessage
-import de.steamwar.kotlin.message.StyleConfig
-import de.steamwar.kotlin.message.darkGray
-import de.steamwar.kotlin.message.gray
+import de.steamwar.message.Message
 import de.steamwar.tntleague.command.AcceptCommand
 import de.steamwar.tntleague.command.InviteCommand
 import de.steamwar.tntleague.command.LeaveCommand
@@ -30,17 +27,12 @@ import de.steamwar.tntleague.command.RemoveCommand
 import de.steamwar.tntleague.events.GlobalListener
 import de.steamwar.tntleague.events.LobbyListener
 import de.steamwar.tntleague.game.TNTLeagueTeam
-import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
-import net.kyori.adventure.translation.GlobalTranslator
-import net.kyori.adventure.translation.TranslationRegistry
-import net.kyori.adventure.util.UTF8ResourceBundleControl
 import org.bukkit.plugin.java.JavaPlugin
-import java.util.*
 
 lateinit var plugin: TNTLeague
-lateinit var message: ComponentMessage
+lateinit var message: Message
 
 val tntLeaguePrefix = Component.text("TNT").color(NamedTextColor.DARK_RED)
     .append(Component.text("League").color(NamedTextColor.GOLD))
@@ -48,15 +40,13 @@ val tntLeaguePrefix = Component.text("TNT").color(NamedTextColor.DARK_RED)
 class TNTLeague : JavaPlugin() {
     init {
         plugin = this
-
-        StyleConfig.prefix = tntLeaguePrefix
     }
 
     override fun onEnable() {
         saveResource("config.yml", false)
         saveDefaultConfig()
 
-        message = ComponentMessage("de.steamwar.tntleague.TNTLeague", classLoader)
+        message = Message("de.steamwar.tntleague.TNTLeague", classLoader)
 
         server.pluginManager.registerEvents(LobbyListener, this)
         server.pluginManager.registerEvents(GlobalListener, this)
@@ -70,7 +60,7 @@ class TNTLeague : JavaPlugin() {
     }
 }
 
-fun Component.colorByTeam(team: TNTLeagueTeam?) = when (team) {
-    null -> this.gray()
-    else -> this.color(team.color)
+fun String.colorByTeam(team: TNTLeagueTeam?) = when (team) {
+    null -> "§7${this}"
+    else -> "§${team.color}${this}"
 }
