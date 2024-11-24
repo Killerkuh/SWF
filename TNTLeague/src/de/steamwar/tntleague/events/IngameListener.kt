@@ -61,7 +61,7 @@ object IngameListener: Listener {
 
     @EventHandler
     fun onJoin(e: PlayerJoinEvent) {
-        SWScoreboard.createScoreboard(e.player, TNTLeagueScoreboard(e.player))
+        SWScoreboard.impl.createScoreboard(e.player, TNTLeagueScoreboard(e.player))
     }
 
     @EventHandler

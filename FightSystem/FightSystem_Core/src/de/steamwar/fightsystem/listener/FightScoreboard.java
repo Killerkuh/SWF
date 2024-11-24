@@ -60,17 +60,17 @@ public class FightScoreboard implements Listener, ScoreboardCallback {
 
     private FightScoreboard(){
         new StateDependentListener(ArenaMode.Replay, FightState.All, this);
-        Bukkit.getOnlinePlayers().forEach(player -> SWScoreboard.createScoreboard(player, this));
+        Bukkit.getOnlinePlayers().forEach(player -> SWScoreboard.impl.createScoreboard(player, this));
     }
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        SWScoreboard.createScoreboard(event.getPlayer(), this);
+        SWScoreboard.impl.createScoreboard(event.getPlayer(), this);
     }
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        SWScoreboard.removeScoreboard(event.getPlayer());
+        SWScoreboard.impl.removeScoreboard(event.getPlayer());
     }
 
     public void setTitle(String t) {

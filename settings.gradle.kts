@@ -141,6 +141,29 @@ dependencyResolutionManagement {
             library("velocityapi", "com.velocitypowered:velocity-api:3.3.0-SNAPSHOT")
             library("apolloapi", "com.lunarclient:apollo-api:1.1.0")
             library("apollocommon", "com.lunarclient:apollo-common:1.1.0")
+
+            library("logback", "ch.qos.logback:logback-classic:1.5.6")
+
+            val ktorVersion = "2.3.12"
+
+            library("ktor", "io.ktor:ktor-server-core-jvm:$ktorVersion")
+            library("ktorContentNegotiation", "io.ktor:ktor-server-content-negotiation-jvm:$ktorVersion")
+            library("ktorCors", "io.ktor:ktor-server-cors-jvm:$ktorVersion")
+            library("ktorSerialization", "io.ktor:ktor-serialization-kotlinx-json-jvm:$ktorVersion")
+            library("ktorNetty", "io.ktor:ktor-server-netty-jvm:$ktorVersion")
+            library("ktorHost", "io.ktor:ktor-server-host-common-jvm:$ktorVersion")
+            library("ktorRequestValidation", "io.ktor:ktor-server-request-validation:$ktorVersion")
+            library("ktorAuth", "io.ktor:ktor-server-auth:$ktorVersion")
+            library("ktorAuthJvm", "io.ktor:ktor-server-auth-jvm:$ktorVersion")
+            library("ktorAuthLdap", "io.ktor:ktor-server-auth-ldap-jvm:$ktorVersion")
+            library("ktorClientCore", "io.ktor:ktor-client-core-jvm:$ktorVersion")
+            library("ktorClientJava", "io.ktor:ktor-client-java:$ktorVersion")
+            library("ktorClientContentNegotiation", "io.ktor:ktor-client-content-negotiation:$ktorVersion")
+            library("ktorClientAuth", "io.ktor:ktor-client-auth:$ktorVersion")
+
+            library("yamlconfig", "org.bspfsystems:yamlconfiguration:1.3.0")
+            library("kotlinxSerializationCbor", "org.jetbrains.kotlinx:kotlinx-serialization-cbor:1.4.1")
+            library("ktorRateLimit", "io.ktor:ktor-server-rate-limit:$ktorVersion")
         }
     }
 }
@@ -220,3 +243,4 @@ include(
 )
 
 include("TNTLeague")
+include("WebsiteBackend")

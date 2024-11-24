@@ -53,7 +53,7 @@ class FightScoreboard implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        SWScoreboard.createScoreboard(event.getPlayer(), new ScoreboardCallback() {
+        SWScoreboard.impl.createScoreboard(event.getPlayer(), new ScoreboardCallback() {
             @Override
             public String getTitle() {
                 return "§eMissileWars";
@@ -81,7 +81,7 @@ class FightScoreboard implements Listener {
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        SWScoreboard.removeScoreboard(event.getPlayer());
+        SWScoreboard.impl.removeScoreboard(event.getPlayer());
     }
 
     static Scoreboard getScoreboard() {

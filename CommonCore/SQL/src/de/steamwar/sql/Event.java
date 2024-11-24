@@ -21,6 +21,7 @@ package de.steamwar.sql;
 
 import de.steamwar.sql.internal.Field;
 import de.steamwar.sql.internal.SelectStatement;
+import de.steamwar.sql.internal.Statement;
 import de.steamwar.sql.internal.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -42,6 +43,11 @@ public class Event {
     private static final SelectStatement<Event> byId = table.select(Table.PRIMARY);
     private static final SelectStatement<Event> byName = table.select("eventName");
     private static final SelectStatement<Event> byComing = new SelectStatement<>(table, "SELECT * FROM Event WHERE Start > now()");
+    private static final SelectStatement<Event> all = new SelectStatement<>(table, "SELECT * FROM Event");
+
+    private static final Statement create = table.insertFields(true, "eventName", "deadline", "start", "end", "maximumTeamMembers", "publicSchemsOnly");
+    private static final Statement update = table.update(Table.PRIMARY, "eventName", "deadline", "start", "end", "schemType", "maximumTeamMembers", "publicSchemsOnly");
+    private static final Statement delete = table.delete(Table.PRIMARY);
 
     private static Event current = null;
 
@@ -51,6 +57,14 @@ public class Event {
 
         current = byCurrent.select();
         return current;
+    }
+
+    public static List<Event> getAll(){
+        return all.listSelect();
+    }
+
+    public static Event create(String eventName, Timestamp start, Timestamp end){
+        return get(create.insertGetKey(eventName, start, start, end, 5, false, false));
     }
 
     public static Event get(int eventID){
@@ -87,15 +101,9 @@ public class Event {
     private final SchematicType schemType;
     @Field
     private final boolean publicSchemsOnly;
-    @Deprecated
-    @Field
-    private final boolean spectateSystem;
 
     public boolean publicSchemsOnly() {
         return publicSchemsOnly;
-    }
-    public boolean spectateSystem(){
-        return spectateSystem;
     }
 
     public SchematicType getSchematicType() {
@@ -105,5 +113,13 @@ public class Event {
     private boolean now() {
         Instant now = Instant.now();
         return now.isAfter(start.toInstant()) && now.isBefore(end.toInstant());
+    }
+
+    public void update(String eventName, Timestamp deadline, Timestamp start, Timestamp end, SchematicType schemType, int maximumTeamMembers, boolean publicSchemsOnly) {
+        update.update(eventName, deadline, start, end, schemType, maximumTeamMembers, publicSchemsOnly, eventID);
+    }
+
+    public void delete() {
+        delete.update(eventID);
     }
 }
