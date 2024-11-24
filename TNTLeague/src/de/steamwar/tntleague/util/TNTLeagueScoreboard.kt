@@ -25,8 +25,6 @@ import de.steamwar.tntleague.config.targetedBlocks
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.game.TNTLeagueTeam
 import de.steamwar.tntleague.message
-import de.steamwar.tntleague.tntLeaguePrefix
-import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
 import kotlin.collections.HashMap
 
