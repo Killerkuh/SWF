@@ -52,7 +52,7 @@ import java.util.stream.Collectors;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public class WorldEditWrapper14 implements WorldEditWrapper.IWorldEditWrapper {
+public class WorldEditWrapper14 implements WorldEditWrapper {
 
     private static final ClipboardFormat SCHEMATIC = ClipboardFormats.findByAlias("schematic");
     private static final ClipboardFormat SCHEM = ClipboardFormats.findByAlias("schem");
@@ -129,6 +129,21 @@ public class WorldEditWrapper14 implements WorldEditWrapper.IWorldEditWrapper {
         } catch (NullPointerException e) {
             throw new NoClipboardException();
         }
+    }
+
+    @Override
+    public org.bukkit.util.Vector getOrigin(Clipboard clipboard) {
+        return new org.bukkit.util.Vector(clipboard.getOrigin().getX(), clipboard.getOrigin().getY(), clipboard.getOrigin().getZ());
+    }
+
+    @Override
+    public org.bukkit.util.Vector getMinimum(Region region) {
+        return new org.bukkit.util.Vector(region.getMinimumPoint().getX(), region.getMinimumPoint().getY(), region.getMinimumPoint().getZ());
+    }
+
+    @Override
+    public org.bukkit.util.Vector getMaximum(Region region) {
+        return new org.bukkit.util.Vector(region.getMaximumPoint().getX(), region.getMaximumPoint().getY(), region.getMaximumPoint().getZ());
     }
 
     private static class MCEditSchematicReader extends NBTSchematicReader {
