@@ -70,7 +70,7 @@ public class SendCommand extends SWCommand {
             public RegisteredServer map(Chatter sender, PreviousArguments previousArguments, String s) {
                 SteamwarUser user = sender.user();
                 for (RegisteredServer registeredServer : VelocityCore.getProxy().getAllServers()) {
-                    if (check(user, registeredServer)) {
+                    if (registeredServer.getServerInfo().getName().equalsIgnoreCase(s) && check(user, registeredServer)) {
                         return registeredServer;
                     }
                 }
