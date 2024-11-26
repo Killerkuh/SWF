@@ -23,6 +23,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import de.steamwar.core.Core;
 import de.steamwar.core.FlatteningWrapper;
+import de.steamwar.core.TrickyTrialsWrapper;
 import de.steamwar.core.VersionDependent;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -33,11 +34,10 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 
 public class SWItem {
-
-    private static final ISWItem impl = VersionDependent.getVersionImpl(Core.getInstance());
 
     private ItemStack itemStack;
     private ItemMeta itemMeta;
@@ -112,7 +112,7 @@ public class SWItem {
 
             itemMeta.setDisplayName(name);
             if (lore != null && !lore.isEmpty()) itemMeta.setLore(lore);
-            if (enchanted) itemMeta.addEnchant(impl.getDurabilityEnchantment() , 10, true);
+            if (enchanted) itemMeta.addEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment(), 10, true);
             itemStack.setItemMeta(itemMeta);
         }
         callback = c;
@@ -149,7 +149,7 @@ public class SWItem {
 
     private void hideAttributes() {
         if (itemMeta == null) return;
-        for (ItemFlag flag : impl.getHideFlags()) {
+        for (ItemFlag flag : EnumSet.allOf(ItemFlag.class)) {
             itemMeta.addItemFlags(flag);
         }
     }
@@ -194,16 +194,10 @@ public class SWItem {
 
     public void setEnchanted(boolean enchanted) {
         if (enchanted){
-            itemMeta.addEnchant(impl.getDurabilityEnchantment() , 10, true);
+            itemMeta.addEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment() , 10, true);
         } else {
-            itemMeta.removeEnchant(impl.getDurabilityEnchantment());
+            itemMeta.removeEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment());
         }
         itemStack.setItemMeta(itemMeta);
-    }
-
-    public interface ISWItem {
-        Collection<ItemFlag> getHideFlags();
-
-        Enchantment getDurabilityEnchantment();
     }
 }

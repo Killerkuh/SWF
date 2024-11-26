@@ -21,6 +21,7 @@ package de.steamwar.fightsystem.listener;
 
 import com.comphenix.tinyprotocol.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
+import de.steamwar.core.TrickyTrialsWrapper;
 import de.steamwar.fightsystem.ArenaMode;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.events.TeamDeathEvent;
@@ -221,7 +222,7 @@ public class Recording implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onTNTSpawn(EntitySpawnEvent e){
-        if(e.getEntityType() != EntityType.PRIMED_TNT)
+        if(e.getEntityType() != TrickyTrialsWrapper.impl.getTntEntityType())
             return;
 
         GlobalRecorder.getInstance().tntSpawn(e.getEntity());
@@ -229,7 +230,7 @@ public class Recording implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onExplosion(EntityExplodeEvent e){
-        if(e.getEntityType() != EntityType.PRIMED_TNT)
+        if(e.getEntityType() != TrickyTrialsWrapper.impl.getTntEntityType())
             return;
 
         Location loc = e.getLocation();

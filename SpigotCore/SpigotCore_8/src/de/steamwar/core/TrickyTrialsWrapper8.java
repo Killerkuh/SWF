@@ -17,29 +17,19 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.inventory;
+package de.steamwar.core;
 
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.inventory.ItemFlag;
+import org.bukkit.entity.EntityType;
 
-import java.util.Collection;
-import java.util.EnumSet;
-
-public class SWItem8 implements SWItem.ISWItem {
+public class TrickyTrialsWrapper8 implements TrickyTrialsWrapper {
     @Override
-    public Collection<ItemFlag> getHideFlags() {
-        return EnumSet.of(
-                ItemFlag.HIDE_ATTRIBUTES,
-                ItemFlag.HIDE_DESTROYS,
-                ItemFlag.HIDE_UNBREAKABLE,
-                ItemFlag.HIDE_ENCHANTS,
-                ItemFlag.HIDE_PLACED_ON,
-                ItemFlag.HIDE_POTION_EFFECTS
-        );
+    public EntityType getTntEntityType() {
+        return EntityType.PRIMED_TNT;
     }
 
     @Override
-    public Enchantment getDurabilityEnchantment() {
+    public Enchantment getUnbreakingEnchantment() {
         return Enchantment.DURABILITY;
     }
 }

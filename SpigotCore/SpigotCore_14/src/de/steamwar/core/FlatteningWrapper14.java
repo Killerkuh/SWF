@@ -232,9 +232,21 @@ public class FlatteningWrapper14 implements FlatteningWrapper.IFlatteningWrapper
         scoreboardName.set(packet, ChatWrapper.impl.stringToChatComponent(title));
     }
 
-    private static final Class<?> scoreActionEnum = Reflection.getClass("{nms.server}.ScoreboardServer$Action");
-    private static final Reflection.FieldAccessor<?> scoreAction = Reflection.getField(FlatteningWrapper.scoreboardScore, scoreActionEnum, 0);
-    private static final Object scoreActionChange = scoreActionEnum.getEnumConstants()[0];
+    private static final Class<?> scoreActionEnum;
+    private static final Reflection.FieldAccessor<?> scoreAction;
+    private static final Object scoreActionChange;
+
+    static {
+        if (Core.getVersion() < 21) {
+            scoreActionEnum = Reflection.getClass("{nms.server}.ScoreboardServer$Action");
+            scoreAction = Reflection.getField(FlatteningWrapper.scoreboardScore, scoreActionEnum, 0);
+            scoreActionChange = scoreActionEnum.getEnumConstants()[0];
+        } else {
+            scoreActionEnum = null;
+            scoreAction = null;
+            scoreActionChange = null;
+        }
+    }
 
     @Override
     public void setScoreAction(Object packet) {

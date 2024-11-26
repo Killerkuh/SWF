@@ -32,4 +32,5 @@ dependencies {
     implementation(project(":BauSystem:BauSystem_18"))
     implementation(project(":BauSystem:BauSystem_19"))
     implementation(project(":BauSystem:BauSystem_20"))
+    implementation(project(":BauSystem:BauSystem_21"))
 }
