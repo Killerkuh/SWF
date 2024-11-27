@@ -132,7 +132,7 @@ public class DiscordTicketHandler extends ListenerAdapter {
                     2000,
                     SplitUtil.Strategy.NEWLINE,
                     SplitUtil.Strategy.ANYWHERE
-            ).stream().map(message -> new MessageCreateBuilder().setEmbeds(embedBuilder.setDescription(message).build())).forEach(builder -> logChannel.sendMessage(builder.build()).queue());
+            ).stream().map(message -> new MessageCreateBuilder().setEmbeds(embedBuilder.setDescription(message).build())).forEach(builder -> user.openPrivateChannel().queue(privateChannel -> privateChannel.sendMessage(builder.build()).queue()));
 
             Chatter.serverteam().prefixless("DISCORD_TICKET_CLOSED", channel.getName());
             channel.delete().reason("Closed").queue();
