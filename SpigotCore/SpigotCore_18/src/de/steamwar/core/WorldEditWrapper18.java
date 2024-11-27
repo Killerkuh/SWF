@@ -19,10 +19,8 @@
 
 package de.steamwar.core;
 
-import com.sk89q.jnbt.NBTInputStream;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import com.sk89q.worldedit.extent.clipboard.io.MCEditSchematicReader;
-import com.sk89q.worldedit.extent.clipboard.io.SpongeSchematicReader;
+import com.sk89q.worldedit.extent.clipboard.io.BuiltInClipboardFormat;
 import de.steamwar.sql.NoClipboardException;
 
 import java.io.IOException;
@@ -34,9 +32,8 @@ public class WorldEditWrapper18 extends WorldEditWrapper14 {
     @SuppressWarnings("removal")
     public Clipboard getClipboard(InputStream is, boolean schemFormat) throws IOException {
         //Use FAWE reader due to FAWE capability of reading corrupt FAWE schems
-        NBTInputStream nbtStream = new NBTInputStream(is);
         try {
-            return (schemFormat ? new SpongeSchematicReader(nbtStream) : new MCEditSchematicReader(nbtStream)).read();
+            return (schemFormat ? BuiltInClipboardFormat.FAST.getReader(is) : BuiltInClipboardFormat.MCEDIT_SCHEMATIC.getReader(is)).read();
         } catch (NullPointerException e) {
             throw new NoClipboardException();
         }

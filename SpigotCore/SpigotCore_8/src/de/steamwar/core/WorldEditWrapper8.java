@@ -43,6 +43,7 @@ import java.io.*;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
+import java.util.zip.GZIPInputStream;
 
 public class WorldEditWrapper8 implements WorldEditWrapper.IWorldEditWrapper {
 
@@ -88,7 +89,7 @@ public class WorldEditWrapper8 implements WorldEditWrapper.IWorldEditWrapper {
         WorldData world = new BukkitWorld(player.getWorld()).getWorldData();
         Clipboard clipboard;
         try {
-            clipboard = getClipboard(is, schemFormat);
+            clipboard = getClipboard(new GZIPInputStream(is), schemFormat);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

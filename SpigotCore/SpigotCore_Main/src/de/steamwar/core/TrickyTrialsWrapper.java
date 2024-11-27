@@ -19,8 +19,11 @@
 
 package de.steamwar.core;
 
+import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
+import org.bukkit.inventory.InventoryView;
 
 public interface TrickyTrialsWrapper {
     TrickyTrialsWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
@@ -28,4 +31,12 @@ public interface TrickyTrialsWrapper {
     EntityType getTntEntityType();
 
     Enchantment getUnbreakingEnchantment();
+
+    Material getTurtleScute();
+
+    default Particle getVillagerHappyParticle() {
+        return Particle.VILLAGER_HAPPY;
+    }
+
+    String getInventoryTitle(InventoryView view);
 }

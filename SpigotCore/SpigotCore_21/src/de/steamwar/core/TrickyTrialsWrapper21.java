@@ -19,8 +19,11 @@
 
 package de.steamwar.core;
 
+import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
+import org.bukkit.inventory.InventoryView;
 
 public class TrickyTrialsWrapper21 implements TrickyTrialsWrapper {
     @Override
@@ -31,5 +34,20 @@ public class TrickyTrialsWrapper21 implements TrickyTrialsWrapper {
     @Override
     public Enchantment getUnbreakingEnchantment() {
         return Enchantment.UNBREAKING;
+    }
+
+    @Override
+    public Material getTurtleScute() {
+        return Material.TURTLE_SCUTE;
+    }
+
+    @Override
+    public Particle getVillagerHappyParticle() {
+        return Particle.HAPPY_VILLAGER;
+    }
+
+    @Override
+    public String getInventoryTitle(InventoryView view) {
+        return view.getTitle();
     }
 }

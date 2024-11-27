@@ -35,12 +35,16 @@ dependencies {
     annotationProcessor(libs.classindex)
     compileOnly(project(":SpigotCore", "default"))
 
-    compileOnly(libs.spigotapi)
+    compileOnly(libs.paperapi21) {
+        attributes {
+            // Very Hacky, but it works
+            attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
+        }
+    }
     compileOnly(libs.axiom)
     compileOnly(libs.authlib)
     compileOnly(libs.viaapi)
 
-    compileOnly(libs.nms20)
     compileOnly(libs.fawe18)
 
     implementation(libs.luaj)

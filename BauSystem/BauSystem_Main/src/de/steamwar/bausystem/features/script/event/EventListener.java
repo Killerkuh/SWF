@@ -147,7 +147,7 @@ public class EventListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onEntitySpawn(EntitySpawnEvent event) {
-        if (event.getEntityType().name().equals("tnt")) {
+        if (event.getEntityType() != TrickyTrialsWrapper.impl.getTntEntityType()) {
             return;
         }
         Region tntRegion = Region.getRegion(event.getLocation());

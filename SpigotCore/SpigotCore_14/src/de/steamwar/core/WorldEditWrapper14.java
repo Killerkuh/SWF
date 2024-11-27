@@ -54,8 +54,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 public class WorldEditWrapper14 implements WorldEditWrapper.IWorldEditWrapper {
 
-    private static final ClipboardFormat SCHEMATIC = ClipboardFormats.findByAlias("schematic");
-    private static final ClipboardFormat SCHEM = ClipboardFormats.findByAlias("schem");
+    private static final ClipboardFormat SCHEMATIC = BuiltInClipboardFormat.MCEDIT_SCHEMATIC;
+    private static final ClipboardFormat SCHEM = BuiltInClipboardFormat.SPONGE_SCHEMATIC;
 
     @Override
     public InputStream getPlayerClipboard(Player player, boolean schemFormat) {
