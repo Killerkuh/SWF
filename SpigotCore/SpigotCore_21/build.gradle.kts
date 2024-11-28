@@ -23,6 +23,10 @@ plugins {
 
 dependencies {
     compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_18", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_14", "default"))
+
+    compileOnly(libs.fawe21)
 
     compileOnly(libs.paperapi21) {
         attributes {

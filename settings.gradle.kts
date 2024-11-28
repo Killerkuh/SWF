@@ -136,6 +136,7 @@ dependencyResolutionManagement {
             library("worldedit12", "de.steamwar:worldedit:1.12")
             library("worldedit15", "de.steamwar:worldedit:1.15")
             library("fawe18", "de.steamwar:fastasyncworldedit:1.18")
+            library("fawe21", "de.steamwar:fastasyncworldedit:1.21")
 
             library("velocity", "de.steamwar:velocity:RELEASE")
             library("velocityapi", "com.velocitypowered:velocity-api:3.3.0-SNAPSHOT")
