@@ -35,6 +35,8 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.*;
 import com.sk89q.worldedit.extent.clipboard.io.legacycompat.*;
 import com.sk89q.worldedit.math.BlockVector3;
+import com.sk89q.worldedit.math.Vector3;
+import com.sk89q.worldedit.math.transform.Transform;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.session.ClipboardHolder;
@@ -44,6 +46,7 @@ import com.sk89q.worldedit.world.block.BlockTypes;
 import com.sk89q.worldedit.world.registry.LegacyMapper;
 import de.steamwar.sql.NoClipboardException;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 
 import java.io.*;
 import java.util.*;
@@ -137,13 +140,20 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
     }
 
     @Override
-    public org.bukkit.util.Vector getMinimum(Region region) {
-        return new org.bukkit.util.Vector(region.getMinimumPoint().getX(), region.getMinimumPoint().getY(), region.getMinimumPoint().getZ());
+    public Vector getMinimum(Region region) {
+        return new Vector(region.getMinimumPoint().getX(), region.getMinimumPoint().getY(), region.getMinimumPoint().getZ());
     }
 
     @Override
-    public org.bukkit.util.Vector getMaximum(Region region) {
-        return new org.bukkit.util.Vector(region.getMaximumPoint().getX(), region.getMaximumPoint().getY(), region.getMaximumPoint().getZ());
+    public Vector getMaximum(Region region) {
+        return new Vector(region.getMaximumPoint().getX(), region.getMaximumPoint().getY(), region.getMaximumPoint().getZ());
+    }
+
+    @Override
+    public Vector applyTransform(Vector vector, Transform transform) {
+        Vector3 v = Vector3.at(vector.getX(), vector.getY(), vector.getZ());
+        v = transform.apply(v);
+        return new org.bukkit.util.Vector(v.getX(), v.getY(), v.getZ());
     }
 
     private static class MCEditSchematicReader extends NBTSchematicReader {

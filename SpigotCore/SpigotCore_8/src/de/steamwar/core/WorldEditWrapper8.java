@@ -32,6 +32,7 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import com.sk89q.worldedit.extent.clipboard.io.SchematicReader;
+import com.sk89q.worldedit.math.transform.Transform;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.session.ClipboardHolder;
@@ -124,6 +125,13 @@ public class WorldEditWrapper8 implements WorldEditWrapper {
     @Override
     public org.bukkit.util.Vector getMaximum(Region region) {
         return new org.bukkit.util.Vector(region.getMaximumPoint().getX(), region.getMaximumPoint().getY(), region.getMaximumPoint().getZ());
+    }
+
+    @Override
+    public org.bukkit.util.Vector applyTransform(org.bukkit.util.Vector vector, Transform transform) {
+        Vector v = new Vector(vector.getX(), vector.getY(), vector.getZ());
+        v = transform.apply(v);
+        return new org.bukkit.util.Vector(v.getX(), v.getY(), v.getZ());
     }
 
     private static class SpongeSchematicReader implements ClipboardReader {

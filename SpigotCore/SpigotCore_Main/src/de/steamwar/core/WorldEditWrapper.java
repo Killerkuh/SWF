@@ -21,6 +21,7 @@ package de.steamwar.core;
 
 import com.sk89q.worldedit.bukkit.WorldEditPlugin;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.math.transform.Transform;
 import com.sk89q.worldedit.regions.Region;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -39,6 +40,7 @@ public interface WorldEditWrapper {
     Vector getOrigin(Clipboard clipboard);
     Vector getMinimum(Region region);
     Vector getMaximum(Region region);
+    Vector applyTransform(Vector vector, Transform transform);
 
     static WorldEditPlugin getWorldEditPlugin() {
         return (WorldEditPlugin) Bukkit.getPluginManager().getPlugin("WorldEdit");
