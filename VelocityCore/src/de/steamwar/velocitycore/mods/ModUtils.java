@@ -20,18 +20,17 @@
 package de.steamwar.velocitycore.mods;
 
 import com.velocitypowered.api.proxy.Player;
-import de.steamwar.sql.Punishment;
-import de.steamwar.velocitycore.VelocityCore;
-import de.steamwar.velocitycore.commands.PunishmentCommand;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.Mod;
 import de.steamwar.sql.Mod.ModType;
+import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
+import de.steamwar.velocitycore.VelocityCore;
+import de.steamwar.velocitycore.commands.PunishmentCommand;
 import lombok.Getter;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -88,7 +87,7 @@ public class ModUtils {
             VelocityCore.getLogger().log(Level.SEVERE, "%s %s wurde automatisch wegen der Mods %s gebannt.".formatted(user.getUserName(), user.getId(), modList));
         }
 
-        disconnect.accept(LegacyComponentSerializer.legacySection().deserialize(message));
+        disconnect.accept(Chatter.SERIALIZER.deserialize(message));
         return false;
     }
 }
