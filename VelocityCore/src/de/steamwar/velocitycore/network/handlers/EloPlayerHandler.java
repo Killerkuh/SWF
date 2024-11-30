@@ -20,6 +20,7 @@
 package de.steamwar.velocitycore.network.handlers;
 
 import com.velocitypowered.api.proxy.Player;
+import de.steamwar.messages.Chatter;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.common.FightEndsPacket;
 import de.steamwar.sql.SchematicType;
@@ -29,7 +30,6 @@ import de.steamwar.velocitycore.ArenaMode;
 import de.steamwar.velocitycore.VelocityCore;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.title.Title;
 
 import java.time.Duration;
@@ -186,10 +186,10 @@ public class EloPlayerHandler extends PacketHandler {
 
         double eloStep = eloGain / 40.0;
         for (int i = 0; i < 40; i++) {
-            Component eloGainComponent = LegacyComponentSerializer.legacySection().deserialize(color + (int) (eloStep * (i + 1)));
+            Component eloGainComponent = Chatter.SERIALIZER.deserialize(color + (int) (eloStep * (i + 1)));
             int finalI = i;
             VelocityCore.schedule(() -> player.showTitle(Title.title(
-                    LegacyComponentSerializer.legacySection().deserialize(getRankup.apply(finalI)),
+                    Chatter.SERIALIZER.deserialize(getRankup.apply(finalI)),
                     eloGainComponent,
                     Title.Times.times(Duration.ofMillis(finalI == 0 ? 250 : 0), Duration.ofSeconds(2), Duration.ofMillis(finalI == 39 ? 250 : 0))
             ))).delay(i * 50L, TimeUnit.MILLISECONDS).schedule();

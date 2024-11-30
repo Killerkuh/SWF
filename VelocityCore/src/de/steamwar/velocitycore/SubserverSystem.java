@@ -47,7 +47,7 @@ public class SubserverSystem {
 
         Chatter o = Chatter.of(owner);
         o.system("SERVER_ADD_MEMBER", p);
-        o.prefixless("SERVER_ADD_MESSAGE", new Message("SERVER_ADD_MESSAGE_HOVER"), ClickEvent.runCommand("/bau addmember " + p.user().getUserName()));
+        o.prefixless("SERVER_ADD_MESSAGE", new Message("SERVER_ADD_MESSAGE_HOVER", p.user().getUserName()), ClickEvent.runCommand("/bau addmember " + p.user().getUserName()));
     }
 
     public static void sendPlayer(Subserver subserver, Player player) {

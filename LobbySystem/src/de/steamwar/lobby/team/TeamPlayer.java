@@ -145,7 +145,7 @@ public class TeamPlayer extends BasicListener {
             return;
         }
 
-        String message = "NPC_Chat_" + random.nextInt(6);
+        String message = "NPC_CHAT_" + random.nextInt(6);
         SteamwarUser user = SteamwarUser.get(event.getRightClicked().getName());
         UserPerm.Prefix prefix = user.prefix();
         LobbySystem.getMessage().send(message, event.getPlayer(), event.getRightClicked().getName(), prefix.getColorCode() + prefix.getChatPrefix());

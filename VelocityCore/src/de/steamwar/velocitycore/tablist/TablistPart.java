@@ -26,7 +26,6 @@ import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import java.util.List;
 import java.util.UUID;
@@ -43,7 +42,7 @@ public interface TablistPart {
 
         public Item(UUID uuid, String displayName, List<GameProfile.Property> properties) {
             this.uuid = uuid;
-            this.displayName = LegacyComponentSerializer.legacySection().deserialize(displayName);
+            this.displayName = Chatter.SERIALIZER.deserialize(displayName);
             this.properties = properties;
         }
 
@@ -55,9 +54,9 @@ public interface TablistPart {
             this.uuid = player.getUniqueId();
             UserPerm.Prefix prefix = SteamwarUser.get(player.getUniqueId()).prefix();
             if (prefix == UserPerm.emptyPrefix && sameTeam) {
-                this.displayName = LegacyComponentSerializer.legacySection().deserialize("§f" + player.getUsername());
+                this.displayName = Chatter.SERIALIZER.deserialize("§f" + player.getUsername());
             } else {
-                this.displayName = LegacyComponentSerializer.legacySection().deserialize(prefix.getColorCode() + player.getUsername());
+                this.displayName = Chatter.SERIALIZER.deserialize(prefix.getColorCode() + player.getUsername());
             }
             this.properties = player.getGameProfileProperties();
         }

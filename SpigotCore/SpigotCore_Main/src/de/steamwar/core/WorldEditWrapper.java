@@ -26,24 +26,28 @@ import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import de.steamwar.sql.NoClipboardException;
 import org.apache.logging.log4j.util.TriConsumer;
+import com.sk89q.worldedit.math.transform.Transform;
+import com.sk89q.worldedit.regions.Region;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 
 import java.io.*;
 import java.util.logging.Level;
 
-public class WorldEditWrapper {
-    private WorldEditWrapper() {}
+public interface WorldEditWrapper {
+    WorldEditWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
 
-    public static final IWorldEditWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
+    InputStream getPlayerClipboard(Player player, boolean schemFormat);
+    void setPlayerClipboard(Player player, InputStream is, boolean schemFormat);
+    Clipboard getClipboard(InputStream is, boolean schemFormat) throws IOException;
 
-    public interface IWorldEditWrapper {
-        InputStream getPlayerClipboard(Player player, boolean schemFormat);
-        void setPlayerClipboard(Player player, InputStream is, boolean schemFormat);
-        Clipboard getClipboard(InputStream is, boolean schemFormat) throws IOException;
-    }
+    Vector getOrigin(Clipboard clipboard);
+    Vector getMinimum(Region region);
+    Vector getMaximum(Region region);
+    Vector applyTransform(Vector vector, Transform transform);
 
-    public static WorldEditPlugin getWorldEditPlugin() {
+    static WorldEditPlugin getWorldEditPlugin() {
         return (WorldEditPlugin) Bukkit.getPluginManager().getPlugin("WorldEdit");
     }
 
