@@ -25,6 +25,7 @@ dependencies {
     compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
     compileOnly(project(":SpigotCore:SpigotCore_18", "default"))
     compileOnly(project(":SpigotCore:SpigotCore_14", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_9", "default"))
 
     compileOnly(libs.fawe21)
 

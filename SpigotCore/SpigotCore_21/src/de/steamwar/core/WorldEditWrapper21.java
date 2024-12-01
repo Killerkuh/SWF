@@ -28,8 +28,12 @@ import com.sk89q.worldedit.extension.platform.Actor;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.MCEditSchematicReader;
 import com.sk89q.worldedit.extent.clipboard.io.sponge.SpongeSchematicV1Reader;
+import com.sk89q.worldedit.math.Vector3;
+import com.sk89q.worldedit.math.transform.Transform;
+import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 import org.enginehub.linbus.stream.LinBinaryIO;
 import org.enginehub.linbus.stream.LinStream;
 import org.enginehub.linbus.tree.LinCompoundTag;
@@ -38,7 +42,7 @@ import org.enginehub.linbus.tree.LinTagType;
 
 import java.io.*;
 
-public class WorldEditWrapper21 implements WorldEditWrapper.IWorldEditWrapper {
+public class WorldEditWrapper21 implements WorldEditWrapper {
 
     @Override
     public InputStream getPlayerClipboard(Player player, boolean schemFormat) {
@@ -93,5 +97,27 @@ public class WorldEditWrapper21 implements WorldEditWrapper.IWorldEditWrapper {
                     throw new IOException("Unknown schematic version");
             }
         }
+    }
+
+    @Override
+    public org.bukkit.util.Vector getOrigin(Clipboard clipboard) {
+        return new org.bukkit.util.Vector(clipboard.getOrigin().x(), clipboard.getOrigin().y(), clipboard.getOrigin().z());
+    }
+
+    @Override
+    public Vector getMinimum(Region region) {
+        return new Vector(region.getMinimumPoint().x(), region.getMinimumPoint().y(), region.getMinimumPoint().z());
+    }
+
+    @Override
+    public Vector getMaximum(Region region) {
+        return new Vector(region.getMaximumPoint().x(), region.getMaximumPoint().y(), region.getMaximumPoint().z());
+    }
+
+    @Override
+    public Vector applyTransform(Vector vector, Transform transform) {
+        Vector3 v = Vector3.at(vector.getX(), vector.getY(), vector.getZ());
+        v = transform.apply(v);
+        return new org.bukkit.util.Vector(v.x(), v.y(), v.z());
     }
 }

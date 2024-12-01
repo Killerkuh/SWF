@@ -24,21 +24,16 @@ import de.steamwar.bausystem.BauSystem;
 import de.steamwar.core.BountifulWrapper;
 import de.steamwar.core.Core;
 import de.steamwar.core.VersionDependent;
+import de.steamwar.entity.REntity;
 import org.bukkit.entity.Player;
 
 public interface PlayerMovementWrapper {
-    Class<?> teleportPacket = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutEntityTeleport");
-    Reflection.FieldAccessor<Integer> teleportEntity = Reflection.getField(teleportPacket, Integer.TYPE, 0);
-    BountifulWrapper.PositionSetter teleportPosition = BountifulWrapper.impl.getPositionSetter(teleportPacket, Core.getVersion() == 8 ? 1 : 0);
-    Reflection.FieldAccessor<Byte> teleportYaw = Reflection.getField(teleportPacket, Byte.TYPE, 0);
-    Reflection.FieldAccessor<Byte> teleportPitch = Reflection.getField(teleportPacket, Byte.TYPE, 1);
+    Class<?> teleportPacket = REntity.teleportPacket;
+    Reflection.FieldAccessor<Integer> teleportEntity = REntity.teleportEntity;
+    BountifulWrapper.PositionSetter teleportPosition = REntity.teleportPosition;
 
     PlayerMovementWrapper impl = VersionDependent.getVersionImpl(BauSystem.getInstance());
 
     void setPosition(Player player, Object object);
     Object convertToOut(Player player, Object object);
-
-    default byte rotToByte(float rot) {
-        return (byte)((int)(rot * 256.0F / 360.0F));
-    }
 }
