@@ -55,7 +55,7 @@ public abstract class SimulatorBaseGui {
                 inv.setItem(i, null);
             }
             setup();
-            if (player.getOpenInventory().getTopInventory() != inv) {
+            if (TrickyTrialsWrapper.impl.getTopInventory(player.getOpenInventory()) != inv) {
                 inventory.open();
                 SimulatorWatcher.watch(player, simulator, this::open);
             }
@@ -63,7 +63,7 @@ public abstract class SimulatorBaseGui {
                 player.getOpenInventory().setTitle(title());
             }
             populate();
-            if (player.getOpenInventory().getTopInventory() == inv) {
+            if (TrickyTrialsWrapper.impl.getTopInventory(player.getOpenInventory()) == inv) {
                 inventory.open();
                 SimulatorWatcher.watch(player, simulator, this::open);
             }

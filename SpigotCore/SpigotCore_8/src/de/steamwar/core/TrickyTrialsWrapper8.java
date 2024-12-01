@@ -22,6 +22,7 @@ package de.steamwar.core;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 
 public class TrickyTrialsWrapper8 implements TrickyTrialsWrapper {
@@ -43,5 +44,10 @@ public class TrickyTrialsWrapper8 implements TrickyTrialsWrapper {
     @Override
     public String getInventoryTitle(InventoryView view) {
         return view.getTitle();
+    }
+
+    @Override
+    public Inventory getTopInventory(InventoryView view) {
+        return view.getTopInventory();
     }
 }
