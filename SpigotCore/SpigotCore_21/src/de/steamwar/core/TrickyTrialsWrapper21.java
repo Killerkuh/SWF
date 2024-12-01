@@ -45,4 +45,9 @@ public class TrickyTrialsWrapper21 implements TrickyTrialsWrapper {
     public String getInventoryTitle(InventoryView view) {
         return view.getTitle();
     }
+
+    @Override
+    public void closeInventoryView(InventoryView view) {
+        view.close();
+    }
 }

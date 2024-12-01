@@ -34,4 +34,6 @@ public interface TrickyTrialsWrapper {
     Material getTurtleScute();
 
     String getInventoryTitle(InventoryView view);
+
+    void closeInventoryView(InventoryView view);
 }
