@@ -20,7 +20,6 @@
 package de.steamwar.core;
 
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.InventoryView;
@@ -44,10 +43,5 @@ public class TrickyTrialsWrapper21 implements TrickyTrialsWrapper {
     @Override
     public String getInventoryTitle(InventoryView view) {
         return view.getTitle();
-    }
-
-    @Override
-    public void closeInventoryView(InventoryView view) {
-        view.close();
     }
 }

@@ -70,7 +70,7 @@ public abstract class SimulatorBaseGui {
             return;
         }
 
-        TrickyTrialsWrapper.impl.closeInventoryView(player.getOpenInventory());
+        player.closeInventory();
 
         inventory = new SWInventory(player, () -> {
             inv = Bukkit.createInventory(null, size, title());
