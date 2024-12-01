@@ -33,8 +33,4 @@ public interface TrickyTrialsWrapper {
     Enchantment getUnbreakingEnchantment();
 
     Material getTurtleScute();
-
-    String getInventoryTitle(InventoryView view);
-
-    Inventory getTopInventory(InventoryView view);
 }

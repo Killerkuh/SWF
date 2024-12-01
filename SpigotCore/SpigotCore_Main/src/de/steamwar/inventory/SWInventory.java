@@ -139,7 +139,7 @@ public class SWInventory implements Listener {
 
     public void open() {
         InventoryView view = player.openInventory(inventory);
-        title = TrickyTrialsWrapper.impl.getInventoryTitle(view);
+        title = view.getTitle();
         Core.getInstance().getLogger().info("[SWINV] Opened " + title + " for " + player.getName());
         if(!open) {
             Bukkit.getPluginManager().registerEvents(this, Core.getInstance());
@@ -154,7 +154,7 @@ public class SWInventory implements Listener {
 
         if (callbacks.containsKey(e.getRawSlot()) && callbacks.get(e.getRawSlot()) != null) {
             e.setCancelled(true);
-            Core.getInstance().getLogger().info("[SWINV] " + e.getWhoClicked().getName() + " " + e.getClick().name() + " clicked " + e.getRawSlot() + " on " + (e.getCurrentItem() != null ? e.getCurrentItem().getItemMeta().getDisplayName() : "[EMPTY]") + " in " + TrickyTrialsWrapper.impl.getInventoryTitle(e.getView()));
+            Core.getInstance().getLogger().info("[SWINV] " + e.getWhoClicked().getName() + " " + e.getClick().name() + " clicked " + e.getRawSlot() + " on " + (e.getCurrentItem() != null ? e.getCurrentItem().getItemMeta().getDisplayName() : "[EMPTY]") + " in " + e.getView().getTitle());
             callbacks.get(e.getRawSlot()).accept(e);
         }
     }

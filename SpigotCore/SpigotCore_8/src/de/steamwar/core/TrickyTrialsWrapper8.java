@@ -40,14 +40,4 @@ public class TrickyTrialsWrapper8 implements TrickyTrialsWrapper {
     public Material getTurtleScute() {
         return Material.STONE;
     }
-
-    @Override
-    public String getInventoryTitle(InventoryView view) {
-        return view.getTitle();
-    }
-
-    @Override
-    public Inventory getTopInventory(InventoryView view) {
-        return view.getTopInventory();
-    }
 }
