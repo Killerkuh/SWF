@@ -65,7 +65,7 @@ public class BountifulWrapper9 implements BountifulWrapper.IBountifulWrapper {
         Reflection.FieldAccessor<Double> posX = Reflection.getField(packetClass, double.class, fieldOffset);
         Reflection.FieldAccessor<Double> posY = Reflection.getField(packetClass, double.class, fieldOffset+1);
         Reflection.FieldAccessor<Double> posZ = Reflection.getField(packetClass, double.class, fieldOffset+2);
-        boolean isByteClass = packetClass.getSimpleName().contains("PacketPlayOutEntityTeleport");
+        boolean isByteClass = packetClass.getSimpleName().contains("PacketPlayOutEntityTeleport") || packetClass.getSimpleName().contains("PacketPlayOutNamedEntitySpawn");
         Class<?> pitchYawType = isByteClass ? byte.class : int.class;
         Reflection.FieldAccessor<?> lookPitch = Reflection.getField(packetClass, pitchYawType, isByteClass ? 0 : 1);
         Reflection.FieldAccessor<?> lookYaw = Reflection.getField(packetClass, pitchYawType, isByteClass ? 1 : 2);
