@@ -25,6 +25,7 @@ import com.sk89q.jnbt.NBTInputStream;
 import com.sk89q.worldedit.extension.platform.Actor;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.BuiltInClipboardFormat;
+import com.sk89q.worldedit.extent.clipboard.io.ClipboardWriter;
 import com.sk89q.worldedit.extent.clipboard.io.MCEditSchematicReader;
 import com.sk89q.worldedit.extent.clipboard.io.sponge.SpongeSchematicV1Reader;
 import com.sk89q.worldedit.math.Vector3;
@@ -45,7 +46,11 @@ public class WorldEditWrapper21 implements WorldEditWrapper {
 
     @Override
     public InputStream getPlayerClipboard(Player player, boolean schemFormat) {
-        return WorldEditWrapper.getPlayerClipboard(player, schemFormat, (outputStream, clipboard, clipboardHolder) -> BuiltInClipboardFormat.FAST_V3.getWriter(outputStream).write(clipboard));
+        return WorldEditWrapper.getPlayerClipboard(player, schemFormat, (outputStream, clipboard, clipboardHolder) -> {
+            ClipboardWriter writer = BuiltInClipboardFormat.FAST_V3.getWriter(outputStream);
+            writer.write(clipboard);
+            writer.close();
+        });
     }
 
     @Override
