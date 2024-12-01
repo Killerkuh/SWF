@@ -42,11 +42,6 @@ public class TrickyTrialsWrapper21 implements TrickyTrialsWrapper {
     }
 
     @Override
-    public Particle getVillagerHappyParticle() {
-        return Particle.HAPPY_VILLAGER;
-    }
-
-    @Override
     public String getInventoryTitle(InventoryView view) {
         return view.getTitle();
     }
