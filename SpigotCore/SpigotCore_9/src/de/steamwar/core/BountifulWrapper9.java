@@ -74,8 +74,10 @@ public class BountifulWrapper9 implements BountifulWrapper.IBountifulWrapper {
             posX.set(packet, x);
             posY.set(packet, y);
             posZ.set(packet, z);
-            lookPitch.set(packet, (int)(pitch*256/360));
-            lookYaw.set(packet, (int)(yaw*256/360));
+            int pitchInt = (int) (pitch*256/360);
+            lookPitch.set(packet, isByteClass ? (byte) pitchInt : pitchInt);
+            int yawInt = (int) (yaw*256/360);
+            lookYaw.set(packet, isByteClass ? (byte) yawInt : yawInt);
         };
     }
 
