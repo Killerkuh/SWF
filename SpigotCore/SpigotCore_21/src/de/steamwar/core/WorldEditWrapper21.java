@@ -82,6 +82,10 @@ public class WorldEditWrapper21 implements WorldEditWrapper {
 
             LinCompoundTag entry = LinRootEntry.readFrom(linStream).value();
 
+            if (entry.value().size() == 1) {
+                entry = entry.getTag("Schematic", LinTagType.compoundTag());
+            }
+
             bis.reset();
 
             switch (entry.getTag("Version", LinTagType.intTag()).valueAsInt()) {
