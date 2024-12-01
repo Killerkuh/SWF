@@ -63,16 +63,12 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
     @Override
     public InputStream getPlayerClipboard(Player player, boolean schemFormat) {
         return WorldEditWrapper.getPlayerClipboard(player, schemFormat, (outputStream, clipboard, clipboardHolder) -> {
-            try {
-                if(schemFormat){
-                    ClipboardWriter writer = SCHEM.getWriter(outputStream);
-                    writer.write(clipboard);
-                    writer.close();
-                }else{
-                    SCHEMATIC.getWriter(outputStream).write(clipboard);
-                }
-            } catch (Exception e) {
-                throw new RuntimeException(e.getMessage(), e);
+            if(schemFormat){
+                ClipboardWriter writer = SCHEM.getWriter(outputStream);
+                writer.write(clipboard);
+                writer.close();
+            }else{
+                SCHEMATIC.getWriter(outputStream).write(clipboard);
             }
         });
     }
