@@ -22,6 +22,7 @@ package de.steamwar.core;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 
 public interface TrickyTrialsWrapper {
@@ -34,4 +35,6 @@ public interface TrickyTrialsWrapper {
     Material getTurtleScute();
 
     String getInventoryTitle(InventoryView view);
+
+    Inventory getTopInventory(InventoryView view);
 }
