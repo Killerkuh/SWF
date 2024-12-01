@@ -198,6 +198,7 @@ include(
     "FightSystem:FightSystem_18",
     "FightSystem:FightSystem_19",
     "FightSystem:FightSystem_20",
+    "FightSystem:FightSystem_21",
     "FightSystem:FightSystem_Core",
     "FightSystem:FightSystem_Standalone"
 )
