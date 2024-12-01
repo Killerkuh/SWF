@@ -393,25 +393,19 @@ public class REntity {
         return ChatWrapper.impl.getDataWatcherPacket(entityId, dataWatcherKeyValues);
     }
 
-    private static final Class<?> teleportPacket = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutEntityTeleport");
-    private static final Reflection.FieldAccessor<Integer> teleportEntity = Reflection.getField(teleportPacket, int.class, 0);
-    private static final BountifulWrapper.PositionSetter teleportPosition = BountifulWrapper.impl.getPositionSetter(teleportPacket, Core.getVersion() == 8 ? 1 : 0);
-    private static final Reflection.FieldAccessor<Byte> teleportYaw = Reflection.getField(teleportPacket, byte.class, 0);
-    private static final Reflection.FieldAccessor<Byte> teleportPitch = Reflection.getField(teleportPacket, byte.class, 1);
+    public static final Class<?> teleportPacket = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutEntityTeleport");
+    public static final Reflection.FieldAccessor<Integer> teleportEntity = Reflection.getField(teleportPacket, int.class, 0);
+    public static final BountifulWrapper.PositionSetter teleportPosition = BountifulWrapper.impl.getPositionSetter(teleportPacket, Core.getVersion() == 8 ? 1 : 0);
     private Object getTeleportPacket(){
         Object packet = Reflection.newInstance(teleportPacket);
         teleportEntity.set(packet, entityId);
-        teleportPosition.set(packet, x, y, z);
-        teleportYaw.set(packet, yaw);
-        teleportPitch.set(packet, pitch);
+        teleportPosition.set(packet, x, y, z, pitch, yaw);
         return packet;
     }
 
     private static final Class<?> entityPacket = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutEntity");
     private static final Reflection.FieldAccessor<Integer> moveEntityId = Reflection.getField(entityPacket, int.class, 0);
     private static final BountifulWrapper.PositionSetter movePosition = BountifulWrapper.impl.getRelMoveSetter(entityPacket);
-    private static final Reflection.FieldAccessor<Byte> lookYaw = Reflection.getField(entityPacket, "e", byte.class);
-    private static final Reflection.FieldAccessor<Byte> lookPitch = Reflection.getField(entityPacket, "f", byte.class);
     private static final Class<?> lookPacket = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutEntity$PacketPlayOutEntityLook");
     private static final Class<?> movePacket = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutEntity$PacketPlayOutRelEntityMove");
     private static final Class<?> moveLookPacket = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutEntity$PacketPlayOutRelEntityMoveLook");
@@ -430,9 +424,7 @@ public class REntity {
 
         Object packet = Reflection.newInstance(clazz);
         moveEntityId.set(packet, entityId);
-        movePosition.set(packet, diffX, diffY, diffZ);
-        lookYaw.set(packet, yaw);
-        lookPitch.set(packet, pitch);
+        movePosition.set(packet, diffX, diffY, diffZ, pitch, yaw);
         return packet;
     }
 
@@ -476,7 +468,7 @@ public class REntity {
         return entity -> {
             Object packet = Reflection.newInstance(spawnPacket);
             entityId.set(packet, entity.entityId);
-            position.set(packet, entity.x, entity.y, entity.z);
+            position.set(packet, entity.x, entity.y, entity.z, entity.pitch, entity.yaw);
             return packet;
         };
     }

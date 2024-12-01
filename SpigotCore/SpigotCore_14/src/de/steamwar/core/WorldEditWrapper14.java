@@ -57,52 +57,20 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 public class WorldEditWrapper14 implements WorldEditWrapper {
 
-    private static final ClipboardFormat SCHEMATIC = ClipboardFormats.findByAlias("schematic");
-    private static final ClipboardFormat SCHEM = ClipboardFormats.findByAlias("schem");
+    private static final ClipboardFormat SCHEMATIC = BuiltInClipboardFormat.MCEDIT_SCHEMATIC;
+    private static final ClipboardFormat SCHEM = BuiltInClipboardFormat.SPONGE_SCHEMATIC;
 
     @Override
     public InputStream getPlayerClipboard(Player player, boolean schemFormat) {
-        ClipboardHolder clipboardHolder;
-        try {
-            clipboardHolder = WorldEditWrapper.getWorldEditPlugin().getSession(player).getClipboard();
-        } catch (EmptyClipboardException e) {
-            throw new NoClipboardException();
-        }
-
-        Clipboard clipboard = clipboardHolder.getClipboard();
-        if(clipboard == null)
-            throw new NoClipboardException();
-
-        PipedOutputStream outputStream = new PipedOutputStream();
-        PipedInputStream inputStream;
-        try {
-            inputStream = new PipedInputStream(outputStream, 4096);
-        }catch(NullPointerException e){
-            throw new RuntimeException(e.getMessage(), new IOException(e));
-        } catch (IOException e) {
-            throw new SecurityException("Could not init piped input stream", e);
-        }
-
-        new Thread(() -> {
-            try{
-                if(schemFormat){
-                    ClipboardWriter writer = SCHEM.getWriter(outputStream);
-                    writer.write(clipboard);
-                    writer.close();
-                }else{
-                    SCHEMATIC.getWriter(outputStream).write(clipboard);
-                }
-            }catch(NullPointerException | IOException e) {
-                Core.getInstance().getLogger().log(Level.SEVERE, "Could not write schematic", e);
+        return WorldEditWrapper.getPlayerClipboard(player, schemFormat, (outputStream, clipboard, clipboardHolder) -> {
+            if(schemFormat){
+                ClipboardWriter writer = SCHEM.getWriter(outputStream);
+                writer.write(clipboard);
+                writer.close();
+            }else{
+                SCHEMATIC.getWriter(outputStream).write(clipboard);
             }
-            try {
-                outputStream.close();
-            } catch (IOException e) {
-                Core.getInstance().getLogger().log(Level.SEVERE, "Could not close schem writer", e);
-            }
-        }, "SchemWriter").start();
-
-        return inputStream;
+        });
     }
 
     @Override

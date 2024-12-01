@@ -19,6 +19,7 @@
 
 package de.steamwar.fightsystem.winconditions;
 
+import de.steamwar.core.TrickyTrialsWrapper;
 import de.steamwar.fightsystem.countdown.Countdown;
 import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.fight.FightTeam;
@@ -70,7 +71,7 @@ public class WinconditionTimeTechKO extends Wincondition implements Listener {
 
     @EventHandler
     public void onSpawn(EntitySpawnEvent e) {
-        if(e.getEntityType() != EntityType.PRIMED_TNT)
+        if(e.getEntityType() != TrickyTrialsWrapper.impl.getTntEntityType())
             return;
 
         Location location = e.getLocation();
@@ -84,7 +85,7 @@ public class WinconditionTimeTechKO extends Wincondition implements Listener {
 
     @EventHandler
     public void onExplode(EntityExplodeEvent e) {
-        if(e.getEntityType() != EntityType.PRIMED_TNT)
+        if(e.getEntityType() != TrickyTrialsWrapper.impl.getTntEntityType())
             return;
 
         FightTeam spawn = spawnLocations.remove(e.getEntity().getEntityId());

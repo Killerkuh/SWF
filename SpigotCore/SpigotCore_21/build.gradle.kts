@@ -23,8 +23,19 @@ plugins {
 
 dependencies {
     compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_18", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_14", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_9", "default"))
+
+    compileOnly(libs.fawe21)
 
     compileOnly(libs.paperapi21) {
+        attributes {
+            // Very Hacky, but it works
+            attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
+        }
+    }
+    compileOnly(libs.nms21) {
         attributes {
             // Very Hacky, but it works
             attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)

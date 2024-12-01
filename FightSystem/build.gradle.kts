@@ -37,4 +37,5 @@ dependencies {
     implementation(project(":FightSystem:FightSystem_18"))
     implementation(project(":FightSystem:FightSystem_19"))
     implementation(project(":FightSystem:FightSystem_20"))
+    implementation(project(":FightSystem:FightSystem_21"))
 }

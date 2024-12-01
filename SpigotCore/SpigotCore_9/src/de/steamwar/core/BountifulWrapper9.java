@@ -23,6 +23,7 @@ import com.comphenix.tinyprotocol.Reflection;
 import com.viaversion.viaversion.api.Via;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.BaseComponent;
+import net.minecraft.server.v1_9_R2.PacketPlayOutEntity;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -64,11 +65,17 @@ public class BountifulWrapper9 implements BountifulWrapper.IBountifulWrapper {
         Reflection.FieldAccessor<Double> posX = Reflection.getField(packetClass, double.class, fieldOffset);
         Reflection.FieldAccessor<Double> posY = Reflection.getField(packetClass, double.class, fieldOffset+1);
         Reflection.FieldAccessor<Double> posZ = Reflection.getField(packetClass, double.class, fieldOffset+2);
+        boolean isByteClass = packetClass.getSimpleName().contains("PacketPlayOutEntityTeleport");
+        Class<?> pitchYawType = isByteClass ? byte.class : int.class;
+        Reflection.FieldAccessor<?> lookPitch = Reflection.getField(packetClass, pitchYawType, isByteClass ? 0 : 1);
+        Reflection.FieldAccessor<?> lookYaw = Reflection.getField(packetClass, pitchYawType, isByteClass ? 1 : 2);
 
-        return (packet, x, y, z) -> {
+        return (packet, x, y, z, pitch, yaw) -> {
             posX.set(packet, x);
             posY.set(packet, y);
             posZ.set(packet, z);
+            lookPitch.set(packet, (int)(pitch*256/360));
+            lookYaw.set(packet, (int)(yaw*256/360));
         };
     }
 
@@ -78,11 +85,15 @@ public class BountifulWrapper9 implements BountifulWrapper.IBountifulWrapper {
         Reflection.FieldAccessor<?> moveX = Reflection.getField(packetClass, "b", type);
         Reflection.FieldAccessor<?> moveY = Reflection.getField(packetClass, "c", type);
         Reflection.FieldAccessor<?> moveZ = Reflection.getField(packetClass, "d", type);
+        Reflection.FieldAccessor<Byte> movePitch = Reflection.getField(packetClass, "e", byte.class);
+        Reflection.FieldAccessor<Byte> moveYaw = Reflection.getField(packetClass, "f", byte.class);
 
-        return (packet, x, y, z) -> {
+        return (packet, x, y, z, pitch, yaw) -> {
             moveX.set(packet, (short)(x*4096));
             moveY.set(packet, (short)(y*4096));
             moveZ.set(packet, (short)(z*4096));
+            movePitch.set(packet, (byte)(pitch*256/360));
+            moveYaw.set(packet, (byte)(yaw*256/360));
         };
     }
 

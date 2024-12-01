@@ -37,57 +37,22 @@ import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import com.sk89q.worldedit.world.registry.WorldData;
-import de.steamwar.sql.NoClipboardException;
 import org.bukkit.entity.Player;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 public class WorldEditWrapper8 implements WorldEditWrapper {
 
     @Override
     public InputStream getPlayerClipboard(Player player, boolean schemFormat) {
-        ClipboardHolder clipboardHolder;
-        try {
-            clipboardHolder = WorldEditWrapper.getWorldEditPlugin().getSession(player).getClipboard();
-        } catch (EmptyClipboardException e) {
-            throw new NoClipboardException();
-        }
-
-        Clipboard clipboard = clipboardHolder.getClipboard();
-        if(clipboard == null)
-            throw new NoClipboardException();
-
-        PipedOutputStream outputStream = new PipedOutputStream();
-        PipedInputStream inputStream;
-        try {
-            inputStream = new PipedInputStream(outputStream, 4096);
-        } catch (IOException e) {
-            throw new SecurityException("Could not init piped input stream", e);
-        }
-
-        new Thread(() -> {
-            try {
-                ClipboardFormat.SCHEMATIC.getWriter(outputStream).write(clipboard, clipboardHolder.getWorldData());
-            } catch (IOException e) {
-                Core.getInstance().getLogger().log(Level.SEVERE, "Could not write schematic", e);
-            }
-            try {
-                outputStream.close();
-            } catch (IOException e) {
-                Core.getInstance().getLogger().log(Level.SEVERE, "Could not close schem writer", e);
-            }
-        }, "SchemWriter").start();
-
-        return inputStream;
+        return WorldEditWrapper.getPlayerClipboard(player, schemFormat, (outputStream, clipboard, clipboardHolder) ->
+                ClipboardFormat.SCHEMATIC.getWriter(outputStream).write(clipboard, clipboardHolder.getWorldData()));
     }
 
     @Override
