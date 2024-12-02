@@ -103,6 +103,7 @@ public class CustomMap implements Listener {
                 itemFrames[itemFrameIndex.get(vector)] = itemFrame;
                 lastModified = 0;
                 ItemStack itemStack = new ItemStack(Material.FILLED_MAP, 1);
+                ((MapMeta) itemStack.getItemMeta()).setMapView(Bukkit.createMap(itemFrame.getWorld()));
                 itemFrame.setItem(itemStack);
                 MapView mapView = ((MapMeta) itemFrame.getItem().getItemMeta()).getMapView();
                 new ArrayList<>(mapView.getRenderers()).forEach(mapView::removeRenderer);
