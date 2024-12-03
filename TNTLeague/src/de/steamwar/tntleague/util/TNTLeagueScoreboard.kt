@@ -36,23 +36,23 @@ data class TNTLeagueScoreboard(val p: Player): ScoreboardCallback {
 
         val minutes = TNTLeagueGame.gameTimeRemaining.floorDiv(60)
         val seconds = TNTLeagueGame.gameTimeRemaining.rem(60).toString().padStart(2, '0')
-        lines.add(message.parse("scoreboardTime", p, minutes, seconds))
+        lines.add(message.parse("SCOREBOARD_TIME", p, minutes, seconds))
 
         lines.add("§2")
 
         when (val team = TNTLeagueGame.getTeam(p)) {
-            is TNTLeagueTeam -> lines.add(message.parse("scoreboardCoins", p, team.coins))
-            else -> lines.add(message.parse("scoreboardCoins", p,
+            is TNTLeagueTeam -> lines.add(message.parse("SCOREBOARD_COINS", p, team.coins))
+            else -> lines.add(message.parse("SCOREBOARD_COINS", p,
                 "§${TNTLeagueGame.blueTeam.color}${TNTLeagueGame.blueTeam.coins}§8:§${TNTLeagueGame.redTeam.color}${TNTLeagueGame.redTeam.coins}"))
         }
 
         lines.add("§3")
 
         with(TNTLeagueGame.redTeam) {
-            lines.add(message.parse("scoreboardTeam", p, message.parse(name, p).colorByTeam(this), targetedBlocks - damagedBlocks))
+            lines.add(message.parse("SCOREBOARD_TEAM", p, message.parse(name, p).colorByTeam(this), targetedBlocks - damagedBlocks))
         }
         with(TNTLeagueGame.blueTeam) {
-            lines.add(message.parse("scoreboardTeam", p, message.parse(name, p).colorByTeam(this), targetedBlocks - damagedBlocks))
+            lines.add(message.parse("SCOREBOARD_TEAM", p, message.parse(name, p).colorByTeam(this), targetedBlocks - damagedBlocks))
         }
 
         lines.add("§4")
@@ -61,5 +61,5 @@ data class TNTLeagueScoreboard(val p: Player): ScoreboardCallback {
             .foldIndexed(HashMap()) { index, acc, component -> acc.also { it[component] = index } }
     }
 
-    override fun getTitle(): String = message.parse("PREFIX", p)
+    override fun getTitle(): String = message.parse("PREFIX", p).dropLast(1)
 }

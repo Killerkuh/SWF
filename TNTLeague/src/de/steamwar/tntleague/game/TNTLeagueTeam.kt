@@ -60,7 +60,7 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
             leader?.inventory?.setItem(4, readyItem())
             leader?.playSound(Sound.sound(org.bukkit.Sound.BLOCK_NOTE_BLOCK_PLING.key, Sound.Source.MASTER, 1f, 1f))
 
-            message.broadcastActionbar(if (value) "isReady" else "isNotReady", name.colorByTeam(this))
+            message.broadcastActionbar(if (value) "IS_READY" else "IS_NOT_READY", name.colorByTeam(this))
 
             if (value && opposite.isReady) {
                 TNTLeagueGame.checkStart()
@@ -90,7 +90,7 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
             teleport(config.spawnLocation)
             gameMode = GameMode.ADVENTURE
             inventory.clear()
-            message.broadcast("joinTeam", name.colorByTeam(this@TNTLeagueTeam), this@TNTLeagueTeam.name.colorByTeam(this@TNTLeagueTeam))
+            message.broadcast("JOIN_TEAM", name.colorByTeam(this@TNTLeagueTeam), this@TNTLeagueTeam.name.colorByTeam(this@TNTLeagueTeam))
         }
 
         if (leader == null) {
@@ -103,13 +103,13 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
     fun readyItem() = if (isReady) {
         ItemStack.of(Material.LIME_DYE).apply {
             itemMeta = itemMeta.apply {
-                displayName(Component.text(message.parse("ready", leader!!)))
+                displayName(Component.text(message.parse("READY", leader!!)))
             }
         }
     } else {
         ItemStack.of(Material.RED_DYE).apply {
             itemMeta = itemMeta.apply {
-                displayName(Component.text(message.parse("notReady", leader!!)))
+                displayName(Component.text(message.parse("NOT_READY", leader!!)))
             }
         }
     }
@@ -151,7 +151,7 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
             teleport(TNTLeagueWorldConfig.lobby)
             gameMode = GameMode.SPECTATOR
             inventory.clear()
-            message.broadcast("quitTeam", name.colorByTeam(this@TNTLeagueTeam), this@TNTLeagueTeam.name.colorByTeam(this@TNTLeagueTeam))
+            message.broadcast("QUIT_TEAM", name.colorByTeam(this@TNTLeagueTeam), this@TNTLeagueTeam.name.colorByTeam(this@TNTLeagueTeam))
         }
     }
 

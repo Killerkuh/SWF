@@ -38,10 +38,10 @@ object InviteCommand: SWCommand("invite") {
         team.invites.add(target)
 
         message
-            .send("invited", target, message.parse("invitedHover", target, team.name.colorByTeam(team)),
+            .send("INVITED", target, message.parse("INVITED_HOVER", target, team.name.colorByTeam(team)),
                 ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept "), sender.name, team.name.colorByTeam(team), )
 
-        message.send("invitedPlayer", sender, target.name)
+        message.send("INVITED_PLAYER", sender, target.name)
     }
 
     @Validator("isLeader", local = false)
