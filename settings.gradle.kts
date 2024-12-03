@@ -119,7 +119,7 @@ dependencyResolutionManagement {
             library("datafixer", "com.mojang:datafixerupper:4.0.26")
             library("brigadier", "com.mojang:brigadier:1.0.18")
             library("viaapi", "com.viaversion:viaversion-api:4.3.1")
-            library("anvilgui", "net.wesjd:anvilgui:1.7.0-SNAPSHOT")
+            library("anvilgui", "net.wesjd:anvilgui:1.10.3-SNAPSHOT")
 
             library("nms8", "de.steamwar:spigot:1.8")
             library("nms9", "de.steamwar:spigot:1.9")
@@ -136,6 +136,7 @@ dependencyResolutionManagement {
             library("worldedit12", "de.steamwar:worldedit:1.12")
             library("worldedit15", "de.steamwar:worldedit:1.15")
             library("fawe18", "de.steamwar:fastasyncworldedit:1.18")
+            library("fawe21", "de.steamwar:fastasyncworldedit:1.21")
 
             library("velocity", "de.steamwar:velocity:RELEASE")
             library("velocityapi", "com.velocitypowered:velocity-api:3.3.0-SNAPSHOT")
@@ -174,6 +175,7 @@ include(
     "BauSystem:BauSystem_18",
     "BauSystem:BauSystem_19",
     "BauSystem:BauSystem_20",
+    "BauSystem:BauSystem_21",
     "BauSystem:BauSystem_Main"
 )
 
@@ -196,6 +198,7 @@ include(
     "FightSystem:FightSystem_18",
     "FightSystem:FightSystem_19",
     "FightSystem:FightSystem_20",
+    "FightSystem:FightSystem_21",
     "FightSystem:FightSystem_Core",
     "FightSystem:FightSystem_Standalone"
 )

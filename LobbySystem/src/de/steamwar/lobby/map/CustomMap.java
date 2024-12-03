@@ -97,13 +97,18 @@ public class CustomMap implements Listener {
         for (Entity entity : event.getChunk().getEntities()) {
             if (!(entity instanceof ItemFrame)) continue;
             ItemFrame itemFrame = (ItemFrame) entity;
-            ItemStack itemStack = itemFrame.getItem();
-            if (itemStack.getType() != Material.FILLED_MAP) continue;
             Vector vector = itemFrame.getLocation().getBlock().getLocation().toVector();
             if (itemFrameIndex.containsKey(vector)) {
                 if (itemFrames[itemFrameIndex.get(vector)] != null) continue;
                 itemFrames[itemFrameIndex.get(vector)] = itemFrame;
                 lastModified = 0;
+
+                ItemStack itemStack = new ItemStack(Material.FILLED_MAP, 1);
+                MapMeta mapMeta = (MapMeta) itemStack.getItemMeta();
+                mapMeta.setMapView(Bukkit.createMap(itemFrame.getWorld()));
+                itemStack.setItemMeta(mapMeta);
+                itemFrame.setItem(itemStack);
+
                 MapView mapView = ((MapMeta) itemFrame.getItem().getItemMeta()).getMapView();
                 new ArrayList<>(mapView.getRenderers()).forEach(mapView::removeRenderer);
                 mapView.addRenderer(new MapRenderer() {

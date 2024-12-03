@@ -35,6 +35,8 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.*;
 import com.sk89q.worldedit.extent.clipboard.io.legacycompat.*;
 import com.sk89q.worldedit.math.BlockVector3;
+import com.sk89q.worldedit.math.Vector3;
+import com.sk89q.worldedit.math.transform.Transform;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.session.ClipboardHolder;
@@ -44,6 +46,7 @@ import com.sk89q.worldedit.world.block.BlockTypes;
 import com.sk89q.worldedit.world.registry.LegacyMapper;
 import de.steamwar.sql.NoClipboardException;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 
 import java.io.*;
 import java.util.*;
@@ -52,54 +55,22 @@ import java.util.stream.Collectors;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public class WorldEditWrapper14 implements WorldEditWrapper.IWorldEditWrapper {
+public class WorldEditWrapper14 implements WorldEditWrapper {
 
-    private static final ClipboardFormat SCHEMATIC = ClipboardFormats.findByAlias("schematic");
-    private static final ClipboardFormat SCHEM = ClipboardFormats.findByAlias("schem");
+    private static final ClipboardFormat SCHEMATIC = BuiltInClipboardFormat.MCEDIT_SCHEMATIC;
+    private static final ClipboardFormat SCHEM = BuiltInClipboardFormat.SPONGE_SCHEMATIC;
 
     @Override
     public InputStream getPlayerClipboard(Player player, boolean schemFormat) {
-        ClipboardHolder clipboardHolder;
-        try {
-            clipboardHolder = WorldEditWrapper.getWorldEditPlugin().getSession(player).getClipboard();
-        } catch (EmptyClipboardException e) {
-            throw new NoClipboardException();
-        }
-
-        Clipboard clipboard = clipboardHolder.getClipboard();
-        if(clipboard == null)
-            throw new NoClipboardException();
-
-        PipedOutputStream outputStream = new PipedOutputStream();
-        PipedInputStream inputStream;
-        try {
-            inputStream = new PipedInputStream(outputStream, 4096);
-        }catch(NullPointerException e){
-            throw new RuntimeException(e.getMessage(), new IOException(e));
-        } catch (IOException e) {
-            throw new SecurityException("Could not init piped input stream", e);
-        }
-
-        new Thread(() -> {
-            try{
-                if(schemFormat){
-                    ClipboardWriter writer = SCHEM.getWriter(outputStream);
-                    writer.write(clipboard);
-                    writer.close();
-                }else{
-                    SCHEMATIC.getWriter(outputStream).write(clipboard);
-                }
-            }catch(NullPointerException | IOException e) {
-                Core.getInstance().getLogger().log(Level.SEVERE, "Could not write schematic", e);
+        return WorldEditWrapper.getPlayerClipboard(player, schemFormat, (outputStream, clipboard, clipboardHolder) -> {
+            if(schemFormat){
+                ClipboardWriter writer = SCHEM.getWriter(outputStream);
+                writer.write(clipboard);
+                writer.close();
+            }else{
+                SCHEMATIC.getWriter(outputStream).write(clipboard);
             }
-            try {
-                outputStream.close();
-            } catch (IOException e) {
-                Core.getInstance().getLogger().log(Level.SEVERE, "Could not close schem writer", e);
-            }
-        }, "SchemWriter").start();
-
-        return inputStream;
+        });
     }
 
     @Override
@@ -129,6 +100,28 @@ public class WorldEditWrapper14 implements WorldEditWrapper.IWorldEditWrapper {
         } catch (NullPointerException e) {
             throw new NoClipboardException();
         }
+    }
+
+    @Override
+    public org.bukkit.util.Vector getOrigin(Clipboard clipboard) {
+        return new org.bukkit.util.Vector(clipboard.getOrigin().getX(), clipboard.getOrigin().getY(), clipboard.getOrigin().getZ());
+    }
+
+    @Override
+    public Vector getMinimum(Region region) {
+        return new Vector(region.getMinimumPoint().getX(), region.getMinimumPoint().getY(), region.getMinimumPoint().getZ());
+    }
+
+    @Override
+    public Vector getMaximum(Region region) {
+        return new Vector(region.getMaximumPoint().getX(), region.getMaximumPoint().getY(), region.getMaximumPoint().getZ());
+    }
+
+    @Override
+    public Vector applyTransform(Vector vector, Transform transform) {
+        Vector3 v = Vector3.at(vector.getX(), vector.getY(), vector.getZ());
+        v = transform.apply(v);
+        return new org.bukkit.util.Vector(v.getX(), v.getY(), v.getZ());
     }
 
     private static class MCEditSchematicReader extends NBTSchematicReader {

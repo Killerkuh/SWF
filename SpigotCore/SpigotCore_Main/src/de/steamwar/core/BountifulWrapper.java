@@ -44,7 +44,7 @@ public class BountifulWrapper {
     }
 
     public interface PositionSetter {
-        void set(Object packet, double x, double y, double z);
+        void set(Object packet, double x, double y, double z, float pitch, float yaw);
     }
 
     public interface UUIDSetter {

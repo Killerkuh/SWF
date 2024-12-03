@@ -48,14 +48,9 @@ public class PlayerMovementWrapper19 implements PlayerMovementWrapper {
         PacketPlayInFlying packetPlayInFlying = ((PacketPlayInFlying) object);
         Object packet = Reflection.newInstance(teleportPacket);
         teleportEntity.set(packet, player.getEntityId());
-        teleportPosition.set(packet, packetPlayInFlying.a, packetPlayInFlying.b, packetPlayInFlying.c);
-        if (packetPlayInFlying.h) {
-            teleportYaw.set(packet, rotToByte(player.getLocation().getYaw()));
-            teleportPitch.set(packet, rotToByte(player.getLocation().getPitch()));
-        } else {
-            teleportYaw.set(packet, rotToByte(packetPlayInFlying.d));
-            teleportPitch.set(packet, rotToByte(packetPlayInFlying.e));
-        }
+        teleportPosition.set(packet, packetPlayInFlying.a, packetPlayInFlying.b, packetPlayInFlying.c,
+                packetPlayInFlying.h ? player.getLocation().getYaw() : packetPlayInFlying.d,
+                packetPlayInFlying.h ? player.getLocation().getPitch() : packetPlayInFlying.e);
         return packet;
     }
 }

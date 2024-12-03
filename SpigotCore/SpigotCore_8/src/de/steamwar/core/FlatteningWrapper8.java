@@ -96,7 +96,7 @@ public class FlatteningWrapper8 implements FlatteningWrapper.IFlatteningWrapper 
     private static final Reflection.FieldAccessor<Integer> spawnLivingType = Reflection.getField(ProtocolWrapper.spawnLivingPacket, int.class, 1);
     private static final Map<EntityType, Object> types = new HashMap<>();
     static {
-        types.put(EntityType.PRIMED_TNT, 50);
+        types.put(TrickyTrialsWrapper.impl.getTntEntityType(), 50);
         types.put(EntityType.ARMOR_STAND, 30);
         types.put(EntityType.ARROW, 60);
         types.put(EntityType.FIREBALL, 63);

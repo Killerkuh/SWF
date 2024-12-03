@@ -19,6 +19,7 @@
 
 package de.steamwar.fightsystem.listener;
 
+import de.steamwar.core.TrickyTrialsWrapper;
 import de.steamwar.fightsystem.ArenaMode;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.fight.Fight;
@@ -56,7 +57,7 @@ public class WaterRemover implements Listener {
 
     @EventHandler
     public void handleEntitySpawn(EntitySpawnEvent event) {
-        if(event.getEntityType() != EntityType.PRIMED_TNT)
+        if(event.getEntityType() != TrickyTrialsWrapper.impl.getTntEntityType())
             return;
 
         Location location = event.getLocation();

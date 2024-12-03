@@ -21,7 +21,10 @@ package de.steamwar.inventory;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import de.steamwar.core.Core;
 import de.steamwar.core.FlatteningWrapper;
+import de.steamwar.core.TrickyTrialsWrapper;
+import de.steamwar.core.VersionDependent;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.enchantments.Enchantment;
@@ -30,6 +33,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 
 public class SWItem {
@@ -107,7 +112,7 @@ public class SWItem {
 
             itemMeta.setDisplayName(name);
             if (lore != null && !lore.isEmpty()) itemMeta.setLore(lore);
-            if (enchanted) itemMeta.addEnchant(Enchantment.DURABILITY , 10, true);
+            if (enchanted) itemMeta.addEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment(), 10, true);
             itemStack.setItemMeta(itemMeta);
         }
         callback = c;
@@ -144,12 +149,9 @@ public class SWItem {
 
     private void hideAttributes() {
         if (itemMeta == null) return;
-        itemMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-        itemMeta.addItemFlags(ItemFlag.HIDE_DESTROYS);
-        itemMeta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
-        itemMeta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-        itemMeta.addItemFlags(ItemFlag.HIDE_PLACED_ON);
-        itemMeta.addItemFlags(ItemFlag.HIDE_POTION_EFFECTS);
+        for (ItemFlag flag : EnumSet.allOf(ItemFlag.class)) {
+            itemMeta.addItemFlags(flag);
+        }
     }
 
     public ItemStack getItemStack() {
@@ -192,9 +194,9 @@ public class SWItem {
 
     public void setEnchanted(boolean enchanted) {
         if (enchanted){
-            itemMeta.addEnchant(Enchantment.DURABILITY , 10, true);
+            itemMeta.addEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment() , 10, true);
         } else {
-            itemMeta.removeEnchant(Enchantment.DURABILITY);
+            itemMeta.removeEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment());
         }
         itemStack.setItemMeta(itemMeta);
     }

@@ -31,11 +31,16 @@ public enum ServerVersion {
     SPIGOT_12("spigot-1.12.2.jar", 12),
     SPIGOT_15("spigot-1.15.2.jar", 15),
     PAPER_19("paper-1.19.3.jar", 19),
-    PAPER_20("paper-1.20.1.jar", 20);
+    PAPER_20("paper-1.20.1.jar", 20),
+    PAPER_21("paper-1.21.jar", 21);
 
     private static final Map<String, ServerVersion> chatMap = new HashMap<>();
 
     static {
+        chatMap.put("21", ServerVersion.PAPER_21);
+        chatMap.put("1.21", ServerVersion.PAPER_21);
+        chatMap.put("1.21.3", ServerVersion.PAPER_21);
+
         chatMap.put("20", ServerVersion.PAPER_20);
         chatMap.put("1.20", ServerVersion.PAPER_20);
         chatMap.put("1.20.1", ServerVersion.PAPER_20);

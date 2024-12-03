@@ -40,7 +40,6 @@ dependencies {
     compileOnly(libs.authlib)
     compileOnly(libs.viaapi)
 
-    compileOnly(libs.nms20)
     compileOnly(libs.fawe18)
 
     implementation(libs.luaj)
