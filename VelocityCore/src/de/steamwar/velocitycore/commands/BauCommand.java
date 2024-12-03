@@ -197,6 +197,18 @@ public class BauCommand extends SWCommand {
         };
     }
 
+    @Register("stop")
+    public void stop(PlayerChatter sender) {
+        VelocityCore.schedule(() -> {
+            sender.system("BAU_STOPPING");
+            Bauserver subserver = Bauserver.get(sender.user().getUUID());
+            if(subserver != null)
+                subserver.stop();
+
+            sender.system("BAU_STOPPED");
+        }).schedule();
+    }
+
     @Register("resetall")
     @Register("delete")
     public void delete(PlayerChatter sender, @OptionalValue(value = "", onlyUINIG = true) ServerVersion version) {
