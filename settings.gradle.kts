@@ -187,7 +187,13 @@ include(
     "BauSystem:BauSystem_RegionFixed"
 )
 
-include("CommandFramework")
+include(
+    "CommandFramework",
+    "CommandFramework:CommandFrameworkBase",
+    "CommandFramework:CommandFrameworkSpigot",
+    "CommandFramework:CommandFrameworkTests",
+    "CommandFramework:CommandFrameworkVelocity",
+)
 
 include(
     "CommonCore",

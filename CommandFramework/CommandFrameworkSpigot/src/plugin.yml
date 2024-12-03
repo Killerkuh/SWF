@@ -1,0 +1,4 @@
+name: CommandFramework
+main: de.steamwar.command.SpigotCommandFrameworkPlugin
+version: 1.0
+author: YoyoNow

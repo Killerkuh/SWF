@@ -1,0 +1,4 @@
+name: CommandFramework
+main: de.steamwar.command.BungeeCommandFrameworkPlugin
+version: 1.0
+author: YoyoNow
