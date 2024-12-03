@@ -85,6 +85,14 @@ public class ServerStarter {
         directory = new File(SERVER_PATH, mode.getFolder());
         arguments.put("config", mode.getConfig());
         tempWorld(SERVER_PATH + mode.getFolder() + "/arenas/" + map);
+        startCondition = () -> {
+            if(playersToSend.stream().anyMatch(player -> Subserver.isArena(Subserver.getSubserver(player)))) {
+                playersToSend.forEach(player -> Chatter.of(player).system("FIGHT_IN_ARENA"));
+                return false;
+            }
+
+            return true;
+        };
         return this;
     }
 

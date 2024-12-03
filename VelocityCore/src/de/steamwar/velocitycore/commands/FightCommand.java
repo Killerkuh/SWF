@@ -60,19 +60,7 @@ public class FightCommand extends SWCommand {
         sender.sendMessage(start);
     }
 
-    private static boolean alreadyInArena(PlayerChatter sender){
-        if(Subserver.isArena(Subserver.getSubserver(sender.getPlayer()))){
-            sender.system("FIGHT_IN_ARENA");
-            return true;
-        }
-
-        return false;
-    }
-
     static void createArena(PlayerChatter sender, String precommand, boolean allowMerging, ArenaMode arenaMode, String map, boolean historic, FightCallback callback) {
-        if(alreadyInArena(sender))
-            return;
-
         if (arenaMode == null) {
             getModes(sender, precommand, historic);
             return;
