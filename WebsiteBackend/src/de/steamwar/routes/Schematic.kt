@@ -88,7 +88,7 @@ fun Route.configureSchematic() {
                 return@get
             }
 
-            call.response.header("Content-Disposition", "attachment; filename=\"${node.name}.${if (data.nodeFormat) "schem" else "schematic"}\"")
+            call.response.header("Content-Disposition", "attachment; filename=\"${node.name}${data.nodeFormat.fileEnding}\"")
             call.respondBytes(data.schemData().readAllBytes(), contentType = ContentType.Application.OctetStream, status = HttpStatusCode.OK)
         }
         get("/info") {
@@ -118,8 +118,8 @@ fun Route.configureSchematic() {
                 node = SchematicNode.createSchematic(user.id, schemName, 0)
             }
 
-            val data = NodeData(node.id, false)
-            data.saveFromStream(content.inputStream(), schemType == "schem")
+            val data = NodeData(node.id, NodeData.SchematicFormat.V2)
+            data.saveFromStream(content.inputStream(), NodeData.SchematicFormat.V2)
 
             call.respond(ResponseSchematic(node))
         }

@@ -45,6 +45,7 @@ import com.sk89q.worldedit.world.block.BlockState;
 import com.sk89q.worldedit.world.block.BlockTypes;
 import com.sk89q.worldedit.world.registry.LegacyMapper;
 import de.steamwar.sql.NoClipboardException;
+import de.steamwar.sql.NodeData;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
@@ -57,24 +58,17 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 public class WorldEditWrapper14 implements WorldEditWrapper {
 
-    private static final ClipboardFormat SCHEMATIC = BuiltInClipboardFormat.MCEDIT_SCHEMATIC;
-    private static final ClipboardFormat SCHEM = BuiltInClipboardFormat.SPONGE_SCHEMATIC;
-
     @Override
-    public InputStream getPlayerClipboard(Player player, boolean schemFormat) {
-        return WorldEditWrapper.getPlayerClipboard(player, schemFormat, (outputStream, clipboard, clipboardHolder) -> {
-            if(schemFormat){
-                ClipboardWriter writer = SCHEM.getWriter(outputStream);
-                writer.write(clipboard);
-                writer.close();
-            }else{
-                SCHEMATIC.getWriter(outputStream).write(clipboard);
-            }
+    public InputStream getPlayerClipboard(Player player) {
+        return WorldEditWrapper.getPlayerClipboard(player, (outputStream, clipboard, clipboardHolder) -> {
+            ClipboardWriter writer = BuiltInClipboardFormat.SPONGE_SCHEMATIC.getWriter(outputStream);
+            writer.write(clipboard);
+            writer.close();
         });
     }
 
     @Override
-    public void setPlayerClipboard(Player player, InputStream is, boolean schemFormat) {
+    public void setPlayerClipboard(Player player, InputStream is, NodeData.SchematicFormat schemFormat) {
         Clipboard clipboard = null;
         try {
             clipboard = getClipboard(is, schemFormat);
@@ -90,12 +84,16 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
     }
 
     @Override
-    public Clipboard getClipboard(InputStream is, boolean schemFormat) throws IOException {
+    public Clipboard getClipboard(InputStream is, NodeData.SchematicFormat schemFormat) throws IOException {
         try {
-            if(schemFormat){
-                return new SpongeSchematicReader(new NBTInputStream(is)).read();
-            }else{
-                return new MCEditSchematicReader(new NBTInputStream(is)).read();
+
+            switch (schemFormat) {
+                case V2:
+                    return new SpongeSchematicReader(new NBTInputStream(is)).read();
+                case MCEDIT:
+                    return new MCEditSchematicReader(new NBTInputStream(is)).read();
+                default:
+                    throw new IOException("This schematic format is currently not supported");
             }
         } catch (NullPointerException e) {
             throw new NoClipboardException();
@@ -455,6 +453,11 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
             // Check
             Map<String, Tag> schematic = schematicTag.getValue();
 
+            if (schematic.size() == 1) {
+                schematicTag = requireTag(schematic, "Schematic", CompoundTag.class);
+                schematic = schematicTag.getValue();
+            }
+
             schematicVersion = requireTag(schematic, "Version", IntTag.class).getValue();
             return schematicTag;
         }
@@ -499,11 +502,15 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
                 region = new CuboidRegion(origin, origin.add(width, height, length).subtract(BlockVector3.ONE));
             }
 
-            IntTag paletteMaxTag = getTag(schematic, "PaletteMax", IntTag.class);
-            Map<String, Tag> paletteObject = requireTag(schematic, "Palette", CompoundTag.class).getValue();
-            if (paletteMaxTag != null && paletteObject.size() != paletteMaxTag.getValue()) {
-                throw new IOException("Block palette size does not match expected size.");
+            Map<String, Tag> blockContainer = null;
+            boolean v3Mode = false;
+
+            if (schematicVersion == 3) {
+                blockContainer = requireTag(schematic, "Blocks", CompoundTag.class).getValue();
+                v3Mode = true;
             }
+
+            Map<String, Tag> paletteObject = requireTag(v3Mode ? blockContainer: schematic, "Palette", CompoundTag.class).getValue();
 
             Map<Integer, BlockState> palette = new HashMap<>();
 
@@ -526,12 +533,12 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
                 palette.put(id, state);
             }
 
-            byte[] blocks = requireTag(schematic, "BlockData", ByteArrayTag.class).getValue();
+            byte[] blocks = requireTag(v3Mode ? blockContainer: schematic, v3Mode ? "Data" : "BlockData", ByteArrayTag.class).getValue();
 
             Map<BlockVector3, Map<String, Tag>> tileEntitiesMap = new HashMap<>();
-            ListTag tileEntities = getTag(schematic, "BlockEntities", ListTag.class);
+            ListTag tileEntities = getTag(v3Mode ? blockContainer: schematic, "BlockEntities", ListTag.class);
             if (tileEntities == null) {
-                tileEntities = getTag(schematic, "TileEntities", ListTag.class);
+                tileEntities = getTag(v3Mode ? blockContainer: schematic, "TileEntities", ListTag.class);
             }
             if (tileEntities != null) {
                 List<Map<String, Tag>> tileEntityTags = tileEntities.getValue().stream()

@@ -22,6 +22,7 @@ package de.steamwar.fightsystem.record;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.core.Core;
 import de.steamwar.core.TrickyTrialsWrapper;
+import de.steamwar.core.WorldEditWrapper;
 import de.steamwar.entity.REntity;
 import de.steamwar.entity.REntityServer;
 import de.steamwar.entity.RPlayer;
@@ -519,7 +520,7 @@ public class PacketProcessor implements Listener {
             public void close() {
                 // FAWE 1.12 calls close...
             }
-        }, Core.getVersion() > 12);
+        }, WorldEditWrapper.getNativeFormat());
 
         execSync(() -> team.pasteSchem(schemId, clipboard));
     }

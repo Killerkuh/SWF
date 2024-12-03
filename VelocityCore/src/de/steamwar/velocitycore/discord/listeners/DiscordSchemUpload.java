@@ -79,7 +79,7 @@ public class DiscordSchemUpload extends ListenerAdapter {
                 node = SchematicNode.createSchematic(user.getId(), name, null);
 
             try (InputStream in = attachment.getProxy().download().get()) {
-                NodeData.get(node).saveFromStream(in, fileName.substring(dot).equalsIgnoreCase(".schem"));
+                NodeData.get(node).saveFromStream(in, fileName.substring(dot).equalsIgnoreCase(".schem") ? NodeData.SchematicFormat.V2 : NodeData.SchematicFormat.MCEDIT);
                 sender.system("DC_SCHEMUPLOAD_SUCCESS", name);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

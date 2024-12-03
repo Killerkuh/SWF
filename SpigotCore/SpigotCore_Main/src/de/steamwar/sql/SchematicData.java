@@ -36,7 +36,7 @@ import java.util.zip.GZIPInputStream;
 
 public class SchematicData {
 
-    public static Clipboard clipboardFromStream(InputStream is, boolean schemFormat) {
+    public static Clipboard clipboardFromStream(InputStream is, NodeData.SchematicFormat schemFormat) {
         try {
             return WorldEditWrapper.impl.getClipboard(is, schemFormat);
         } catch (IOException e) {
@@ -61,15 +61,11 @@ public class SchematicData {
     }
 
     public void saveFromPlayer(Player player) throws IOException, NoClipboardException {
-        saveFromPlayer(player, Core.getVersion() > 12);
-    }
-
-    public void saveFromPlayer(Player player, boolean newFormat) throws IOException, NoClipboardException {
-        data.saveFromStream(WorldEditWrapper.impl.getPlayerClipboard(player, newFormat), newFormat);
+        data.saveFromStream(WorldEditWrapper.impl.getPlayerClipboard(player), WorldEditWrapper.getNativeFormat());
     }
 
     @Deprecated
-    public void saveFromBytes(byte[] bytes, boolean newFormat) {
+    public void saveFromBytes(byte[] bytes, NodeData.SchematicFormat newFormat) {
         data.saveFromStream(new ByteArrayInputStream(bytes), newFormat);
     }
 }

@@ -20,33 +20,27 @@
 package de.steamwar.core;
 
 import com.fastasyncworldedit.core.extent.clipboard.io.FastSchematicReaderV2;
-import com.fastasyncworldedit.core.extent.clipboard.io.FastSchematicReaderV3;
 import com.sk89q.jnbt.NBTInputStream;
 import com.sk89q.worldedit.extension.platform.Actor;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.BuiltInClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardWriter;
 import com.sk89q.worldedit.extent.clipboard.io.MCEditSchematicReader;
-import com.sk89q.worldedit.extent.clipboard.io.sponge.SpongeSchematicV1Reader;
 import com.sk89q.worldedit.math.Vector3;
 import com.sk89q.worldedit.math.transform.Transform;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.session.ClipboardHolder;
+import de.steamwar.sql.NodeData;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
-import org.enginehub.linbus.stream.LinBinaryIO;
-import org.enginehub.linbus.stream.LinStream;
-import org.enginehub.linbus.tree.LinCompoundTag;
-import org.enginehub.linbus.tree.LinRootEntry;
-import org.enginehub.linbus.tree.LinTagType;
 
 import java.io.*;
 
 public class WorldEditWrapper21 implements WorldEditWrapper {
 
     @Override
-    public InputStream getPlayerClipboard(Player player, boolean schemFormat) {
-        return WorldEditWrapper.getPlayerClipboard(player, schemFormat, (outputStream, clipboard, clipboardHolder) -> {
+    public InputStream getPlayerClipboard(Player player) {
+        return WorldEditWrapper.getPlayerClipboard(player, (outputStream, clipboard, clipboardHolder) -> {
             ClipboardWriter writer = BuiltInClipboardFormat.FAST_V3.getWriter(outputStream);
             writer.write(clipboard);
             writer.close();
@@ -54,7 +48,7 @@ public class WorldEditWrapper21 implements WorldEditWrapper {
     }
 
     @Override
-    public void setPlayerClipboard(Player player, InputStream is, boolean schemFormat) {
+    public void setPlayerClipboard(Player player, InputStream is, NodeData.SchematicFormat schemFormat) {
         Clipboard clipboard = null;
         try {
             clipboard = getClipboard(is, schemFormat);
@@ -70,35 +64,12 @@ public class WorldEditWrapper21 implements WorldEditWrapper {
     }
 
     @Override
-    public Clipboard getClipboard(InputStream is, boolean schemFormat) throws IOException {
-        if (!schemFormat) {
-            return new MCEditSchematicReader(new NBTInputStream(is)).read();
-        } else {
-            BufferedInputStream bis = new BufferedInputStream(is);
-
-            bis.mark(Integer.MAX_VALUE);
-
-            LinStream linStream = LinBinaryIO.read(new DataInputStream(bis));
-
-            LinCompoundTag entry = LinRootEntry.readFrom(linStream).value();
-
-            if (entry.value().size() == 1) {
-                entry = entry.getTag("Schematic", LinTagType.compoundTag());
-            }
-
-            bis.reset();
-
-            switch (entry.getTag("Version", LinTagType.intTag()).valueAsInt()) {
-                case 1:
-                    return new SpongeSchematicV1Reader(entry.linStream()).read();
-                case 2:
-                    return new FastSchematicReaderV2(new NBTInputStream(bis)).read();
-                case 3:
-                    return new FastSchematicReaderV3(bis).read();
-                default:
-                    throw new IOException("Unknown schematic version");
-            }
-        }
+    public Clipboard getClipboard(InputStream is, NodeData.SchematicFormat schemFormat) throws IOException {
+        return switch (schemFormat) {
+            case MCEDIT -> new MCEditSchematicReader(new NBTInputStream(is)).read();
+            case V2 -> new FastSchematicReaderV2(new NBTInputStream(is)).read();
+            case V3 -> new FaWeSchematicReaderV3(is).read();
+        };
     }
 
     @Override

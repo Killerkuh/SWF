@@ -40,5 +40,10 @@ dependencies {
     implementation(project(":SpigotCore:SpigotCore_18"))
     implementation(project(":SpigotCore:SpigotCore_19"))
     implementation(project(":SpigotCore:SpigotCore_20"))
-    implementation(project(":SpigotCore:SpigotCore_21"))
+    implementation(project(":SpigotCore:SpigotCore_21")) {
+        attributes {
+            // Very Hacky, but it works
+            attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
+        }
+    }
 }
