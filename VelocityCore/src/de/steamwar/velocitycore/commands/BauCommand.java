@@ -223,7 +223,7 @@ public class BauCommand extends SWCommand {
     @Register("testarena")
     public void testarena(PlayerChatter sender, @Mapper("nonHistoricArenaMode") @OptionalValue("") @AllowNull ArenaMode arenaMode, @Mapper("arenaMap") @OptionalValue("") @AllowNull String map) {
         FightCommand.createArena(sender, "/bau testarena ", false, arenaMode, map, false, (chatter, mode, m) ->
-                VelocityCore.schedule(() -> new ServerStarter().test(mode, m, sender.getPlayer()).start()).schedule()
+                new ServerStarter().test(mode, m, sender.getPlayer()).start()
         );
     }
 

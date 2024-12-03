@@ -20,16 +20,15 @@
 package de.steamwar.velocitycore.commands;
 
 import com.velocitypowered.api.proxy.Player;
-import de.steamwar.velocitycore.ArenaMode;
-import de.steamwar.velocitycore.ServerStarter;
-import de.steamwar.persistent.Servertype;
-import de.steamwar.persistent.Subserver;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeValidator;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
+import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.IgnoreSystem;
+import de.steamwar.velocitycore.ArenaMode;
+import de.steamwar.velocitycore.ServerStarter;
 import net.kyori.adventure.text.event.ClickEvent;
 
 import java.util.LinkedList;
@@ -84,8 +83,7 @@ public class ChallengeCommand extends SWCommand {
                 return false;
             }
 
-            Subserver subserver = Subserver.getSubserver(value);
-            if (subserver != null && subserver.getType() == Servertype.ARENA) {
+            if (Subserver.isArena(Subserver.getSubserver(value))) {
                 messageSender.send("CHALLENGE_INARENA");
                 return false;
             }

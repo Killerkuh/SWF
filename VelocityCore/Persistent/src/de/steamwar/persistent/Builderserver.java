@@ -41,7 +41,7 @@ public class Builderserver extends Subserver {
     }
 
     public Builderserver(String serverName, String map, int port, ProcessBuilder processBuilder, Runnable shutdownCallback, Consumer<Exception> failureCallback){
-        super(Servertype.BUILDER, serverName, port, processBuilder, shutdownCallback, failureCallback);
+        super(serverName, port, processBuilder, shutdownCallback, failureCallback);
         this.map = map;
 
         synchronized (servers) {

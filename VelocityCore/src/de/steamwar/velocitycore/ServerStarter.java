@@ -70,6 +70,7 @@ public class ServerStarter {
     private boolean checkpoint = false;
     private ServerConstructor constructor = (serverName, port, builder, shutdownCallback, failureCallback) -> new Arenaserver(serverName, gameMode, fightMap, allowMerge, port, builder, shutdownCallback);
     private Consumer<Subserver> callback = subserver -> {};
+    private Object responsible = new Object();
 
     private final Set<Player> playersToSend = new HashSet<>();
     private final Map<String, String> arguments = new HashMap<>();
@@ -245,6 +246,10 @@ public class ServerStarter {
 
     public ServerStarter send(Player player) {
         playersToSend.add(player);
+
+        if(!(responsible instanceof Player))
+            responsible = player;
+
         return this;
     }
 
@@ -253,47 +258,49 @@ public class ServerStarter {
         return this;
     }
 
-    public boolean start() {
-        if(!startCondition.getAsBoolean())
-            return false;
+    public void start() {
+        VelocityCore.schedule(() -> {
+            synchronized (responsible) {
+                if(!startCondition.getAsBoolean())
+                    return;
 
-        int port = portrange.freePort();
-        String serverName = serverNameProvider.apply(port);
+                int port = portrange.freePort();
+                String serverName = serverNameProvider.apply(port);
 
-        if(node == null) {
-            node = Node.getNode();
-            if(node == null) {
-                for (Player p : playersToSend)
-                    Chatter.of(p).system("SERVER_START_OVERLOAD");
+                if(node == null) {
+                    node = Node.getNode();
+                    if(node == null) {
+                        for (Player p : playersToSend)
+                            Chatter.of(p).system("SERVER_START_OVERLOAD");
 
-                return false;
+                        return;
+                    }
+                }
+                if(worldName == null)
+                    worldName = serverToWorldName(serverName);
+
+                worldSetup.run();
+                arguments.put("logPath", worldName);
+
+                File checkpointDir = new File("/tmp/" + System.getProperty("user.name") + ".checkpoints/" + directory.getName() + "/" + worldName);
+                if(checkpoint)
+                    arguments.put("checkpoint", checkpointDir.getPath());
+
+                if(checkpoint && checkpointDir.exists()) {
+                    try(DataOutputStream out = new DataOutputStream(Files.newOutputStream(new File(checkpointDir, "port").toPath()))) {
+                        out.writeInt(port);
+                    } catch (IOException e) {
+                        throw new SecurityException(e);
+                    }
+
+                    postStart(constructor.construct(serverName, port, node.prepareExecution(
+                            "criu", "restore", "-D", checkpointDir.getPath(), "--auto-dedup", "--shell-job", "-v"
+                    ), worldCleanup, e -> regularStart(serverName, port)));
+                } else {
+                    regularStart(serverName, port);
+                }
             }
-        }
-        if(worldName == null)
-            worldName = serverToWorldName(serverName);
-
-        worldSetup.run();
-        arguments.put("logPath", worldName);
-
-        File checkpointDir = new File("/tmp/" + System.getProperty("user.name") + ".checkpoints/" + directory.getName() + "/" + worldName);
-        if(checkpoint)
-            arguments.put("checkpoint", checkpointDir.getPath());
-
-        if(checkpoint && checkpointDir.exists()) {
-            try(DataOutputStream out = new DataOutputStream(Files.newOutputStream(new File(checkpointDir, "port").toPath()))) {
-                out.writeInt(port);
-            } catch (IOException e) {
-                throw new SecurityException(e);
-            }
-
-            postStart(constructor.construct(serverName, port, node.prepareExecution(
-                    "criu", "restore", "-D", checkpointDir.getPath(), "--auto-dedup", "--shell-job", "-v"
-            ), worldCleanup, e -> regularStart(serverName, port)));
-        } else {
-            regularStart(serverName, port);
-        }
-
-        return true;
+        }).schedule();
     }
 
     private void regularStart(String serverName, int port) {

@@ -22,10 +22,9 @@ package de.steamwar.velocitycore.tablist;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
-import de.steamwar.persistent.Servertype;
+import de.steamwar.messages.Chatter;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.velocitycore.VelocityCore;
-import de.steamwar.messages.Chatter;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,9 +37,8 @@ public class TablistBuild implements TablistPart {
     private final Map<RegisteredServer, List<Item>> players = new HashMap<>();
 
     public TablistBuild() {
-        for (RegisteredServer server : VelocityCore.getProxy().getAllServers()){
-            Subserver subserver = Subserver.getSubserver(server.getServerInfo());
-            if(server.getPlayersConnected().isEmpty() || subserver == null || subserver.getType() != Servertype.BAUSERVER)
+        for (RegisteredServer server : VelocityCore.getProxy().getAllServers()) {
+            if(server.getPlayersConnected().isEmpty() || !Subserver.isBuild(Subserver.getSubserver(server.getServerInfo())))
                 continue;
 
             servers.add(server);

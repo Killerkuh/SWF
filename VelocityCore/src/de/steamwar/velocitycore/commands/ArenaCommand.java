@@ -20,14 +20,13 @@
 package de.steamwar.velocitycore.commands;
 
 import com.velocitypowered.api.proxy.server.RegisteredServer;
-import de.steamwar.persistent.Servertype;
-import de.steamwar.persistent.Subserver;
-import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.PlayerChatter;
+import de.steamwar.persistent.Subserver;
+import de.steamwar.velocitycore.VelocityCore;
 
 import java.util.Collection;
 import java.util.List;
@@ -53,7 +52,7 @@ public class ArenaCommand extends SWCommand {
 
             @Override
             public boolean validate(Chatter sender, Subserver value, MessageSender messageSender) {
-                if (value == null || value.getType() != Servertype.ARENA) {
+                if (!Subserver.isArena(value)) {
                     sender.system("ARENA_NOT_FOUND");
                     return false;
                 }
@@ -64,7 +63,7 @@ public class ArenaCommand extends SWCommand {
             public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
                 List<Subserver> subserverList = Subserver.getServerList();
                 synchronized (subserverList) {
-                    return subserverList.stream().filter(subserver -> subserver.getType() == Servertype.ARENA).map(subserver -> subserver.getServer().getName()).toList();
+                    return subserverList.stream().filter(Subserver::isArena).map(subserver -> subserver.getServer().getName()).toList();
                 }
             }
         };
