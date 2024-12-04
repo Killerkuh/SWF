@@ -92,6 +92,7 @@ public class HelpCommand extends SWCommand {
                 "HELP_BAU_SET_SPECTATOR", "/build setSpectator ",
                 "HELP_BAU_SET_BUILDER", "/build setBuilder ",
                 "HELP_BAU_SET_SUPERVISOR", "/build setSupervisor ",
+                "HELP_BAU_STOP", "/build stop",
                 "HELP_BAU_DELETE", "/build delete ",
                 "HELP_BAU_TESTARENA", "/build testarena ",
                 "HELP_BAU_LOCK", "/build lock ",
