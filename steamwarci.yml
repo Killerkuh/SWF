@@ -30,3 +30,6 @@ artifacts:
   "/binarys/deployarena.py": "VelocityCore/deployarena.py"
 
   "/binarys/website-api.jar": "WebsiteBackend/build/libs/WebsiteBackend-all.jar"
+
+release:
+  - "sudo systemctl restart api.service"
