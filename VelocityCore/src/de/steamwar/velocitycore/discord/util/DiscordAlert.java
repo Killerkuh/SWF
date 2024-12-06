@@ -41,14 +41,17 @@ public class DiscordAlert {
 
     public static void send(Chatter player, Color color, Message title, Message description, boolean success) {
         DiscordBot.withBot(bot -> {
+            VelocityCore.getLogger().log(Level.INFO, "[DiscordAlert] With bot.");
             Long discordId = player.user().getDiscordId();
             if(discordId == null)
                 return;
 
+            VelocityCore.getLogger().log(Level.INFO, "[DiscordAlert] With discord id.");
             User user = DiscordBot.getInstance().getJda().getUserById(discordId);
             if(user == null)
                 return;
 
+            VelocityCore.getLogger().log(Level.INFO, "[DiscordAlert] With user.");
             MessageCreateBuilder builder = new MessageCreateBuilder()
                     .setEmbeds(new EmbedBuilder()
                             .setAuthor("SteamWar", "https://steamwar.de", "https://cdn.discordapp.com/app-icons/869606970099904562/60c884000407c02671d91d8e7182b8a1.png")
@@ -61,7 +64,7 @@ public class DiscordAlert {
                 builder.setComponents(ActionRow.of(Button.success("tada", Emoji.fromUnicode("U+1F389"))));
 
             new DiscordChannel(user).send(builder);
-            VelocityCore.getLogger().log(Level.INFO, "Tried to send private message to " + player.user().getUserName() + " " + user);
+            VelocityCore.getLogger().log(Level.INFO, "[DiscordAlert] Tried to send private message to " + player.user().getUserName() + " " + user);
         });
     }
 }
