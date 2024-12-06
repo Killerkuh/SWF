@@ -294,7 +294,8 @@ public class PluginMessage extends BasicListener {
                 "noxesium-v1:stop_sound", "noxesium-v1:start_sound", "noxesium-v1:modify_sound",
                 "noxesium-v2:reset", "noxesium-v2:change_server_rules", "noxesium-v2:server_info",
                 "noxesium-v2:mcc_server", "noxesium-v2:mcc_game_state", "noxesium-v2:reset_server_rules",
-                "noxesium-v2:stop_sound", "noxesium-v2:start_sound", "noxesium-v2:modify_sound"
+                "noxesium-v2:stop_sound", "noxesium-v2:start_sound", "noxesium-v2:modify_sound",
+                "noxesium-v2:change_extra_entity_data"
         ))
             channelRegisterHandlers.put(channel, player -> {});
 
@@ -325,7 +326,8 @@ public class PluginMessage extends BasicListener {
                 "axiom:enable", "axiom:initialize_hotbars",
                 "axiom:response_chunk_data", "axiom:register_world_properties", "axiom:set_world_property",
                 "axiom:ack_world_properties", "axiom:restrictions", "axiom:marker_data", "axiom:marker_nbt_response",
-                "axiom:custom_blocks", "axiom:editor_warning", "axiom:blueprint_manifest", "axiom:response_blueprint"
+                "axiom:custom_blocks", "axiom:editor_warning", "axiom:blueprint_manifest", "axiom:response_blueprint",
+                "axiom:annotation_update"
         );
         registerBiDirPassthrough("axiom:handle_big_payload", "axiom:set_editor_views");
         for(String channel : Arrays.asList(

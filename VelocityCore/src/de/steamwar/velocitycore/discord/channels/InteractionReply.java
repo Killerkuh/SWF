@@ -48,18 +48,19 @@ public class InteractionReply extends DiscordChannel {
 
     @Override
     public void sendMessage(Component msg) {
-        if(replied) {
-            super.sendMessage(msg);
+        if(!replied) {
+            messages.add(PlainTextComponentSerializer.plainText().serialize(msg));
             return;
         }
 
-        messages.add(PlainTextComponentSerializer.plainText().serialize(msg));
+        if(interaction.getHook().isExpired())
+            super.sendMessage(msg);
+        else
+            interaction.getHook().sendMessage(PlainTextComponentSerializer.plainText().serialize(msg)).queue();
     }
 
     public void submit() {
-        if(!messages.isEmpty())
-            interaction.reply(String.join("\n", messages)).setEphemeral(true).queue();
-
+        interaction.getHook().sendMessage(String.join("\n", messages)).queue();
         replied = true;
     }
 }
