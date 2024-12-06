@@ -21,6 +21,7 @@ package de.steamwar.velocitycore.discord.util;
 
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
+import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.discord.channels.DiscordChannel;
 import lombok.experimental.UtilityClass;
@@ -33,6 +34,7 @@ import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 
 import java.awt.*;
 import java.time.Instant;
+import java.util.logging.Level;
 
 @UtilityClass
 public class DiscordAlert {
@@ -59,6 +61,7 @@ public class DiscordAlert {
                 builder.setComponents(ActionRow.of(Button.success("tada", Emoji.fromUnicode("U+1F389"))));
 
             new DiscordChannel(user).send(builder);
+            VelocityCore.getLogger().log(Level.INFO, "Tried to send private message to " + player.user().getUserName() + " " + user);
         });
     }
 }
