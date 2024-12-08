@@ -401,11 +401,6 @@ public class SchematicCommandUtils {
 
     public static void changeType(Player player, SchematicNode node, SchematicType type, SchematicCommand.Extend extend) {
         SteamwarUser user = getUser(player);
-        if (Punishment.isPunished(user,
-                Punishment.PunishmentType.NoSchemSubmitting,
-                punishment -> SchematicSystem.MESSAGE.send("UTIL_TYPE_PUNISHED", player, punishment.getReason()))) {
-            return;
-        }
         if (node.getOwner() != user.getId()) {
             SchematicSystem.MESSAGE.send("UTIL_TYPE_NOT_OWN", player);
             return;
@@ -430,6 +425,18 @@ public class SchematicCommandUtils {
             node.setSchemtype(type);
             SchematicSystem.MESSAGE.send("UTIL_TYPE_DONE", player);
         } else if (type.fightType()) {
+            if (Punishment.isPunished(user,
+                    Punishment.PunishmentType.NoSchemSubmitting,
+                    punishment -> {
+                        if (punishment.isPerma()) {
+                            SchematicSystem.MESSAGE.send("UTIL_TYPE_PUNISHED_PERMA", player, punishment.getReason());
+                        } else {
+                            SchematicSystem.MESSAGE.send("UTIL_TYPE_PUNISHED", player, punishment.getEndTime(), punishment.getReason());
+                        }
+                    })) {
+                return;
+            }
+
             if (node.getSchemtype().check()) {
                 SchematicSystem.MESSAGE.send("UTIL_TYPE_FIGHT_ALREADY", player);
                 return;
