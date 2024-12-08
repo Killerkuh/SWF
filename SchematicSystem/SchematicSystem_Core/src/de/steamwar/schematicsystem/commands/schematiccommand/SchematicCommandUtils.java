@@ -44,6 +44,7 @@ import org.bukkit.entity.Player;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.function.BinaryOperator;
 import java.util.function.IntFunction;
 import java.util.function.UnaryOperator;
 import java.util.logging.Level;
@@ -432,6 +433,15 @@ public class SchematicCommandUtils {
         } else if (type.fightType()) {
             if (node.getSchemtype().check()) {
                 SchematicSystem.MESSAGE.send("UTIL_TYPE_FIGHT_ALREADY", player);
+                return;
+            }
+
+            if (SchematicType.values().stream().filter(SchematicType::check)
+                    .map(schematicType -> SchematicNode.getAllSchematicsOfType(user.getId(), schematicType.toDB()))
+                    .map(List::size)
+                    .reduce(Integer::sum)
+                    .orElse(0) >= 3) {
+                SchematicSystem.MESSAGE.send("UTIL_TYPE_TOO_MANY", player);
                 return;
             }
 
