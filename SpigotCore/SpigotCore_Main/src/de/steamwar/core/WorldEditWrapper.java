@@ -27,14 +27,11 @@ import de.steamwar.sql.NoClipboardException;
 import com.sk89q.worldedit.math.transform.Transform;
 import com.sk89q.worldedit.regions.Region;
 import de.steamwar.sql.NodeData;
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import java.io.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
 public interface WorldEditWrapper {
@@ -93,9 +90,9 @@ public interface WorldEditWrapper {
         if (Core.getVersion() <= 12) {
             return NodeData.SchematicFormat.MCEDIT;
         } else if (Core.getVersion() <= 20) {
-            return NodeData.SchematicFormat.V2;
+            return NodeData.SchematicFormat.SPONGE_V2;
         } else {
-            return NodeData.SchematicFormat.V3;
+            return NodeData.SchematicFormat.SPONGE_V3;
         }
     }
 

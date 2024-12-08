@@ -19,7 +19,6 @@
 
 package de.steamwar.core;
 
-import com.fastasyncworldedit.core.extent.clipboard.io.FastSchematicReader;
 import com.sk89q.jnbt.NBTInputStream;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.*;
@@ -40,7 +39,7 @@ public class WorldEditWrapper18 extends WorldEditWrapper14 {
             switch (schemFormat) {
                 case MCEDIT:
                     return new MCEditSchematicReader(nbtStream).read();
-                case V2:
+                case SPONGE_V2:
                     return new SpongeSchematicReader(nbtStream).read();
                 default:
                     throw new IllegalArgumentException("Unsupported schematic format");

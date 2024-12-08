@@ -22,7 +22,6 @@ package de.steamwar.core;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.sk89q.jnbt.*;
-import com.sk89q.worldedit.EmptyClipboardException;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.WorldEditException;
 import com.sk89q.worldedit.extension.input.InputParseException;
@@ -51,7 +50,6 @@ import org.bukkit.util.Vector;
 
 import java.io.*;
 import java.util.*;
-import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -88,7 +86,8 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
         try {
 
             switch (schemFormat) {
-                case V2:
+                case SPONGE_V2:
+                case SPONGE_V3:
                     return new SpongeSchematicReader(new NBTInputStream(is)).read();
                 case MCEDIT:
                     return new MCEditSchematicReader(new NBTInputStream(is)).read();

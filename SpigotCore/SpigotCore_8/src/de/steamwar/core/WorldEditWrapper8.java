@@ -75,8 +75,8 @@ public class WorldEditWrapper8 implements WorldEditWrapper {
         switch (schemFormat) {
             case MCEDIT:
                 return new SchematicReader(new NBTInputStream(is)).read(WorldEdit.getInstance().getServer().getWorlds().get(0).getWorldData());
-            case V2:
-            case V3:
+            case SPONGE_V2:
+            case SPONGE_V3:
                 return new SpongeSchematicReader(new NBTInputStream(is)).read(WorldEdit.getInstance().getServer().getWorlds().get(0).getWorldData());
             default:
                 throw new IllegalArgumentException("Unsupported schematic format");
