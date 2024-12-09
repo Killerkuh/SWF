@@ -427,13 +427,7 @@ public class SchematicCommandUtils {
         } else if (type.fightType()) {
             if (Punishment.isPunished(user,
                     Punishment.PunishmentType.NoSchemSubmitting,
-                    punishment -> {
-                        if (punishment.isPerma()) {
-                            SchematicSystem.MESSAGE.send("UTIL_TYPE_PUNISHED_PERMA", player, punishment.getReason());
-                        } else {
-                            SchematicSystem.MESSAGE.send("UTIL_TYPE_PUNISHED", player, punishment.getEndTime(), punishment.getReason());
-                        }
-                    })) {
+                    punishment -> SchematicSystem.MESSAGE.send(punishment.isPerma() ? "UTIL_TYPE_PUNISHED_PERMA" : "UTIL_TYPE_PUNISHED", player, punishment.getReason(), punishment.getEndTime()))) {
                 return;
             }
 
