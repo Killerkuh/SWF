@@ -435,6 +435,15 @@ public class SchematicCommandUtils {
                 return;
             }
 
+            if (SchematicType.values().stream().filter(SchematicType::check)
+                    .map(schematicType -> SchematicNode.getAllSchematicsOfType(user.getId(), schematicType.toDB()))
+                    .map(List::size)
+                    .reduce(Integer::sum)
+                    .orElse(0) >= 3) {
+                SchematicSystem.MESSAGE.send("UTIL_TYPE_TOO_MANY", player);
+                return;
+            }
+
             CheckSchemType checkSchemType = CheckSchemType.get(type);
             if (checkSchemType.isAfterDeadline()) {
                 SchematicSystem.MESSAGE.send("UTIL_TYPE_AFTER_DEADLINE", player, checkSchemType.getDeadline());
