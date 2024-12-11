@@ -87,18 +87,16 @@ public class Hull {
     }
 
     public void addPlayer(Player player) {
-        System.out.println("Added " + player + " to " + region.centerZ());
         if(players.add(player)) {
             for(Entity entity : entities)
-                BlockIdWrapper.impl.untrackEntity(player, entity.getEntityId());
+                BlockIdWrapper.impl.untrackEntity(player, entity);
         }
     }
 
     public void removePlayer(Player player, boolean activeRemoval) {
-        System.out.println("Removed " + player + " from " + region.centerZ());
         if(players.remove(player) && activeRemoval) {
             for(Entity entity : entities)
-                BlockIdWrapper.impl.trackEntity(player, entity.getEntityId());
+                BlockIdWrapper.impl.trackEntity(player, entity);
             // techhider triggers block change sending
         }
     }
@@ -108,12 +106,12 @@ public class Hull {
         if(region.inRegion(location) && !visibility.get(new IntVector(location).toId(region))) {
             if(entities.add(entity)) {
                 for(Player player : players)
-                    BlockIdWrapper.impl.untrackEntity(player, entity.getEntityId());
+                    BlockIdWrapper.impl.untrackEntity(player, entity);
             }
         } else {
             if(entities.remove(entity)) {
                 for(Player player : players)
-                    BlockIdWrapper.impl.trackEntity(player, entity.getEntityId());
+                    BlockIdWrapper.impl.trackEntity(player, entity);
             }
         }
     }
@@ -183,7 +181,7 @@ public class Hull {
             if(uncoveredSet.contains(new IntVector(entity.getLocation()))) {
                 it.remove();
                 for(Player player : players)
-                    BlockIdWrapper.impl.trackEntity(player, entity.getEntityId());
+                    BlockIdWrapper.impl.trackEntity(player, entity);
             }
         }
 

@@ -25,6 +25,7 @@ import de.steamwar.fightsystem.FightSystem;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 public interface BlockIdWrapper {
@@ -41,6 +42,6 @@ public interface BlockIdWrapper {
     int blockToId(Block block);
     void setBlock(World world, int x, int y, int z, int blockState);
 
-    void trackEntity(Player player, int entity);
-    void untrackEntity(Player player, int entity);
+    void trackEntity(Player player, Entity entity);
+    void untrackEntity(Player player, Entity entity);
 }
