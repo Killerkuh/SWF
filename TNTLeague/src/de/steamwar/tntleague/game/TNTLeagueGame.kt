@@ -195,7 +195,6 @@ object TNTLeagueGame {
         if (state != GameState.RUNNING) return
         end()
         plugin.server.onlinePlayers.forEach { message.send("TEAM_WIN", it, message.parse(tntLeagueTeam.name, it).colorByTeam(tntLeagueTeam)) }
-        statistic(tntLeagueTeam, reason)
         explode(tntLeagueTeam.opposite)
     }
 
@@ -203,7 +202,6 @@ object TNTLeagueGame {
         if (state != GameState.RUNNING) return
         end()
         message.broadcast("DRAW")
-        statistic(null, reason)
     }
 
     fun explode(team: TNTLeagueTeam) {
@@ -215,32 +213,6 @@ object TNTLeagueGame {
                     fuseTicks = index + 40
                 }
             }
-    }
-
-    private fun statistic(winTeam: TNTLeagueTeam?, reason: WinReason) {
-        val fightId = Fight.create(
-            "TNTLeague",
-            world.name,
-            start,
-            TNTLeagueConfig.config.gameTime - gameTimeRemaining,
-            SteamwarUser.get(blueTeam.leader!!.uniqueId).id,
-            SteamwarUser.get(redTeam.leader!!.uniqueId).id,
-            null,
-            null,
-            when (winTeam) {
-                blueTeam -> 1
-                redTeam -> 2
-                else -> 0
-            },
-            when (reason) {
-                WinReason.TIMEOUT -> "TIMEOUT"
-                WinReason.DESTROYED -> "DESTROYED"
-                WinReason.LEAVE -> "LEAVE"
-            }
-        )
-
-        addTeamMember(blueTeam, fightId)
-        addTeamMember(redTeam, fightId)
     }
 
     private fun addTeamMember(team: TNTLeagueTeam, fightId: Int) {
