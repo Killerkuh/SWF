@@ -431,6 +431,7 @@ public class PluginMessage extends BasicListener {
         register("WDL|INIT", true, directional(UNKNOWN, wdl::handlePluginMessage));
         register("wdl:init", true, directional(UNKNOWN, wdl::handlePluginMessage));
 
+        register("apollo:json", true, UNKNOWN);
         register(ApolloManager.PLUGIN_MESSAGE_CHANNEL, true, async(lunar::handlePluginMessage));
         register(Alpine.HANDSHAKE, false, directional(UNKNOWN, new Alpine()::handleHandshakeMessage));
         register("LMC", true, directional(UNKNOWN, async(labyMod::handlePluginMessage)));
