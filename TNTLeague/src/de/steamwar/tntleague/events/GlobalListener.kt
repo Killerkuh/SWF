@@ -1,12 +1,30 @@
+/*
+ *   This file is a part of the SteamWar software.
+ *
+ *   Copyright (C) 2024 SteamWar.de-Serverteam
+ *
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
+ *
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
+ *
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package de.steamwar.tntleague.events
 
+import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.config.TNTLeagueWorldConfig
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.game.TNTLeagueTeam
-import de.steamwar.tntleague.inventory.SWInventoryHolder
-import de.steamwar.tntleague.plugin
-import de.steamwar.tntleague.util.*
-import io.papermc.paper.event.player.AsyncChatEvent
+import de.steamwar.kotlin.inventory.SWInventoryHolder
+import de.steamwar.tntleague.message
 import org.bukkit.GameMode
 import org.bukkit.Material
 import org.bukkit.event.EventHandler
@@ -27,7 +45,7 @@ object GlobalListener: Listener {
         with(e.player) {
             teleport(TNTLeagueWorldConfig.lobby)
             inventory.clear()
-            plugin.server.broadcast(translate("join", name.bold()).basic())
+            message.broadcast("JOIN", name)
             isOp = false
             gameMode = GameMode.SPECTATOR
             respawnLocation = TNTLeagueWorldConfig.lobby
@@ -37,7 +55,7 @@ object GlobalListener: Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     fun onPlayerQuit(e: PlayerQuitEvent) {
         e.quitMessage(null)
-        plugin.server.broadcast(translate("quit", e.player.name.bold().colorByTeam(TNTLeagueGame.getTeam(e.player))).basic())
+        message.broadcast("QUIT", e.player.name.colorByTeam(TNTLeagueGame.getTeam(e.player)))
         TNTLeagueGame.playerLeave(e.player)
     }
 
@@ -67,6 +85,7 @@ object GlobalListener: Listener {
     fun onPlayerDeath(e: PlayerDeathEvent) {
         e.deathMessage(null)
         e.drops.clear()
+        e.keepInventory = true
 
         e.itemsToKeep.removeIf { it.type != Material.DIAMOND_PICKAXE }
     }
@@ -76,13 +95,6 @@ object GlobalListener: Listener {
         when (val team = TNTLeagueGame.getTeam(e.player)) {
             is TNTLeagueTeam -> e.respawnLocation = team.config.spawnLocation
             null -> e.respawnLocation = TNTLeagueWorldConfig.lobby
-        }
-    }
-
-    @EventHandler
-    fun onChat(e: AsyncChatEvent) {
-        e.renderer { source, sourceDisplayName, message, _ ->
-            translate("chat", sourceDisplayName.colorByTeam(TNTLeagueGame.getTeam(source)), message).basic()
         }
     }
 }

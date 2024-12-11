@@ -1,13 +1,31 @@
+/*
+ *   This file is a part of the SteamWar software.
+ *
+ *   Copyright (C) 2024 SteamWar.de-Serverteam
+ *
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
+ *
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
+ *
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package de.steamwar.tntleague.config
 
 import de.steamwar.tntleague.plugin
-import de.steamwar.tntleague.util.Area
-import de.steamwar.tntleague.util.translate
+import de.steamwar.kotlin.util.Area
+import net.kyori.adventure.text.Component
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.configuration.ConfigurationSection
 import org.bukkit.configuration.file.YamlConfiguration
-import org.bukkit.entity.Villager
 import org.bukkit.entity.WanderingTrader
 import java.io.File
 
@@ -62,7 +80,7 @@ object TNTLeagueWorldConfig {
 
             private fun spawnDealer(loc: Location) = world.spawn(loc, WanderingTrader::class.java)
                 .apply {
-                    customName(translate("dealer"))
+                    customName(Component.text("Shop"))
                     isCustomNameVisible = false
                     isInvulnerable = true
                     isSilent = true

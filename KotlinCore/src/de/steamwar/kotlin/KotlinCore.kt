@@ -32,6 +32,7 @@ class KotlinCore : JavaPlugin() {
     }
 
     override fun onEnable() {
+
     }
 
     override fun onDisable() {

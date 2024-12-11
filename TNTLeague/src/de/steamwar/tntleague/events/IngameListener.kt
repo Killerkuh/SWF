@@ -1,3 +1,22 @@
+/*
+ *   This file is a part of the SteamWar software.
+ *
+ *   Copyright (C) 2024 SteamWar.de-Serverteam
+ *
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
+ *
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
+ *
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package de.steamwar.tntleague.events
 
 import de.steamwar.scoreboard.SWScoreboard
@@ -13,12 +32,11 @@ import org.bukkit.entity.EntityType
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityExplodeEvent
-import org.bukkit.event.entity.PlayerDeathEvent
+import org.bukkit.event.player.PlayerAttemptPickupItemEvent
 import org.bukkit.event.player.PlayerDropItemEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerMoveEvent
-import org.bukkit.event.player.PlayerQuitEvent
 
 object IngameListener: Listener {
 
@@ -26,7 +44,7 @@ object IngameListener: Listener {
     fun onEntityInteract(e: PlayerInteractEntityEvent) {
         if (e.player.gameMode == GameMode.SPECTATOR) return
 
-        if(e.rightClicked.type == EntityType.VILLAGER) {
+        if(e.rightClicked.type == EntityType.WANDERING_TRADER) {
             e.isCancelled = true
             e.player.openInventory(DealerInventory(e.player).getInventory())
         }
@@ -60,6 +78,17 @@ object IngameListener: Listener {
     fun onDropPickaxe(e: PlayerDropItemEvent) {
         if (e.itemDrop.itemStack.type == Material.DIAMOND_PICKAXE) {
             e.isCancelled = true
+        }
+    }
+
+    @EventHandler
+    fun onPickupCoins(e: PlayerAttemptPickupItemEvent) {
+        if (e.item.itemStack.isSimilar(DealerInventory.coins)) {
+            TNTLeagueGame.getTeam(e.player)?.coins = e.item.itemStack.amount + (TNTLeagueGame.getTeam(e.player)?.coins ?: 0)
+
+            e.item.itemStack.amount = 0
+            e.isCancelled = true
+            e.flyAtPlayer = true
         }
     }
 
