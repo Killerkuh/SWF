@@ -22,6 +22,8 @@ package de.steamwar.tntleague.game
 import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.config.TNTLeagueWorldConfig
 import de.steamwar.tntleague.config.targetedBlocks
+import de.steamwar.tntleague.game.TNTLeagueGame.WinReason
+import de.steamwar.tntleague.game.TNTLeagueGame.win
 import de.steamwar.tntleague.message
 import de.steamwar.tntleague.plugin
 import net.kyori.adventure.text.Component
@@ -127,9 +129,8 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
     }
 
     fun leave(player: Player) {
+        members.remove(player)
         if (TNTLeagueGame.state != TNTLeagueGame.GameState.RUNNING) {
-            members.remove(player)
-
             if (members.isEmpty()) {
                 plugin.server.onlinePlayers.firstOrNull { it != player && TNTLeagueGame.getTeam(it) == null }?.run {
                     members.add(this)
@@ -141,6 +142,10 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
                 if (leader == null && TNTLeagueGame.state == TNTLeagueGame.GameState.LOBBY) {
                     isReady = false
                 }
+            }
+        } else if (TNTLeagueGame.state == TNTLeagueGame.GameState.RUNNING) {
+            if (members.isEmpty()) {
+                win(this.opposite, WinReason.LEAVE)
             }
         }
     }

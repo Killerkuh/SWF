@@ -175,10 +175,7 @@ object TNTLeagueGame {
         blueTeam.invites.remove(player)
         redTeam.invites.remove(player)
         getTeam(player)?.apply {
-            members.remove(player)
-            if (leader == player && members.isNotEmpty() && state == GameState.RUNNING) {
-                win(this.opposite, WinReason.LEAVE)
-            }
+            remove(player)
         }
     }
 

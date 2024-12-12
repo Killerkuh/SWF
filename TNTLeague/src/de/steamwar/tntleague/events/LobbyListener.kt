@@ -41,7 +41,7 @@ object LobbyListener: Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     fun onPlayerQuit(e: PlayerQuitEvent) {
-        TNTLeagueGame.getTeam(e.player)?.leave(e.player)
+        TNTLeagueGame.playerLeave(e.player)
     }
 
     @EventHandler

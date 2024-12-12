@@ -38,8 +38,6 @@ class TNTLeague : JavaPlugin() {
     }
 
     override fun onEnable() {
-        saveResource("config.yml", false)
-
         message = Message("de.steamwar.tntleague.TNTLeague", classLoader)
 
         server.pluginManager.registerEvents(LobbyListener, this)
