@@ -39,7 +39,7 @@ object InviteCommand: SWCommand("invite") {
 
         message
             .send("INVITED", target, message.parse("INVITED_HOVER", target, team.name.colorByTeam(team)),
-                ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept "), sender.name, team.name.colorByTeam(team), )
+                ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + sender.name), sender.name, team.name.colorByTeam(team), )
 
         message.send("INVITED_PLAYER", sender, target.name)
     }
