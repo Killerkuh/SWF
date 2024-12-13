@@ -33,6 +33,7 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.PlayerDeathEvent
+import org.bukkit.event.inventory.CraftItemEvent
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerMoveEvent
@@ -63,6 +64,11 @@ object GlobalListener: Listener {
         if (plugin.server.onlinePlayers.size == 1 && plugin.server.onlinePlayers.first() == e.player) {
             plugin.server.shutdown()
         }
+    }
+
+    @EventHandler
+    fun onPlayerCraft(e: CraftItemEvent) {
+        e.isCancelled = true
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
