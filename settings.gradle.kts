@@ -165,7 +165,6 @@ dependencyResolutionManagement {
             library("kotlinxSerializationCbor", "org.jetbrains.kotlinx:kotlinx-serialization-cbor:1.4.1")
             library("ktorRateLimit", "io.ktor:ktor-server-rate-limit:$ktorVersion")
 
-            library("knbt", "net.benwoodworth.knbt:knbt:0.11.7")
             library("nbt", "dev.dewy:nbt:1.5.1")
         }
     }

@@ -53,5 +53,5 @@ dependencies {
     implementation(libs.yamlconfig)
     implementation(libs.kotlinxSerializationCbor)
     implementation(libs.ktorRateLimit)
-    implementation(libs.knbt)
+    implementation(libs.nbt)
 }
