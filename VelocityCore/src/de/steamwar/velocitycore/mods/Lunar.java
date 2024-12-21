@@ -19,112 +19,79 @@
 
 package de.steamwar.velocitycore.mods;
 
-import com.lunarclient.apollo.ApolloManager;
-import com.lunarclient.apollo.libs.protobuf.Any;
-import com.lunarclient.apollo.libs.protobuf.InvalidProtocolBufferException;
-import com.lunarclient.apollo.libs.protobuf.Message;
-import com.lunarclient.apollo.mods.impl.*;
-import com.lunarclient.apollo.module.ApolloModuleManager;
-import com.lunarclient.apollo.module.ApolloModuleManagerImpl;
-import com.lunarclient.apollo.module.modsetting.ModSettingModule;
-import com.lunarclient.apollo.network.NetworkOptions;
-import com.lunarclient.apollo.option.Options;
-import com.lunarclient.apollo.player.AbstractApolloPlayer;
+import com.google.protobuf.Any;
+import com.google.protobuf.InvalidProtocolBufferException;
+import com.google.protobuf.Value;
+import com.lunarclient.apollo.configurable.v1.ConfigurableSettings;
+import com.lunarclient.apollo.configurable.v1.OverrideConfigurableSettingsMessage;
 import com.lunarclient.apollo.player.v1.ModMessage;
 import com.lunarclient.apollo.player.v1.PlayerHandshakeMessage;
 import com.velocitypowered.api.event.connection.PluginMessageEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
-import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.sql.Mod;
-import lombok.AllArgsConstructor;
+import de.steamwar.velocitycore.VelocityCore;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
-import java.util.function.Consumer;
 import java.util.logging.Level;
 
 public class Lunar {
     // https://lunarclient.dev/apollo/introduction
     // https://github.com/LunarClient/Apollo
 
-    private final ApolloModuleManager manager = new ApolloModuleManagerImpl().addModule(ModSettingModule.class);
+    public static final String CHANNEL = "lunar:apollo";
 
-    public Lunar() { //TODO seems defunct
-        Options modSettings = manager.getModule(ModSettingModule.class).getOptions();
-        modSettings.set(ModReplaymod.ENABLED, false); // TODO check if restrictions working
-        modSettings.set(ModFreelook.ENABLED, false);
-        modSettings.set(ModHypixelMod.ENABLED, false);
-        modSettings.set(ModMinimap.ENABLED, false);
-        modSettings.set(ModNametag.ENABLED, false);
-        modSettings.set(ModTeamView.ENABLED, false);
-        modSettings.set(ModTntCountdown.ENABLED, false);
-        modSettings.set(ModToggleSneak.TOGGLE_SNEAK_CONTAINER, false);
+    private final byte[] packet;
+
+    public Lunar() {
+        ConfigurableSettings.Builder builder = ConfigurableSettings.newBuilder()
+                .setApolloModule("mod_setting")
+                .setEnable(true);
+
+        for(String property : List.of(
+                "freelook.enabled", "hypixel-mod.enabled", "minimap.enabled", "nametag.enabled", "replaymod.enabled",
+                "team-view.enabled", "tnt-countdown.enabled", "toggle-sneak.toggle-sneak-container"
+        ))
+            builder.putProperties(property, Value.newBuilder().setBoolValue(false).build());
+
+        packet = Any.pack(OverrideConfigurableSettingsMessage.newBuilder().addConfigurableSettings(builder).build()).toByteArray();
     }
 
     public void sendRestrictions(Player player) {
-        NetworkOptions.sendOptions(manager.getModules(), true, new SWApolloPlayer(player));
+        player.sendPluginMessage(MinecraftChannelIdentifier.from(CHANNEL), packet);
     }
 
     public void handlePluginMessage(PluginMessageEvent event) {
-        Player player = (Player) event.getSource();
-        Any packet;
-
         try {
-            packet = Any.parseFrom(event.getData());
+            Any packet = Any.parseFrom(event.getData());
+            if(packet.is(PlayerHandshakeMessage.class))
+                handle((Player) event.getSource(), packet.unpack(PlayerHandshakeMessage.class));
         } catch (InvalidProtocolBufferException e) {
             throw new SecurityException(e);
         }
+    }
 
-        handle(PlayerHandshakeMessage.class, packet, handshake -> {
-            List<Mod> mods = new ArrayList<>();
+    private void handle(Player player, PlayerHandshakeMessage packet) {
+        List<Mod> mods = new ArrayList<>();
 
-            for(ModMessage mod : handshake.getInstalledModsList()) {
-                switch(mod.getType()) {
-                    case TYPE_FABRIC_INTERNAL, TYPE_FORGE_INTERNAL:
-                        // Controlled with ModSettings
-                        break;
-                    case TYPE_FABRIC_EXTERNAL:
-                        mods.add(Mod.getOrCreate(mod.getName(), Mod.Platform.FABRIC));
-                        break;
-                    case TYPE_FORGE_EXTERNAL:
-                        mods.add(Mod.getOrCreate(mod.getName(), Mod.Platform.FORGE));
-                        break;
-                    default:
-                        VelocityCore.getLogger().log(Level.INFO, () -> player.getUsername() + " uses Lunar mod with unknown type " + mod);
-                        break;
-                }
+        for(ModMessage mod : packet.getInstalledModsList()) {
+            switch(mod.getType()) {
+                case TYPE_FABRIC_INTERNAL, TYPE_FORGE_INTERNAL:
+                    // Controlled with ModSettings
+                    break;
+                case TYPE_FABRIC_EXTERNAL:
+                    mods.add(Mod.getOrCreate(mod.getName(), Mod.Platform.FABRIC));
+                    break;
+                case TYPE_FORGE_EXTERNAL:
+                    mods.add(Mod.getOrCreate(mod.getName(), Mod.Platform.FORGE));
+                    break;
+                default:
+                    VelocityCore.getLogger().log(Level.INFO, () -> player.getUsername() + " uses Lunar mod with unknown type " + mod);
+                    break;
             }
-
-            ModUtils.handleMods(player, mods);
-        });
-    }
-
-    private <T extends Message> void handle(Class<T> type, Any packet, Consumer<T> handler) {
-        try {
-            handler.accept(packet.unpack(type));
-        } catch (InvalidProtocolBufferException ignored) { /*ignored*/ }
-    }
-
-    @AllArgsConstructor
-    private static class SWApolloPlayer extends AbstractApolloPlayer {
-
-        private final Player player;
-
-        @Override
-        public void sendPacket(Message message) {
-            sendPacket(Any.pack(message).toByteArray());
         }
 
-        @Override
-        public void sendPacket(byte[] bytes) {
-            player.sendPluginMessage(MinecraftChannelIdentifier.from(ApolloManager.PLUGIN_MESSAGE_CHANNEL), bytes);
-        }
-
-        @Override public UUID getUniqueId() { return player.getUniqueId(); }
-        @Override public String getName() { return player.getUsername(); }
-        @Override public boolean hasPermission(String s) { return player.hasPermission(s); }
-        @Override public Object getPlayer() { return player; }
+        ModUtils.handleMods(player, mods);
     }
 }
