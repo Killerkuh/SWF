@@ -61,7 +61,7 @@ public class SchematicData {
     }
 
     public void saveFromPlayer(Player player) throws IOException, NoClipboardException {
-        data.saveFromStream(WorldEditWrapper.impl.getPlayerClipboard(player), WorldEditWrapper.getNativeFormat());
+        data.saveFromStream(WorldEditWrapper.impl.getPlayerClipboard(player), WorldEditWrapper.impl.getNativeFormat());
     }
 
     @Deprecated

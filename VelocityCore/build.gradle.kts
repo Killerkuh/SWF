@@ -64,4 +64,6 @@ dependencies {
 
     implementation(libs.apolloapi)
     implementation(libs.apollocommon)
+
+    implementation(libs.nbt)
 }

@@ -46,6 +46,8 @@ public interface WorldEditWrapper {
     Vector getMaximum(Region region);
     Vector applyTransform(Vector vector, Transform transform);
 
+    NodeData.SchematicFormat getNativeFormat();
+
     static WorldEditPlugin getWorldEditPlugin() {
         return (WorldEditPlugin) Bukkit.getPluginManager().getPlugin("WorldEdit");
     }
@@ -84,16 +86,6 @@ public interface WorldEditWrapper {
         }, "SchemWriter").start();
 
         return inputStream;
-    }
-
-    static NodeData.SchematicFormat getNativeFormat() {
-        if (Core.getVersion() <= 12) {
-            return NodeData.SchematicFormat.MCEDIT;
-        } else if (Core.getVersion() <= 20) {
-            return NodeData.SchematicFormat.SPONGE_V2;
-        } else {
-            return NodeData.SchematicFormat.SPONGE_V3;
-        }
     }
 
     interface SchematicWriter {

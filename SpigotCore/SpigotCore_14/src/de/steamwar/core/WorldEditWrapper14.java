@@ -121,6 +121,11 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
         return new org.bukkit.util.Vector(v.getX(), v.getY(), v.getZ());
     }
 
+    @Override
+    public NodeData.SchematicFormat getNativeFormat() {
+        return NodeData.SchematicFormat.SPONGE_V2;
+    }
+
     private static class MCEditSchematicReader extends NBTSchematicReader {
 
         private final NBTInputStream inputStream;

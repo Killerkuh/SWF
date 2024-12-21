@@ -26,6 +26,8 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.BuiltInClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardWriter;
 import com.sk89q.worldedit.extent.clipboard.io.MCEditSchematicReader;
+import com.sk89q.worldedit.extent.clipboard.io.sponge.SpongeSchematicV2Reader;
+import com.sk89q.worldedit.extent.clipboard.io.sponge.SpongeSchematicV3Reader;
 import com.sk89q.worldedit.math.Vector3;
 import com.sk89q.worldedit.math.transform.Transform;
 import com.sk89q.worldedit.regions.Region;
@@ -33,6 +35,7 @@ import com.sk89q.worldedit.session.ClipboardHolder;
 import de.steamwar.sql.NodeData;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
+import org.enginehub.linbus.stream.LinBinaryIO;
 
 import java.io.*;
 
@@ -67,8 +70,8 @@ public class WorldEditWrapper21 implements WorldEditWrapper {
     public Clipboard getClipboard(InputStream is, NodeData.SchematicFormat schemFormat) throws IOException {
         return switch (schemFormat) {
             case MCEDIT -> new MCEditSchematicReader(new NBTInputStream(is)).read();
-            case SPONGE_V2 -> new FastSchematicReaderV2(new NBTInputStream(is)).read();
-            case SPONGE_V3 -> new FaWeSchematicReaderV3(is).read();
+            case SPONGE_V2 -> new SpongeSchematicV2Reader(LinBinaryIO.read(new DataInputStream(is))).read();
+            case SPONGE_V3 -> new SpongeSchematicV3Reader(LinBinaryIO.read(new DataInputStream(is))).read();
         };
     }
 
@@ -92,5 +95,10 @@ public class WorldEditWrapper21 implements WorldEditWrapper {
         Vector3 v = Vector3.at(vector.getX(), vector.getY(), vector.getZ());
         v = transform.apply(v);
         return new org.bukkit.util.Vector(v.x(), v.y(), v.z());
+    }
+
+    @Override
+    public NodeData.SchematicFormat getNativeFormat() {
+        return NodeData.SchematicFormat.SPONGE_V3;
     }
 }

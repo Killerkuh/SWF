@@ -520,7 +520,7 @@ public class PacketProcessor implements Listener {
             public void close() {
                 // FAWE 1.12 calls close...
             }
-        }, WorldEditWrapper.getNativeFormat());
+        }, WorldEditWrapper.impl.getNativeFormat());
 
         execSync(() -> team.pasteSchem(schemId, clipboard));
     }
