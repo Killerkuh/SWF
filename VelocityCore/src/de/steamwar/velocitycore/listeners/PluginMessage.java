@@ -19,7 +19,6 @@
 
 package de.steamwar.velocitycore.listeners;
 
-import com.lunarclient.apollo.ApolloManager;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.PluginMessageEvent;
 import com.velocitypowered.api.event.player.PlayerChannelRegisterEvent;
@@ -32,12 +31,12 @@ import com.velocitypowered.api.proxy.messages.ChannelMessageSource;
 import com.velocitypowered.api.proxy.messages.LegacyChannelIdentifier;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
 import com.velocitypowered.proxy.protocol.ProtocolUtils;
+import de.steamwar.messages.Chatter;
+import de.steamwar.network.packets.NetworkPacket;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.commands.TeamCommand;
 import de.steamwar.velocitycore.mods.*;
 import de.steamwar.velocitycore.network.ServerMetaInfo;
-import de.steamwar.messages.Chatter;
-import de.steamwar.network.packets.NetworkPacket;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.kyori.adventure.text.Component;
@@ -115,15 +114,15 @@ public class PluginMessage extends BasicListener {
                 "labymod3:main", "labymod:neo", "labymod:voicechat", "labymod:germanminer",
                 "feather:client/frag",
                 Alpine.HANDSHAKE, Alpine.PLAY,
+                "lunarclient:pm", "transfer:channel", "apollo:json", //https://lunarclient.dev/apollo/developers/modules/transfer (Lunarclient channels)
 
                 "sw:hotkeys",
-                "floodgate:form", "floodgate:w", "floodgate:packet", "floodgate:transfer",
+                "floodgate:form", "floodgate:w", "floodgate:packet", "floodgate:transfer", "erosion:msg",
 
                 "Replay|Restrict", "replaymod:restrict",
                 "WDL|CONTROL", "wdl:control",
                 "tpshud:handshake", "tpshud:tps", //https://github.com/mooziii/tpshud-fabric/tree/main
                 "methane_server:statepacket", //https://modrinth.com/mod/methane
-                "servux:structures", "servux:entity_data", "servux:hud_metadata", "servux:debug_service", //https://modrinth.com/mod/servux
                 "architectury:spawn_entity_packet", //https://modrinth.com/mod/architectury-api
                 "jei:channel", "jei:cheat_permission", //https://modrinth.com/mod/jei
                 "owo:local_packet", "owo:sync_screen_handler_properties", //https://modrinth.com/mod/owo-lib
@@ -185,12 +184,15 @@ public class PluginMessage extends BasicListener {
                 "walkietalkie:buttonpressedresponse", //https://github.com/Flaton1/walkie-talkie-mod (Simple voice chat walkietalkie addon)
                 "whereisit:s2c_founditem", "whereisit:found_item_s2c", //https://modrinth.com/mod/where-is-it (needs server side component to work)
                 "wildfire_gender:hurt", "wildfire_gender:sync", //https://github.com/WildfireRomeo/WildfireFemaleGenderMod (Female player model)
-                "lunarclient:pm", "transfer:channel", //https://lunarclient.dev/apollo/developers/modules/transfer (Lunarclient channels)
                 "cancelblockupdate:channel", //https://github.com/Phoupraw/CancelBlockUpdate/ (Server side block update suppression)
                 "replayvoicechat:entity_sound", "replayvoicechat:locational_sound", "replayvoicechat:static_sound", //https://github.com/henkelmax/replay-voice-chat (Record simple voice chat with replay mod)
                 "adventure:registered_arg_mappings",
                 "better-suggestions:entity_scores_response", "better-suggestions:entity_tags_response", //https://github.com/shurik204/better-suggestions (Better command tab completion)
                 "farmingforblockheads:chicken_nest_effect", "farmingforblockheads:market_categories", //https://github.com/TwelveIterationMods/FarmingForBlockheads (Improved farming with new blocks)
+
+                //https://modrinth.com/mod/servux
+                "servux:structures", "servux:entity_data", "servux:hud_metadata", "servux:debug_service",
+                "servux:tweaks",
 
                 //https://github.com/ZsoltMolnarrr/SpellEngine (Magic library)
                 "spell_engine:config_sync", "spell_engine:particle_effects", "spell_engine:spell_animation",
@@ -335,7 +337,7 @@ public class PluginMessage extends BasicListener {
         ))
             channelRegisterHandlers.put(channel, player -> {});
 
-        channelRegisterHandlers.put(ApolloManager.PLUGIN_MESSAGE_CHANNEL, lunar::sendRestrictions);
+        channelRegisterHandlers.put(Lunar.CHANNEL, lunar::sendRestrictions);
         channelRegisterHandlers.put(Feather.CHANNEL, new Feather()::sendRestrictions);
         channelRegisterHandlers.put("openboatutils:settings", player -> send(player, "openboatutils:settings", new byte[] { 0, 0 })); //https://github.com/o7Moon/OpenBoatUtils/wiki/Packets (Reset packet)
         channelRegisterHandlers.put("itemswapper:disable", player -> send(player, "itemswapper:disable", new byte[]{ 0 })); //https://github.com/tr7zw/ItemSwapper/blob/main/src/main/java/dev/tr7zw/itemswapper/packets/DisableModPayload.java
@@ -413,7 +415,8 @@ public class PluginMessage extends BasicListener {
                 "fwaystones:request_player_waystone_update",
                 "openboatutils:settings", //https://github.com/o7Moon/OpenBoatUtils
                 "block-event-separator:handshake", //https://github.com/SpaceWalkerRS/block-event-separator (Separating block events)
-                "oth3r-sit:settings_v1.1" //https://github.com/Oth3r/Sit (Sitting mod)
+                "oth3r-sit:settings_v1.1", //https://github.com/Oth3r/Sit (Sitting mod)
+                "carryon:key_pressed" //https://github.com/Tschipp/CarryOn/blob/1.21/Common/src/main/java/tschipp/carryon/networking/serverbound/ServerboundCarryKeyPressedPacket.java
         ))
             register(channel, false, directional(UNKNOWN, DROP));
 
@@ -431,8 +434,7 @@ public class PluginMessage extends BasicListener {
         register("WDL|INIT", true, directional(UNKNOWN, wdl::handlePluginMessage));
         register("wdl:init", true, directional(UNKNOWN, wdl::handlePluginMessage));
 
-        register("apollo:json", true, UNKNOWN);
-        register(ApolloManager.PLUGIN_MESSAGE_CHANNEL, true, async(lunar::handlePluginMessage));
+        register(Lunar.CHANNEL, true, async(lunar::handlePluginMessage));
         register(Alpine.HANDSHAKE, false, directional(UNKNOWN, new Alpine()::handleHandshakeMessage));
         register("LMC", true, directional(UNKNOWN, async(labyMod::handlePluginMessage)));
         register("labymod3:main", true, directional(UNKNOWN, async(labyMod::handlePluginMessage)));

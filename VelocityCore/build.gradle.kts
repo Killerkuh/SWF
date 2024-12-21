@@ -62,6 +62,5 @@ dependencies {
 
     implementation(libs.msgpack)
 
-    implementation(libs.apolloapi)
-    implementation(libs.apollocommon)
+    implementation(libs.apolloprotos)
 }
