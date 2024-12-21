@@ -17,41 +17,18 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew.flags;
+package de.steamwar.bausystem.region;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 @Getter
-@AllArgsConstructor
-public enum ChangedMode implements Flag.Value<ChangedMode> {
+public enum RegionType {
 
-	NO_CHANGE("FLAG_CHANGED_NO_CHANGE", false),
-	HAS_CHANGE("FLAG_CHANGED_HAS_CHANGE", true);
+    GLOBAL(true),
+    NORMAL(false),
+    ;
 
-	private static ChangedMode[] values;
-	private final String chatValue;
-	private final Boolean changed;
-
-	@Override
-	public ChangedMode[] getValues() {
-		if (ChangedMode.values == null) {
-			ChangedMode.values = ChangedMode.values(); //NOSONAR
-		}
-		return ChangedMode.values;
-	}
-
-	@Override
-	public ChangedMode getValue() {
-		return this;
-	}
-
-	@Override
-	public ChangedMode getValueOf(final String name) {
-		try {
-			return ChangedMode.valueOf(name.toUpperCase());
-		} catch (IllegalArgumentException e) {
-			return NO_CHANGE;
-		}
-	}
+    private final boolean global;
 }

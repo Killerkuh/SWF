@@ -17,9 +17,9 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew.flags;
+package de.steamwar.bausystem.region.flags;
 
-import de.steamwar.bausystem.regionnew.Color;
+import de.steamwar.bausystem.region.Color;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

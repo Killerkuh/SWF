@@ -17,42 +17,41 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew.flags;
+package de.steamwar.bausystem.region.flags;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum TestblockMode implements Flag.Value<TestblockMode> {
+public enum ChangedMode implements Flag.Value<ChangedMode> {
 
-	NO_VALUE("FLAG_TESTBLOCK_NO_VALUE", false),
-	NORTH("FLAG_TESTBLOCK_NORTH", true),
-	SOUTH("FLAG_TESTBLOCK_SOUTH", false);
+	NO_CHANGE("FLAG_CHANGED_NO_CHANGE", false),
+	HAS_CHANGE("FLAG_CHANGED_HAS_CHANGE", true);
 
-	private static TestblockMode[] values;
+	private static ChangedMode[] values;
 	private final String chatValue;
-	private final boolean north;
+	private final Boolean changed;
 
 	@Override
-	public TestblockMode[] getValues() {
-		if (TestblockMode.values == null) {
-			TestblockMode.values = TestblockMode.values(); //NOSONAR
+	public ChangedMode[] getValues() {
+		if (ChangedMode.values == null) {
+			ChangedMode.values = ChangedMode.values(); //NOSONAR
 		}
-		return TestblockMode.values;
+		return ChangedMode.values;
 	}
 
 	@Override
-	public TestblockMode getValue() {
+	public ChangedMode getValue() {
 		return this;
 	}
 
 	@Override
-	public TestblockMode getValueOf(final String name) {
+	public ChangedMode getValueOf(final String name) {
 		try {
-			return TestblockMode.valueOf(name.toUpperCase());
+			return ChangedMode.valueOf(name.toUpperCase());
 		} catch (IllegalArgumentException e) {
-			return NO_VALUE;
+			return NO_CHANGE;
 		}
 	}
 }

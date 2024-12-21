@@ -17,43 +17,42 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew.flags;
+package de.steamwar.bausystem.region.flags;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum ItemMode implements Flag.Value<ItemMode> {
+public enum TestblockMode implements Flag.Value<TestblockMode> {
 
-    ACTIVE("FLAG_ITEMS_ACTIVE"),
-    INACTIVE("FLAG_ITEMS_INACTIVE");
+	NO_VALUE("FLAG_TESTBLOCK_NO_VALUE", false),
+	NORTH("FLAG_TESTBLOCK_NORTH", true),
+	SOUTH("FLAG_TESTBLOCK_SOUTH", false);
 
-    private static ItemMode[] values;
-    private final String chatValue;
+	private static TestblockMode[] values;
+	private final String chatValue;
+	private final boolean north;
 
-    @Override
-    public ItemMode[] getValues() {
-        if (ItemMode.values == null) {
-            ItemMode.values = ItemMode.values(); //NOSONAR
-        }
-        return ItemMode.values;
-    }
+	@Override
+	public TestblockMode[] getValues() {
+		if (TestblockMode.values == null) {
+			TestblockMode.values = TestblockMode.values(); //NOSONAR
+		}
+		return TestblockMode.values;
+	}
 
-    @Override
-    public ItemMode getValue() {
-        return this;
-    }
+	@Override
+	public TestblockMode getValue() {
+		return this;
+	}
 
-    @Override
-    public ItemMode getValueOf(final String name) {
-        try {
-            return ItemMode.valueOf(name.toUpperCase());
-        } catch (IllegalArgumentException e) {
-            if (name.equalsIgnoreCase("false")) {
-                return ItemMode.INACTIVE;
-            }
-            return ItemMode.ACTIVE;
-        }
-    }
+	@Override
+	public TestblockMode getValueOf(final String name) {
+		try {
+			return TestblockMode.valueOf(name.toUpperCase());
+		} catch (IllegalArgumentException e) {
+			return NO_VALUE;
+		}
+	}
 }

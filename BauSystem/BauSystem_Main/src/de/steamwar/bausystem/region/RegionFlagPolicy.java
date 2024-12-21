@@ -17,42 +17,22 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew.flags;
+package de.steamwar.bausystem.region;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 @Getter
-@AllArgsConstructor
-public enum TNTMode implements Flag.Value<TNTMode> {
+public enum RegionFlagPolicy {
+    NOT_APPLICABLE(false, false),
+    READ_ONLY(true, false),
+    WRITABLE(true, true);
 
-	ALLOW("FLAG_TNT_ALLOW"),
-	DENY("FLAG_TNT_DENY"),
-	ONLY_TB("FLAG_TNT_ONLY_TB"),
-	ONLY_BUILD("FLAG_TNT_ONLY_BUILD");
+    private final boolean readable;
+    private final boolean writable;
 
-	private static TNTMode[] values;
-	private final String chatValue;
-
-	@Override
-	public TNTMode[] getValues() {
-		if (TNTMode.values == null) {
-			TNTMode.values = TNTMode.values(); //NOSONAR
-		}
-		return TNTMode.values;
-	}
-
-	@Override
-	public TNTMode getValue() {
-		return this;
-	}
-
-	@Override
-	public TNTMode getValueOf(final String name) {
-		try {
-			return TNTMode.valueOf(name.toUpperCase());
-		} catch (IllegalArgumentException e) {
-			return TNTMode.ALLOW;
-		}
-	}
+    public boolean isApplicable() {
+        return readable || writable;
+    }
 }

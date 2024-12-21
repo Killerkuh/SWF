@@ -17,9 +17,9 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew;
+package de.steamwar.bausystem.region;
 
-import de.steamwar.bausystem.regionnew.flags.Flag;
+import de.steamwar.bausystem.region.flags.Flag;
 
 import java.io.File;
 import java.util.HashMap;
@@ -44,12 +44,12 @@ public class FixedFlagStorage implements FlagStorage {
     }
 
     @Override
-    public <T extends Enum<T> & Flag.Value<T>> boolean set(Flag<T> flag, Flag.Value<T> value) {
+    public <T extends Enum<T> & Flag.Value<T>> boolean set(Flag<T> flag, T value) {
         return flagMap.put(flag, value) != value;
     }
 
     @Override
-    public <T extends Enum<T> & Flag.Value<T>> Flag.Value<T> get(Flag<T> flag) {
-        return (Flag.Value<T>) flagMap.get(flag);
+    public <T extends Enum<T> & Flag.Value<T>> T get(Flag<T> flag) {
+        return (T) flagMap.get(flag);
     }
 }

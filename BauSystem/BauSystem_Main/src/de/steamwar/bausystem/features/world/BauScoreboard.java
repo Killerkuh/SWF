@@ -1,7 +1,5 @@
 package de.steamwar.bausystem.features.world;
 
-import de.steamwar.bausystem.BauSystem;
-import de.steamwar.bausystem.region.GlobalRegion;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.utils.ScoreboardElement;
@@ -101,8 +99,11 @@ public class BauScoreboard implements Listener {
             @Override
             public String getTitle() {
                 Region region = Region.getRegion(player.getLocation());
-                if (GlobalRegion.getInstance() == region) return "§eSteam§8War";
-                String colorCode = BauSystem.MESSAGE.parse(region.get(Flag.COLOR).getChatValue(), player).substring(0, 2);
+                if (region.getType().isGlobal()) return "§eSteam§8War";
+                String colorCode = "§e";
+                if (region.hasFlag(Flag.COLOR).isReadable()) {
+                    colorCode = "§" + region.getFlag(Flag.COLOR).get().getColor().getColorCode();
+                }
                 return colorCode + "■ §eSteam§8War " + colorCode + "■"; // ■
             }
         });

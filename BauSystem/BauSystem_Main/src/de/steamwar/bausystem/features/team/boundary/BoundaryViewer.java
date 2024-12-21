@@ -48,21 +48,18 @@ public class BoundaryViewer implements Listener {
             }
             viewers.forEach(player -> {
                 Region region = Region.getRegion(player.getLocation());
-                if (region.isGlobal()) return;
+                if (region.getType().isGlobal()) return;
                 showRegion(region, player);
-                if (region.getLinkedRegion() != null) {
-                    showRegion(region.getLinkedRegion(), player);
-                }
             });
         }, 20, 20);
     }
 
     private void showRegion(Region region, Player player) {
         drawCuboid(player, TrickyParticleWrapper.impl.getVillagerHappy(), region.getMinPoint(), region.getMaxPoint());
-        if (region.hasType(RegionType.TESTBLOCK)) {
+        if (region.getTestblockArea().isPresent()) {
             drawCuboid(player, Particle.END_ROD, region.getMinPointTestblockExtension(), region.getMaxPointTestblockExtension());
         }
-        if (region.hasType(RegionType.BUILD)) {
+        if (region.getBuildArea().isPresent()) {
             drawCuboid(player, Particle.END_ROD, region.getMinPointBuildExtension(), region.getMaxPointBuildExtension());
         }
     }

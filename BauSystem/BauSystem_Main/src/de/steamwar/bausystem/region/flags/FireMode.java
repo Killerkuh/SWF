@@ -17,23 +17,43 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew;
+package de.steamwar.bausystem.region.flags;
 
-public enum Color {
-    WHITE,
-    ORANGE,
-    MAGENTA,
-    LIGHT_BLUE,
-    YELLOW,
-    LIME,
-    PINK,
-    GRAY,
-    LIGHT_GRAY,
-    CYAN,
-    PURPLE,
-    BLUE,
-    BROWN,
-    GREEN,
-    RED,
-    BLACK;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+@Getter
+@AllArgsConstructor
+public enum FireMode implements Flag.Value<FireMode> {
+
+	ALLOW("FLAG_FIRE_ALLOW"),
+	DENY("FLAG_FIRE_DENY");
+
+	private static FireMode[] values;
+	private final String chatValue;
+
+	@Override
+	public FireMode[] getValues() {
+		if (FireMode.values == null) {
+			FireMode.values = FireMode.values(); //NOSONAR
+		}
+		return FireMode.values;
+	}
+
+	@Override
+	public FireMode getValue() {
+		return this;
+	}
+
+	@Override
+	public FireMode getValueOf(final String name) {
+		try {
+			return FireMode.valueOf(name.toUpperCase());
+		} catch (IllegalArgumentException e) {
+			if (name.equalsIgnoreCase("false")) {
+				return FireMode.DENY;
+			}
+			return FireMode.ALLOW;
+		}
+	}
 }

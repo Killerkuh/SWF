@@ -1,85 +1,103 @@
 /*
- * This file is a part of the SteamWar software.
+ *   This file is a part of the SteamWar software.
  *
- * Copyright (C) 2021  SteamWar.de-Serverteam
+ *   Copyright (C) 2025  SteamWar.de-Serverteam
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU Affero General Public License for more details.
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 package de.steamwar.bausystem.region.flags;
 
-import de.steamwar.bausystem.region.flags.flagvalues.*;
 import de.steamwar.bausystem.shared.EnumDisplay;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.concurrent.atomic.AtomicInteger;
 
-@Getter
-@AllArgsConstructor
-public enum Flag implements EnumDisplay {
+public final class Flag<T extends Enum<T> & Flag.Value<T>> implements EnumDisplay {
 
-	COLOR("FLAG_COLOR", ColorMode.class, ColorMode.YELLOW, false),
-	TNT("FLAG_TNT", TNTMode.class, TNTMode.ONLY_TB, true),
-	FIRE("FLAG_FIRE", FireMode.class, FireMode.ALLOW, true),
-	FREEZE("FLAG_FREEZE", FreezeMode.class, FreezeMode.INACTIVE, true),
-	PROTECT("FLAG_PROTECT", ProtectMode.class, ProtectMode.ACTIVE, true),
-	ITEMS("FLAG_ITEMS", ItemMode.class, ItemMode.INACTIVE, true),
-	NO_GRAVITY("FLAG_NO_GRAVITY", NoGravityMode.class, NoGravityMode.INACTIVE, true),
-	;
+    public static final Flag<ColorMode> COLOR = new Flag<>("COLOR", "FLAG_COLOR", ColorMode.class, ColorMode.YELLOW);
+    public static final Flag<TNTMode> TNT = new Flag<>("TNT", "FLAG_TNT", TNTMode.class, TNTMode.ONLY_TB);
+    public static final Flag<FireMode> FIRE = new Flag<>("FIRE", "FLAG_FIRE", FireMode.class, FireMode.ALLOW);
+    public static final Flag<FreezeMode> FREEZE = new Flag<>("FREEZE", "FLAG_FREEZE", FreezeMode.class, FreezeMode.INACTIVE);
+    public static final Flag<ProtectMode> PROTECT = new Flag<>("PROTECT", "FLAG_PROTECT", ProtectMode.class, ProtectMode.ACTIVE);
+    public static final Flag<ItemMode> ITEMS = new Flag<>("ITEMS", "FLAG_ITEMS", ItemMode.class, ItemMode.INACTIVE);
+    public static final Flag<NoGravityMode> NO_GRAVITY = new Flag<>("NO_GRAVITY", "FLAG_NO_GRAVITY", NoGravityMode.class, NoGravityMode.INACTIVE);
+    public static final Flag<TestblockMode> TESTBLOCK = new Flag<>("TESTBLOCK", "FLAG_TESTBLOCK", TestblockMode.class, TestblockMode.NO_VALUE);
+    public static final Flag<ChangedMode> CHANGED = new Flag<>("CHANGED", "FLAG_CHANGED", ChangedMode.class, ChangedMode.NO_CHANGE);
 
-	@Getter
-	private static final Set<Flag> flags;
-	@Getter
-	private static final Set<Flag> resetFlags;
+    @Getter
+    private static final Set<Flag> flags = new HashSet<>();
 
-	static {
-		flags = EnumSet.allOf(Flag.class);
-		resetFlags = flags.stream().filter(flag -> flag.reset).collect(Collectors.toUnmodifiableSet());
-	}
+    private static AtomicInteger counter = new AtomicInteger(0);
 
-	private final String chatValue;
-	private final Class<? extends Value<?>> valueType;
-	private final Flag.Value<?> defaultValue;
-	private final boolean reset;
+    private String name;
+    private int ordinal;
 
-	public Value<?> getFlagValueOf(final String name) {
-		return this.defaultValue.getValueOf(name);
-	}
+    @Getter
+    private String chatValue;
 
-	@Override
-	public String toString() {
-		return this.name().toLowerCase();
-	}
+    @Getter
+    private final Class<? extends Flag.Value<T>> valueType;
 
-	@Override
-	public String getChatValue() {
-		return chatValue;
-	}
+    @Getter
+    private final Flag.Value<?> defaultValue;
 
-	public interface Value<T extends Enum<T> & Value<T>> extends EnumDisplay {
+    @Getter
+    private final Flag.Value<?>[] values;
 
-		T getValue();
+    private Flag(String name, String chatValue, Class<? extends Flag.Value<T>> valueType, Value<T> defaultValue) {
+        flags.add(this);
 
-		T getValueOf(final String name);
+        this.name = name;
+        this.ordinal = counter.getAndIncrement();
+        this.chatValue = chatValue;
 
-		T[] getValues();
+        this.valueType = valueType;
+        this.defaultValue = defaultValue;
+        this.values = defaultValue.getValues();
+    }
 
-		default String getName() {
-			return this.getValue().name().toLowerCase();
-		}
-	}
+    public String name() {
+        return name;
+    }
+
+    public int ordinal() {
+        return ordinal;
+    }
+
+    public boolean oneOf(Flag<?>... flags) {
+        for (Flag<?> flag : flags) {
+            if (flag == this) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public interface Value<T extends Enum<T> & Value<T>> extends EnumDisplay {
+
+        T getValue();
+
+        T getValueOf(final String name);
+
+        T[] getValues();
+
+        default String getName() {
+            return this.getValue().name().toLowerCase();
+        }
+    }
 }

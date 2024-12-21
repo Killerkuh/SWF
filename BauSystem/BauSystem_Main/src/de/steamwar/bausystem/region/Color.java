@@ -17,9 +17,30 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew;
+package de.steamwar.bausystem.region;
 
-public enum RegionSide {
-    NORTH,
-    SOUTH
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@Getter
+public enum Color {
+    WHITE('f'),
+    ORANGE('6'),
+    MAGENTA('5'),
+    LIGHT_BLUE('b'),
+    YELLOW('e'),
+    LIME('a'),
+    PINK('d'),
+    GRAY('8'),
+    LIGHT_GRAY('7'),
+    CYAN('3'),
+    PURPLE('5'),
+    BLUE('9'),
+    BROWN('e'),
+    GREEN('2'),
+    RED('c'),
+    BLACK('1');
+
+    private final char colorCode;
 }

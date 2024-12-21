@@ -20,8 +20,6 @@
 package de.steamwar.bausystem.features.tracer;
 
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.region.utils.RegionExtensionType;
-import de.steamwar.bausystem.region.utils.RegionType;
 import de.steamwar.core.Core;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -39,7 +37,7 @@ import java.util.Optional;
  */
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
 @Getter
-public class TNTPoint{
+public class TNTPoint {
     /**
      * Unique number to identify records being of the same tnt
      */
@@ -99,7 +97,7 @@ public class TNTPoint{
      * Constructor for object creation in trace recording
      */
     protected TNTPoint(int tntId, TNTPrimed tnt, boolean explosion, boolean afterFirstExplosion, long ticksSinceStart,
-                    List<TNTPoint> history, List<Block> destroyedBlocks) {
+                       List<TNTPoint> history, List<Block> destroyedBlocks) {
         this.tntId = tntId;
         this.explosion = explosion;
         if (Core.getVersion() > 15) {
@@ -117,12 +115,10 @@ public class TNTPoint{
         boolean buildDestroy = false;
         boolean testblockDestroy = false;
         for (Block destroyedBlock : destroyedBlocks) {
-            if (Region.getRegion(destroyedBlock.getLocation()).inRegion(destroyedBlock.getLocation(), RegionType.BUILD,
-                    RegionExtensionType.EXTENSION)) {
+            if (Region.getRegion(destroyedBlock.getLocation()).getBuildArea().inRegion(destroyedBlock.getLocation(), true)) {
                 buildDestroy = true;
             }
-            if (Region.getRegion(destroyedBlock.getLocation()).inRegion(destroyedBlock.getLocation(),
-                    RegionType.TESTBLOCK, RegionExtensionType.EXTENSION)) {
+            if (Region.getRegion(destroyedBlock.getLocation()).getTestblockArea().inRegion(destroyedBlock.getLocation(), true)) {
                 testblockDestroy = true;
             }
         }

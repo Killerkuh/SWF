@@ -17,43 +17,43 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew.flags;
+package de.steamwar.bausystem.region.flags;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum ProtectMode implements Flag.Value<ProtectMode> {
+public enum NoGravityMode implements Flag.Value<NoGravityMode> {
 
-    ACTIVE("FLAG_PROTECT_ACTIVE"),
-    INACTIVE("FLAG_PROTECT_INACTIVE");
+    ACTIVE("FLAG_NO_GRAVITY_ACTIVE"),
+    INACTIVE("FLAG_NO_GRAVITY_INACTIVE");
 
-    private static ProtectMode[] values;
+    private static NoGravityMode[] values;
     private final String chatValue;
 
     @Override
-    public ProtectMode[] getValues() {
-        if (ProtectMode.values == null) {
-            ProtectMode.values = ProtectMode.values(); //NOSONAR
+    public NoGravityMode[] getValues() {
+        if (NoGravityMode.values == null) {
+            NoGravityMode.values = NoGravityMode.values(); //NOSONAR
         }
-        return ProtectMode.values;
+        return NoGravityMode.values;
     }
 
     @Override
-    public ProtectMode getValue() {
+    public NoGravityMode getValue() {
         return this;
     }
 
     @Override
-    public ProtectMode getValueOf(final String name) {
+    public NoGravityMode getValueOf(final String name) {
         try {
-            return ProtectMode.valueOf(name.toUpperCase());
+            return NoGravityMode.valueOf(name.toUpperCase());
         } catch (IllegalArgumentException e) {
             if (name.equalsIgnoreCase("false")) {
-                return ProtectMode.INACTIVE;
+                return NoGravityMode.INACTIVE;
             }
-            return ProtectMode.ACTIVE;
+            return NoGravityMode.ACTIVE;
         }
     }
 }

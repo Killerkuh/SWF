@@ -17,15 +17,13 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew;
+package de.steamwar.bausystem.region;
 
 import com.sk89q.worldedit.EditSession;
-import de.steamwar.bausystem.regionnew.flags.Flag;
-import de.steamwar.sql.SchematicNode;
+import de.steamwar.bausystem.region.flags.Flag;
 import lombok.NonNull;
 import org.bukkit.Location;
 
-import javax.annotation.Nullable;
 import java.io.File;
 import java.util.Optional;
 
@@ -42,12 +40,12 @@ public class FixedRegion implements Region { // TODO: Implement!
     }
 
     @Override
-    public <T extends Enum<T> & Flag.Value<T>> boolean setFlag(@NonNull Flag<T> flag, Flag.Value<T> value) {
+    public <T extends Enum<T> & Flag.Value<T>> boolean setFlag(@NonNull Flag<T> flag, T value) {
         return false;
     }
 
     @Override
-    public <T extends Enum<T> & Flag.Value<T>> Optional<Flag.Value<T>> getFlag(@NonNull Flag<T> flag) {
+    public <T extends Enum<T> & Flag.Value<T>> Optional<T> getFlag(@NonNull Flag<T> flag) {
         return Optional.empty();
     }
 
@@ -67,33 +65,13 @@ public class FixedRegion implements Region { // TODO: Implement!
     }
 
     @Override
-    public Optional<Point> getBuildMinPoint(boolean extension) {
-        return Optional.empty();
+    public Inner getBuildArea() {
+        return Inner.EMPTY;
     }
 
     @Override
-    public Optional<Point> getBuildMaxPoint(boolean extension) {
-        return Optional.empty();
-    }
-
-    @Override
-    public boolean inBuildRegion(Location location, boolean extension) {
-        return false;
-    }
-
-    @Override
-    public Optional<Point> getTestblockMinPoint(boolean extension) {
-        return Optional.empty();
-    }
-
-    @Override
-    public Optional<Point> getTestblockMaxPoint(boolean extension) {
-        return Optional.empty();
-    }
-
-    @Override
-    public boolean inTestblockRegion(Location location, boolean extension) {
-        return false;
+    public Inner getTestblockArea() {
+        return Inner.EMPTY;
     }
 
     @Override
@@ -102,32 +80,17 @@ public class FixedRegion implements Region { // TODO: Implement!
     }
 
     @Override
+    public boolean backup(boolean automatic) {
+        return false;
+    }
+
+    @Override
     public Optional<EditSession> copy() {
         return Optional.empty();
     }
 
     @Override
-    public Optional<EditSession> copyBuild() {
-        return Optional.empty();
-    }
-
-    @Override
-    public Optional<EditSession> copyTestblock() {
-        return Optional.empty();
-    }
-
-    @Override
     public void reset() {
-
-    }
-
-    @Override
-    public void resetBuild(@Nullable SchematicNode schematicNode, boolean extension) {
-
-    }
-
-    @Override
-    public void resetTestblock(@Nullable SchematicNode schematicNode, boolean extension) {
 
     }
 

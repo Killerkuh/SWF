@@ -17,43 +17,43 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew.flags;
+package de.steamwar.bausystem.region.flags;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum NoGravityMode implements Flag.Value<NoGravityMode> {
+public enum ItemMode implements Flag.Value<ItemMode> {
 
-    ACTIVE("FLAG_NO_GRAVITY_ACTIVE"),
-    INACTIVE("FLAG_NO_GRAVITY_INACTIVE");
+    ACTIVE("FLAG_ITEMS_ACTIVE"),
+    INACTIVE("FLAG_ITEMS_INACTIVE");
 
-    private static NoGravityMode[] values;
+    private static ItemMode[] values;
     private final String chatValue;
 
     @Override
-    public NoGravityMode[] getValues() {
-        if (NoGravityMode.values == null) {
-            NoGravityMode.values = NoGravityMode.values(); //NOSONAR
+    public ItemMode[] getValues() {
+        if (ItemMode.values == null) {
+            ItemMode.values = ItemMode.values(); //NOSONAR
         }
-        return NoGravityMode.values;
+        return ItemMode.values;
     }
 
     @Override
-    public NoGravityMode getValue() {
+    public ItemMode getValue() {
         return this;
     }
 
     @Override
-    public NoGravityMode getValueOf(final String name) {
+    public ItemMode getValueOf(final String name) {
         try {
-            return NoGravityMode.valueOf(name.toUpperCase());
+            return ItemMode.valueOf(name.toUpperCase());
         } catch (IllegalArgumentException e) {
             if (name.equalsIgnoreCase("false")) {
-                return NoGravityMode.INACTIVE;
+                return ItemMode.INACTIVE;
             }
-            return NoGravityMode.ACTIVE;
+            return ItemMode.ACTIVE;
         }
     }
 }

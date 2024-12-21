@@ -17,18 +17,44 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew;
+package de.steamwar.bausystem.region.flags;
 
+
+import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
-@RequiredArgsConstructor
 @Getter
-public enum RegionFlagPolicy {
-    NOT_APPLICABLE(false, false),
-    READ_ONLY(true, false),
-    WRITABLE(true, true);
+@AllArgsConstructor
+public enum FreezeMode implements Flag.Value<FreezeMode> {
 
-    private final boolean readable;
-    private final boolean writable;
+	ACTIVE("FLAG_FREEZE_ACTIVE"),
+	INACTIVE("FLAG_FREEZE_INACTIVE");
+
+	private static FreezeMode[] values;
+	private final String chatValue;
+
+	@Override
+	public FreezeMode[] getValues() {
+		if (FreezeMode.values == null) {
+			FreezeMode.values = FreezeMode.values(); //NOSONAR
+		}
+		return FreezeMode.values;
+	}
+
+	@Override
+	public FreezeMode getValue() {
+		return this;
+	}
+
+	@Override
+	public FreezeMode getValueOf(final String name) {
+		try {
+			return FreezeMode.valueOf(name.toUpperCase());
+		} catch (IllegalArgumentException e) {
+			if (name.equalsIgnoreCase("false")) {
+				return FreezeMode.INACTIVE;
+			}
+			return FreezeMode.INACTIVE;
+		}
+	}
 }

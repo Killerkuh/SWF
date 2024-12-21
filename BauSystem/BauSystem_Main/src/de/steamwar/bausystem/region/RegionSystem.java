@@ -17,7 +17,7 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.regionnew;
+package de.steamwar.bausystem.region;
 
 import org.bukkit.Location;
 
@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 
 public interface RegionSystem {
 
-    RegionSystem REGION_SYSTEM = init();
+    RegionSystem INSTANCE = init();
 
     void load();
     void save();
@@ -43,7 +43,7 @@ public interface RegionSystem {
 
     private static RegionSystem init() {
         try {
-            return (RegionSystem) Class.forName("de.steamwar.bausystem.regionnew.FixedRegionSystem").getConstructor().newInstance();
+            return (RegionSystem) Class.forName("de.steamwar.bausystem.region.FixedRegionSystem").getConstructor().newInstance();
         } catch (ClassNotFoundException | NoSuchMethodException | InstantiationException | IllegalAccessException |
                  InvocationTargetException e) {
             return new RegionSystem() {
