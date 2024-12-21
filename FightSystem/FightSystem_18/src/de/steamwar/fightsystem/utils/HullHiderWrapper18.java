@@ -27,9 +27,7 @@ import net.minecraft.core.SectionPosition;
 import net.minecraft.network.protocol.game.PacketPlayOutBlockChange;
 import net.minecraft.network.protocol.game.PacketPlayOutMultiBlockChange;
 import net.minecraft.world.level.block.state.IBlockData;
-import org.bukkit.block.data.BlockData;
 
-import java.util.ArrayList;
 import java.util.List;
 
 
@@ -38,20 +36,13 @@ public class HullHiderWrapper18 implements HullHiderWrapper {
     private static final Reflection.MethodInvoker getState = Reflection.getTypedMethod(Reflection.getClass("{obc}.block.data.CraftBlockData"), "getState", IBlockData.class);
     @Override
     public Object generateBlockChangePacket(List<Hull.IntVector> changes) {
-        List<Object> blockdata = new ArrayList<>(changes.size());
+        Object[] blockdata = new Object[changes.size()];
+        for(int i = 0; i < blockdata.length; i++) {
+            Hull.IntVector change = changes.get(i);
+            blockdata[i] = getState.invoke(Config.world.getBlockData(change.getX(), change.getY(), change.getZ()));
+        }
 
-        changes.removeIf(change -> {
-            BlockData data = Config.world.getBlockData(change.getX(), change.getY(), change.getZ());
-            boolean unchanged = data.getMaterial() == Config.ObfuscateWith || Config.HiddenBlocks.contains(data.getMaterial());
-            if(!unchanged)
-                blockdata.add(getState.invoke(data));
-            return unchanged;
-        });
-
-        if(changes.isEmpty())
-            return null;
-
-        return generateBlockChangePacket(changes, blockdata.toArray());
+        return generateBlockChangePacket(changes, blockdata);
     }
 
     private Object generateBlockChangePacket(List<Hull.IntVector> changes, Object[] blockdata) {

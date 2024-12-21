@@ -20,10 +20,8 @@
 package de.steamwar.techhider;
 
 import com.comphenix.tinyprotocol.Reflection;
-import com.comphenix.tinyprotocol.TinyProtocol;
 import com.google.common.primitives.Bytes;
 import io.netty.buffer.ByteBuf;
-import org.bukkit.Bukkit;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
@@ -36,10 +34,6 @@ import java.util.function.UnaryOperator;
 
 public class ProtocolUtils {
     private ProtocolUtils() {}
-
-    public static void broadcastPacket(Object packet) {
-        Bukkit.getOnlinePlayers().forEach(player -> TinyProtocol.instance.sendPacket(player, packet));
-    }
 
     @Deprecated
     public static BiFunction<Object, UnaryOperator<Object>, Object> arrayCloneGenerator(Class<?> elementClass) {

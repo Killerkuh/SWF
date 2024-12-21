@@ -20,31 +20,34 @@
 package de.steamwar.techhider;
 
 import com.comphenix.tinyprotocol.Reflection;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 
 public class ProtocolWrapper14 extends ProtocolWrapper8 {
 
     @Override
-    public BiFunction<Player, Object, Object> blockBreakHiderGenerator(Class<?> blockBreakPacket, Object obfuscationTarget, Set<Material> obfuscate, TechHider.LocationEvaluator locationEvaluator) {
+    public BiFunction<Player, Object, Object> blockBreakHiderGenerator(Class<?> blockBreakPacket, TechHider techHider) {
         UnaryOperator<Object> blockBreakCloner = ProtocolUtils.shallowCloneGenerator(blockBreakPacket);
         Reflection.FieldAccessor<?> blockBreakPosition = Reflection.getField(blockBreakPacket, TechHider.blockPosition, 0);
         Reflection.FieldAccessor<?> blockBreakBlockData = Reflection.getField(blockBreakPacket, TechHider.iBlockData, 0);
 
         return (p, packet) -> {
-            switch (locationEvaluator.checkBlockPos(p, blockBreakPosition.get(packet))) {
+            switch (techHider.getLocationEvaluator().checkBlockPos(p, blockBreakPosition.get(packet))) {
                 case SKIP:
                     return packet;
                 case CHECK:
-                    if(!TechHider.iBlockDataHidden(obfuscate, blockBreakBlockData.get(packet)))
+                    if(!techHider.iBlockDataHidden(blockBreakBlockData.get(packet)))
                         return packet;
+                case HIDE:
+                    packet = blockBreakCloner.apply(packet);
+                    blockBreakBlockData.set(packet, techHider.getObfuscationTarget());
+                    return packet;
+                case HIDE_AIR:
                 default:
                     packet = blockBreakCloner.apply(packet);
-                    blockBreakBlockData.set(packet, obfuscationTarget);
+                    blockBreakBlockData.set(packet, TechHider.AIR);
                     return packet;
             }
         };

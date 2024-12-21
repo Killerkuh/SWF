@@ -19,24 +19,26 @@
 
 package de.steamwar.techhider;
 
-import io.netty.buffer.ByteBuf;
-
-import java.util.Collections;
-import java.util.Set;
-
 public class ChunkHider14 extends ChunkHider9 {
 
     @Override
-    protected void dataHider(PosEvaluator locationEvaluator, int obfuscationTarget, Set<Integer> obfuscate, ByteBuf in, ByteBuf out, boolean skip, boolean blockPrecise) {
-        out.writeShort(in.readShort()); // Block count
-        byte bitsPerBlock = in.readByte();
-        out.writeByte(bitsPerBlock);
+    protected void dataHider(SectionHider section) {
+        section.copyBlockCount();
+        section.copyBitsPerBlock();
 
-        if(bitsPerBlock < 9) {
-            obfuscationTarget = ChunkHider.processPalette(obfuscationTarget, obfuscate, in, out);
-            obfuscate = Collections.emptySet();
+        boolean hasPalette = section.getBitsPerBlock() < 9;
+        if(hasPalette)
+            section.processPalette();
+
+        if(section.isSkipSection()) {
+            section.skipDataArray();
+        } else {
+            if(hasPalette && !section.blockPrecise()) {
+                section.skipDataArray();
+                return;
+            }
+
+            processDataArray(section);
         }
-
-        processDataArray(locationEvaluator, obfuscationTarget, obfuscate, in, out, bitsPerBlock, skip || (!blockPrecise && bitsPerBlock < 9));
     }
 }

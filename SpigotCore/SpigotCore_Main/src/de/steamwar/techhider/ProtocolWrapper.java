@@ -21,10 +21,8 @@ package de.steamwar.techhider;
 
 import de.steamwar.core.Core;
 import de.steamwar.core.VersionDependent;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-import java.util.Set;
 import java.util.function.BiFunction;
 
 public interface ProtocolWrapper {
@@ -33,7 +31,7 @@ public interface ProtocolWrapper {
 
     boolean unfilteredTileEntityDataAction(Object packet);
 
-    BiFunction<Player, Object, Object> blockBreakHiderGenerator(Class<?> blockBreakPacket, Object obfuscationTarget, Set<Material> obfuscate, TechHider.LocationEvaluator locationEvaluator);
+    BiFunction<Player, Object, Object> blockBreakHiderGenerator(Class<?> blockBreakPacket, TechHider techHider);
 
-    BiFunction<Player, Object, Object> multiBlockChangeGenerator(Object obfuscationTarget, Set<Material> obfuscate, TechHider.LocationEvaluator locationEvaluator);
+    BiFunction<Player, Object, Object> multiBlockChangeGenerator(TechHider techHider);
 }

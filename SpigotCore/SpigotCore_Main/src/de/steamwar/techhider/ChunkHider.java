@@ -22,8 +22,10 @@ package de.steamwar.techhider;
 import de.steamwar.core.Core;
 import de.steamwar.core.VersionDependent;
 import io.netty.buffer.ByteBuf;
+import lombok.Getter;
 import org.bukkit.entity.Player;
 
+import java.util.Collections;
 import java.util.Set;
 import java.util.function.BiFunction;
 
@@ -31,29 +33,124 @@ public interface ChunkHider {
     ChunkHider impl = VersionDependent.getVersionImpl(Core.getInstance());
 
     Class<?> mapChunkPacket();
-    BiFunction<Player, Object, Object> chunkHiderGenerator(TechHider.LocationEvaluator locationEvaluator, int obfuscationTarget, Set<Integer> obfuscate, Set<String> hiddenBlockEntities);
+    BiFunction<Player, Object, Object> chunkHiderGenerator(TechHider techHider);
 
-    static int processPalette(int obfuscationTarget, Set<Integer> obfuscate, ByteBuf in, ByteBuf out) {
-        int paletteLength = ProtocolUtils.readVarInt(in);
-        ProtocolUtils.writeVarInt(out, paletteLength);
+    @Getter
+    class SectionHider {
+        private final Player player;
+        private final TechHider techHider;
+        private final ByteBuf in;
+        private final ByteBuf out;
 
-        int paletteTarget = 0;
+        private final int chunkX;
+        private final int chunkY;
+        private final int chunkZ;
+        private final int offsetX;
+        private final int offsetY;
+        private final int offsetZ;
 
-        for(int i = 0; i < paletteLength; i++) {
-            int entry = ProtocolUtils.readVarInt(in);
-            if(obfuscate.contains(entry))
-                entry = obfuscationTarget;
+        private final boolean skipSection;
 
-            if(entry == obfuscationTarget)
-                paletteTarget = i;
+        private boolean paletted;
+        private int bitsPerBlock;
+        private int air;
+        private int target;
+        private Set<Integer> obfuscate;
 
-            ProtocolUtils.writeVarInt(out, entry);
+        public SectionHider(Player player, TechHider techHider, ByteBuf in, ByteBuf out, int chunkX, int chunkY, int chunkZ) {
+            this.player = player;
+            this.techHider = techHider;
+            this.in = in;
+            this.out = out;
+            this.chunkX = chunkX;
+            this.chunkY = chunkY;
+            this.chunkZ = chunkZ;
+            this.offsetX = 16*chunkX;
+            this.offsetY = 16*chunkY;
+            this.offsetZ = 16*chunkZ;
+            this.skipSection = techHider.getLocationEvaluator().skipChunkSection(player, chunkX, chunkY, chunkZ);
+
+            this.paletted = false;
+            this.bitsPerBlock = 0;
+            this.air = TechHider.AIR_ID;
+            this.target = techHider.getObfuscationTargetId();
+            this.obfuscate = techHider.getObfuscateIds();
         }
 
-        return paletteTarget;
-    }
+        public boolean blockPrecise() {
+            return techHider.getLocationEvaluator().blockPrecise(player, chunkX, chunkY, chunkZ);
+        }
 
-    interface PosEvaluator {
-        TechHider.State test(int x, int y, int z);
+        public TechHider.State test(int x, int y, int z) {
+            return techHider.getLocationEvaluator().check(player, offsetX+x, offsetY+y, offsetZ+z);
+        }
+
+        public void copyBlockCount() {
+            out.writeShort(in.readShort());
+        }
+
+        public void copyBitsPerBlock() {
+            bitsPerBlock = in.readByte();
+            out.writeByte(bitsPerBlock);
+        }
+
+        public int copyVarInt() {
+            int value = ProtocolUtils.readVarInt(in);
+            ProtocolUtils.writeVarInt(out, value);
+            return value;
+        }
+
+        public void skipPalette() {
+            int paletteLength = copyVarInt();
+            for(int i = 0; i < paletteLength; i++)
+                copyVarInt();
+        }
+
+        public void processPalette() {
+            if(skipSection) {
+                skipPalette();
+                return;
+            }
+
+            int paletteLength = copyVarInt();
+            if(paletteLength == 0)
+                return;
+
+            paletted = true;
+            air = 0;
+            target = 0;
+
+            for(int i = 0; i < paletteLength; i++) {
+                int entry = ProtocolUtils.readVarInt(in);
+                if(obfuscate.contains(entry))
+                    entry = techHider.getObfuscationTargetId();
+
+                if(entry == TechHider.AIR_ID)
+                    air = i;
+                else if(entry == techHider.getObfuscationTargetId())
+                    target = i;
+
+                ProtocolUtils.writeVarInt(out, entry);
+            }
+            obfuscate = Collections.emptySet();
+        }
+
+        public void skipDataArray() {
+            int dataArrayLength = copyVarInt();
+            out.writeBytes(in, dataArrayLength*8);
+        }
+
+        public long[] readDataArray() {
+            long[] array = new long[copyVarInt()];
+            for(int i = 0; i < array.length; i++)
+                array[i] = in.readLong();
+
+            return array;
+        }
+
+        public void writeDataArray(long[] array) {
+            for(long l : array)
+                out.writeLong(l);
+        }
     }
 }
