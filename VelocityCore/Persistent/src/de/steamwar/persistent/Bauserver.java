@@ -42,7 +42,7 @@ public class Bauserver extends Subserver {
     }
 
     public Bauserver(String serverName, UUID owner, int port, ProcessBuilder processBuilder, Runnable shutdownCallback, Consumer<Exception> failureCallback){
-        super(Servertype.BAUSERVER, serverName, port, processBuilder, shutdownCallback, failureCallback);
+        super(serverName, port, processBuilder, shutdownCallback, failureCallback);
         this.owner = owner;
 
         synchronized (servers) {

@@ -20,16 +20,16 @@
 package de.steamwar.velocitycore.commands;
 
 import com.velocitypowered.api.proxy.Player;
-import de.steamwar.velocitycore.*;
-import de.steamwar.velocitycore.inventory.SWInventory;
-import de.steamwar.velocitycore.inventory.SWItem;
 import de.steamwar.command.SWCommand;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.persistent.Arenaserver;
-import de.steamwar.persistent.Servertype;
 import de.steamwar.persistent.Subserver;
+import de.steamwar.velocitycore.ArenaMode;
+import de.steamwar.velocitycore.ServerStarter;
+import de.steamwar.velocitycore.inventory.SWInventory;
+import de.steamwar.velocitycore.inventory.SWItem;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -60,20 +60,7 @@ public class FightCommand extends SWCommand {
         sender.sendMessage(start);
     }
 
-    private static boolean alreadyInArena(PlayerChatter sender){
-        Subserver subserver = Subserver.getSubserver(sender.getPlayer());
-        if(subserver != null && subserver.getType() == Servertype.ARENA){
-            sender.system("FIGHT_IN_ARENA");
-            return true;
-        }
-
-        return false;
-    }
-
     static void createArena(PlayerChatter sender, String precommand, boolean allowMerging, ArenaMode arenaMode, String map, boolean historic, FightCallback callback) {
-        if(alreadyInArena(sender))
-            return;
-
         if (arenaMode == null) {
             getModes(sender, precommand, historic);
             return;

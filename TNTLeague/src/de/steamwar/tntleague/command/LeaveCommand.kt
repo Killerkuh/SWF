@@ -26,5 +26,5 @@ import org.bukkit.entity.Player
 object LeaveCommand: SWCommand("leave", "l") {
 
     @Register
-    fun leave(player: Player) = TNTLeagueGame.getTeam(player)?.remove(player)
+    fun leave(player: Player) = TNTLeagueGame.getTeam(player)?.remove(player) ?: Unit
 }

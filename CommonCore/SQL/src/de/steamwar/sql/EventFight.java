@@ -43,7 +43,7 @@ public class EventFight implements Comparable<EventFight> {
     private static final Statement setResult = table.update(Table.PRIMARY, "Ergebnis");
     private static final Statement setFight = table.update(Table.PRIMARY, "Fight");
 
-    private static final Statement create = table.insertAll(true);
+    private static final Statement create = table.insertFields(true, "eventID", "startTime", "spielmodus", "map", "teamBlue", "teamRed", "spectatePort");
     private static final Statement update = table.update(Table.PRIMARY, "startTime", "spielModus", "map", "teamBlue", "teamRed", "spectatePort");
     private static final Statement delete = table.delete(Table.PRIMARY);
 

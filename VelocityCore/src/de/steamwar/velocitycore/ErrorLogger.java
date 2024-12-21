@@ -53,7 +53,7 @@ public class ErrorLogger extends AbstractAppender {
 
     @Override
     public void append(LogEvent event) {
-        if(event.getLevel().isLessSpecificThan(Level.WARN))
+        if(event.getLevel().intLevel() > Level.WARN.intLevel())
             return;
 
         String message = event.getMessage().getFormattedMessage();

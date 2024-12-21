@@ -26,6 +26,7 @@ import de.steamwar.persistent.Bauserver;
 import de.steamwar.persistent.Builderserver;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.persistent.Subserver;
+import de.steamwar.velocitycore.commands.DevCommand;
 import de.steamwar.velocitycore.listeners.BasicListener;
 import de.steamwar.velocitycore.listeners.PluginMessage;
 
@@ -56,7 +57,7 @@ public class ReplayMod extends BasicListener {
             return;
 
         Subserver subserver = Subserver.getSubserver(player.getCurrentServer().orElseThrow().getServerInfo());
-        if(subserver instanceof Builderserver || (subserver instanceof Bauserver bauserver && bauserver.getOwner().equals(player.getUniqueId())))
+        if(subserver instanceof Builderserver || (subserver instanceof Bauserver bauserver && bauserver.getOwner().equals(player.getUniqueId())) || DevCommand.getDevServers().containsValue(player.getCurrentServer().orElseThrow().getServer()))
             return;
 
         PluginMessage.send(player, "Replay|Restrict", "replaymod:restrict", restrict);

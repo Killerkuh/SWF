@@ -7,7 +7,8 @@ artifacts:
   "/binarys/fightsystem.jar": "FightSystem/build/libs/FightSystem-all.jar"
   "/binarys/FightSystem_Standalone.jar": "FightSystem/FightSystem_Standalone/build/libs/FightSystem_Standalone-all.jar"
 
-  # KotlinCore !!
+  "/binarys/kotlincore.jar": "KotlinCore/build/libs/KotlinCore-all.jar"
+  "/binarys/tntleague.jar": "TNTLeague/build/libs/TNTLeague.jar"
 
   "/binarys/lobbysystem2.0.jar": "LobbySystem/build/libs/LobbySystem.jar"
 
@@ -30,3 +31,6 @@ artifacts:
   "/binarys/deployarena.py": "VelocityCore/deployarena.py"
 
   "/binarys/website-api.jar": "WebsiteBackend/build/libs/WebsiteBackend-all.jar"
+
+release:
+  - "sudo systemctl restart api.service"

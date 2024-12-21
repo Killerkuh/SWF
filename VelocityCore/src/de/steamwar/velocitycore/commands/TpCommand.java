@@ -110,37 +110,31 @@ public class TpCommand extends SWCommand {
             return;
         }
 
-        switch (subserver.getType()) {
-            case ARENA:
-                if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer))
-                    return;
-                break;
-
-            case BAUSERVER:
-                Bauserver bauserver = (Bauserver) subserver;
-                Player checker = VelocityCore.getProxy().getPlayer(bauserver.getOwner()).orElse(null);
-                if (checker != null && CheckCommand.isChecking(checker)) {
-                    if (!sender.user().hasPerm(UserPerm.CHECK) && CheckCommand.getCheckingSchem(checker).getOwner() != sender.user().getId()) {
-                        sender.system("JOIN_PLAYER_BLOCK");
-                        return;
-                    }
-                } else if (BauLock.isLocked(SteamwarUser.get(bauserver.getOwner()), sender.user())) {
-                    sender.system("BAU_LOCKED_NOALLOWED");
-                    Chatter.of(bauserver.getOwner()).system("BAU_LOCK_BLOCKED", sender);
-                    return;
-                } else if (!bauserver.getOwner().equals(sender.user().getUUID()) && BauweltMember.getBauMember(bauserver.getOwner(), sender.user().getUUID()) == null) {
-                    SubserverSystem.sendDeniedMessage(sender, bauserver.getOwner());
+        if(Subserver.isArena(subserver)) {
+            if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer))
+                return;
+        } else if(Subserver.isBuild(subserver)) {
+            Bauserver bauserver = (Bauserver) subserver;
+            Player checker = VelocityCore.getProxy().getPlayer(bauserver.getOwner()).orElse(null);
+            if (checker != null && CheckCommand.isChecking(checker)) {
+                if (!sender.user().hasPerm(UserPerm.CHECK) && CheckCommand.getCheckingSchem(checker).getOwner() != sender.user().getId()) {
                     sender.system("JOIN_PLAYER_BLOCK");
                     return;
                 }
-                break;
-
-            case BUILDER:
-                if(!sender.user().hasPerm(UserPerm.BUILD)) {
-                    sender.system("JOIN_PLAYER_BLOCK");
-                    return;
-                }
-                break;
+            } else if (BauLock.isLocked(SteamwarUser.get(bauserver.getOwner()), sender.user())) {
+                sender.system("BAU_LOCKED_NOALLOWED");
+                Chatter.of(bauserver.getOwner()).system("BAU_LOCK_BLOCKED", sender);
+                return;
+            } else if (!bauserver.getOwner().equals(sender.user().getUUID()) && BauweltMember.getBauMember(bauserver.getOwner(), sender.user().getUUID()) == null) {
+                SubserverSystem.sendDeniedMessage(sender, bauserver.getOwner());
+                sender.system("JOIN_PLAYER_BLOCK");
+                return;
+            }
+        } else if(Subserver.isBuilder(subserver)) {
+            if(!sender.user().hasPerm(UserPerm.BUILD)) {
+                sender.system("JOIN_PLAYER_BLOCK");
+                return;
+            }
         }
 
         SubserverSystem.sendPlayer(subserver, sender.getPlayer());

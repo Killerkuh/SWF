@@ -55,15 +55,7 @@ public class SendCommand extends SWCommand {
                 if (name.contains(" ")) return false;
 
                 Subserver subserver = Subserver.getSubserver(serverInfo);
-                if (subserver == null) {
-                    return true;
-                }
-
-                return switch (subserver.getType()) {
-                    case ARENA -> true;
-                    case BUILDER -> user.hasPerm(UserPerm.BUILD);
-                    default -> false;
-                };
+                return subserver == null || Subserver.isArena(subserver) || (Subserver.isBuilder(subserver) && user.hasPerm(UserPerm.BUILD));
             }
 
             @Override

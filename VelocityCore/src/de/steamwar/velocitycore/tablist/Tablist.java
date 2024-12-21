@@ -172,8 +172,10 @@ public class Tablist extends ChannelInboundHandlerAdapter {
         sendTabPacket(current, null);
         current.clear();
 
-        if(connection != null)
+        if(connection != null) {
             connection.getConnection().getChannel().pipeline().remove(this);
+            connection = null;
+        }
     }
 
     @Override

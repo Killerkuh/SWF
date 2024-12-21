@@ -21,10 +21,10 @@ package de.steamwar.tntleague.command
 
 import de.steamwar.command.SWCommand
 import de.steamwar.command.TypeValidator
+import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.game.TNTLeagueGame
-import de.steamwar.tntleague.util.*
-import net.kyori.adventure.text.event.ClickEvent
-import net.kyori.adventure.text.event.HoverEvent
+import de.steamwar.tntleague.message
+import net.md_5.bungee.api.chat.ClickEvent
 import org.bukkit.entity.Player
 
 object InviteCommand: SWCommand("invite") {
@@ -37,16 +37,11 @@ object InviteCommand: SWCommand("invite") {
         val team = TNTLeagueGame.getTeam(sender)!!
         team.invites.add(target)
 
-        target.sendMessage(translate("invited", sender.name.yellow(), translate(team.name).colorByTeam(team)).basic().clickEvent(
-            ClickEvent.callback {
-                if (target !in team.invites) return@callback
+        message
+            .send("INVITED", target, message.parse("INVITED_HOVER", target, team.name.colorByTeam(team)),
+                ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + sender.name), sender.name, team.name.colorByTeam(team), )
 
-                team.invites.remove(target)
-                team.opposite.invites.remove(target)
-                team.join(target)
-            })
-            .hoverEvent(HoverEvent.showText(translate("invitedHover", translate(team.name).colorByTeam(team)).green())))
-        sender.sendMessage(translate("invitedPlayer", target.name.yellow()).basic())
+        message.send("INVITED_PLAYER", sender, target.name)
     }
 
     @Validator("isLeader", local = false)

@@ -38,8 +38,19 @@ import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-@SuppressWarnings("unused")
 public class Subserver {
+
+    public static boolean isArena(Subserver subserver) {
+        return subserver instanceof Arenaserver;
+    }
+
+    public static boolean isBuild(Subserver subserver) {
+        return subserver instanceof Bauserver;
+    }
+
+    public static boolean isBuilder(Subserver subserver) {
+        return subserver instanceof Builderserver;
+    }
 
     private static final Component PREFIX = Component
             .text("Steam").color(NamedTextColor.YELLOW)
@@ -84,8 +95,6 @@ public class Subserver {
     private final ServerInfo server;
     @Getter
     private RegisteredServer registeredServer;
-    @Getter
-    private final Servertype type;
     private final Thread thread;
     @Getter
     private boolean started;
@@ -94,13 +103,13 @@ public class Subserver {
     @Getter
     private final Map<Player, String> tablistNames = new HashMap<>();
 
-    protected Subserver(Servertype type, String serverName, int port, ProcessBuilder processBuilder, Runnable shutdownCallback, Consumer<Exception> failureCallback) {
+    protected Subserver(String serverName, int port, ProcessBuilder processBuilder, Runnable shutdownCallback, Consumer<Exception> failureCallback) {
         this.started = false;
         this.serverName = serverName;
-        this.type = type;
         this.shutdownCallback = shutdownCallback;
         this.failureCallback = failureCallback == null ? this::fatalError : failureCallback;
         this.checkpoint = processBuilder.command().contains("criu");
+        this.thread = new Thread(this::run, "Subserver " + serverName);
 
         try {
             this.process = processBuilder.start();
@@ -112,7 +121,8 @@ public class Subserver {
         this.server = new ServerInfo(serverName, address);
         this.writer = new PrintWriter(process.getOutputStream(), true);
 
-        this.thread = new Thread(this::run, "Subserver " + serverName);
+        register();
+
         this.thread.start();
     }
 
@@ -146,7 +156,8 @@ public class Subserver {
                 process.destroyForcibly();
             }
 
-            thread.join();
+            if(thread.isAlive())
+                thread.join();
         } catch (InterruptedException e) {
             logger.log(Level.SEVERE, "Subserver stop interrupted!", e);
             Thread.currentThread().interrupt();
@@ -205,8 +216,6 @@ public class Subserver {
     }
 
     private void run() {
-        register();
-
         Exception ex = null;
         try {
             if (checkpoint) {

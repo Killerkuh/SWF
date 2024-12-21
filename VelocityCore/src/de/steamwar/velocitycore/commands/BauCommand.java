@@ -197,6 +197,18 @@ public class BauCommand extends SWCommand {
         };
     }
 
+    @Register("stop")
+    public void stop(PlayerChatter sender) {
+        VelocityCore.schedule(() -> {
+            sender.system("BAU_STOPPING");
+            Bauserver subserver = Bauserver.get(sender.user().getUUID());
+            if(subserver != null)
+                subserver.stop();
+
+            sender.system("BAU_STOPPED");
+        }).schedule();
+    }
+
     @Register("resetall")
     @Register("delete")
     public void delete(PlayerChatter sender, @OptionalValue(value = "", onlyUINIG = true) ServerVersion version) {
@@ -223,7 +235,7 @@ public class BauCommand extends SWCommand {
     @Register("testarena")
     public void testarena(PlayerChatter sender, @Mapper("nonHistoricArenaMode") @OptionalValue("") @AllowNull ArenaMode arenaMode, @Mapper("arenaMap") @OptionalValue("") @AllowNull String map) {
         FightCommand.createArena(sender, "/bau testarena ", false, arenaMode, map, false, (chatter, mode, m) ->
-                VelocityCore.schedule(() -> new ServerStarter().test(mode, m, sender.getPlayer()).start()).schedule()
+                new ServerStarter().test(mode, m, sender.getPlayer()).start()
         );
     }
 

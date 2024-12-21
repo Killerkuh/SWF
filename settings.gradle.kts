@@ -107,8 +107,6 @@ dependencyResolutionManagement {
             library("netty", "io.netty:netty-all:4.1.68.Final")
             library("junit", "junit:junit:4.13.2")
             library("hamcrest", "org.hamcrest:hamcrest:2.2")
-            library("jda", "net.dv8tion:JDA:5.2.0")
-            library("msgpack", "org.msgpack:msgpack-core:0.9.8")
             library("classindex", "org.atteo.classindex:classindex:3.13")
 
             library("spigotapi", "org.spigotmc:spigot-api:1.20-R0.1-SNAPSHOT")
@@ -140,8 +138,9 @@ dependencyResolutionManagement {
 
             library("velocity", "de.steamwar:velocity:RELEASE")
             library("velocityapi", "com.velocitypowered:velocity-api:3.3.0-SNAPSHOT")
-            library("apolloapi", "com.lunarclient:apollo-api:1.1.0")
-            library("apollocommon", "com.lunarclient:apollo-common:1.1.0")
+            library("jda", "net.dv8tion:JDA:5.2.0")
+            library("msgpack", "org.msgpack:msgpack-core:0.9.8")
+            library("apolloprotos", "com.lunarclient:apollo-protos:1.0-SNAPSHOT")
 
             library("logback", "ch.qos.logback:logback-classic:1.5.6")
 

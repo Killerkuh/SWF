@@ -24,13 +24,12 @@ import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.player.ServerConnectedEvent;
 import com.velocitypowered.api.proxy.Player;
-import de.steamwar.persistent.Bauserver;
-import de.steamwar.persistent.Servertype;
-import de.steamwar.persistent.Subserver;
-import de.steamwar.velocitycore.commands.CheckCommand;
 import de.steamwar.messages.Chatter;
+import de.steamwar.persistent.Bauserver;
+import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SchematicType;
+import de.steamwar.velocitycore.commands.CheckCommand;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,11 +55,7 @@ public class CheckListener extends BasicListener {
         Player player = e.getPlayer();
         if(CheckCommand.isChecking(player)){
             Subserver server = Subserver.getSubserver(e.getServer().getServerInfo());
-            if(
-                    server == null ||
-                    server.getType() != Servertype.BAUSERVER ||
-                    ((Bauserver)server).getOwner() != player.getUniqueId()
-            )
+            if(!Subserver.isBuild(server) || ((Bauserver)server).getOwner() != player.getUniqueId())
                 CheckCommand.abort(player);
         }
     }

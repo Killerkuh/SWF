@@ -27,7 +27,6 @@ import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import de.steamwar.network.packets.common.FightInfoPacket;
-import de.steamwar.persistent.Servertype;
 import de.steamwar.persistent.Storage;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.velocitycore.VelocityCore;
@@ -100,7 +99,7 @@ public class TablistManager extends BasicListener {
             Subserver subserver = Subserver.getSubserver(server.getServerInfo());
             if (fightInfos.containsKey(server))
                 subservers.add(new TablistServer(server, fightInfos.get(server)));
-            else if (subserver == null || subserver.getType() != Servertype.BAUSERVER)
+            else if (!Subserver.isBuild(subserver))
                 subservers.add(new TablistServer(server));
         }
         subservers.add(new TablistBuild());

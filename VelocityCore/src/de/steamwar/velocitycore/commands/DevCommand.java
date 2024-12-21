@@ -30,6 +30,7 @@ import de.steamwar.command.TypeValidator;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SteamwarUser;
+import lombok.Getter;
 
 import java.io.File;
 import java.net.InetSocketAddress;
@@ -39,7 +40,8 @@ import java.util.Map;
 public class DevCommand extends SWCommand {
 
     private final File devServerDir = new File("/configs/DevServer");
-    private final Map<String, RegisteredServer> devServers = new HashMap<>();
+    @Getter
+    private static final Map<String, RegisteredServer> devServers = new HashMap<>();
 
     public DevCommand() {
         super("dev");

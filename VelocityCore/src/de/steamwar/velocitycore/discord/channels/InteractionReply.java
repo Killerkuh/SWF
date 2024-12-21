@@ -20,7 +20,6 @@
 package de.steamwar.velocitycore.discord.channels;
 
 import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
-import net.dv8tion.jda.api.interactions.components.ComponentInteraction;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
@@ -44,23 +43,24 @@ public class InteractionReply extends DiscordChannel {
     private InteractionReply(IReplyCallback interaction) {
         super(interaction.getUser());
         this.interaction = interaction;
+        interaction.deferReply(true).queue();
     }
 
     @Override
     public void sendMessage(Component msg) {
-        if(replied) {
-            super.sendMessage(msg);
+        if(!replied) {
+            messages.add(PlainTextComponentSerializer.plainText().serialize(msg));
             return;
         }
 
-        messages.add(PlainTextComponentSerializer.plainText().serialize(msg));
+        if(interaction.getHook().isExpired())
+            super.sendMessage(msg);
+        else
+            interaction.getHook().sendMessage(PlainTextComponentSerializer.plainText().serialize(msg)).queue();
     }
 
     public void submit() {
-        (messages.isEmpty() ?
-                interaction.deferReply() :
-                interaction.reply(String.join("\n", messages))
-        ).setEphemeral(true).queue();
+        interaction.getHook().sendMessage(String.join("\n", messages)).queue();
         replied = true;
     }
 }

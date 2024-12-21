@@ -43,7 +43,7 @@ public class DiscordAlert {
             if(discordId == null)
                 return;
 
-            User user = DiscordBot.getInstance().getJda().getUserById(discordId);
+            User user = DiscordBot.getInstance().getJda().retrieveUserById(discordId).complete();
             if(user == null)
                 return;
 
