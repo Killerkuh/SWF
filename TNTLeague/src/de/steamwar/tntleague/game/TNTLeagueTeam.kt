@@ -19,10 +19,12 @@
 
 package de.steamwar.tntleague.game
 
+import de.steamwar.message.SubMessage
 import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.config.TNTLeagueWorldConfig
 import de.steamwar.tntleague.config.targetedBlocks
 import de.steamwar.tntleague.game.TNTLeagueGame.WinReason
+import de.steamwar.tntleague.game.TNTLeagueGame.updateFightinfo
 import de.steamwar.tntleague.game.TNTLeagueGame.win
 import de.steamwar.tntleague.message
 import de.steamwar.tntleague.plugin
@@ -62,7 +64,7 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
             leader?.inventory?.setItem(4, readyItem())
             leader?.let { it.playSound(it.location, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f) }
 
-            message.broadcastActionbar(if (value) "IS_READY" else "IS_NOT_READY", name.colorByTeam(this))
+            message.broadcastActionbar(if (value) "IS_READY" else "IS_NOT_READY", SubMessage(name))
 
             if (value && opposite.isReady) {
                 TNTLeagueGame.checkStart()
@@ -73,7 +75,7 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
         set(value) {
             field = value
             if (value >= targetedBlocks) {
-                TNTLeagueGame.win(this, TNTLeagueGame.WinReason.DESTROYED)
+                win(this, WinReason.DESTROYED)
             }
         }
 
@@ -92,12 +94,14 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
             teleport(config.spawnLocation)
             gameMode = GameMode.ADVENTURE
             inventory.clear()
-            message.broadcast("JOIN_TEAM", name.colorByTeam(this@TNTLeagueTeam), this@TNTLeagueTeam.name.colorByTeam(this@TNTLeagueTeam))
+            message.broadcast("JOIN_TEAM", name.colorByTeam(this@TNTLeagueTeam), SubMessage(name))
         }
 
         if (leader == null) {
             leader = player
         }
+
+        updateFightinfo()
 
         return true
     }
@@ -156,12 +160,13 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
             teleport(TNTLeagueWorldConfig.lobby)
             gameMode = GameMode.SPECTATOR
             inventory.clear()
-            message.broadcast("QUIT_TEAM", name.colorByTeam(this@TNTLeagueTeam), this@TNTLeagueTeam.name.colorByTeam(this@TNTLeagueTeam))
+            message.broadcast("QUIT_TEAM", name.colorByTeam(this@TNTLeagueTeam), SubMessage(name))
         }
+        updateFightinfo()
     }
 
     enum class Team(val color: Char) {
-        BLUE('9'),
+        BLUE('3'),
         RED('c');
     }
 }

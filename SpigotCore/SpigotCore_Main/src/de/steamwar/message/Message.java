@@ -71,6 +71,13 @@ public class Message {
             pattern = fromRB(resourceBundle, "PREFIX") + " ";
         pattern += fromRB(resourceBundle, message);
 
+        for (int i = 0; i < params.length; i++) {
+            if (params[i] instanceof SubMessage) {
+                SubMessage smsg = (SubMessage) params[i];
+                params[i] = parse(smsg.getMessage(), sender, smsg.getParams());
+            }
+        }
+
         return new MessageFormat(pattern, locale).format(params);
     }
 
