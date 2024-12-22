@@ -19,12 +19,15 @@
 
 package de.steamwar.message;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 
-@Data
-@AllArgsConstructor
+@Getter
 public class SubMessage {
     private final String message;
-    private final Object[] params = new Object[0];
+    private final Object[] params;
+
+    public SubMessage(String message, Object... params) {
+        this.message = message;
+        this.params = params;
+    }
 }
