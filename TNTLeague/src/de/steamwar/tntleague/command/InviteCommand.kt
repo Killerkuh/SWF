@@ -21,6 +21,7 @@ package de.steamwar.tntleague.command
 
 import de.steamwar.command.SWCommand
 import de.steamwar.command.TypeValidator
+import de.steamwar.message.SubMessage
 import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.message
@@ -38,8 +39,8 @@ object InviteCommand: SWCommand("invite") {
         team.invites.add(target)
 
         message
-            .send("INVITED", target, message.parse("INVITED_HOVER", target, team.name.colorByTeam(team)),
-                ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + sender.name), sender.name, team.name.colorByTeam(team), )
+            .send("INVITED", target, message.parse("INVITED_HOVER", target, SubMessage(team.name)),
+                ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + sender.name), sender.name.colorByTeam(team), SubMessage(team.name), )
 
         message.send("INVITED_PLAYER", sender, target.name)
     }

@@ -33,7 +33,7 @@ object LobbyListener: Listener {
 
     @EventHandler
     fun onPlayerJoin(e: PlayerJoinEvent) {
-        TNTLeagueGame.getFreeTeam()?.run {
+        TNTLeagueGame.getFreeTeam(e.player)?.run {
             join(e.player)
             TNTLeagueGame.checkStart()
         }
