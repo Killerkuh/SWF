@@ -19,14 +19,11 @@
 
 package de.steamwar.bausystem.features.region;
 
-import de.steamwar.bausystem.Permission;
-import de.steamwar.bausystem.region.GlobalRegion;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
-import de.steamwar.bausystem.region.flags.flagvalues.ItemMode;
+import de.steamwar.bausystem.region.flags.ItemMode;
 import de.steamwar.command.SWCommand;
-import de.steamwar.command.TypeValidator;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.MinVersion;
 import org.bukkit.entity.Player;
@@ -58,14 +55,12 @@ public class ItemsCommand extends SWCommand {
     }
 
     private boolean toggle(Region region) {
-        switch (region.getPlain(Flag.ITEMS, ItemMode.class)) {
-            case ACTIVE:
-                region.set(Flag.ITEMS, ItemMode.INACTIVE);
-                return false;
-            default:
-            case INACTIVE:
-                region.set(Flag.ITEMS, ItemMode.ACTIVE);
-                return true;
+        if (region.isFlag(Flag.ITEMS, ItemMode.ACTIVE)) {
+            region.setFlag(Flag.ITEMS, ItemMode.INACTIVE);
+            return false;
+        } else {
+            region.setFlag(Flag.ITEMS, ItemMode.ACTIVE);
+            return true;
         }
     }
 }

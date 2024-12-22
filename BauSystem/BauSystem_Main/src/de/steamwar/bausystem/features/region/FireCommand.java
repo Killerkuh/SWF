@@ -19,13 +19,11 @@
 
 package de.steamwar.bausystem.features.region;
 
-import de.steamwar.bausystem.Permission;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
+import de.steamwar.bausystem.region.flags.FireMode;
 import de.steamwar.bausystem.region.flags.Flag;
-import de.steamwar.bausystem.region.flags.flagvalues.FireMode;
 import de.steamwar.command.SWCommand;
-import de.steamwar.command.TypeValidator;
 import de.steamwar.linkage.Linked;
 import org.bukkit.entity.Player;
 
@@ -55,14 +53,12 @@ public class FireCommand extends SWCommand {
     }
 
     private boolean toggle(Region region) {
-        switch (region.getPlain(Flag.FIRE, FireMode.class)) {
-            case ALLOW:
-                region.set(Flag.FIRE, FireMode.DENY);
-                return true;
-            default:
-            case DENY:
-                region.set(Flag.FIRE, FireMode.ALLOW);
-                return false;
+        if (region.isFlag(Flag.FIRE, FireMode.ALLOW)) {
+            region.setFlag(Flag.FIRE, FireMode.DENY);
+            return true;
+        } else {
+            region.setFlag(Flag.FIRE, FireMode.ALLOW);
+            return false;
         }
     }
 }
