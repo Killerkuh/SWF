@@ -30,4 +30,9 @@ public class SubMessage {
         this.message = message;
         this.params = params;
     }
+
+    public SubMessage(String message) {
+        this.message = message;
+        this.params = new Object[0];
+    }
 }
