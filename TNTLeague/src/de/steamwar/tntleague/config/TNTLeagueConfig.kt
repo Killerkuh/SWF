@@ -83,6 +83,9 @@ data class TNTLeagueConfig(
         }),
         UNBREAKING({
             it.addEnchant(Enchantment.UNBREAKING, 1, false)
+        }),
+        EFFICIENCY({
+            it.addEnchant(Enchantment.EFFICIENCY, 1, false)
         })
     }
 }
