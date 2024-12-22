@@ -30,12 +30,23 @@ import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependent;
 import de.steamwar.fightsystem.states.StateDependentListener;
+import de.steamwar.sql.SteamwarUser;
 import de.steamwar.techhider.TechHider;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import javax.crypto.BadPaddingException;
+import javax.crypto.Cipher;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
+import javax.crypto.spec.SecretKeySpec;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class TechHiderWrapper extends StateDependent implements TechHider.LocationEvaluator, Listener {
@@ -43,11 +54,20 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
     public static final boolean ENABLED = !Config.OnlyPublicSchematics && !Config.test() && Config.TechhiderActive;
 
     private final ConcurrentHashMap<Player, Region> hiddenRegion = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Player, Long> patterns = new ConcurrentHashMap<>();
     private final TechHider techHider;
+    private final Cipher cipher;
 
     public TechHiderWrapper() {
         super(ENABLED, FightState.Schem);
         techHider = new TechHider(this, Config.ObfuscateWith, Config.HiddenBlocks, Config.HiddenBlockEntities);
+
+        try {
+            cipher = Cipher.getInstance("AES_256/CFB/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(Files.readAllBytes(new File(System.getProperty("user.home"), "hullhider.key").toPath()), "AES"));
+        } catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IOException e) {
+            throw new SecurityException(e);
+        }
 
         new StateDependentListener(ENABLED, FightState.Schem, this);
         register();
@@ -112,13 +132,43 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
     public TechHider.State check(Player player, int x, int y, int z) {
         if(hiddenRegion.computeIfAbsent(player, this::getHiddenRegion).inRegion(x, y, z)) {
             if(FightSystem.getHullHider().isBlockHidden(player, x, y, z)) {
-                return TechHider.State.HIDE;
+                int id = ((y&3) << 4) + ((z&3) << 2) + (x&3);
+                return (patterns.computeIfAbsent(player, this::getPattern) & (1L << id)) == 0 ? TechHider.State.HIDE_AIR : TechHider.State.HIDE;
             } else {
                 return TechHider.State.CHECK;
             }
         } else {
             return TechHider.State.SKIP;
         }
+    }
+
+    public long getPattern(Player player) {
+        long pattern = SteamwarUser.get(player.getUniqueId()).getId();
+
+        byte[] bytes = new byte[]{
+                (byte) (pattern & 0xFF),
+                (byte) ((pattern >>> 8) & 0xFF),
+                (byte) ((pattern >>> 16) & 0xFF),
+                (byte) ((pattern >>> 24) & 0xFF)
+        };
+
+        try {
+            bytes = cipher.doFinal(bytes);
+        } catch (IllegalBlockSizeException | BadPaddingException e) {
+            throw new SecurityException(e);
+        }
+
+        pattern = bytes[0] & 0xFFL |
+                ((bytes[1] & 0xFFL) << 8) |
+                ((bytes[2] & 0xFFL) << 16) |
+                ((bytes[3] & 0xFFL) << 24);
+
+        /* XXXO   OOOX
+        *  XXXO   OOOX
+        *  XXOX   OOXO
+        *  OOXX   XXOO */
+        pattern |= 0b1110_1110_1101_0011___0001_0001_0010_1100___0000_0000_0000_0000___0000_0000_0000_0000L;
+        return pattern;
     }
 
     @Override

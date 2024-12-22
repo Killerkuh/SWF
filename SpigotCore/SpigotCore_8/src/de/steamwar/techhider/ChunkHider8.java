@@ -22,7 +22,6 @@ package de.steamwar.techhider;
 import com.comphenix.tinyprotocol.Reflection;
 import org.bukkit.entity.Player;
 
-import java.util.Set;
 import java.util.function.BiFunction;
 
 public class ChunkHider8 implements ChunkHider {
@@ -34,7 +33,7 @@ public class ChunkHider8 implements ChunkHider {
     }
 
     @Override
-    public BiFunction<Player, Object, Object> chunkHiderGenerator(TechHider.LocationEvaluator locationEvaluator, int obfuscationTarget, Set<Integer> obfuscate, Set<String> hiddenBlockEntities) {
+    public BiFunction<Player, Object, Object> chunkHiderGenerator(TechHider techHider) {
         return (player, packet) -> packet;
     }
 }

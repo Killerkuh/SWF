@@ -187,9 +187,6 @@ public class Hull {
 
         for (Map.Entry<IntVector, List<IntVector>> entry : sectionWise.entrySet()) {
             Object packet = HullHiderWrapper.impl.generateBlockChangePacket(entry.getValue());
-            if(packet == null)
-                continue;
-
             players.forEach(player -> TinyProtocol.instance.sendPacket(player, packet));
         }
     }

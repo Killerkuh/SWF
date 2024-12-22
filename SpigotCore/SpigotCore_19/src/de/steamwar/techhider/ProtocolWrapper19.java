@@ -19,16 +19,14 @@
 
 package de.steamwar.techhider;
 
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-import java.util.Set;
 import java.util.function.BiFunction;
 
 public class ProtocolWrapper19 extends ProtocolWrapper18 {
 
     @Override
-    public BiFunction<Player, Object, Object> blockBreakHiderGenerator(Class<?> blockBreakPacket, Object obfuscationTarget, Set<Material> obfuscate, TechHider.LocationEvaluator locationEvaluator) {
+    public BiFunction<Player, Object, Object> blockBreakHiderGenerator(Class<?> blockBreakPacket, TechHider techHider) {
         return null;
     }
 }

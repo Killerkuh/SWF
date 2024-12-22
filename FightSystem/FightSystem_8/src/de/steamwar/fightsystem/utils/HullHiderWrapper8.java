@@ -21,7 +21,6 @@ package de.steamwar.fightsystem.utils;
 
 import com.comphenix.tinyprotocol.Reflection;
 import de.steamwar.fightsystem.Config;
-import org.bukkit.Material;
 
 import java.util.List;
 
@@ -31,14 +30,6 @@ public class HullHiderWrapper8 implements HullHiderWrapper {
     private static final Reflection.MethodInvoker getHandle = Reflection.getMethod("{obc}.CraftChunk", "getHandle");
     @Override
     public Object generateBlockChangePacket(List<Hull.IntVector> changes) {
-        changes.removeIf(change -> {
-            Material material = Config.world.getBlockAt(change.getX(), change.getY(), change.getZ()).getType();
-            return material == Config.ObfuscateWith || Config.HiddenBlocks.contains(material);
-        });
-
-        if(changes.isEmpty())
-            return null;
-
         Hull.IntVector chunk = changes.get(0);
         chunk = new Hull.IntVector(chunk.getX() >> 4, chunk.getY() >> 4, chunk.getZ() >> 4);
         int xOffset = 16*chunk.getX();
