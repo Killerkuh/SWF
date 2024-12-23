@@ -237,7 +237,7 @@ object TNTLeagueGame {
             "",
             blueTeam.name.colorByTeam(blueTeam),
             redTeam.name.colorByTeam(redTeam),
-            state.name,
+            state.lobbyName,
             TNTLeagueConfig.config.gameTime - gameTimeRemaining,
             blueTeam.leader?.let { SteamwarUser.get(it.uniqueId).id } ?: 0,
             redTeam.leader?.let { SteamwarUser.get(it.uniqueId).id } ?: 0,
@@ -249,11 +249,11 @@ object TNTLeagueGame {
         ))
     }
 
-    enum class GameState(val listener: Listener) {
-        LOBBY(LobbyListener),
-        STARTING(LobbyListener),
-        RUNNING(IngameListener),
-        END(DummyListener);
+    enum class GameState(val listener: Listener, val lobbyName: String) {
+        LOBBY(LobbyListener, "PRE_LEADER_SETUP"),
+        STARTING(LobbyListener, "POST_SCHEM_SETUP"),
+        RUNNING(IngameListener, "RUNNING"),
+        END(DummyListener, "SPECTATE");
     }
 
     enum class WinReason {
