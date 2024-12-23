@@ -21,7 +21,10 @@ package de.steamwar.velocitycore.commands;
 
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerInfo;
+import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
+import de.steamwar.sql.UserPerm;
+import de.steamwar.velocitycore.ArenaMode;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.SWCommandUtils;
@@ -77,6 +80,14 @@ public class DevCommand extends SWCommand {
         }
 
         sender.getPlayer().createConnectionRequest(server).fireAndForget();
+    }
+
+    @Register(value = "reloadmodes")
+    public void reloadModes(Chatter sender) {
+        if(!sender.user().hasPerm(UserPerm.ADMINISTRATION))
+            return;
+
+        ArenaMode.init();
     }
 
     @ClassValidator(value = PlayerChatter.class, local = true)
