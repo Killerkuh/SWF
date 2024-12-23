@@ -1,4 +1,4 @@
-package de.steamwar.bausystem.region.utils;
+package de.steamwar.bausystem.features.util;
 
 public enum RegionSelectionType {
     LOCAL,
