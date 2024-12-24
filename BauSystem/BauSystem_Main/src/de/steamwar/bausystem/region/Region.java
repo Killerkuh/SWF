@@ -97,6 +97,11 @@ public interface Region {
             }
 
             @Override
+            public Point getCopyPoint() {
+                return ZERO;
+            }
+
+            @Override
             public boolean inRegion(Location location, boolean extension) {
                 return false;
             }
@@ -122,6 +127,8 @@ public interface Region {
         Point getMinPoint(boolean extension);
 
         Point getMaxPoint(boolean extension);
+
+        Point getCopyPoint();
 
         boolean inRegion(Location location, boolean extension);
 

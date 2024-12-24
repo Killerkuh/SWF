@@ -48,12 +48,12 @@ public class DesignEndStone {
     private double maxBlastResistance;
 
     public DesignEndStone(Region region) {
-        this.minX = region.getMinPointBuild().getX();
-        this.minY = region.getMinPointBuild().getY();
-        this.minZ = region.getMinPointBuild().getZ();
-        this.maxX = region.getMaxPointBuild().getX();
-        this.maxY = region.getMaxPointBuild().getY();
-        this.maxZ = region.getMaxPointBuild().getZ();
+        this.minX = region.getBuildArea().getMinPoint(false).getX();
+        this.minY = region.getBuildArea().getMinPoint(false).getY();
+        this.minZ = region.getBuildArea().getMinPoint(false).getZ();
+        this.maxX = region.getBuildArea().getMaxPoint(false).getX();
+        this.maxY = region.getBuildArea().getMaxPoint(false).getY();
+        this.maxZ = region.getBuildArea().getMaxPoint(false).getZ();
         wsOrAs = region.getName().startsWith("ws") || region.getName().startsWith("as");
         maxBlastResistance = wsOrAs ? 6.1 : 9.0;
 
