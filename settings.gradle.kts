@@ -116,7 +116,6 @@ dependencyResolutionManagement {
             library("authlib", "com.mojang:authlib:1.5.25")
             library("datafixer", "com.mojang:datafixerupper:4.0.26")
             library("brigadier", "com.mojang:brigadier:1.0.18")
-            library("viaapi", "com.viaversion:viaversion-api:4.3.1")
             library("anvilgui", "net.wesjd:anvilgui:1.10.3-SNAPSHOT")
 
             library("nms8", "de.steamwar:spigot:1.8")
@@ -138,6 +137,8 @@ dependencyResolutionManagement {
 
             library("velocity", "de.steamwar:velocity:RELEASE")
             library("velocityapi", "com.velocitypowered:velocity-api:3.3.0-SNAPSHOT")
+            library("viaapi", "com.viaversion:viaversion-api:4.3.1")
+            library("viavelocity", "com.viaversion:viaversion-velocity:4.3.1")
             library("jda", "net.dv8tion:JDA:5.2.0")
             library("msgpack", "org.msgpack:msgpack-core:0.9.8")
             library("apolloprotos", "com.lunarclient:apollo-protos:1.0-SNAPSHOT")

@@ -4,7 +4,6 @@ author: Lixfel
 api-version: "1.13"
 load: STARTUP
 softdepend:
-  - ViaVersion
   - WorldEdit
 
 main: de.steamwar.core.Core
