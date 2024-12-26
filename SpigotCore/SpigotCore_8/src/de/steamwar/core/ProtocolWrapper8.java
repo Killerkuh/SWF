@@ -19,7 +19,7 @@
 
 package de.steamwar.core;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import com.mojang.authlib.GameProfile;
 import org.bukkit.GameMode;
 
@@ -29,7 +29,7 @@ import java.util.List;
 
 public class ProtocolWrapper8 implements ProtocolWrapper {
 
-    private static final Reflection.FieldAccessor<?> equipmentSlot;
+    private static final Reflection.Field<?> equipmentSlot;
     static {
         if(Core.getVersion() == 8) {
             equipmentSlot =  Reflection.getField(equipmentPacket, int.class, 1);
@@ -39,7 +39,7 @@ public class ProtocolWrapper8 implements ProtocolWrapper {
         }
     }
 
-    private static final Reflection.FieldAccessor<?> equipmentStack = Reflection.getField(equipmentPacket, itemStack, 0);
+    private static final Reflection.Field<?> equipmentStack = Reflection.getField(equipmentPacket, itemStack, 0);
     @Override
     public void setEquipmentPacketStack(Object packet, Object slot, Object stack) {
         equipmentSlot.set(packet, slot);
@@ -48,8 +48,8 @@ public class ProtocolWrapper8 implements ProtocolWrapper {
 
     private static final Class<?> playerInfoPacket = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutPlayerInfo");
     private static final Class<?> playerInfoActionClass = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutPlayerInfo$EnumPlayerInfoAction");
-    private static final Reflection.FieldAccessor<?> playerInfoAction = Reflection.getField(playerInfoPacket, playerInfoActionClass, 0);
-    private static final Reflection.FieldAccessor<List> playerInfoData = Reflection.getField(playerInfoPacket, List.class, 0);
+    private static final Reflection.Field<?> playerInfoAction = Reflection.getField(playerInfoPacket, playerInfoActionClass, 0);
+    private static final Reflection.Field<List> playerInfoData = Reflection.getField(playerInfoPacket, List.class, 0);
     private static final EnumMap<PlayerInfoAction, Object> actions = new EnumMap<>(PlayerInfoAction.class);
     static {
         Object[] nativeActions = playerInfoActionClass.getEnumConstants();
@@ -58,7 +58,7 @@ public class ProtocolWrapper8 implements ProtocolWrapper {
         actions.put(PlayerInfoAction.REMOVE, nativeActions[4]);
     }
     private static final Class<?> iChatBaseComponent = Reflection.getClass("{nms.network.chat}.IChatBaseComponent");
-    private static final Reflection.ConstructorInvoker playerInfoDataConstructor = Reflection.getConstructor("{nms.network.protocol.game}.PacketPlayOutPlayerInfo$PlayerInfoData", playerInfoPacket, GameProfile.class, int.class, enumGamemode, iChatBaseComponent);
+    private static final Reflection.Constructor playerInfoDataConstructor = Reflection.getConstructor("{nms.network.protocol.game}.PacketPlayOutPlayerInfo$PlayerInfoData", playerInfoPacket, GameProfile.class, int.class, enumGamemode, iChatBaseComponent);
 
     @Override
     @SuppressWarnings("deprecation")

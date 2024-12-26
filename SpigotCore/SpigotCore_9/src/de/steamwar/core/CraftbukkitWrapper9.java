@@ -19,7 +19,7 @@
 
 package de.steamwar.core;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
 import org.bukkit.entity.Player;
 
@@ -27,8 +27,8 @@ public class CraftbukkitWrapper9 implements CraftbukkitWrapper.ICraftbukkitWrapp
 
     private static final Class<?> chunk = Reflection.getClass("{nms.world.level.chunk}.Chunk");
     private static final Class<?> packetPlayOutMapChunk = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutMapChunk");
-    private static final Reflection.ConstructorInvoker newPacketPlayOutMapChunk = Reflection.getConstructor(packetPlayOutMapChunk, chunk, int.class);
-    private static final Reflection.MethodInvoker getHandle = Reflection.getMethod("{obc}.CraftChunk", "getHandle");
+    private static final Reflection.Constructor newPacketPlayOutMapChunk = Reflection.getConstructor(packetPlayOutMapChunk, chunk, int.class);
+    private static final Reflection.Method getHandle = Reflection.getMethod("{obc}.CraftChunk", "getHandle");
 
     @Override
     public void sendChunk(Player p, int chunkX, int chunkZ) {

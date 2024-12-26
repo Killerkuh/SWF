@@ -19,13 +19,12 @@
 
 package de.steamwar.core;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.minecraft.server.v1_8_R3.ChatComponentText;
 import net.minecraft.server.v1_8_R3.MathHelper;
 import net.minecraft.server.v1_8_R3.PacketPlayOutChat;
-import net.minecraft.server.v1_8_R3.PacketPlayOutEntityTeleport;
 import org.bukkit.Sound;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
@@ -51,7 +50,7 @@ public class BountifulWrapper8 implements BountifulWrapper.IBountifulWrapper {
     }
 
     private static final Class<?> watchableObject = Reflection.getClass("{nms}.DataWatcher$WatchableObject");
-    private static final Reflection.ConstructorInvoker watchableObjectConstructor = Reflection.getConstructor(watchableObject, int.class, int.class, Object.class);
+    private static final Reflection.Constructor watchableObjectConstructor = Reflection.getConstructor(watchableObject, int.class, int.class, Object.class);
     private static final Map<Class<?>, Integer> watchableDatatypes = new HashMap<>();
     static {
         watchableDatatypes.put(byte.class, 0);
@@ -68,11 +67,11 @@ public class BountifulWrapper8 implements BountifulWrapper.IBountifulWrapper {
 
     @Override
     public BountifulWrapper.PositionSetter getPositionSetter(Class<?> packetClass, int fieldOffset) {
-        Reflection.FieldAccessor<Integer> posX = Reflection.getField(packetClass, int.class, fieldOffset);
-        Reflection.FieldAccessor<Integer> posY = Reflection.getField(packetClass, int.class, fieldOffset +1);
-        Reflection.FieldAccessor<Integer> posZ = Reflection.getField(packetClass, int.class, fieldOffset +2);
-        Reflection.FieldAccessor<Byte> lookPitch = Reflection.getField(packetClass, byte.class, 0);
-        Reflection.FieldAccessor<Byte> lookYaw = Reflection.getField(packetClass, byte.class, 1);
+        Reflection.Field<Integer> posX = Reflection.getField(packetClass, int.class, fieldOffset);
+        Reflection.Field<Integer> posY = Reflection.getField(packetClass, int.class, fieldOffset +1);
+        Reflection.Field<Integer> posZ = Reflection.getField(packetClass, int.class, fieldOffset +2);
+        Reflection.Field<Byte> lookPitch = Reflection.getField(packetClass, byte.class, 0);
+        Reflection.Field<Byte> lookYaw = Reflection.getField(packetClass, byte.class, 1);
 
         return (packet, x, y, z, pitch, yaw) -> {
             posX.set(packet, MathHelper.floor(x * 32));
@@ -85,11 +84,11 @@ public class BountifulWrapper8 implements BountifulWrapper.IBountifulWrapper {
 
     @Override
     public BountifulWrapper.PositionSetter getRelMoveSetter(Class<?> packetClass) {
-        Reflection.FieldAccessor<?> moveX = Reflection.getField(packetClass, "b", byte.class);
-        Reflection.FieldAccessor<?> moveY = Reflection.getField(packetClass, "c", byte.class);
-        Reflection.FieldAccessor<?> moveZ = Reflection.getField(packetClass, "d", byte.class);
-        Reflection.FieldAccessor<Byte> lookYaw = Reflection.getField(packetClass, "e", byte.class);
-        Reflection.FieldAccessor<Byte> lookPitch = Reflection.getField(packetClass, "f", byte.class);
+        Reflection.Field<?> moveX = Reflection.getField(packetClass, "b", byte.class);
+        Reflection.Field<?> moveY = Reflection.getField(packetClass, "c", byte.class);
+        Reflection.Field<?> moveZ = Reflection.getField(packetClass, "d", byte.class);
+        Reflection.Field<Byte> lookYaw = Reflection.getField(packetClass, "e", byte.class);
+        Reflection.Field<Byte> lookPitch = Reflection.getField(packetClass, "f", byte.class);
 
         return (packet, x, y, z, pitch, yaw) -> {
             moveX.set(packet, (byte)(x*32));

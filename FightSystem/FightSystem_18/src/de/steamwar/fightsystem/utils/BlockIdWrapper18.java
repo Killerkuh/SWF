@@ -19,7 +19,7 @@
 
 package de.steamwar.fightsystem.utils;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
@@ -27,7 +27,7 @@ import java.util.*;
 
 public class BlockIdWrapper18 extends BlockIdWrapper14 {
 
-    private static final Reflection.FieldAccessor<Map> hiddenEntities = Reflection.getField(Reflection.getClass("{obc}.entity.CraftPlayer"), Map.class, 0, UUID.class, Set.class);
+    private static final Reflection.Field<Map> hiddenEntities = Reflection.getField(Reflection.getClass("{obc}.entity.CraftPlayer"), Map.class, 0, UUID.class, Set.class);
     @Override
     public void trackEntity(Player player, Entity entity) {
         hiddenEntities.get(player).remove(entity.getUniqueId());

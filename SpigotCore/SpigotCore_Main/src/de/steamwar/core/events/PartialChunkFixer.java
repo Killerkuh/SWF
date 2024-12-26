@@ -19,7 +19,7 @@
 
 package de.steamwar.core.events;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.ViaAPI;
@@ -39,9 +39,9 @@ public class PartialChunkFixer {
 
     private static final int PROTOCOL1_17 = 755;
     private static final Class<?> mapChunk = Reflection.getClass("{nms}.PacketPlayOutMapChunk");
-    private static final Reflection.FieldAccessor<Boolean> fullChunkFlag = Reflection.getField(mapChunk, boolean.class, 0);
-    private static final Reflection.FieldAccessor<Integer> chunkX = Reflection.getField(mapChunk, int.class, 0);
-    private static final Reflection.FieldAccessor<Integer> chunkZ = Reflection.getField(mapChunk, int.class, 1);
+    private static final Reflection.Field<Boolean> fullChunkFlag = Reflection.getField(mapChunk, boolean.class, 0);
+    private static final Reflection.Field<Integer> chunkX = Reflection.getField(mapChunk, int.class, 0);
+    private static final Reflection.Field<Integer> chunkZ = Reflection.getField(mapChunk, int.class, 1);
 
     private final ViaAPI<Player> via = Via.getAPI();
 

@@ -19,22 +19,22 @@
 
 package de.steamwar.core;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class ChatWrapper8 implements ChatWrapper {
 
-    private static final Reflection.ConstructorInvoker chatComponentConstructor = Reflection.getConstructor(Reflection.getClass("{nms.network.chat}.ChatComponentText"), String.class);
+    private static final Reflection.Constructor chatComponentConstructor = Reflection.getConstructor(Reflection.getClass("{nms.network.chat}.ChatComponentText"), String.class);
     @Override
     public Object stringToChatComponent(String text) {
         return chatComponentConstructor.invoke(text);
     }
 
     private static final Class<?> metadataPacket = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutEntityMetadata");
-    private static final Reflection.FieldAccessor<Integer> metadataEntity = Reflection.getField(metadataPacket, int.class, 0);
-    private static final Reflection.FieldAccessor<List> metadataMetadata = Reflection.getField(metadataPacket, List.class, 0);
+    private static final Reflection.Field<Integer> metadataEntity = Reflection.getField(metadataPacket, int.class, 0);
+    private static final Reflection.Field<List> metadataMetadata = Reflection.getField(metadataPacket, List.class, 0);
     @Override
     public Object getDataWatcherPacket(int entityId, Object... dataWatcherKeyValues) {
         Object packet = Reflection.newInstance(metadataPacket);

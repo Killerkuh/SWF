@@ -19,7 +19,7 @@
 
 package de.steamwar.network.handlers;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
 
 public class ServerDataHandler {

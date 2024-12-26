@@ -19,7 +19,7 @@
 
 package de.steamwar.fightsystem.utils;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import de.steamwar.fightsystem.Config;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -30,9 +30,9 @@ import org.bukkit.entity.Player;
 public class BlockIdWrapper8 implements BlockIdWrapper {
 
     private static final Class<?> entityTracker = Reflection.getClass("{nms}.EntityTracker");
-    private static final Reflection.FieldAccessor<?> getEntityTracker = Reflection.getField(worldServer, entityTracker,  0);
+    private static final Reflection.Field<?> getEntityTracker = Reflection.getField(worldServer, entityTracker,  0);
     private static final Class<?> intHashMap = Reflection.getClass("{nms}.IntHashMap");
-    private static final Reflection.FieldAccessor<?> getTrackedEntities = Reflection.getField(entityTracker, intHashMap,  0);
+    private static final Reflection.Field<?> getTrackedEntities = Reflection.getField(entityTracker, intHashMap,  0);
 
     private final Object trackers;
     public BlockIdWrapper8() {
@@ -55,8 +55,8 @@ public class BlockIdWrapper8 implements BlockIdWrapper {
     }
 
     private static final Class<?> entityTrackerEntry = Reflection.getClass("{nms}.EntityTrackerEntry");
-    private static final Reflection.MethodInvoker get = Reflection.getTypedMethod(intHashMap, "get", Object.class, int.class);
-    private static final Reflection.MethodInvoker updatePlayer = Reflection.getMethod(entityTrackerEntry, "updatePlayer", entityPlayer);
+    private static final Reflection.Method get = Reflection.getTypedMethod(intHashMap, "get", Object.class, int.class);
+    private static final Reflection.Method updatePlayer = Reflection.getMethod(entityTrackerEntry, "updatePlayer", entityPlayer);
     @Override
     public void trackEntity(Player player, Entity entity) {
         Object tracker = get.invoke(trackers, entity.getEntityId());
@@ -64,7 +64,7 @@ public class BlockIdWrapper8 implements BlockIdWrapper {
             updatePlayer.invoke(tracker, getPlayer.invoke(player));
     }
 
-    private static final Reflection.MethodInvoker clearPlayer = Reflection.getMethod(entityTrackerEntry, "a", entityPlayer);
+    private static final Reflection.Method clearPlayer = Reflection.getMethod(entityTrackerEntry, "a", entityPlayer);
     @Override
     public void untrackEntity(Player player, Entity entity) {
         Object tracker = get.invoke(trackers, entity.getEntityId());
