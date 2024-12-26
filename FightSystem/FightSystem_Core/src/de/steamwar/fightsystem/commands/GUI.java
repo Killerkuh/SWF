@@ -36,6 +36,7 @@ import de.steamwar.sql.SteamwarUser;
 import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 
@@ -53,7 +54,11 @@ public class GUI {
         String name = team.getLeader() != null ? team.getLeader().getEntity().getName() : team.getName();
         inv.setItem(pos, SWItem.getDye(colorCode), colorCode, msg.parse("JOIN_REQUEST_TEAM", p, team.getColor() + name), click -> {
             p.closeInventory();
-            JoinRequest.forPlayer(p, team);
+
+            if(ArenaMode.ManualTeams.contains(Config.mode) && team.canbeLeader(p))
+                team.addMember(p);
+            else
+                JoinRequest.forPlayer(p, team);
         });
     }
 
@@ -117,14 +122,21 @@ public class GUI {
         inv.open();
     }
 
-    public static void chooseRemove(Player p){
+    public static void managePlayers(Player p){
         List<SWListInv.SWListEntry<UUID>> players = SWListInv.createPlayerList(p.getUniqueId());
         FightTeam team = Fight.getPlayerTeam(p);
         if(team == null)
             return;
-        players.removeIf(swItemUUIDPair -> !team.equals(Fight.getPlayerTeam(Bukkit.getPlayer(swItemUUIDPair.getObject()))));
-        SWListInv<UUID> inv = new SWListInv<>(p, msg.parse("REMOVE_TITLE", p), players, (ClickType click, UUID player) -> {
-            Commands.kick(p, SteamwarUser.get(player).getUserName());
+        players.removeIf(listEntry -> !team.equals(Fight.getPlayerTeam(Bukkit.getPlayer(listEntry.getObject()))));
+        players.forEach(listEntry -> listEntry.getItem().setLore(msg.parse("MANAGE_LORE1", p), msg.parse("MANAGE_LORE2", p)));
+        SWListInv<UUID> inv = new SWListInv<>(p, msg.parse("MANAGE_TITLE", p), players, (ClickType click, UUID player) -> {
+            if(click.isLeftClick()) {
+                Commands.kick(p, SteamwarUser.get(player).getUserName());
+            } else if(click.isRightClick()) {
+                LivingEntity target = (LivingEntity) Bukkit.getEntity(player);
+                if(target != null)
+                    team.setLeader(team.getFightPlayer(target), false);
+            }
             p.closeInventory();
         });
         inv.setCallback(-999, (ClickType click) -> p.closeInventory());

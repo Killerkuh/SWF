@@ -73,7 +73,7 @@ public class FightTeam {
 
         if(ArenaMode.VariableTeams.contains(Config.mode)){
             notReadyKit.setItem(2, "REQUESTS", new ItemBuilder(Material.PAPER).build(), GUI::chooseJoinRequests);
-            notReadyKit.setItem(3, "REMOVE_PLAYERS", new ItemBuilder(SWItem.getMaterial("FIREWORK_CHARGE")).build(), GUI::chooseRemove);
+            notReadyKit.setItem(3, "MANAGE_PLAYERS", SWItem.getPlayerSkull("AdmiralSeekrank").getItemStack(), GUI::managePlayers);
             if(!AIManager.availableAIs().isEmpty())
                 notReadyKit.setItem(6, "ADD_AI", new ItemBuilder(Material.REDSTONE).build(), GUI::addAI);
         }
@@ -343,7 +343,10 @@ public class FightTeam {
         }
     }
 
-    private void setLeader(FightPlayer leader, boolean silent) {
+    public void setLeader(FightPlayer leader, boolean silent) {
+        if(this.leader != null)
+            this.leader.ifPlayer(memberKit::loadToPlayer);
+
         leader.ifPlayer(PersonalKitCreator::closeIfInKitCreator);
 
         this.leader = leader;
