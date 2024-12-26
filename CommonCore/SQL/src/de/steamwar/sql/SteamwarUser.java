@@ -73,6 +73,7 @@ public class SteamwarUser {
 
 	private static final Statement getPlaytime = new Statement("SELECT SUM(UNIX_TIMESTAMP(EndTime) - UNIX_TIMESTAMP(StartTime)) as Playtime FROM Session WHERE UserID = ?");
 	private static final Statement getFirstjoin = new Statement("SELECT MIN(StartTime) AS FirstJoin FROM Session WHERE UserID = ?");
+	private static final Statement getLastonline = new Statement("SELECT MAX(EndTime) AS LastOnline FROM Session WHERE UserID = ?");
 
 	private static final Map<Integer, SteamwarUser> usersById = new HashMap<>();
 	private static final Map<UUID, SteamwarUser> usersByUUID = new HashMap<>();
@@ -272,6 +273,14 @@ public class SteamwarUser {
 		return getFirstjoin.select(rs -> {
 			if (rs.next())
 				return rs.getTimestamp("FirstJoin");
+			return null;
+		}, id);
+	}
+
+	public Timestamp getLastOnline() {
+		return getLastonline.select(rs -> {
+			if (rs.next())
+				return rs.getTimestamp("LastOnline");
 			return null;
 		}, id);
 	}
