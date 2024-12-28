@@ -9,12 +9,11 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
 
+@Getter
 public class RItemDisplay extends RDisplay {
 
-    @Getter
     private ItemStack itemStack;
 
-    @Getter
     private ItemDisplay.ItemDisplayTransform itemDisplayTransform;
 
     public RItemDisplay(REntityServer server, Location location) {
@@ -22,16 +21,16 @@ public class RItemDisplay extends RDisplay {
     }
 
     private static final Class<?> itemStackClass = Reflection.getClass("{nms.world}.item.ItemStack");
-    private static final Reflection.MethodInvoker asNMSCopy = Reflection.getTypedMethod(Reflection.getClass("{obc}.inventory.CraftItemStack"), "asNMSCopy", itemStackClass);
-    private static final Object itemStackWatcher = BountifulWrapper.impl.getDataWatcherObject(23, itemStackClass);
+    private static final Reflection.MethodInvoker asNMSCopy = Reflection.getTypedMethod(Reflection.getClass("{obc}.inventory.CraftItemStack"), "asNMSCopy", itemStackClass, ItemStack.class);
+    private static final Object itemStackWatcher = BountifulWrapper.impl.getDataWatcherObject(22, itemStackClass);
     public void setItemStack(ItemStack itemStack) {
         this.itemStack = itemStack;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(itemStackWatcher, asNMSCopy.invoke(itemStack)));
+            server.updateEntity(this, getDataWatcherPacket(itemStackWatcher, asNMSCopy.invoke(null, itemStack)));
         }
     }
 
-    private static final Object itemDisplayTransformWatcher = BountifulWrapper.impl.getDataWatcherObject(24, Byte.class);
+    private static final Object itemDisplayTransformWatcher = BountifulWrapper.impl.getDataWatcherObject(23, Byte.class);
     public void setItemDisplayTransform(ItemDisplay.ItemDisplayTransform itemDisplayTransform) {
         this.itemDisplayTransform = itemDisplayTransform;
         if (Core.getVersion() >= 20) {

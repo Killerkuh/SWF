@@ -9,9 +9,9 @@ import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.EntityType;
 
+@Getter
 public class RBlockDisplay extends RDisplay {
 
-    @Getter
     private BlockData block = Material.AIR.createBlockData();
 
     public RBlockDisplay(REntityServer server, Location location) {
@@ -20,7 +20,7 @@ public class RBlockDisplay extends RDisplay {
 
     private static final Class<?> iBlockDataClass = Reflection.getClass("{nms.world}.level.block.state.IBlockData");
     private static final Reflection.MethodInvoker getState = Reflection.getTypedMethod(Reflection.getClass("{obc}.block.data.CraftBlockData"), "getState", iBlockDataClass);
-    private static final Object blockWatcher = BountifulWrapper.impl.getDataWatcherObject(23, iBlockDataClass);
+    private static final Object blockWatcher = BountifulWrapper.impl.getDataWatcherObject(22, iBlockDataClass);
     public void setBlock(BlockData block) {
         this.block = block;
         if (Core.getVersion() >= 20) {

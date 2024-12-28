@@ -9,27 +9,21 @@ import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.TextDisplay;
 
+@Getter
 public class RTextDisplay extends RDisplay {
 
-    @Getter
     private String text = "";
 
-    @Getter
     private int lineWidth = 200;
 
-    @Getter
     private byte textOpacity = (byte) -1;
 
-    @Getter
     private boolean shadowed = false;
 
-    @Getter
     private boolean seeThrough = false;
 
-    @Getter
     private boolean defaultBackground = false;
 
-    @Getter
     private TextDisplay.TextAlignment alignment = TextDisplay.TextAlignment.CENTER;
 
     public RTextDisplay(REntityServer server, Location location) {
@@ -37,7 +31,7 @@ public class RTextDisplay extends RDisplay {
     }
 
     private static final Class<?> iChatBaseComponent = Reflection.getClass("{nms.network.chat}.IChatBaseComponent");
-    private static final Object textWatcher = BountifulWrapper.impl.getDataWatcherObject(23, iChatBaseComponent);
+    private static final Object textWatcher = BountifulWrapper.impl.getDataWatcherObject(22, iChatBaseComponent);
     public void setText(String text) {
         this.text = text;
         if (Core.getVersion() >= 20) {
@@ -45,7 +39,7 @@ public class RTextDisplay extends RDisplay {
         }
     }
 
-    private static final Object lineWidthWatcher = BountifulWrapper.impl.getDataWatcherObject(24, Integer.class);
+    private static final Object lineWidthWatcher = BountifulWrapper.impl.getDataWatcherObject(23, Integer.class);
     public void setLineWidth(int lineWidth) {
         this.lineWidth = lineWidth;
         if (Core.getVersion() >= 20) {
@@ -53,7 +47,7 @@ public class RTextDisplay extends RDisplay {
         }
     }
 
-    private static final Object textOpacityWatcher = BountifulWrapper.impl.getDataWatcherObject(26, Byte.class);
+    private static final Object textOpacityWatcher = BountifulWrapper.impl.getDataWatcherObject(25, Byte.class);
     public void setTextOpacity(byte textOpacity) {
         this.textOpacity = textOpacity;
         if (Core.getVersion() >= 20) {
@@ -61,7 +55,7 @@ public class RTextDisplay extends RDisplay {
         }
     }
 
-    private static final Object textStatusWatcher = BountifulWrapper.impl.getDataWatcherObject(27, Byte.class);
+    private static final Object textStatusWatcher = BountifulWrapper.impl.getDataWatcherObject(26, Byte.class);
 
     public void setShadowed(boolean shadowed) {
         this.shadowed = shadowed;

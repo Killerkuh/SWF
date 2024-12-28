@@ -12,39 +12,29 @@ import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public class RDisplay extends REntity {
+@Getter
+public abstract class RDisplay extends REntity {
 
-    @Getter
     private Transformation transform = new Transformation(new Vector3f(), new Quaternionf(0, 0, 0, 1), new Vector3f(1, 1, 1), new Quaternionf(0, 0, 0, 1));
 
-    @Getter
     private int interpolationDuration = 0;
 
-    @Getter
     private float viewRange = 1.0F;
 
-    @Getter
     private float shadowRadius = 0.0F;
 
-    @Getter
     private float shadowStrength = 1.0F;
 
-    @Getter
     private float displayWidth = 0.0F;
 
-    @Getter
     private float displayHeight = 0.0F;
 
-    @Getter
     private int interpolationDelay = 0;
 
-    @Getter
     private Display.Billboard billboard = Display.Billboard.FIXED;
 
-    @Getter
     private Color glowColorOverride = null;
 
-    @Getter
     private Display.Brightness brightness = null;
 
     protected RDisplay(REntityServer server, EntityType entityType, Location location) {
@@ -65,8 +55,8 @@ public class RDisplay extends REntity {
         }
     }
 
-    private static final Object transformationInterpolationDurationWatcher = BountifulWrapper.impl.getDataWatcherObject(9, Integer.class);
-    private static final Object positionOrRotationInterpolationDurationWatcher = BountifulWrapper.impl.getDataWatcherObject(10, Integer.class);
+    private static final Object transformationInterpolationDurationWatcher = BountifulWrapper.impl.getDataWatcherObject(8, Integer.class);
+    private static final Object positionOrRotationInterpolationDurationWatcher = BountifulWrapper.impl.getDataWatcherObject(9, Integer.class);
     public void setInterpolationDuration(int interpolationDuration) {
         this.interpolationDuration = interpolationDuration;
         if (Core.getVersion() >= 20) {
@@ -75,7 +65,7 @@ public class RDisplay extends REntity {
         }
     }
 
-    private static final Object viewRangeWatcher = BountifulWrapper.impl.getDataWatcherObject(17, Float.class);
+    private static final Object viewRangeWatcher = BountifulWrapper.impl.getDataWatcherObject(16, Float.class);
     public void setViewRange(float viewRange) {
         this.viewRange = viewRange;
         if (Core.getVersion() >= 20) {
@@ -83,7 +73,7 @@ public class RDisplay extends REntity {
         }
     }
 
-    private static final Object shadowRadiusWatcher = BountifulWrapper.impl.getDataWatcherObject(18, Float.class);
+    private static final Object shadowRadiusWatcher = BountifulWrapper.impl.getDataWatcherObject(17, Float.class);
     public void setShadowRadius(float shadowRadius) {
         this.shadowRadius = shadowRadius;
         if (Core.getVersion() >= 20) {
@@ -91,7 +81,7 @@ public class RDisplay extends REntity {
         }
     }
 
-    private static final Object shadowStrengthWatcher = BountifulWrapper.impl.getDataWatcherObject(19, Float.class);
+    private static final Object shadowStrengthWatcher = BountifulWrapper.impl.getDataWatcherObject(18, Float.class);
     public void setShadowStrength(float shadowStrength) {
         this.shadowStrength = shadowStrength;
         if (Core.getVersion() >= 20) {
@@ -99,7 +89,7 @@ public class RDisplay extends REntity {
         }
     }
 
-    private static final Object displayWidthWatcher = BountifulWrapper.impl.getDataWatcherObject(20, Float.class);
+    private static final Object displayWidthWatcher = BountifulWrapper.impl.getDataWatcherObject(19, Float.class);
     public void setDisplayWidth(float displayWidth) {
         this.displayWidth = displayWidth;
         if (Core.getVersion() >= 20) {
@@ -107,7 +97,7 @@ public class RDisplay extends REntity {
         }
     }
 
-    private static final Object displayHeightWatcher = BountifulWrapper.impl.getDataWatcherObject(21, Float.class);
+    private static final Object displayHeightWatcher = BountifulWrapper.impl.getDataWatcherObject(20, Float.class);
     public void setDisplayHeight(float displayHeight) {
         this.displayHeight = displayHeight;
         if (Core.getVersion() >= 20) {
@@ -115,7 +105,7 @@ public class RDisplay extends REntity {
         }
     }
 
-    private static final Object interpolationDelayWatcher = BountifulWrapper.impl.getDataWatcherObject(22, Integer.class);
+    private static final Object interpolationDelayWatcher = BountifulWrapper.impl.getDataWatcherObject(7, Integer.class);
     public void setInterpolationDelay(int interpolationDelay) {
         this.interpolationDelay = interpolationDelay;
         if (Core.getVersion() >= 20) {
@@ -123,7 +113,7 @@ public class RDisplay extends REntity {
         }
     }
 
-    private static final Object billboardWatcher = BountifulWrapper.impl.getDataWatcherObject(15, Byte.class);
+    private static final Object billboardWatcher = BountifulWrapper.impl.getDataWatcherObject(14, Byte.class);
     public void setBillboard(Display.Billboard billboard) {
         this.billboard = billboard;
         if (Core.getVersion() >= 20) {
@@ -131,7 +121,7 @@ public class RDisplay extends REntity {
         }
     }
 
-    private static final Object glowColorOverrideWatcher = BountifulWrapper.impl.getDataWatcherObject(3, Integer.class);
+    private static final Object glowColorOverrideWatcher = BountifulWrapper.impl.getDataWatcherObject(21, Integer.class);
     public void setGlowColorOverride(Color glowColorOverride) {
         this.glowColorOverride = glowColorOverride;
         if (Core.getVersion() >= 20) {
@@ -139,7 +129,7 @@ public class RDisplay extends REntity {
         }
     }
 
-    private static final Object brightnessWatcher = BountifulWrapper.impl.getDataWatcherObject(16, Integer.class);
+    private static final Object brightnessWatcher = BountifulWrapper.impl.getDataWatcherObject(15, Integer.class);
     public void setBrightness(Display.Brightness brightness) {
         this.brightness = brightness;
         if (Core.getVersion() >= 20) {
