@@ -12,6 +12,8 @@ import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.function.Consumer;
+
 @Getter
 public abstract class RDisplay extends REntity {
 
@@ -41,104 +43,164 @@ public abstract class RDisplay extends REntity {
         super(server, entityType, location);
     }
 
+    @Override
+    protected void postSpawn(Consumer<Object> packetSink) {
+        super.postSpawn(packetSink);
+        sendTransform(packetSink);
+        sendInterpolationDuration(packetSink);
+        sendViewRange(packetSink);
+        sendShadowRadius(packetSink);
+        sendShadowStrength(packetSink);
+        sendDisplayWidth(packetSink);
+        sendDisplayHeight(packetSink);
+        sendInterpolationDelay(packetSink);
+        sendBillboard(packetSink);
+        sendGlowColorOverride(packetSink);
+        sendBrightness(packetSink);
+    }
+
+    public void setTransform(@NonNull Transformation transform) {
+        this.transform = transform;
+        if (Core.getVersion() >= 20) {
+            sendTransform(o -> server.updateEntity(this, o));
+        }
+    }
+
     private static final Object translationWatcher = BountifulWrapper.impl.getDataWatcherObject(10, Vector3f.class);
     private static final Object leftRotationWatcher = BountifulWrapper.impl.getDataWatcherObject(12, Quaternionf.class);
     private static final Object scaleWatcher = BountifulWrapper.impl.getDataWatcherObject(11, Vector3f.class);
     private static final Object rightRotationWatcher = BountifulWrapper.impl.getDataWatcherObject(13, Quaternionf.class);
-    public void setTransform(@NonNull Transformation transform) {
-        this.transform = transform;
+    private void sendTransform(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(translationWatcher, transform.getTranslation()));
+        packetSink.accept(getDataWatcherPacket(leftRotationWatcher, transform.getLeftRotation()));
+        packetSink.accept(getDataWatcherPacket(scaleWatcher, transform.getScale()));
+        packetSink.accept(getDataWatcherPacket(rightRotationWatcher, transform.getRightRotation()));
+    }
+
+    public void setInterpolationDuration(int interpolationDuration) {
+        this.interpolationDuration = interpolationDuration;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(translationWatcher, transform.getTranslation()));
-            server.updateEntity(this, getDataWatcherPacket(leftRotationWatcher, transform.getLeftRotation()));
-            server.updateEntity(this, getDataWatcherPacket(scaleWatcher, transform.getScale()));
-            server.updateEntity(this, getDataWatcherPacket(rightRotationWatcher, transform.getRightRotation()));
+            sendInterpolationDuration(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object transformationInterpolationDurationWatcher = BountifulWrapper.impl.getDataWatcherObject(8, Integer.class);
     private static final Object positionOrRotationInterpolationDurationWatcher = BountifulWrapper.impl.getDataWatcherObject(9, Integer.class);
-    public void setInterpolationDuration(int interpolationDuration) {
-        this.interpolationDuration = interpolationDuration;
+    private void sendInterpolationDuration(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(transformationInterpolationDurationWatcher, interpolationDuration));
+        packetSink.accept(getDataWatcherPacket(positionOrRotationInterpolationDurationWatcher, interpolationDuration));
+    }
+
+    public void setViewRange(float viewRange) {
+        this.viewRange = viewRange;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(transformationInterpolationDurationWatcher, interpolationDuration));
-            server.updateEntity(this, getDataWatcherPacket(positionOrRotationInterpolationDurationWatcher, interpolationDuration));
+            sendViewRange(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object viewRangeWatcher = BountifulWrapper.impl.getDataWatcherObject(16, Float.class);
-    public void setViewRange(float viewRange) {
-        this.viewRange = viewRange;
+    private void sendViewRange(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(viewRangeWatcher, viewRange));
+    }
+
+    public void setShadowRadius(float shadowRadius) {
+        this.shadowRadius = shadowRadius;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(viewRangeWatcher, viewRange));
+            sendShadowRadius(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object shadowRadiusWatcher = BountifulWrapper.impl.getDataWatcherObject(17, Float.class);
-    public void setShadowRadius(float shadowRadius) {
-        this.shadowRadius = shadowRadius;
+    private void sendShadowRadius(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(shadowRadiusWatcher, shadowRadius));
+    }
+
+    public void setShadowStrength(float shadowStrength) {
+        this.shadowStrength = shadowStrength;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(shadowRadiusWatcher, shadowRadius));
+            sendShadowStrength(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object shadowStrengthWatcher = BountifulWrapper.impl.getDataWatcherObject(18, Float.class);
-    public void setShadowStrength(float shadowStrength) {
-        this.shadowStrength = shadowStrength;
+    private void sendShadowStrength(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(shadowStrengthWatcher, shadowStrength));
+    }
+
+    public void setDisplayWidth(float displayWidth) {
+        this.displayWidth = displayWidth;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(shadowStrengthWatcher, shadowStrength));
+            sendDisplayWidth(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object displayWidthWatcher = BountifulWrapper.impl.getDataWatcherObject(19, Float.class);
-    public void setDisplayWidth(float displayWidth) {
-        this.displayWidth = displayWidth;
+    private void sendDisplayWidth(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(displayWidthWatcher, displayWidth));
+    }
+
+    public void setDisplayHeight(float displayHeight) {
+        this.displayHeight = displayHeight;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(displayWidthWatcher, displayWidth));
+            sendDisplayHeight(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object displayHeightWatcher = BountifulWrapper.impl.getDataWatcherObject(20, Float.class);
-    public void setDisplayHeight(float displayHeight) {
-        this.displayHeight = displayHeight;
+    private void sendDisplayHeight(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(displayHeightWatcher, displayHeight));
+    }
+
+    public void setInterpolationDelay(int interpolationDelay) {
+        this.interpolationDelay = interpolationDelay;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(displayHeightWatcher, displayHeight));
+            sendInterpolationDelay(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object interpolationDelayWatcher = BountifulWrapper.impl.getDataWatcherObject(7, Integer.class);
-    public void setInterpolationDelay(int interpolationDelay) {
-        this.interpolationDelay = interpolationDelay;
+    private void sendInterpolationDelay(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(interpolationDelayWatcher, interpolationDelay));
+    }
+
+    public void setBillboard(Display.Billboard billboard) {
+        this.billboard = billboard;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(interpolationDelayWatcher, interpolationDelay));
+            sendBillboard(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object billboardWatcher = BountifulWrapper.impl.getDataWatcherObject(14, Byte.class);
-    public void setBillboard(Display.Billboard billboard) {
-        this.billboard = billboard;
+    private void sendBillboard(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(billboardWatcher, (byte) billboard.ordinal()));
+    }
+
+    public void setGlowColorOverride(Color glowColorOverride) {
+        this.glowColorOverride = glowColorOverride;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(billboardWatcher, (byte) billboard.ordinal()));
+            sendGlowColorOverride(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object glowColorOverrideWatcher = BountifulWrapper.impl.getDataWatcherObject(21, Integer.class);
-    public void setGlowColorOverride(Color glowColorOverride) {
-        this.glowColorOverride = glowColorOverride;
+    private void sendGlowColorOverride(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(glowColorOverrideWatcher, glowColorOverride));
+    }
+
+    public void setBrightness(Display.Brightness brightness) {
+        this.brightness = brightness;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(glowColorOverrideWatcher, glowColorOverride == null ? -1 : glowColorOverride.asARGB()));
+            sendBrightness(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object brightnessWatcher = BountifulWrapper.impl.getDataWatcherObject(15, Integer.class);
-    public void setBrightness(Display.Brightness brightness) {
-        this.brightness = brightness;
-        if (Core.getVersion() >= 20) {
-            if (brightness == null) {
-                server.updateEntity(this, getDataWatcherPacket(brightnessWatcher, -1));
-            } else {
-                int brightnessData = brightness.getBlockLight() << 4 | brightness.getSkyLight() << 20;
-                server.updateEntity(this, getDataWatcherPacket(brightnessWatcher, brightnessData));
-            }
+    private void sendBrightness(Consumer<Object> packetSink) {
+        if (brightness == null) {
+            packetSink.accept(getDataWatcherPacket(brightnessWatcher, -1));
+        } else {
+            int brightnessData = brightness.getBlockLight() << 4 | brightness.getSkyLight() << 20;
+            packetSink.accept(getDataWatcherPacket(brightnessWatcher, brightnessData));
         }
     }
 }

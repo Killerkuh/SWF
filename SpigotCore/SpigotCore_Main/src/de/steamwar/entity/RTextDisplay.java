@@ -9,6 +9,8 @@ import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.TextDisplay;
 
+import java.util.function.Consumer;
+
 @Getter
 public class RTextDisplay extends RDisplay {
 
@@ -30,62 +32,82 @@ public class RTextDisplay extends RDisplay {
         super(server, EntityType.TEXT_DISPLAY, location);
     }
 
-    private static final Class<?> iChatBaseComponent = Reflection.getClass("{nms.network.chat}.IChatBaseComponent");
-    private static final Object textWatcher = BountifulWrapper.impl.getDataWatcherObject(22, iChatBaseComponent);
+    @Override
+    protected void postSpawn(Consumer<Object> packetSink) {
+        super.postSpawn(packetSink);
+        sendText(packetSink);
+        sendLineWidth(packetSink);
+        sendTextOpacity(packetSink);
+        sendTextStatus(packetSink);
+    }
+
     public void setText(String text) {
         this.text = text;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(textWatcher, ChatWrapper.impl.stringToChatComponent(text)));
+            sendText(o -> server.updateEntity(this, o));
+        }
+    }
+
+    private static final Class<?> iChatBaseComponent = Reflection.getClass("{nms.network.chat}.IChatBaseComponent");
+    private static final Object textWatcher = BountifulWrapper.impl.getDataWatcherObject(22, iChatBaseComponent);
+    private void sendText(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(textWatcher, ChatWrapper.impl.stringToChatComponent(text)));
+    }
+
+    public void setLineWidth(int lineWidth) {
+        this.lineWidth = lineWidth;
+        if (Core.getVersion() >= 20) {
+            sendLineWidth(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object lineWidthWatcher = BountifulWrapper.impl.getDataWatcherObject(23, Integer.class);
-    public void setLineWidth(int lineWidth) {
-        this.lineWidth = lineWidth;
+    private void sendLineWidth(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(lineWidthWatcher, lineWidth));
+    }
+
+    public void setTextOpacity(byte textOpacity) {
+        this.textOpacity = textOpacity;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(lineWidthWatcher, lineWidth));
+            sendTextOpacity(o -> server.updateEntity(this, o));
         }
     }
 
     private static final Object textOpacityWatcher = BountifulWrapper.impl.getDataWatcherObject(25, Byte.class);
-    public void setTextOpacity(byte textOpacity) {
-        this.textOpacity = textOpacity;
-        if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(textOpacityWatcher, textOpacity));
-        }
+    private void sendTextOpacity(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(textOpacityWatcher, textOpacity));
     }
-
-    private static final Object textStatusWatcher = BountifulWrapper.impl.getDataWatcherObject(26, Byte.class);
 
     public void setShadowed(boolean shadowed) {
         this.shadowed = shadowed;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(textStatusWatcher, getTextStatus()));
+            sendTextStatus(o -> server.updateEntity(this, o));
         }
     }
 
     public void setSeeThrough(boolean seeThrough) {
         this.seeThrough = seeThrough;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(textStatusWatcher, getTextStatus()));
+            sendTextStatus(o -> server.updateEntity(this, o));
         }
     }
 
     public void setDefaultBackground(boolean defaultBackground) {
         this.defaultBackground = defaultBackground;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(textStatusWatcher, getTextStatus()));
+            sendTextStatus(o -> server.updateEntity(this, o));
         }
     }
 
     public void setAlignment(TextDisplay.TextAlignment alignment) {
         this.alignment = alignment;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(textStatusWatcher, getTextStatus()));
+            sendTextStatus(o -> server.updateEntity(this, o));
         }
     }
 
-    private byte getTextStatus() {
+    private static final Object textStatusWatcher = BountifulWrapper.impl.getDataWatcherObject(26, Byte.class);
+    private void sendTextStatus(Consumer<Object> packetSink) {
         byte status = 0;
 
         if (shadowed) {
@@ -105,6 +127,6 @@ public class RTextDisplay extends RDisplay {
             status |= 0x0F;
         }
 
-        return status;
+        packetSink.accept(getDataWatcherPacket(textStatusWatcher, status));
     }
 }

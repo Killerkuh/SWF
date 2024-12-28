@@ -9,6 +9,8 @@ import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.EntityType;
 
+import java.util.function.Consumer;
+
 @Getter
 public class RBlockDisplay extends RDisplay {
 
@@ -18,13 +20,23 @@ public class RBlockDisplay extends RDisplay {
         super(server, EntityType.BLOCK_DISPLAY, location);
     }
 
-    private static final Class<?> iBlockDataClass = Reflection.getClass("{nms.world}.level.block.state.IBlockData");
-    private static final Reflection.MethodInvoker getState = Reflection.getTypedMethod(Reflection.getClass("{obc}.block.data.CraftBlockData"), "getState", iBlockDataClass);
-    private static final Object blockWatcher = BountifulWrapper.impl.getDataWatcherObject(22, iBlockDataClass);
+    @Override
+    protected void postSpawn(Consumer<Object> packetSink) {
+        super.postSpawn(packetSink);
+        sendBlock(packetSink);
+    }
+
     public void setBlock(BlockData block) {
         this.block = block;
         if (Core.getVersion() >= 20) {
-            server.updateEntity(this, getDataWatcherPacket(blockWatcher, getState.invoke(block)));
+            sendBlock(o -> server.updateEntity(this, o));
         }
+    }
+
+    private static final Class<?> iBlockDataClass = Reflection.getClass("{nms.world}.level.block.state.IBlockData");
+    private static final Reflection.MethodInvoker getState = Reflection.getTypedMethod(Reflection.getClass("{obc}.block.data.CraftBlockData"), "getState", iBlockDataClass);
+    private static final Object blockWatcher = BountifulWrapper.impl.getDataWatcherObject(22, iBlockDataClass);
+    private void sendBlock(Consumer<Object> packetSink) {
+        packetSink.accept(getDataWatcherPacket(blockWatcher, getState.invoke(block)));
     }
 }
