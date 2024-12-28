@@ -45,7 +45,7 @@ public class REntity {
     private static int entityIdCounter = -1;
     private static final Random random = new Random();
 
-    private final REntityServer server;
+    protected final REntityServer server;
     private final EntityType entityType;
     @Getter
     protected final int entityId;
