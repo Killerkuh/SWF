@@ -40,7 +40,8 @@ public class WorldEditWrapper18 extends WorldEditWrapper14 {
                 case MCEDIT:
                     return new MCEditSchematicReader(nbtStream).read();
                 case SPONGE_V2:
-                    return new SpongeSchematicReader(nbtStream).read();
+                case SPONGE_V3:
+                    return new WorldEditWrapper14.SpongeSchematicReader(nbtStream).read();
                 default:
                     throw new IllegalArgumentException("Unsupported schematic format");
             }
