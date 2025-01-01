@@ -19,34 +19,18 @@
 
 package de.steamwar.core;
 
-import com.sk89q.jnbt.NBTInputStream;
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import com.sk89q.worldedit.extent.clipboard.io.*;
-import de.steamwar.sql.NoClipboardException;
-import de.steamwar.sql.NodeData;
+import com.sk89q.jnbt.AdventureNBTConverter;
+import com.sk89q.jnbt.CompoundTag;
+import com.sk89q.jnbt.Tag;
+import com.sk89q.worldedit.world.DataFixer;
 
-import java.io.IOException;
-import java.io.InputStream;
+import java.util.Map;
 
 public class WorldEditWrapper18 extends WorldEditWrapper14 {
 
     @Override
     @SuppressWarnings("removal")
-    public Clipboard getClipboard(InputStream is, NodeData.SchematicFormat schemFormat) throws IOException {
-        NBTInputStream nbtStream = new NBTInputStream(is);
-        //Use FAWE reader due to FAWE capability of reading corrupt FAWE schems
-        try {
-            switch (schemFormat) {
-                case MCEDIT:
-                    return new MCEditSchematicReader(nbtStream).read();
-                case SPONGE_V2:
-                case SPONGE_V3:
-                    return new WorldEditWrapper14.SpongeSchematicReader(nbtStream).read();
-                default:
-                    throw new IllegalArgumentException("Unsupported schematic format");
-            }
-        } catch (NullPointerException e) {
-            throw new NoClipboardException();
-        }
+    public Map<String, Tag> applyDataFixer(DataFixer fixer, int dataVersion, Map<String, Tag> values) {
+        return ((CompoundTag) AdventureNBTConverter.fromAdventure(fixer.fixUp(DataFixer.FixTypes.BLOCK_ENTITY, new CompoundTag(values).asBinaryTag(), dataVersion))).getValue();
     }
 }

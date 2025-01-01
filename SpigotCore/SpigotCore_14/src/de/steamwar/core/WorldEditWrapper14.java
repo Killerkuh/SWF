@@ -54,6 +54,7 @@ import java.util.stream.Collectors;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+@SuppressWarnings("removal")
 public class WorldEditWrapper14 implements WorldEditWrapper {
 
     @Override
@@ -88,7 +89,7 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
             switch (schemFormat) {
                 case SPONGE_V2:
                 case SPONGE_V3:
-                    return new SpongeSchematicReader(new NBTInputStream(is)).read();
+                    return new SpongeSchematicReader(new NBTInputStream(is), this).read();
                 case MCEDIT:
                     return new MCEditSchematicReader(new NBTInputStream(is)).read();
                 default:
@@ -124,6 +125,10 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
     @Override
     public NodeData.SchematicFormat getNativeFormat() {
         return NodeData.SchematicFormat.SPONGE_V2;
+    }
+
+    public Map<String, Tag> applyDataFixer(DataFixer fixer, int dataVersion, Map<String, Tag> values) {
+        return fixer.fixUp(DataFixer.FixTypes.BLOCK_ENTITY, new CompoundTag(values), dataVersion).getValue();
     }
 
     private static class MCEditSchematicReader extends NBTSchematicReader {
@@ -396,15 +401,17 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
         private int schematicVersion = -1;
         private int dataVersion = -1;
         private boolean faweSchem = false;
+        private final WorldEditWrapper14 wrapper;
 
         /**
          * Create a new instance.
          *
          * @param inputStream the input stream to read from
          */
-        public SpongeSchematicReader(NBTInputStream inputStream) {
+        public SpongeSchematicReader(NBTInputStream inputStream, WorldEditWrapper14 wrapper) {
             checkNotNull(inputStream);
             this.inputStream = inputStream;
+            this.wrapper = wrapper;
         }
 
         @Override
@@ -572,7 +579,7 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
                     values.remove("Id");
                     values.remove("Pos");
                     if (fixer != null) {
-                        tileEntity = fixer.fixUp(DataFixer.FixTypes.BLOCK_ENTITY, new CompoundTag(values), dataVersion).getValue();
+                        tileEntity = wrapper.applyDataFixer(fixer, dataVersion, values);
                     } else {
                         tileEntity = values;
                     }
