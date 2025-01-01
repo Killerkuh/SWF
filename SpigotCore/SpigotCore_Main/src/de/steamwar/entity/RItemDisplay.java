@@ -4,6 +4,7 @@ import com.comphenix.tinyprotocol.Reflection;
 import de.steamwar.core.BountifulWrapper;
 import de.steamwar.core.Core;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ItemDisplay;
@@ -25,8 +26,10 @@ public class RItemDisplay extends RDisplay {
     @Override
     protected void postSpawn(Consumer<Object> packetSink) {
         super.postSpawn(packetSink);
-        sendItemStack(packetSink);
-        sendItemDisplayTransform(packetSink);
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            sendItemStack(packetSink);
+            sendItemDisplayTransform(packetSink);
+        }, 0);
     }
 
     public void setItemStack(ItemStack itemStack) {

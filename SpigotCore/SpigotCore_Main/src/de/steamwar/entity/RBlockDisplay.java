@@ -4,6 +4,7 @@ import com.comphenix.tinyprotocol.Reflection;
 import de.steamwar.core.BountifulWrapper;
 import de.steamwar.core.Core;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
@@ -23,7 +24,9 @@ public class RBlockDisplay extends RDisplay {
     @Override
     protected void postSpawn(Consumer<Object> packetSink) {
         super.postSpawn(packetSink);
-        sendBlock(packetSink);
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            sendBlock(packetSink);
+        }, 0);
     }
 
     public void setBlock(BlockData block) {

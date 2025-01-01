@@ -5,6 +5,7 @@ import de.steamwar.core.BountifulWrapper;
 import de.steamwar.core.ChatWrapper;
 import de.steamwar.core.Core;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.TextDisplay;
@@ -35,10 +36,12 @@ public class RTextDisplay extends RDisplay {
     @Override
     protected void postSpawn(Consumer<Object> packetSink) {
         super.postSpawn(packetSink);
-        sendText(packetSink);
-        sendLineWidth(packetSink);
-        sendTextOpacity(packetSink);
-        sendTextStatus(packetSink);
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            sendText(packetSink);
+            sendLineWidth(packetSink);
+            sendTextOpacity(packetSink);
+            sendTextStatus(packetSink);
+        }, 0);
     }
 
     public void setText(String text) {

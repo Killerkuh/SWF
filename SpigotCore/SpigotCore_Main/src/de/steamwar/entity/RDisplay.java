@@ -4,6 +4,7 @@ import de.steamwar.core.BountifulWrapper;
 import de.steamwar.core.Core;
 import lombok.Getter;
 import lombok.NonNull;
+import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
@@ -46,17 +47,19 @@ public abstract class RDisplay extends REntity {
     @Override
     protected void postSpawn(Consumer<Object> packetSink) {
         super.postSpawn(packetSink);
-        sendTransform(packetSink);
-        sendInterpolationDuration(packetSink);
-        sendViewRange(packetSink);
-        sendShadowRadius(packetSink);
-        sendShadowStrength(packetSink);
-        sendDisplayWidth(packetSink);
-        sendDisplayHeight(packetSink);
-        sendInterpolationDelay(packetSink);
-        sendBillboard(packetSink);
-        sendGlowColorOverride(packetSink);
-        sendBrightness(packetSink);
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            sendTransform(packetSink);
+            sendInterpolationDuration(packetSink);
+            sendViewRange(packetSink);
+            sendShadowRadius(packetSink);
+            sendShadowStrength(packetSink);
+            sendDisplayWidth(packetSink);
+            sendDisplayHeight(packetSink);
+            sendInterpolationDelay(packetSink);
+            sendBillboard(packetSink);
+            sendGlowColorOverride(packetSink);
+            sendBrightness(packetSink);
+        }, 0);
     }
 
     public void setTransform(@NonNull Transformation transform) {
