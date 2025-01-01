@@ -23,7 +23,6 @@ import de.steamwar.lobby.LobbySystem;
 import de.steamwar.lobby.display.NPC;
 import de.steamwar.lobby.listener.BasicListener;
 import de.steamwar.sql.SteamwarUser;
-import de.steamwar.sql.UserPerm;
 import lombok.AllArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -135,6 +134,10 @@ public class TeamPlayer extends BasicListener {
         return false;
     }
 
+    private String parseRandomMessage(Player player, SteamwarUser target, String message) throws MissingResourceException {
+        return LobbySystem.getMessage().parsePrefixed(message + random.nextInt(6), player, target.getUserName(), target.prefix().getColorCode() + target.prefix().getChatPrefix());
+    }
+
     @EventHandler
     public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
         if (!(event.getRightClicked() instanceof Villager)) {
@@ -145,10 +148,14 @@ public class TeamPlayer extends BasicListener {
             return;
         }
 
-        String message = "NPC_CHAT_" + random.nextInt(6);
-        SteamwarUser user = SteamwarUser.get(event.getRightClicked().getName());
-        UserPerm.Prefix prefix = user.prefix();
-        LobbySystem.getMessage().send(message, event.getPlayer(), event.getRightClicked().getName(), prefix.getColorCode() + prefix.getChatPrefix());
+        SteamwarUser target = SteamwarUser.get(event.getRightClicked().getName());
+        String message;
+        try {
+            message = parseRandomMessage(event.getPlayer(), target, "NPC_CHAT_" + target.getId() + "_");
+        } catch (MissingResourceException e) {
+            message = parseRandomMessage(event.getPlayer(), target, "NPC_CHAT_");
+        }
+        event.getPlayer().sendMessage(message);
     }
 
     @EventHandler
