@@ -22,10 +22,13 @@ package de.steamwar.routes
 import de.steamwar.plugins.SWAuthPrincipal
 import de.steamwar.plugins.SWPermissionCheck
 import de.steamwar.sql.NodeData
+import de.steamwar.sql.NodeData.SchematicFormat
 import de.steamwar.sql.NodeDownload
 import de.steamwar.sql.NodeMember
 import de.steamwar.sql.SWException
 import de.steamwar.sql.SchematicNode
+import dev.dewy.nbt.Nbt
+import dev.dewy.nbt.tags.collection.CompoundTag
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
@@ -33,6 +36,7 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromByteArray
 import java.security.MessageDigest
 import java.time.Duration
 import java.time.Instant
@@ -71,6 +75,8 @@ data class SchematicCode(val id: Int, val code: String, val expires: Long)
 @Serializable
 data class UploadSchematic(val name: String, val content: String)
 
+val nbt = Nbt()
+
 fun Route.configureSchematic() {
     route("/download/{code}") {
         get {
@@ -88,7 +94,7 @@ fun Route.configureSchematic() {
                 return@get
             }
 
-            call.response.header("Content-Disposition", "attachment; filename=\"${node.name}.${if (data.nodeFormat) "schem" else "schematic"}\"")
+            call.response.header("Content-Disposition", "attachment; filename=\"${node.name}${data.nodeFormat.fileEnding}\"")
             call.respondBytes(data.schemData().readAllBytes(), contentType = ContentType.Application.OctetStream, status = HttpStatusCode.OK)
         }
         get("/info") {
@@ -112,16 +118,34 @@ fun Route.configureSchematic() {
 
             val user = call.principal<SWAuthPrincipal>()!!.user
 
-            val content = Base64.getDecoder().decode(file.content)
             var node = SchematicNode.getSchematicNode(user.id, schemName, 0)
             if (node == null) {
                 node = SchematicNode.createSchematic(user.id, schemName, 0)
             }
 
-            val data = NodeData(node.id, false)
-            data.saveFromStream(content.inputStream(), schemType == "schem")
+            try {
+                val content = Base64.getDecoder().decode(file.content)
 
-            call.respond(ResponseSchematic(node))
+                var schem = nbt.fromByteArray(content)
+
+                if (schem.size() == 1) schem = schem.first() as CompoundTag
+
+                val version = schem.let {
+                    if (it.contains("Materials"))
+                        return@let SchematicFormat.MCEDIT
+                    else if (it.contains("Blocks"))
+                        return@let SchematicFormat.SPONGE_V3
+                    else
+                        return@let SchematicFormat.SPONGE_V2
+                }
+
+                val data = NodeData(node.id, version)
+                data.saveFromStream(content.inputStream(), version)
+
+                call.respond(ResponseSchematic(node))
+            } catch (e: Exception) {
+                call.respond(HttpStatusCode.BadRequest)
+            }
         }
     }
 }

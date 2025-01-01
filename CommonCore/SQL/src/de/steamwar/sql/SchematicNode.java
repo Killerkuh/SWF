@@ -375,11 +375,10 @@ public class SchematicNode {
         return nodeType == null;
     }
 
-    @Deprecated
-    public boolean getSchemFormat() {
+    public String getFileEnding() {
         if(isDir())
             throw new SecurityException("Node is Directory");
-        return NodeData.get(this).getNodeFormat();
+        return NodeData.get(this).getNodeFormat().getFileEnding();
     }
 
     public int getRank() {

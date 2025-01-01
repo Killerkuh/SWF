@@ -164,6 +164,8 @@ dependencyResolutionManagement {
             library("yamlconfig", "org.bspfsystems:yamlconfiguration:1.3.0")
             library("kotlinxSerializationCbor", "org.jetbrains.kotlinx:kotlinx-serialization-cbor:1.4.1")
             library("ktorRateLimit", "io.ktor:ktor-server-rate-limit:$ktorVersion")
+
+            library("nbt", "dev.dewy:nbt:1.5.1")
         }
     }
 }

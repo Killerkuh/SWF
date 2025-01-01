@@ -63,4 +63,6 @@ dependencies {
     implementation(libs.msgpack)
 
     implementation(libs.apolloprotos)
+
+    implementation(libs.nbt)
 }
