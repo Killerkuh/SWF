@@ -100,9 +100,6 @@ public class Core extends JavaPlugin{
 		CheckpointUtils.signalHandler();
 		new AntiNocom();
 
-		if(Core.getVersion() < 17 && Bukkit.getPluginManager().getPlugin("ViaVersion") != null)
-			new PartialChunkFixer();
-
 		if(Core.getVersion() >= 19)
 			new ServerDataHandler();
 

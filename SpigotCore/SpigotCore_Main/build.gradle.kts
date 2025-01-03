@@ -35,7 +35,6 @@ dependencies {
     compileOnly(libs.spigotapi)
     compileOnly(libs.netty)
     compileOnly(libs.authlib)
-    compileOnly(libs.viaapi)
     compileOnly(libs.fastutil)
 
     implementation(libs.anvilgui)

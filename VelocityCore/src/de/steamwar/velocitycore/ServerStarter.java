@@ -20,6 +20,8 @@
 package de.steamwar.velocitycore;
 
 import com.velocitypowered.api.proxy.Player;
+import com.viaversion.viaversion.api.Via;
+import com.viaversion.viaversion.velocity.platform.VelocityViaConfig;
 import de.steamwar.messages.Chatter;
 import de.steamwar.persistent.Arenaserver;
 import de.steamwar.persistent.Bauserver;
@@ -56,8 +58,7 @@ public class ServerStarter {
     private String worldDir = null;
 
     private Node node = null;
-    private String serverJar = "spigot-1.15.2.jar";
-    private String xmx = "768M";
+    private ServerVersion version = ServerVersion.PAPER_20;
     private Portrange portrange = BAU_PORTS;
     private Function<Integer, String> serverNameProvider = port -> node.getName() + port;
     private BooleanSupplier startCondition = () -> true;
@@ -78,7 +79,7 @@ public class ServerStarter {
     public ServerStarter arena(ArenaMode mode, String map) {
         portrange = ARENA_PORTS;
         serverNameProvider = port -> mode.getGameName() + (port - portrange.start);
-        serverJar = mode.getServerJar();
+        version = mode.getVersion();
         allowMerge = true;
         fightMap = map;
         gameMode = mode.getInternalName();
@@ -145,8 +146,8 @@ public class ServerStarter {
     }
 
     public ServerStarter build(ServerVersion version, UUID owner) {
+        this.version = version;
         directory = version.getServerDirectory("Bau");
-        serverJar = version.getServerJar();
         worldDir = version.getWorldFolder(WORLDS_BASE_PATH);
         worldName = version != ServerVersion.SPIGOT_12 ? String.valueOf(SteamwarUser.get(owner).getId()) : owner.toString();
         checkpoint = true;
@@ -219,7 +220,7 @@ public class ServerStarter {
     }
 
     public ServerStarter builder(ServerVersion version, String map, File generator) {
-        serverJar = version.getServerJar();
+        this.version = version;
         directory = version.getServerDirectory("Builder");
         worldDir = version.getWorldFolder(BUILDER_BASE_PATH);
         worldName = map;
@@ -294,6 +295,7 @@ public class ServerStarter {
                 if(checkpoint)
                     arguments.put("checkpoint", checkpointDir.getPath());
 
+                ((VelocityViaConfig) Via.getConfig()).getVelocityServerProtocols().put(serverName, version.getProtocolVersion().getProtocol());
                 if(checkpoint && checkpointDir.exists()) {
                     try(DataOutputStream out = new DataOutputStream(Files.newOutputStream(new File(checkpointDir, "port").toPath()))) {
                         out.writeInt(port);
@@ -313,7 +315,7 @@ public class ServerStarter {
 
     private void regularStart(String serverName, int port) {
         postStart(constructor.construct(serverName, port, node.startServer(
-                serverJar, directory, worldDir, worldName, port, xmx, arguments.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toArray(String[]::new)
+                version.getServerJar(), directory, worldDir, worldName, port, arguments.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toArray(String[]::new)
         ), worldCleanup, null));
     }
 

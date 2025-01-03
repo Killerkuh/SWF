@@ -225,19 +225,15 @@ public class Subserver {
                     if (line.contains("Loading libraries, please wait"))
                         sendProgress(2);
                     else if (line.contains("Starting Minecraft server on"))
-                        sendProgress(4);
+                        sendProgress(5);
                     else if (line.contains("Preparing start region"))
-                        sendProgress(6);
-                    return line.contains("Finished mapping loading");
+                        sendProgress(8);
+                    return line.contains("Done (");
                 });
             }
 
             if (!started)
                 return;
-
-            sendProgress(8);
-
-            Thread.sleep(300);
 
             sendProgress(10);
             for (Player cachedPlayer : cachedPlayers) {
