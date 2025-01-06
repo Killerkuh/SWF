@@ -26,13 +26,13 @@ import java.util.List;
 
 public class ChatWrapper8 implements ChatWrapper {
 
-    private static final Reflection.Constructor chatComponentConstructor = Reflection.getConstructor(Reflection.getClass("{nms.network.chat}.ChatComponentText"), String.class);
+    private static final Reflection.Constructor chatComponentConstructor = Reflection.getConstructor(Reflection.getClass("net.minecraft.network.chat.ChatComponentText"), String.class);
     @Override
     public Object stringToChatComponent(String text) {
         return chatComponentConstructor.invoke(text);
     }
 
-    private static final Class<?> metadataPacket = Reflection.getClass("{nms.network.protocol.game}.PacketPlayOutEntityMetadata");
+    private static final Class<?> metadataPacket = Reflection.getClass("net.minecraft.network.protocol.game.PacketPlayOutEntityMetadata");
     private static final Reflection.Field<Integer> metadataEntity = Reflection.getField(metadataPacket, int.class, 0);
     private static final Reflection.Field<List> metadataMetadata = Reflection.getField(metadataPacket, List.class, 0);
     @Override

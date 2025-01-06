@@ -26,7 +26,7 @@ import java.util.function.BiFunction;
 
 public class ChunkHider8 implements ChunkHider {
 
-    protected static final Class<?> mapChunkPacket = Reflection.getClass("{nms}.PacketPlayOutMapChunk");
+    protected static final Class<?> mapChunkPacket = Reflection.getClass("net.minecraft.PacketPlayOutMapChunk");
     @Override
     public Class<?> mapChunkPacket() {
         return mapChunkPacket;

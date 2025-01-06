@@ -41,7 +41,7 @@ public class ArrowStopper {
         new StateDependentTask(Config.TechhiderActive, FightState.Running, this::run, 1, 1);
     }
 
-    private static final Class<?> entityArrow = Reflection.getClass("{nms.world.entity.projectile}.EntityArrow");
+    private static final Class<?> entityArrow = Reflection.getClass("net.minecraft.world.entity.projectile.EntityArrow");
     private void run() {
         Recording.iterateOverEntities(entityArrow::isInstance, entity -> {
             Projectile arrow = (Projectile) entity;

@@ -30,7 +30,7 @@ import org.bukkit.entity.Player;
 
 public class CraftbukkitWrapper20 implements CraftbukkitWrapper.ICraftbukkitWrapper {
 
-    private static final Reflection.Method getHandle = Reflection.getMethod("{obc}.CraftChunk", "getHandle", ChunkStatus.class);
+    private static final Reflection.Method getHandle = Reflection.getMethod("org.bukkit.craftbukkit.CraftChunk", "getHandle", ChunkStatus.class);
     private static final Reflection.Method getLightEngine = Reflection.getTypedMethod(World.class, null, LevelLightEngine.class);
 
     @Override

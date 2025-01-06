@@ -29,7 +29,7 @@ import java.util.Map;
 
 @UtilityClass
 public class CommandRemover {
-    private static final Reflection.Field<SimpleCommandMap> commandMap = Reflection.getField("{obc}.CraftServer", "commandMap", SimpleCommandMap.class);
+    private static final Reflection.Field<SimpleCommandMap> commandMap = Reflection.getField("org.bukkit.craftbukkit.CraftServer", "commandMap", SimpleCommandMap.class);
     private static final Reflection.Field<Map> knownCommands = Reflection.getField(SimpleCommandMap.class, "knownCommands", Map.class);
     public static void removeAll(String... cmds) {
         Map<String, Command> knownCmds = knownCommands.get(commandMap.get(Bukkit.getServer()));

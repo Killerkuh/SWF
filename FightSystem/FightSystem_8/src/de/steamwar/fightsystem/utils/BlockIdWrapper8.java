@@ -29,9 +29,9 @@ import org.bukkit.entity.Player;
 
 public class BlockIdWrapper8 implements BlockIdWrapper {
 
-    private static final Class<?> entityTracker = Reflection.getClass("{nms}.EntityTracker");
+    private static final Class<?> entityTracker = Reflection.getClass("net.minecraft.EntityTracker");
     private static final Reflection.Field<?> getEntityTracker = Reflection.getField(worldServer, entityTracker,  0);
-    private static final Class<?> intHashMap = Reflection.getClass("{nms}.IntHashMap");
+    private static final Class<?> intHashMap = Reflection.getClass("net.minecraft.IntHashMap");
     private static final Reflection.Field<?> getTrackedEntities = Reflection.getField(entityTracker, intHashMap,  0);
 
     private final Object trackers;
@@ -54,7 +54,7 @@ public class BlockIdWrapper8 implements BlockIdWrapper {
         world.getBlockAt(x, y, z).setTypeIdAndData(blockState >> 4, (byte)(blockState & 0b1111), false);
     }
 
-    private static final Class<?> entityTrackerEntry = Reflection.getClass("{nms}.EntityTrackerEntry");
+    private static final Class<?> entityTrackerEntry = Reflection.getClass("net.minecraft.EntityTrackerEntry");
     private static final Reflection.Method get = Reflection.getTypedMethod(intHashMap, "get", Object.class, int.class);
     private static final Reflection.Method updatePlayer = Reflection.getMethod(entityTrackerEntry, "updatePlayer", entityPlayer);
     @Override

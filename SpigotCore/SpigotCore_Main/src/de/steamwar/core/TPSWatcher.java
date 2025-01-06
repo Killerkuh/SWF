@@ -79,7 +79,7 @@ public class TPSWatcher {
         }
     }
 
-    private static final Class<?> minecraftServer = Reflection.getClass("{nms.server}.MinecraftServer");
+    private static final Class<?> minecraftServer = Reflection.getClass("net.minecraft.server.MinecraftServer");
     private static final Reflection.Method getServer = Reflection.getTypedMethod(minecraftServer, "getServer", minecraftServer);
     private static final Reflection.Field<double[]> recentTps = Reflection.getField(minecraftServer, "recentTps", double[].class);
     private static double[] getSpigotTPS() {
