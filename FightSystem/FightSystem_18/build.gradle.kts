@@ -31,5 +31,6 @@ dependencies {
     compileOnly(libs.nms18)
     compileOnly(libs.fawe18)
 
+    compileOnly(libs.authlib)
     compileOnly(libs.fastutil)
 }
