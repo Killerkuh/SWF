@@ -470,6 +470,9 @@ public class SchematicCommandUtils {
             } else if (extend == SchematicCommand.Extend.AUSFAHREN) {
                 NetworkSender.send(new PrepareSchemPacket(SteamwarUser.get(player.getUniqueId()).getId(), node.getId(), type.toDB()));
                 SchematicSystem.MESSAGE.send("UTIL_TYPE_EXTEND", player);
+            } else {
+                node.setSchemtype(type.checkType());
+                SchematicSystem.MESSAGE.send("UTIL_SUBMIT_DIRECT_DONE", player);
             }
         }
     }
