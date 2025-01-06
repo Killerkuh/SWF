@@ -70,15 +70,15 @@ public class BountifulWrapper8 implements BountifulWrapper.IBountifulWrapper {
         Reflection.Field<Integer> posX = Reflection.getField(packetClass, int.class, fieldOffset);
         Reflection.Field<Integer> posY = Reflection.getField(packetClass, int.class, fieldOffset +1);
         Reflection.Field<Integer> posZ = Reflection.getField(packetClass, int.class, fieldOffset +2);
-        Reflection.Field<Byte> lookPitch = Reflection.getField(packetClass, byte.class, 0);
-        Reflection.Field<Byte> lookYaw = Reflection.getField(packetClass, byte.class, 1);
+        Reflection.Field<Byte> lookYaw = Reflection.getField(packetClass, byte.class, 0);
+        Reflection.Field<Byte> lookPitch = Reflection.getField(packetClass, byte.class, 1);
 
         return (packet, x, y, z, pitch, yaw) -> {
             posX.set(packet, MathHelper.floor(x * 32));
             posY.set(packet, MathHelper.floor(y * 32));
             posZ.set(packet, MathHelper.floor(z * 32));
-            lookPitch.set(packet, (byte)(pitch * 256 / 360));
             lookYaw.set(packet, (byte)(yaw * 256 / 360));
+            lookPitch.set(packet, (byte)(pitch * 256 / 360));
         };
     }
 

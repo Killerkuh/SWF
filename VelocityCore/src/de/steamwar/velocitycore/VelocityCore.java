@@ -152,6 +152,7 @@ public class VelocityCore implements ReloadablePlugin {
         new BanListener();
         new CheckListener();
         new IPSanitizer();
+        new VersionAnnouncer();
 
         local = new Node.LocalNode();
         if(MAIN_SERVER) {

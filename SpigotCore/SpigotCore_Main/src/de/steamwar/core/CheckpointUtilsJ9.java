@@ -21,7 +21,6 @@ package de.steamwar.core;
 
 import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
-import com.viaversion.viaversion.api.Via;
 import de.steamwar.sql.internal.Statement;
 import io.netty.channel.ChannelFuture;
 import org.bukkit.Bukkit;
@@ -99,7 +98,6 @@ class CheckpointUtilsJ9 {
         Statement.closeAll();
 
         // Close socket
-        Via.getManager().getInjector().uninject();
         Object serverConnection = TinyProtocol.getServerConnection(Core.getInstance());
         List<?> channels = channelFutures.get(serverConnection);
         for(Object future : channels) {
@@ -140,7 +138,6 @@ class CheckpointUtilsJ9 {
                 ((ChannelFuture) future).channel().config().setAutoRead(true);
             }
         }
-        Via.getManager().getInjector().inject();
 
         Bukkit.getPluginManager().callEvent(new CRIUWakeupEvent());
         Core.getInstance().getLogger().log(Level.INFO, "Checkpoint restored");

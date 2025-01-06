@@ -27,13 +27,11 @@ import de.steamwar.tntleague.inventory.DealerInventory
 import de.steamwar.tntleague.util.TNTLeagueScoreboard
 import org.bukkit.GameMode
 import org.bukkit.Location
-import org.bukkit.Material
 import org.bukkit.entity.EntityType
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityExplodeEvent
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent
-import org.bukkit.event.player.PlayerDropItemEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerMoveEvent
@@ -71,13 +69,6 @@ object IngameListener: Listener {
                  e.to.blockZ >= TNTLeagueWorldConfig.lobby.blockZ && e.to.blockZ <= TNTLeagueWorldConfig.lobby.blockZ + 1) {
                  e.isCancelled = true
              }
-        }
-    }
-
-    @EventHandler
-    fun onDropPickaxe(e: PlayerDropItemEvent) {
-        if (e.itemDrop.itemStack.type == Material.DIAMOND_PICKAXE) {
-            e.isCancelled = true
         }
     }
 
