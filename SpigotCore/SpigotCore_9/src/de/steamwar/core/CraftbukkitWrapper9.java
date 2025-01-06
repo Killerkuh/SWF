@@ -25,7 +25,7 @@ import org.bukkit.entity.Player;
 
 public class CraftbukkitWrapper9 implements CraftbukkitWrapper.ICraftbukkitWrapper {
 
-    private static final Class<?> chunk = Reflection.getClass("net.minecraft.world.level.chunk.Chunk");
+    private static final Class<?> chunk = Reflection.getClass("net.minecraft.world.level.chunk.LevelChunk");
     private static final Class<?> packetPlayOutMapChunk = Reflection.getClass("net.minecraft.network.protocol.game.PacketPlayOutMapChunk");
     private static final Reflection.Constructor newPacketPlayOutMapChunk = Reflection.getConstructor(packetPlayOutMapChunk, chunk, int.class);
     private static final Reflection.Method getHandle = Reflection.getMethod("org.bukkit.craftbukkit.CraftChunk", "getHandle");

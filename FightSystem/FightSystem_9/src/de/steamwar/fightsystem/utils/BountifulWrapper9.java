@@ -43,7 +43,7 @@ import java.util.Map;
 
 public class BountifulWrapper9 implements BountifulWrapper {
 
-    private static final Class<?> enumHand = Reflection.getClass("net.minecraft.world.EnumHand");
+    private static final Class<?> enumHand = Reflection.getClass("net.minecraft.world.InteractionHand");
     private static final Object mainHand = enumHand.getEnumConstants()[0];
     private static final Reflection.Field<?> blockPlaceHand = Reflection.getField(Recording.blockPlacePacket, enumHand, 0);
 

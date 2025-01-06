@@ -217,7 +217,7 @@ public class Kit {
 
     private static final Class<?> itemStack = Reflection.getClass("net.minecraft.world.item.ItemStack");
     private static final Reflection.Method asNMSCopy = Reflection.getTypedMethod(Reflection.getClass("org.bukkit.craftbukkit.inventory.CraftItemStack"), "asNMSCopy", itemStack, ItemStack.class);
-    private static final Class<?> nbtTagCompound = Reflection.getClass("net.minecraft.nbt.NBTTagCompound");
+    private static final Class<?> nbtTagCompound = Reflection.getClass("net.minecraft.nbt.CompoundTag");
     private static final Reflection.Method getTag = Reflection.getTypedMethod(itemStack, null, nbtTagCompound);
     private static final Reflection.Method getKeys = Reflection.getTypedMethod(nbtTagCompound, null, Set.class);
     public static boolean hasItems(ItemStack stack) {

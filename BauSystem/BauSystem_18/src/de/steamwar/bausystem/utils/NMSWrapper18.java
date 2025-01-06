@@ -120,7 +120,7 @@ public class NMSWrapper18 implements NMSWrapper {
         return invalid;
     }
 
-    private final Class<?> explosionPacket = Reflection.getClass("net.minecraft.network.protocol.game.PacketPlayOutExplosion");
+    private final Class<?> explosionPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundExplodePacket");
     private final Reflection.Field<Double> a = Reflection.getField(explosionPacket, double.class, 0);
     private final Reflection.Field<Double> b = Reflection.getField(explosionPacket, double.class, 1);
     private final Reflection.Field<Double> c = Reflection.getField(explosionPacket, double.class, 2);

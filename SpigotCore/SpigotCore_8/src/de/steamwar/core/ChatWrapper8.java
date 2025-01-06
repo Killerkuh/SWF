@@ -32,7 +32,7 @@ public class ChatWrapper8 implements ChatWrapper {
         return chatComponentConstructor.invoke(text);
     }
 
-    private static final Class<?> metadataPacket = Reflection.getClass("net.minecraft.network.protocol.game.PacketPlayOutEntityMetadata");
+    private static final Class<?> metadataPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket");
     private static final Reflection.Field<Integer> metadataEntity = Reflection.getField(metadataPacket, int.class, 0);
     private static final Reflection.Field<List> metadataMetadata = Reflection.getField(metadataPacket, List.class, 0);
     @Override

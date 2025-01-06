@@ -29,8 +29,8 @@ import org.bukkit.inventory.ItemStack;
 public class FlatteningWrapper {
     private FlatteningWrapper() {}
 
-    public static final Class<?> scoreboardObjective = Reflection.getClass("net.minecraft.network.protocol.game.PacketPlayOutScoreboardObjective");
-    public static final Class<?> scoreboardScore = Reflection.getClass("net.minecraft.network.protocol.game.PacketPlayOutScoreboardScore");
+    public static final Class<?> scoreboardObjective = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundSetObjectivePacket");
+    public static final Class<?> scoreboardScore = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundSetScorePacket");
 
     public static final IFlatteningWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
 

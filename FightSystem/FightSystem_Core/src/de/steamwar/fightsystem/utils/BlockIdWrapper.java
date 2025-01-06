@@ -29,11 +29,11 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 public interface BlockIdWrapper {
-    Class<?> worldServer = Reflection.getClass("net.minecraft.server.level.WorldServer");
+    Class<?> worldServer = Reflection.getClass("net.minecraft.server.level.ServerLevel");
     Reflection.Method getWorldHandle = Reflection.getTypedMethod(Reflection.getClass("org.bukkit.craftbukkit.CraftWorld"), "getHandle", worldServer);
 
     Class<?> craftPlayer = Reflection.getClass("org.bukkit.craftbukkit.entity.CraftPlayer");
-    Class<?> entityPlayer = Reflection.getClass("net.minecraft.server.level.EntityPlayer");
+    Class<?> entityPlayer = Reflection.getClass("net.minecraft.server.level.ServerPlayer");
     Reflection.Method getPlayer = Reflection.getTypedMethod(craftPlayer, "getHandle", entityPlayer);
 
     BlockIdWrapper impl = VersionDependent.getVersionImpl(FightSystem.getPlugin());

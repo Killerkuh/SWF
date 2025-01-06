@@ -47,7 +47,7 @@ public class ProtocolWrapper18 implements ProtocolWrapper {
         actions.put(PlayerInfoAction.GAMEMODE, nativeActions[1]);
         actions.put(PlayerInfoAction.REMOVE, nativeActions[4]);
     }
-    private static final Class<?> iChatBaseComponent = Reflection.getClass("net.minecraft.network.chat.IChatBaseComponent");
+    private static final Class<?> iChatBaseComponent = Reflection.getClass("net.minecraft.network.chat.Component");
     private static final Reflection.Constructor playerInfoDataConstructor = Reflection.getConstructor("net.minecraft.network.protocol.game.PacketPlayOutPlayerInfo$PlayerInfoData", GameProfile.class, int.class, enumGamemode, iChatBaseComponent);
 
     @Override

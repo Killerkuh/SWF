@@ -40,7 +40,7 @@ public class SlowMoUtils {
     static {
         Field temp;
         try {
-            temp = Reflection.getClass("net.minecraft.server.level.WorldServer").getField("freezed");
+            temp = Reflection.getClass("net.minecraft.server.level.ServerLevel").getField("freezed");
         } catch (NoSuchFieldException e) {
             temp = null;
         }

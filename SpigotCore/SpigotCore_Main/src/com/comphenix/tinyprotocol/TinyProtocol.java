@@ -49,7 +49,7 @@ public class TinyProtocol implements Listener {
 	private static final Class<?> playerList = Reflection.getClass("net.minecraft.server.players.PlayerList");
 	private static final Class<?> minecraftServer = Reflection.getClass("net.minecraft.server.MinecraftServer");
 	private static final Field<?> getMinecraftServer = Reflection.getField(playerList, minecraftServer, 0);
-	public static final Class<?> serverConnection = Reflection.getClass("net.minecraft.server.network.ServerConnection");
+	public static final Class<?> serverConnection = Reflection.getClass("net.minecraft.server.network.ServerConnectionListener");
 	private static final Field<?> getServerConnection = Reflection.getField(minecraftServer, serverConnection, 0);
 	public static Object getServerConnection(Plugin plugin) {
 		return getServerConnection.get(getMinecraftServer.get(getPlayerList.get(plugin.getServer())));

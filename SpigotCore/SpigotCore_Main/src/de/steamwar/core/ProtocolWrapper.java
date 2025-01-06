@@ -28,11 +28,11 @@ import java.util.function.LongSupplier;
 public interface ProtocolWrapper {
 
     Class<?> itemStack = Reflection.getClass("net.minecraft.world.item.ItemStack");
-    Class<?> spawnPacket = Reflection.getClass("net.minecraft.network.protocol.game.PacketPlayOutSpawnEntity");
+    Class<?> spawnPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundAddEntityPacket");
     Class<?> spawnLivingPacket = Core.getVersion() > 18 ? ProtocolWrapper.spawnPacket : Reflection.getClass("net.minecraft.network.protocol.game.PacketPlayOutSpawnEntityLiving");
-    Class<?> equipmentPacket = Reflection.getClass("net.minecraft.network.protocol.game.PacketPlayOutEntityEquipment");
+    Class<?> equipmentPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket");
 
-    Class<?> enumGamemode = Reflection.getClass(Core.getVersion() > 9 ? "net.minecraft.world.level.EnumGamemode" : "net.minecraft.WorldSettings$EnumGamemode");
+    Class<?> enumGamemode = Reflection.getClass(Core.getVersion() > 9 ? "net.minecraft.world.level.GameType" : "net.minecraft.WorldSettings$EnumGamemode");
     Reflection.Method getGameModeById = Reflection.getTypedMethod(enumGamemode, null, enumGamemode, int.class);
 
     // 0: hand, 1: offhand, 2: feet, 3: legs, 4: chest, 5: head
@@ -45,7 +45,7 @@ public interface ProtocolWrapper {
     Object playerInfoPacketConstructor(PlayerInfoAction action, GameProfile profile, GameMode mode);
 
     default void initTPSWarp(LongSupplier longSupplier) {
-        Class systemUtils = Reflection.getClass("net.minecraft.SystemUtils");
+        Class<?> systemUtils = Reflection.getClass("net.minecraft.Util");
         Reflection.getField(systemUtils, LongSupplier.class, 0).set(systemUtils, (LongSupplier) () -> System.nanoTime() + longSupplier.getAsLong());
     }
 
