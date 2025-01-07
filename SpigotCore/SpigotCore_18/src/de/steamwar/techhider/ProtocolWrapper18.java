@@ -19,7 +19,7 @@
 
 package de.steamwar.techhider;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import net.minecraft.core.SectionPosition;
 import net.minecraft.network.protocol.game.PacketPlayOutBlockBreak;
 import net.minecraft.world.level.block.entity.TileEntitySign;
@@ -32,9 +32,9 @@ import java.util.function.BiFunction;
 
 public class ProtocolWrapper18 implements ProtocolWrapper {
 
-    private static final Reflection.FieldAccessor<SectionPosition> multiBlockChangeChunk = Reflection.getField(TechHider.multiBlockChangePacket, SectionPosition.class, 0);
-    private static final Reflection.FieldAccessor<short[]> multiBlockChangePos = Reflection.getField(TechHider.multiBlockChangePacket, short[].class, 0);
-    private static final Reflection.FieldAccessor<IBlockData[]> multiBlockChangeBlocks = Reflection.getField(TechHider.multiBlockChangePacket, IBlockData[].class, 0);
+    private static final Reflection.Field<SectionPosition> multiBlockChangeChunk = Reflection.getField(TechHider.multiBlockChangePacket, SectionPosition.class, 0);
+    private static final Reflection.Field<short[]> multiBlockChangePos = Reflection.getField(TechHider.multiBlockChangePacket, short[].class, 0);
+    private static final Reflection.Field<IBlockData[]> multiBlockChangeBlocks = Reflection.getField(TechHider.multiBlockChangePacket, IBlockData[].class, 0);
     @Override
     public BiFunction<Player, Object, Object> multiBlockChangeGenerator(TechHider techHider) {
         return (p, packet) -> {
@@ -81,7 +81,7 @@ public class ProtocolWrapper18 implements ProtocolWrapper {
         };
     }
 
-    private static final Reflection.FieldAccessor<TileEntityTypes> tileEntityType = Reflection.getField(TechHider.tileEntityDataPacket, TileEntityTypes.class, 0);
+    private static final Reflection.Field<TileEntityTypes> tileEntityType = Reflection.getField(TechHider.tileEntityDataPacket, TileEntityTypes.class, 0);
     private static final TileEntityTypes<?> signType = Reflection.getField(TileEntityTypes.class, TileEntityTypes.class, 0, TileEntitySign.class).get(null);
     @Override
     public boolean unfilteredTileEntityDataAction(Object packet) {

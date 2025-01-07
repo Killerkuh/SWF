@@ -19,7 +19,8 @@
 
 package com.comphenix.tinyprotocol;
 
-import com.comphenix.tinyprotocol.Reflection.FieldAccessor;
+import de.steamwar.Reflection;
+import de.steamwar.Reflection.Field;
 import de.steamwar.core.Core;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelDuplexHandler;
@@ -42,19 +43,19 @@ import java.util.logging.Level;
 
 public class TinyProtocol implements Listener {
 
-	private static final Class<?> craftServer = Reflection.getClass("{obc}.CraftServer");
-	private static final Class<?> dedicatedPlayerList = Reflection.getClass("{nms.server.dedicated}.DedicatedPlayerList");
-	private static final FieldAccessor<?> getPlayerList = Reflection.getField(craftServer, dedicatedPlayerList, 0);
-	private static final Class<?> playerList = Reflection.getClass("{nms.server.players}.PlayerList");
-	private static final Class<?> minecraftServer = Reflection.getClass("{nms.server}.MinecraftServer");
-	private static final FieldAccessor<?> getMinecraftServer = Reflection.getField(playerList, minecraftServer, 0);
-	public static final Class<?> serverConnection = Reflection.getClass("{nms.server.network}.ServerConnection");
-	private static final FieldAccessor<?> getServerConnection = Reflection.getField(minecraftServer, serverConnection, 0);
+	private static final Class<?> craftServer = Reflection.getClass("org.bukkit.craftbukkit.CraftServer");
+	private static final Class<?> dedicatedPlayerList = Reflection.getClass("net.minecraft.server.dedicated.DedicatedPlayerList");
+	private static final Field<?> getPlayerList = Reflection.getField(craftServer, dedicatedPlayerList, 0);
+	private static final Class<?> playerList = Reflection.getClass("net.minecraft.server.players.PlayerList");
+	private static final Class<?> minecraftServer = Reflection.getClass("net.minecraft.server.MinecraftServer");
+	private static final Field<?> getMinecraftServer = Reflection.getField(playerList, minecraftServer, 0);
+	public static final Class<?> serverConnection = Reflection.getClass("net.minecraft.server.network.ServerConnectionListener");
+	private static final Field<?> getServerConnection = Reflection.getField(minecraftServer, serverConnection, 0);
 	public static Object getServerConnection(Plugin plugin) {
 		return getServerConnection.get(getMinecraftServer.get(getPlayerList.get(plugin.getServer())));
 	}
-	private static final Class<?> networkManager = Reflection.getClass("{nms.network}.NetworkManager");
-	public static final FieldAccessor<List> networkManagers = Reflection.getField(serverConnection, List.class, 0, networkManager);
+	private static final Class<?> networkManager = Reflection.getClass("net.minecraft.network.NetworkManager");
+	public static final Field<List> networkManagers = Reflection.getField(serverConnection, List.class, 0, networkManager);
 
 	public static final TinyProtocol instance = new TinyProtocol(Core.getInstance());
 	private static int id = 0;
@@ -136,8 +137,8 @@ public class TinyProtocol implements Listener {
 		}
 	}
 
-	private static final FieldAccessor<Channel> getChannel = Reflection.getField(networkManager, Channel.class, 0);
-	private static final FieldAccessor<UUID> getUUID = Reflection.getField(networkManager, UUID.class, 0);
+	private static final Field<Channel> getChannel = Reflection.getField(networkManager, Channel.class, 0);
+	private static final Field<UUID> getUUID = Reflection.getField(networkManager, UUID.class, 0);
 
 	private final class PacketInterceptor extends ChannelDuplexHandler {
 		private final Player player;

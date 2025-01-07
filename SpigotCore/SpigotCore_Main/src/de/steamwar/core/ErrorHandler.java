@@ -19,7 +19,7 @@
 
 package de.steamwar.core;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import de.steamwar.sql.SWException;
 
 import java.io.ByteArrayOutputStream;
@@ -40,7 +40,7 @@ public class ErrorHandler extends Handler {
         Logger.getLogger("").addHandler(this);
 
         Class<?> watchdogThread = Reflection.getClass("org.spigotmc.WatchdogThread");
-        Reflection.FieldAccessor<?> getInstance = Reflection.getField(watchdogThread, watchdogThread, 0);
+        Reflection.Field<?> getInstance = Reflection.getField(watchdogThread, watchdogThread, 0);
         Thread watchdog = (Thread) getInstance.get(null);
         watchdogThreadId = watchdog.getId();
     }
