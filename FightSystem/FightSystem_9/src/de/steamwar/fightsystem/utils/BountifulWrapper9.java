@@ -19,7 +19,7 @@
 
 package de.steamwar.fightsystem.utils;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.listener.Recording;
@@ -43,9 +43,9 @@ import java.util.Map;
 
 public class BountifulWrapper9 implements BountifulWrapper {
 
-    private static final Class<?> enumHand = Reflection.getClass("{nms.world}.EnumHand");
+    private static final Class<?> enumHand = Reflection.getClass("net.minecraft.world.InteractionHand");
     private static final Object mainHand = enumHand.getEnumConstants()[0];
-    private static final Reflection.FieldAccessor<?> blockPlaceHand = Reflection.getField(Recording.blockPlacePacket, enumHand, 0);
+    private static final Reflection.Field<?> blockPlaceHand = Reflection.getField(Recording.blockPlacePacket, enumHand, 0);
 
     @Override
     public boolean mainHand(Object packet) {

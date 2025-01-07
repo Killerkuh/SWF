@@ -19,17 +19,16 @@
 
 package de.steamwar.bausystem.utils;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.core.BountifulWrapper;
-import de.steamwar.core.Core;
 import de.steamwar.core.VersionDependent;
 import de.steamwar.entity.REntity;
 import org.bukkit.entity.Player;
 
 public interface PlayerMovementWrapper {
     Class<?> teleportPacket = REntity.teleportPacket;
-    Reflection.FieldAccessor<Integer> teleportEntity = REntity.teleportEntity;
+    Reflection.Field<Integer> teleportEntity = REntity.teleportEntity;
     BountifulWrapper.PositionSetter teleportPosition = REntity.teleportPosition;
 
     PlayerMovementWrapper impl = VersionDependent.getVersionImpl(BauSystem.getInstance());
