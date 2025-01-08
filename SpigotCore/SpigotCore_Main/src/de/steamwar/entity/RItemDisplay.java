@@ -1,23 +1,25 @@
 package de.steamwar.entity;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import de.steamwar.core.BountifulWrapper;
-import de.steamwar.core.Core;
 import lombok.Getter;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 @Getter
 public class RItemDisplay extends RDisplay {
 
-    private ItemStack itemStack;
+    public static final ItemStack DEFAULT_ITEM_STACK = new ItemStack(Material.AIR);
 
-    private ItemDisplay.ItemDisplayTransform itemDisplayTransform;
+    private ItemStack itemStack = DEFAULT_ITEM_STACK;
+
+    private ItemDisplay.ItemDisplayTransform itemDisplayTransform = ItemDisplay.ItemDisplayTransform.NONE;
 
     public RItemDisplay(REntityServer server, Location location) {
         super(server, EntityType.ITEM_DISPLAY, location);
@@ -26,35 +28,28 @@ public class RItemDisplay extends RDisplay {
     @Override
     protected void postSpawn(Consumer<Object> packetSink) {
         super.postSpawn(packetSink);
-        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
-            sendItemStack(packetSink);
-            sendItemDisplayTransform(packetSink);
-        }, 0);
+        sendPacket(packetSink, this::getItemStack, this::getItemDisplayTransform);
     }
 
     public void setItemStack(ItemStack itemStack) {
         this.itemStack = itemStack;
-        if (Core.getVersion() >= 20) {
-            sendItemStack(o -> server.updateEntity(this, o));
-        }
+        sendPacket(updatePacketSink, this::getItemStack);
     }
 
     private static final Class<?> itemStackClass = Reflection.getClass("{nms.world}.item.ItemStack");
-    private static final Reflection.MethodInvoker asNMSCopy = Reflection.getTypedMethod(Reflection.getClass("{obc}.inventory.CraftItemStack"), "asNMSCopy", itemStackClass, ItemStack.class);
+    private static final Reflection.Method asNMSCopy = Reflection.getTypedMethod(Reflection.getClass("{obc}.inventory.CraftItemStack"), "asNMSCopy", itemStackClass, ItemStack.class);
     private static final Object itemStackWatcher = BountifulWrapper.impl.getDataWatcherObject(22, itemStackClass);
-    private void sendItemStack(Consumer<Object> packetSink) {
-        packetSink.accept(getDataWatcherPacket(itemStackWatcher, asNMSCopy.invoke(null, itemStack)));
+    private void getItemStack(BiConsumer<Object, Object> packetSink) {
+        packetSink.accept(itemStackWatcher, asNMSCopy.invoke(null, itemStack));
     }
 
     private static final Object itemDisplayTransformWatcher = BountifulWrapper.impl.getDataWatcherObject(23, Byte.class);
     public void setItemDisplayTransform(ItemDisplay.ItemDisplayTransform itemDisplayTransform) {
         this.itemDisplayTransform = itemDisplayTransform;
-        if (Core.getVersion() >= 20) {
-            sendItemDisplayTransform(o -> server.updateEntity(this, o));
-        }
+        sendPacket(updatePacketSink, this::getItemDisplayTransform);
     }
 
-    private void sendItemDisplayTransform(Consumer<Object> packetSink) {
-        packetSink.accept(getDataWatcherPacket(itemDisplayTransformWatcher, (byte) itemDisplayTransform.ordinal()));
+    private void getItemDisplayTransform(BiConsumer<Object, Object> packetSink) {
+        packetSink.accept(itemDisplayTransformWatcher, (byte) itemDisplayTransform.ordinal());
     }
 }
