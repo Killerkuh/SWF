@@ -71,8 +71,7 @@ public class WorldEditWrapper21 implements WorldEditWrapper {
     public Clipboard getClipboard(InputStream is, NodeData.SchematicFormat schemFormat) throws IOException {
         return switch (schemFormat) {
             case MCEDIT -> new MCEditSchematicReader(new NBTInputStream(is)).read();
-            case SPONGE_V2 -> new SpongeSchematicV2Reader(LinBinaryIO.read(new DataInputStream(is))).read();
-            case SPONGE_V3 -> new SpongeSchematicV3Reader(LinBinaryIO.read(new DataInputStream(is))).read();
+            case SPONGE_V2, SPONGE_V3 -> new ChaosSchemReader(is).read();
         };
     }
 
