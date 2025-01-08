@@ -39,9 +39,10 @@ public class RItemDisplay extends RDisplay {
     }
 
     private static final Object itemStackWatcher = BountifulWrapper.impl.getDataWatcherObject(22, ProtocolWrapper.itemStack);
-    private void getItemStack(BiConsumer<Object, Object> packetSink) {
-        if (itemStack.equals(DEFAULT_ITEM_STACK)) return;
-        packetSink.accept(itemStackWatcher, asNMSCopy.invoke(null, itemStack));
+    private void getItemStack(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+        if (ignoreDefault || !itemStack.equals(DEFAULT_ITEM_STACK)) {
+            packetSink.accept(itemStackWatcher, asNMSCopy.invoke(null, itemStack));
+        }
     }
 
     private static final Object itemDisplayTransformWatcher = BountifulWrapper.impl.getDataWatcherObject(23, Byte.class);
@@ -50,8 +51,9 @@ public class RItemDisplay extends RDisplay {
         sendPacket(updatePacketSink, this::getItemDisplayTransform);
     }
 
-    private void getItemDisplayTransform(BiConsumer<Object, Object> packetSink) {
-        if (itemDisplayTransform == ItemDisplay.ItemDisplayTransform.NONE) return;
-        packetSink.accept(itemDisplayTransformWatcher, (byte) itemDisplayTransform.ordinal());
+    private void getItemDisplayTransform(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+        if (ignoreDefault || itemDisplayTransform != ItemDisplay.ItemDisplayTransform.NONE) {
+            packetSink.accept(itemDisplayTransformWatcher, (byte) itemDisplayTransform.ordinal());
+        }
     }
 }
