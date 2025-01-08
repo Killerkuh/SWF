@@ -1,7 +1,7 @@
 package de.steamwar.entity;
 
-import de.steamwar.Reflection;
 import de.steamwar.core.BountifulWrapper;
+import de.steamwar.core.ProtocolWrapper;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -17,12 +17,14 @@ public class RItemDisplay extends RDisplay {
 
     public static final ItemStack DEFAULT_ITEM_STACK = new ItemStack(Material.AIR);
 
-    private ItemStack itemStack = DEFAULT_ITEM_STACK;
-
-    private ItemDisplay.ItemDisplayTransform itemDisplayTransform = ItemDisplay.ItemDisplayTransform.NONE;
+    private ItemStack itemStack;
+    private ItemDisplay.ItemDisplayTransform itemDisplayTransform;
 
     public RItemDisplay(REntityServer server, Location location) {
         super(server, EntityType.ITEM_DISPLAY, location);
+        this.itemStack = DEFAULT_ITEM_STACK;
+        this.itemDisplayTransform = ItemDisplay.ItemDisplayTransform.NONE;
+        server.addEntity(this);
     }
 
     @Override
@@ -36,10 +38,9 @@ public class RItemDisplay extends RDisplay {
         sendPacket(updatePacketSink, this::getItemStack);
     }
 
-    private static final Class<?> itemStackClass = Reflection.getClass("{nms.world}.item.ItemStack");
-    private static final Reflection.Method asNMSCopy = Reflection.getTypedMethod(Reflection.getClass("{obc}.inventory.CraftItemStack"), "asNMSCopy", itemStackClass, ItemStack.class);
-    private static final Object itemStackWatcher = BountifulWrapper.impl.getDataWatcherObject(22, itemStackClass);
+    private static final Object itemStackWatcher = BountifulWrapper.impl.getDataWatcherObject(22, ProtocolWrapper.itemStack);
     private void getItemStack(BiConsumer<Object, Object> packetSink) {
+        if (itemStack.equals(DEFAULT_ITEM_STACK)) return;
         packetSink.accept(itemStackWatcher, asNMSCopy.invoke(null, itemStack));
     }
 
@@ -50,6 +51,7 @@ public class RItemDisplay extends RDisplay {
     }
 
     private void getItemDisplayTransform(BiConsumer<Object, Object> packetSink) {
+        if (itemDisplayTransform == ItemDisplay.ItemDisplayTransform.NONE) return;
         packetSink.accept(itemDisplayTransformWatcher, (byte) itemDisplayTransform.ordinal());
     }
 }

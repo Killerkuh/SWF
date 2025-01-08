@@ -14,22 +14,30 @@ import java.util.function.Consumer;
 @Getter
 public class RTextDisplay extends RDisplay {
 
-    private String text = "";
+    private String text;
 
-    private int lineWidth = 200;
+    private int lineWidth;
 
-    private byte textOpacity = (byte) -1;
+    private byte textOpacity;
 
-    private boolean shadowed = false;
+    private boolean shadowed;
 
-    private boolean seeThrough = false;
+    private boolean seeThrough;
 
-    private boolean defaultBackground = false;
+    private boolean defaultBackground;
 
-    private TextDisplay.TextAlignment alignment = TextDisplay.TextAlignment.CENTER;
+    private TextDisplay.TextAlignment alignment;
 
     public RTextDisplay(REntityServer server, Location location) {
         super(server, EntityType.TEXT_DISPLAY, location);
+        this.text = "";
+        this.lineWidth = 200;
+        this.textOpacity = (byte) -1;
+        this.shadowed = false;
+        this.seeThrough = false;
+        this.defaultBackground = false;
+        this.alignment = TextDisplay.TextAlignment.CENTER;
+        server.addEntity(this);
     }
 
     @Override
@@ -43,7 +51,7 @@ public class RTextDisplay extends RDisplay {
         sendPacket(updatePacketSink, this::getText);
     }
 
-    private static final Class<?> iChatBaseComponent = Reflection.getClass("{nms.network.chat}.IChatBaseComponent");
+    private static final Class<?> iChatBaseComponent = Reflection.getClass("net.minecraft.network.chat.Component");
     private static final Object textWatcher = BountifulWrapper.impl.getDataWatcherObject(22, iChatBaseComponent);
     private void getText(BiConsumer<Object, Object> packetSink) {
         if (text.isEmpty()) return;

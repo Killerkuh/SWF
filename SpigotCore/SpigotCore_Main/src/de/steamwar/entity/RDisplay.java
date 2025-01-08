@@ -1,10 +1,8 @@
 package de.steamwar.entity;
 
 import de.steamwar.core.BountifulWrapper;
-import de.steamwar.core.Core;
 import lombok.Getter;
 import lombok.NonNull;
-import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
@@ -24,31 +22,32 @@ public abstract class RDisplay extends REntity {
     protected final Consumer<Object> updatePacketSink = o -> server.updateEntity(this, o);
 
     public static final Transformation DEFAULT_TRANSFORM = new Transformation(new Vector3f(), new Quaternionf(0, 0, 0, 1), new Vector3f(1, 1, 1), new Quaternionf(0, 0, 0, 1));
-    private Transformation transform = DEFAULT_TRANSFORM;
 
-    private int interpolationDuration = 0;
-
-    private float viewRange = 1.0F;
-
-    private float shadowRadius = 0.0F;
-
-    private float shadowStrength = 1.0F;
-
-    private float displayWidth = 0.0F;
-
-    private float displayHeight = 0.0F;
-
-    private int interpolationDelay = 0;
-
-    private Display.Billboard billboard = Display.Billboard.FIXED;
-
-    private Color glowColorOverride = null;
-
-    private Display.Brightness brightness = null;
+    private Transformation transform;
+    private int interpolationDuration;
+    private float viewRange;
+    private float shadowRadius;
+    private float shadowStrength;
+    private float displayWidth;
+    private float displayHeight;
+    private int interpolationDelay;
+    private Display.Billboard billboard;
+    private Color glowColorOverride;
+    private Display.Brightness brightness;
 
     protected RDisplay(REntityServer server, EntityType entityType, Location location) {
         super(server, entityType, location, 0);
-        Bukkit.getScheduler().runTask(Core.getInstance(), () -> server.addEntity(this));
+        this.transform = DEFAULT_TRANSFORM;
+        this.interpolationDuration = 0;
+        this.viewRange = 1.0F;
+        this.shadowRadius = 0.0F;
+        this.shadowStrength = 1.0F;
+        this.displayWidth = 0.0F;
+        this.displayHeight = 0.0F;
+        this.interpolationDelay = 0;
+        this.billboard = Display.Billboard.FIXED;
+        this.glowColorOverride = null;
+        this.brightness = null;
     }
 
     @Override
@@ -130,7 +129,7 @@ public abstract class RDisplay extends REntity {
 
     private static final Object shadowRadiusWatcher = BountifulWrapper.impl.getDataWatcherObject(17, Float.class);
     private void getShadowRadius(BiConsumer<Object, Object> packetSink) {
-        if (shadowRadius == 1.0F) return;
+        if (shadowRadius == 0.0F) return;
         packetSink.accept(shadowRadiusWatcher, shadowRadius);
     }
 
@@ -207,11 +206,8 @@ public abstract class RDisplay extends REntity {
 
     private static final Object brightnessWatcher = BountifulWrapper.impl.getDataWatcherObject(15, Integer.class);
     private void getBrightness(BiConsumer<Object, Object> packetSink) {
-        if (brightness == null) {
-            packetSink.accept(brightnessWatcher, -1); // TODO: Potentially not needed, need to test/investigate
-        } else {
-            int brightnessData = brightness.getBlockLight() << 4 | brightness.getSkyLight() << 20;
-            packetSink.accept(brightnessWatcher, brightnessData);
-        }
+        if (brightness == null) return;
+        int brightnessData = brightness.getBlockLight() << 4 | brightness.getSkyLight() << 20;
+        packetSink.accept(brightnessWatcher, brightnessData);
     }
 }
