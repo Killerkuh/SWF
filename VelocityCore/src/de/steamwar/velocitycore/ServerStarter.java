@@ -49,10 +49,10 @@ public class ServerStarter {
     private static final String USER_HOME = System.getProperty("user.home") + "/";
     private static final String EVENT_PATH = USER_HOME + "event/";
     public static final String TEMP_WORLD_PATH =  USER_HOME + "arenaserver/";
-    public static final String TUTORIAL_PATH = USER_HOME + "tutorials/";
 
-    public static final String WORLDS_BASE_PATH = USER_HOME + "userworlds";
-    public static final String BUILDER_BASE_PATH = USER_HOME + "builder";
+    public static final String TUTORIAL_PATH = "/worlds/tutorials/";
+    public static final String WORLDS_BASE_PATH = "/worlds/userworlds";
+    public static final String BUILDER_BASE_PATH = "/worlds/builder";
 
     private File directory = null;
     private String worldDir = null;
