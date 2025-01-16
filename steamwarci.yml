@@ -1,4 +1,5 @@
 build:
+  - "printenv"
   - "./gradlew build --no-daemon"
 
 artifacts:
