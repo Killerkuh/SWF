@@ -21,10 +21,9 @@ package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
 import de.steamwar.messages.Chatter;
+import de.steamwar.sql.SteamwarUser;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 
 public class WebpasswordCommand extends SWCommand {
 
@@ -40,33 +39,15 @@ public class WebpasswordCommand extends SWCommand {
             return;
         }
 
-        ProcessBuilder pb = new ProcessBuilder("php", "/var/www/register.php", sender.user().getUserName(), password);
-        pb.redirectErrorStream(true);
-        try {
-            Process regProcess = pb.start();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(regProcess.getInputStream()));
-            String errorLine;
-            if((errorLine = reader.readLine()) != null) {
-                if ("updated".equals(errorLine)) {
-                    sender.system("WEB_UPDATED");
-                    return;
-                } else {
-                    throw new SecurityException("Could not create webaccount " + errorLine);
-                }
-            }
+        SteamwarUser user = sender.user();
+        boolean resetPW = user.hasPassword();
 
+        user.setPassword(password);
+
+        if (resetPW) {
+            sender.system("WEB_UPDATED");
+        } else {
             sender.system("WEB_CREATED");
-        } catch (IOException e) {
-            throw new SecurityException("Could not create webaccount", e);
-        }
-    }
-
-    public static void changeUsername(String oldUsername, String newUsername){
-        ProcessBuilder pb = new ProcessBuilder("php", "/var/www/changename.php", oldUsername, newUsername);
-        try {
-            pb.start();
-        } catch (IOException e) {
-            throw new SecurityException("Could not change username", e);
         }
     }
 }
