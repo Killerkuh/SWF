@@ -20,14 +20,17 @@
 package de.steamwar.fightsystem.record;
 
 import de.steamwar.fightsystem.Config;
-import de.steamwar.sql.Replay;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.zip.GZIPInputStream;
 
 public class FileSource extends PacketSource {
+
+    public static File replayFile(int fightId) {
+        return new File("/mnt/storage/replays", fightId + ".replay");
+    }
 
     public static void startReplay() {
         if(Config.replayserver()) {
@@ -41,7 +44,7 @@ public class FileSource extends PacketSource {
 
         if(Config.ReplayID > 0) {
             try {
-                new FileSource(Replay.get(Config.ReplayID).getReplay());
+                new FileSource(replayFile(Config.ReplayID));
             } catch (IOException e) {
                 throw new SecurityException("Could not start replay", e);
             }
@@ -49,7 +52,7 @@ public class FileSource extends PacketSource {
     }
 
     public FileSource(File fightFile) throws IOException {
-        super(new GZIPInputStream(new FileInputStream(fightFile)));
+        super(new GZIPInputStream(Files.newInputStream(fightFile.toPath())));
         new PacketProcessor(this);
     }
 
