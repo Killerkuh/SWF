@@ -24,10 +24,7 @@ import de.steamwar.messages.Chatter;
 import de.steamwar.sql.Event;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.channels.*;
-import de.steamwar.velocitycore.discord.listeners.ChannelListener;
-import de.steamwar.velocitycore.discord.listeners.DiscordSchemUpload;
-import de.steamwar.velocitycore.discord.listeners.DiscordTeamEvent;
-import de.steamwar.velocitycore.discord.listeners.DiscordTicketHandler;
+import de.steamwar.velocitycore.discord.listeners.*;
 import de.steamwar.velocitycore.discord.util.AuthManager;
 import lombok.Getter;
 import net.dv8tion.jda.api.EmbedBuilder;
@@ -165,6 +162,7 @@ public class DiscordBot {
                 .setComponents(actionRows), DiscordTicketHandler::openTicket);
         eventChannel = new StaticMessageChannel(config.channel("events"), EventChannel::get);
         checklistChannel = new ChecklistChannel(config.channel("checklist"));
+        config.getCouncilThread().forEach((roleId, threadId) -> new CouncilChannel(DiscordBot.getGuild().getRoleById(roleId), DiscordBot.getGuild().getThreadChannelById(threadId)));
 
         announcementChannel = new DiscordChannel(config.channel("announcement")) {
             @Override
@@ -189,7 +187,8 @@ public class DiscordBot {
                 new DiscordTicketHandler(),
                 new DiscordTeamEvent(),
                 new ChannelListener(),
-                new DiscordSchemUpload()
+                new DiscordSchemUpload(),
+                new RoleListener()
         );
 
         commandSetup(jda.retrieveCommands().complete(), jda.updateCommands());
