@@ -19,9 +19,7 @@
 
 package de.steamwar.tntleague.events
 
-import de.steamwar.kotlin.inventory.SWInventoryHolder
 import de.steamwar.message.SubMessage
-import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.config.TNTLeagueWorldConfig
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.game.TNTLeagueTeam
@@ -34,9 +32,7 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.event.inventory.CraftItemEvent
-import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.player.*
-import java.util.logging.Level
 
 object GlobalListener: Listener {
 
