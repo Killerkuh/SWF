@@ -38,6 +38,7 @@ import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.exceptions.ErrorResponseException;
@@ -190,8 +191,16 @@ public class DiscordBot {
                 new DiscordTeamEvent(),
                 new ChannelListener(),
                 new DiscordSchemUpload(),
-                new RatsChannel()
+                new RatsChannel.RastChannelListener()
         );
+
+        config.getRatsRoleToThread().forEach((roleId, threadId) -> {
+            Role role = DiscordBot.getGuild().getRoleById(roleId);
+            if (role == null) return;
+            ThreadChannel threadChannel = DiscordBot.getGuild().getThreadChannelById(threadId);
+            if (threadChannel == null) return;
+            new RatsChannel(role, threadChannel);
+        });
 
         commandSetup(jda.retrieveCommands().complete(), jda.updateCommands());
     }

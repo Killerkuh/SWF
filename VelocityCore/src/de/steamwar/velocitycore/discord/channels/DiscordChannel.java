@@ -19,11 +19,11 @@
 
 package de.steamwar.velocitycore.discord.channels;
 
-import de.steamwar.velocitycore.discord.DiscordBot;
-import de.steamwar.velocitycore.discord.listeners.ChannelListener;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.sql.SteamwarUser;
+import de.steamwar.velocitycore.discord.DiscordBot;
+import de.steamwar.velocitycore.discord.listeners.ChannelListener;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import net.dv8tion.jda.api.entities.User;
@@ -31,7 +31,6 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.GenericComponentInteractionCreateEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
-import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
@@ -54,6 +53,11 @@ public class DiscordChannel extends Chatter.PlayerlessChatter {
 
     public DiscordChannel(String channel) {
         this(SteamwarUser.get(-1), DiscordBot.getGuild().getTextChannelById(channel));
+        ChannelListener.getChannels().put(this.channel, this);
+    }
+
+    public DiscordChannel(MessageChannel channel) {
+        this(SteamwarUser.get(-1), channel);
         ChannelListener.getChannels().put(this.channel, this);
     }
 
