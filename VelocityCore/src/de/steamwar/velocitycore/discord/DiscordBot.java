@@ -189,7 +189,8 @@ public class DiscordBot {
                 new DiscordTicketHandler(),
                 new DiscordTeamEvent(),
                 new ChannelListener(),
-                new DiscordSchemUpload()
+                new DiscordSchemUpload(),
+                new RatsChannel()
         );
 
         commandSetup(jda.retrieveCommands().complete(), jda.updateCommands());
