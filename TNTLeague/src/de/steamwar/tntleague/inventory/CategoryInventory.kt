@@ -19,7 +19,8 @@
 
 package de.steamwar.tntleague.inventory
 
-import de.steamwar.kotlin.inventory.SWInventoryHolder
+import de.steamwar.inventory.SWInventory
+import de.steamwar.kotlin.KotlinInventory
 import de.steamwar.tntleague.config.TNTLeagueConfig
 import de.steamwar.tntleague.inventory.DealerInventory.Companion.buyItem
 import de.steamwar.tntleague.inventory.DealerInventory.Companion.itemsByCategory
@@ -29,8 +30,8 @@ import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.inventory.Inventory
 
-class CategoryInventory(val player: Player, category: TNTLeagueConfig.ItemCategory): SWInventoryHolder() {
-    override fun createInventory(): Inventory = Bukkit.createInventory(this, 9 * 6, Component.text(message.parse("DEALER", player)))
+class CategoryInventory(player: Player, category: TNTLeagueConfig.ItemCategory): KotlinInventory(player) {
+    override fun createInventory() = SWInventory(player, 9 * 6, message.parse("DEALER", player))
 
     init {
         itemsByCategory[category]!!.forEachIndexed { index, item ->
