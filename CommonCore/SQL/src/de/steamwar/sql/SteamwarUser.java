@@ -29,7 +29,6 @@ import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
 import java.sql.Timestamp;
 import java.util.*;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
@@ -359,7 +358,7 @@ public class SteamwarUser {
     }
 
 	public boolean hasPassword() {
-		return this.password == null;
+		return this.password != null;
 	}
 
     private byte[] generateHash(String password, byte[] salt)
