@@ -48,7 +48,7 @@ public class CouncilChannel extends StaticMessageChannel {
             MessageCreateBuilder messageCreateBuilder = new MessageCreateBuilder();
             messageCreateBuilder.setContent("# Ratsmitglieder");
 
-            for (Member member : DiscordBot.getGuild().getMembersWithRoles(role)) {
+            for (Member member : DiscordBot.getGuild().findMembersWithRoles(role).get()) {
                 SteamwarUser steamwarUser = SteamwarUser.get(member.getIdLong());
                 if (steamwarUser == null)
                     continue;

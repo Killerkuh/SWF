@@ -252,7 +252,17 @@ public class VelocityCore implements ReloadablePlugin {
     @Override
     public void onProxyShutdown(ProxyShutdownEvent event) {
         try {
-            DiscordBot.withBot(bot -> bot.getJda().shutdownNow());
+            DiscordBot.withBot(bot -> {
+                bot.getJda().shutdownNow();
+                bot.getJda().getHttpClient().connectionPool().evictAll();
+                bot.getJda().getHttpClient().dispatcher().executorService().shutdown();
+                try {
+                    if(!bot.getJda().awaitShutdown(1, TimeUnit.SECONDS))
+                        logger.log(Level.SEVERE, "Could not await discord bot shutdown");
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
         } catch (Throwable e) {
             logger.log(Level.SEVERE, "Could not shutdown discord bot", e);
         }
