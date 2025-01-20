@@ -44,7 +44,7 @@ dependencyResolutionManagement {
 
         maven {
             if (isInCi) {
-                url = URI("file:///var/www/html/maven/")
+                url = URI("file:///var/www/maven/")
             } else {
                 url = URI("https://steamwar.de/maven/")
                 credentials {
