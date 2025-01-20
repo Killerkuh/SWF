@@ -39,11 +39,6 @@ object LobbyListener: Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
-    fun onPlayerQuit(e: PlayerQuitEvent) {
-        TNTLeagueGame.playerLeave(e.player)
-    }
-
     @EventHandler
     fun onPlayerDamage(e: EntityDamageEvent) {
         e.isCancelled = true

@@ -44,7 +44,7 @@ object IngameListener: Listener {
 
         if(e.rightClicked.type == EntityType.WANDERING_TRADER) {
             e.isCancelled = true
-            e.player.openInventory(DealerInventory(e.player).getInventory())
+            DealerInventory(e.player).open()
         }
     }
 

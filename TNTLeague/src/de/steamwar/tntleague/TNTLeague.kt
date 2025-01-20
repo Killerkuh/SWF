@@ -19,6 +19,7 @@
 
 package de.steamwar.tntleague
 
+import de.steamwar.kotlin.inventory.SWInventoryHolder
 import de.steamwar.message.Message
 import de.steamwar.tntleague.command.AcceptCommand
 import de.steamwar.tntleague.command.InviteCommand
@@ -42,6 +43,7 @@ class TNTLeague : JavaPlugin() {
 
         server.pluginManager.registerEvents(LobbyListener, this)
         server.pluginManager.registerEvents(GlobalListener, this)
+        server.pluginManager.registerEvents(SWInventoryHolder.InventoryListener, this)
 
         logger.info("TNTLeague enabled")
 

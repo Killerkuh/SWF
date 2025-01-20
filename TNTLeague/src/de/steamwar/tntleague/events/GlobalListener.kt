@@ -67,15 +67,6 @@ object GlobalListener: Listener {
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
-    fun onPlayerClick(e: InventoryClickEvent) {
-        val holder = e.inventory.getHolder(false)
-        if (holder is SWInventoryHolder && e.clickedInventory == holder._inventory) {
-            e.isCancelled = true
-            holder.handleInventoryClick(e)
-        }
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST)
     fun onPlayerMove(e: PlayerMoveEvent) {
         if (e.to.blockY < TNTLeagueWorldConfig.minHeight) {
             when (val team = TNTLeagueGame.getTeam(e.player)) {
