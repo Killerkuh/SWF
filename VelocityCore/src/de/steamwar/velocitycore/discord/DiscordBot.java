@@ -24,10 +24,7 @@ import de.steamwar.messages.Chatter;
 import de.steamwar.sql.Event;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.channels.*;
-import de.steamwar.velocitycore.discord.listeners.ChannelListener;
-import de.steamwar.velocitycore.discord.listeners.DiscordSchemUpload;
-import de.steamwar.velocitycore.discord.listeners.DiscordTeamEvent;
-import de.steamwar.velocitycore.discord.listeners.DiscordTicketHandler;
+import de.steamwar.velocitycore.discord.listeners.*;
 import de.steamwar.velocitycore.discord.util.AuthManager;
 import lombok.Getter;
 import net.dv8tion.jda.api.EmbedBuilder;
@@ -38,7 +35,6 @@ import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
-import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.exceptions.ErrorResponseException;
@@ -166,6 +162,7 @@ public class DiscordBot {
                 .setComponents(actionRows), DiscordTicketHandler::openTicket);
         eventChannel = new StaticMessageChannel(config.channel("events"), EventChannel::get);
         checklistChannel = new ChecklistChannel(config.channel("checklist"));
+        config.getCouncilThread().forEach((roleId, threadId) -> new CouncilChannel(DiscordBot.getGuild().getRoleById(roleId), DiscordBot.getGuild().getThreadChannelById(threadId)));
 
         announcementChannel = new DiscordChannel(config.channel("announcement")) {
             @Override
@@ -191,16 +188,8 @@ public class DiscordBot {
                 new DiscordTeamEvent(),
                 new ChannelListener(),
                 new DiscordSchemUpload(),
-                new RatsChannel.RastChannelListener()
+                new RoleListener()
         );
-
-        config.getRatsRoleToThread().forEach((roleId, threadId) -> {
-            Role role = DiscordBot.getGuild().getRoleById(roleId);
-            if (role == null) return;
-            ThreadChannel threadChannel = DiscordBot.getGuild().getThreadChannelById(threadId);
-            if (threadChannel == null) return;
-            new RatsChannel(role, threadChannel);
-        });
 
         commandSetup(jda.retrieveCommands().complete(), jda.updateCommands());
     }

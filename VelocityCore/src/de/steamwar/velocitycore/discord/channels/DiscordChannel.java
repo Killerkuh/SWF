@@ -52,8 +52,7 @@ public class DiscordChannel extends Chatter.PlayerlessChatter {
     }
 
     public DiscordChannel(String channel) {
-        this(SteamwarUser.get(-1), DiscordBot.getGuild().getTextChannelById(channel));
-        ChannelListener.getChannels().put(this.channel, this);
+        this(DiscordBot.getGuild().getTextChannelById(channel));
     }
 
     public DiscordChannel(MessageChannel channel) {
