@@ -65,7 +65,7 @@ public enum ServerVersion {
         chatMap.put("mwg", ServerVersion.PAPER_20);
         chatMap.put("miniwargear", ServerVersion.PAPER_20);
 
-        /*chatMap.put("19", ServerVersion.PAPER_19);
+        chatMap.put("19", ServerVersion.PAPER_19);
         chatMap.put("1.19", ServerVersion.PAPER_19);
         chatMap.put("1.19.2", ServerVersion.PAPER_19);
 
@@ -75,7 +75,7 @@ public enum ServerVersion {
 
         chatMap.put("12", ServerVersion.SPIGOT_12);
         chatMap.put("1.12", ServerVersion.SPIGOT_12);
-        chatMap.put("1.12.2", ServerVersion.SPIGOT_12);*/
+        chatMap.put("1.12.2", ServerVersion.SPIGOT_12);
     }
 
     public static ServerVersion get(String chat) {
