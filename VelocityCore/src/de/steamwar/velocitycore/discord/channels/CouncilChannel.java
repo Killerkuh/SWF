@@ -55,7 +55,7 @@ public class CouncilChannel extends StaticMessageChannel {
 
                 messageCreateBuilder.addEmbeds(new EmbedBuilder()
                         .setTitle(steamwarUser.getUserName())
-                        .setImage("api.steamwar.de/data/skin/" + steamwarUser.getUUID().toString())
+                        .setImage("https://api.steamwar.de/data/skin/" + steamwarUser.getUUID().toString())
                         .build());
             }
 
