@@ -86,6 +86,17 @@ public enum ServerVersion {
         return chatMap.keySet();
     }
 
+    private static final Map<Integer, ServerVersion> versionMap = new HashMap<>();
+
+    static {
+        for(ServerVersion version : values())
+            versionMap.put(version.getVersionSuffix(), version);
+    }
+
+    public static ServerVersion get(int version) {
+        return versionMap.get(version);
+    }
+
     private final String serverJar;
     private final int versionSuffix;
     private final ProtocolVersion protocolVersion;
