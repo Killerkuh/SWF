@@ -62,7 +62,7 @@ public class Statement implements AutoCloseable {
             String user = properties.getProperty("user");
             String password = properties.getProperty("password");
 
-            PRODUCTION_DATABASE = "core".equals(properties.getProperty("database"));
+            PRODUCTION_DATABASE = "production".equals(properties.getProperty("database"));
             MAX_CONNECTIONS = SQLConfig.impl.maxConnections();
             conProvider = () -> {
                 try {
