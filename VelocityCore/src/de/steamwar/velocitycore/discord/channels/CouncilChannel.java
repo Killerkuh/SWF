@@ -23,24 +23,21 @@ import de.steamwar.sql.SteamwarUser;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import it.unimi.dsi.fastutil.Pair;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 public class CouncilChannel extends StaticMessageChannel {
 
-    private static final Map<Role, CouncilChannel> channels = new HashMap<>();
+    private static final Set<CouncilChannel> channels = new HashSet<>();
 
-    public static void update(List<Role> roles) {
-        for(Role role : roles) {
-            if (channels.containsKey(role)) {
-                channels.get(role).update();
-            }
-        }
+    public static void updateAll() {
+        channels.forEach(StaticMessageChannel::update);
     }
 
     public CouncilChannel(Role role, ThreadChannel threadChannel) {
@@ -67,7 +64,6 @@ public class CouncilChannel extends StaticMessageChannel {
             return messageCreateBuilder;
         }, event -> {});
 
-        channels.put(role, this);
+        channels.add(this);
     }
-
 }

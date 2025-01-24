@@ -24,7 +24,10 @@ import de.steamwar.messages.Chatter;
 import de.steamwar.sql.Event;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.channels.*;
-import de.steamwar.velocitycore.discord.listeners.*;
+import de.steamwar.velocitycore.discord.listeners.ChannelListener;
+import de.steamwar.velocitycore.discord.listeners.DiscordSchemUpload;
+import de.steamwar.velocitycore.discord.listeners.DiscordTeamEvent;
+import de.steamwar.velocitycore.discord.listeners.DiscordTicketHandler;
 import de.steamwar.velocitycore.discord.util.AuthManager;
 import lombok.Getter;
 import net.dv8tion.jda.api.EmbedBuilder;
@@ -183,12 +186,13 @@ public class DiscordBot {
             }
         }).repeat(30, TimeUnit.SECONDS).schedule();
 
+        VelocityCore.schedule(CouncilChannel::updateAll).repeat(1, TimeUnit.HOURS).schedule();
+
         jda.addEventListener(
                 new DiscordTicketHandler(),
                 new DiscordTeamEvent(),
                 new ChannelListener(),
-                new DiscordSchemUpload(),
-                new RoleListener()
+                new DiscordSchemUpload()
         );
 
         commandSetup(jda.retrieveCommands().complete(), jda.updateCommands());
