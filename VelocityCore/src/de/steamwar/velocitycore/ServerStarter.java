@@ -20,6 +20,8 @@
 package de.steamwar.velocitycore;
 
 import com.velocitypowered.api.proxy.Player;
+import com.viaversion.viaversion.api.Via;
+import com.viaversion.viaversion.velocity.platform.VelocityViaConfig;
 import de.steamwar.messages.Chatter;
 import de.steamwar.persistent.Arenaserver;
 import de.steamwar.persistent.Bauserver;
@@ -44,20 +46,23 @@ public class ServerStarter {
     private static final Portrange ARENA_PORTS = VelocityCore.MAIN_SERVER ? new Portrange(3000, 3100) : (VelocityCore.get().getConfig().isEventmode() ? new Portrange(4000, 5000) : BAU_PORTS);
 
     public static final String SERVER_PATH = "/servers/";
-    private static final String USER_HOME = System.getProperty("user.home") + "/";
-    private static final String EVENT_PATH = USER_HOME + "event/";
-    public static final String TEMP_WORLD_PATH =  USER_HOME + "arenaserver/";
-    public static final String TUTORIAL_PATH = USER_HOME + "tutorials/";
 
-    public static final String WORLDS_BASE_PATH = USER_HOME + "userworlds";
-    public static final String BUILDER_BASE_PATH = USER_HOME + "builder";
+    private static final String TMP_DATA = System.getProperty("user.home") + "/";
+    private static final String EVENT_PATH = TMP_DATA + "event/";
+    public static final String TEMP_WORLD_PATH =  TMP_DATA + "arenaserver/";
+
+    private static final String WORLDS_FOLDER = "/worlds";
+    public static final String TUTORIAL_PATH = WORLDS_FOLDER + "/tutorials/";
+    public static final String WORLDS_BASE_PATH = WORLDS_FOLDER + "/userworlds";
+    public static final String BUILDER_BASE_PATH = WORLDS_FOLDER + "/builder";
+
+    private static final String WORLDS_STORAGE_BASE_PATH = "/mnt/storage/worlds/userworlds";
 
     private File directory = null;
     private String worldDir = null;
 
     private Node node = null;
-    private String serverJar = "spigot-1.15.2.jar";
-    private String xmx = "768M";
+    private ServerVersion version = ServerVersion.PAPER_20;
     private Portrange portrange = BAU_PORTS;
     private Function<Integer, String> serverNameProvider = port -> node.getName() + port;
     private BooleanSupplier startCondition = () -> true;
@@ -78,7 +83,7 @@ public class ServerStarter {
     public ServerStarter arena(ArenaMode mode, String map) {
         portrange = ARENA_PORTS;
         serverNameProvider = port -> mode.getGameName() + (port - portrange.start);
-        serverJar = mode.getServerJar();
+        version = mode.getVersion();
         allowMerge = true;
         fightMap = map;
         gameMode = mode.getInternalName();
@@ -145,18 +150,24 @@ public class ServerStarter {
     }
 
     public ServerStarter build(ServerVersion version, UUID owner) {
+        this.version = version;
         directory = version.getServerDirectory("Bau");
-        serverJar = version.getServerJar();
         worldDir = version.getWorldFolder(WORLDS_BASE_PATH);
-        worldName = version != ServerVersion.SPIGOT_12 ? String.valueOf(SteamwarUser.get(owner).getId()) : owner.toString();
+        worldName = String.valueOf(SteamwarUser.get(owner).getId());
         checkpoint = true;
 
         build(owner);
 
         worldSetup = () -> {
             File world = new File(worldDir, worldName);
-            if (!world.exists())
-                copyWorld(node, new File(directory, "Bauwelt").getPath(), world.getPath());
+            if (!world.exists()) {
+                File storage = new File(version.getWorldFolder(WORLDS_STORAGE_BASE_PATH), worldName);
+
+                if(storage.exists())
+                    node.execute("mv", storage.getPath(), world.getPath());
+                else
+                    copyWorld(node, new File(directory, "Bauwelt").getPath(), world.getPath());
+            }
         };
 
         // Send players to existing server
@@ -184,6 +195,7 @@ public class ServerStarter {
     }
 
     public ServerStarter tutorial(Player owner, Tutorial tutorial) {
+        version = ServerVersion.SPIGOT_15;
         directory = new File(SERVER_PATH, "Tutorial");
         buildWithTemp(owner);
         tempWorld(TUTORIAL_PATH + tutorial.getTutorialId());
@@ -219,7 +231,7 @@ public class ServerStarter {
     }
 
     public ServerStarter builder(ServerVersion version, String map, File generator) {
-        serverJar = version.getServerJar();
+        this.version = version;
         directory = version.getServerDirectory("Builder");
         worldDir = version.getWorldFolder(BUILDER_BASE_PATH);
         worldName = map;
@@ -294,6 +306,7 @@ public class ServerStarter {
                 if(checkpoint)
                     arguments.put("checkpoint", checkpointDir.getPath());
 
+                ((VelocityViaConfig) Via.getConfig()).getVelocityServerProtocols().put(serverName, version.getProtocolVersion().getProtocol());
                 if(checkpoint && checkpointDir.exists()) {
                     try(DataOutputStream out = new DataOutputStream(Files.newOutputStream(new File(checkpointDir, "port").toPath()))) {
                         out.writeInt(port);
@@ -313,7 +326,7 @@ public class ServerStarter {
 
     private void regularStart(String serverName, int port) {
         postStart(constructor.construct(serverName, port, node.startServer(
-                serverJar, directory, worldDir, worldName, port, xmx, arguments.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toArray(String[]::new)
+                version.getServerJar(), directory, worldDir, worldName, port, arguments.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toArray(String[]::new)
         ), worldCleanup, null));
     }
 

@@ -143,8 +143,10 @@ public class Tablist extends ChannelInboundHandlerAdapter {
 
     public void onServerPostSwitch() {
         if(player.getProtocolVersion().noLessThan(ProtocolVersion.MINECRAFT_1_20)) {
-            if(player.getProtocolVersion().greaterThan(ProtocolVersion.MINECRAFT_1_20))
+            if(player.getProtocolVersion().greaterThan(ProtocolVersion.MINECRAFT_1_20)) {
+                sendTabPacket(current, null);
                 current.clear();
+            }
 
             sendPacket(player, createTeamPacket);
         }

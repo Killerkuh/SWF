@@ -25,18 +25,22 @@ import de.steamwar.sql.NodeData;
 import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SteamwarUser;
+import dev.dewy.nbt.Nbt;
+import dev.dewy.nbt.tags.collection.CompoundTag;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.logging.Level;
+import java.util.zip.GZIPInputStream;
 
 public class DiscordSchemUpload extends ListenerAdapter {
+
+    private static final Nbt NBT = new Nbt();
 
     private static final List<String> SCHEM_FILE_ENDINGS = Arrays.asList(".schem", ".schematic");
 
@@ -79,7 +83,18 @@ public class DiscordSchemUpload extends ListenerAdapter {
                 node = SchematicNode.createSchematic(user.getId(), name, null);
 
             try (InputStream in = attachment.getProxy().download().get()) {
-                NodeData.get(node).saveFromStream(in, fileName.substring(dot).equalsIgnoreCase(".schem"));
+                byte[] bytes = in.readAllBytes();
+                CompoundTag tags = NBT.fromStream(new DataInputStream(new GZIPInputStream(new ByteArrayInputStream(bytes))));
+
+                NodeData.SchematicFormat version = NodeData.SchematicFormat.SPONGE_V2;
+
+                if (tags.size() == 1) {
+                    version = NodeData.SchematicFormat.SPONGE_V3;
+                } else if (tags.contains("Materials")) {
+                    version = NodeData.SchematicFormat.MCEDIT;
+                }
+
+                NodeData.get(node).saveFromStream(new ByteArrayInputStream(bytes), version);
                 sender.system("DC_SCHEMUPLOAD_SUCCESS", name);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

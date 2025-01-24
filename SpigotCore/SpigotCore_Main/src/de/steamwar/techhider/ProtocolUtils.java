@@ -19,7 +19,7 @@
 
 package de.steamwar.techhider;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import com.google.common.primitives.Bytes;
 import io.netty.buffer.ByteBuf;
 

@@ -63,7 +63,7 @@ public abstract class Node {
         nodes.forEach(consumer);
     }
 
-    public abstract ProcessBuilder startServer(String serverJar, File directory, String worldDir, String levelName, int port, String xmx, String... dParams);
+    public abstract ProcessBuilder startServer(String serverJar, File directory, String worldDir, String levelName, int port, String... dParams);
 
     protected abstract ProcessBuilder prepareExecution(String... command);
     protected abstract void calcLoadLimit();
@@ -95,17 +95,17 @@ public abstract class Node {
         return hostname;
     }
 
-    protected void constructServerstart(File directory, List<String> cmd, String serverJar, String worldDir, String levelName, int port, String xmx, String... dParams) {
+    protected void constructServerstart(File directory, List<String> cmd, String serverJar, String worldDir, String levelName, int port, String... dParams) {
         if (JAVA_8.contains(serverJar))
-            cmd.add("/usr/lib/jvm/java-8-openj9-amd64/bin/java");
+            cmd.add("/usr/lib/jvm/openj9-8/bin/java");
         else
-            cmd.add("/usr/lib/jvm/java-21-openj9-amd64/bin/java");
+            cmd.add("/usr/lib/jvm/openj9-21/bin/java");
 
         for(String param : dParams){
             cmd.add("-D" + param);
         }
         cmd.add("-Xshareclasses:nonfatal,name=" + directory.getName());
-        cmd.add("-Xmx" + xmx);
+        cmd.add("-Xmx768M");
         cmd.addAll(OPENJ9_ARGS);
         if (!JAVA_8.contains(serverJar)) {
             cmd.add("--add-opens");
@@ -113,7 +113,7 @@ public abstract class Node {
             cmd.add("-XX:-CRIUSecProvider");
         }
         cmd.add("-jar");
-        cmd.add("/binarys/" + serverJar);
+        cmd.add("/jars/" + serverJar);
         cmd.add("--log-strip-color");
         cmd.add("--world-dir");
         cmd.add(worldDir);
@@ -142,9 +142,9 @@ public abstract class Node {
         }
 
         @Override
-        public ProcessBuilder startServer(String serverJar, File directory, String worldDir, String levelName, int port, String xmx, String... dParams) {
+        public ProcessBuilder startServer(String serverJar, File directory, String worldDir, String levelName, int port, String... dParams) {
             List<String> cmd = new ArrayList<>();
-            constructServerstart(directory, cmd, serverJar, worldDir, levelName, port, xmx, dParams);
+            constructServerstart(directory, cmd, serverJar, worldDir, levelName, port, dParams);
             ProcessBuilder builder = new ProcessBuilder(cmd);
             builder.directory(directory);
             return builder;
@@ -174,7 +174,7 @@ public abstract class Node {
         }
 
         @Override
-        public ProcessBuilder startServer(String serverJar, File directory, String worldDir, String levelName, int port, String xmx, String... dParams) {
+        public ProcessBuilder startServer(String serverJar, File directory, String worldDir, String levelName, int port, String... dParams) {
             List<String> cmd = new ArrayList<>();
             cmd.add("ssh");
             cmd.add("-L");
@@ -183,7 +183,7 @@ public abstract class Node {
             cmd.add("cd");
             cmd.add(directory.getPath());
             cmd.add(";");
-            constructServerstart(directory, cmd, serverJar, worldDir, levelName, port, xmx, dParams);
+            constructServerstart(directory, cmd, serverJar, worldDir, levelName, port, dParams);
             return new ProcessBuilder(cmd);
         }
 

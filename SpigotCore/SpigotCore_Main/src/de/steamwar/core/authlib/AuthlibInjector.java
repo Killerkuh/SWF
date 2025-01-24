@@ -19,7 +19,7 @@
 
 package de.steamwar.core.authlib;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.yggdrasil.YggdrasilGameProfileRepository;
 
@@ -27,8 +27,8 @@ public class AuthlibInjector {
     private AuthlibInjector() {}
 
     public static void inject() {
-        Class<?> minecraftServerClass = Reflection.getClass("{nms.server}.MinecraftServer");
-        Reflection.FieldAccessor<GameProfileRepository> gameProfile = Reflection.getField(minecraftServerClass, GameProfileRepository.class, 0);
+        Class<?> minecraftServerClass = Reflection.getClass("net.minecraft.server.MinecraftServer");
+        Reflection.Field<GameProfileRepository> gameProfile = Reflection.getField(minecraftServerClass, GameProfileRepository.class, 0);
         Object minecraftServer = Reflection.getTypedMethod(minecraftServerClass, "getServer", minecraftServerClass).invoke(null);
         gameProfile.set(minecraftServer, new SteamwarGameProfileRepository((YggdrasilGameProfileRepository) gameProfile.get(minecraftServer)));
     }

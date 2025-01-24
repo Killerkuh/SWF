@@ -29,7 +29,6 @@ import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
 import java.sql.Timestamp;
 import java.util.*;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
@@ -122,13 +121,12 @@ public class SteamwarUser {
 		return byDiscord.select(discordId);
 	}
 
-	public static SteamwarUser getOrCreate(UUID uuid, String name, Consumer<UUID> newPlayer, BiConsumer<String, String> nameUpdate) {
+	public static SteamwarUser getOrCreate(UUID uuid, String name, Consumer<UUID> newPlayer) {
 		SteamwarUser user = get(uuid);
 
 		if (user != null) {
 			if (!user.userName.equals(name)) {
 				updateName.update(name, user.id);
-                nameUpdate.accept(user.userName, name);
 				user.userName = name;
 			}
 
@@ -358,6 +356,10 @@ public class SteamwarUser {
             return false;
         }
     }
+
+	public boolean hasPassword() {
+		return this.password != null;
+	}
 
     private byte[] generateHash(String password, byte[] salt)
             throws InvalidKeySpecException {
