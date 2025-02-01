@@ -19,33 +19,20 @@
 
 package de.steamwar.message;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @Getter
-@AllArgsConstructor
-public abstract class SubMessage {
+public class SubMessage {
     private final String message;
+    private final Object[] params;
 
-    @Getter
-    public static class Translatable extends SubMessage {
-        private final Object[] params;
-
-        public Translatable(String message, Object... params) {
-            super(message);
-            this.params = params;
-        }
-
-        public Translatable(String message) {
-            super(message);
-            this.params = new Object[0];
-        }
+    public SubMessage(String message, Object... params) {
+        this.message = message;
+        this.params = params;
     }
 
-    @Getter
-    public static class Literal extends SubMessage {
-        public Literal(String message) {
-            super(message);
-        }
+    public SubMessage(String message) {
+        this.message = message;
+        this.params = new Object[0];
     }
 }

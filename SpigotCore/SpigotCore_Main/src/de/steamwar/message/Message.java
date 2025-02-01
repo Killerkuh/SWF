@@ -72,12 +72,9 @@ public class Message {
         pattern += fromRB(resourceBundle, message);
 
         for (int i = 0; i < params.length; i++) {
-            if (params[i] instanceof SubMessage.Translatable) {
-                SubMessage.Translatable smsg = (SubMessage.Translatable) params[i];
+            if (params[i] instanceof SubMessage) {
+                SubMessage smsg = (SubMessage) params[i];
                 params[i] = parse(smsg.getMessage(), sender, smsg.getParams());
-            } else if (params[i] instanceof SubMessage.Literal) {
-                SubMessage.Literal smsg = (SubMessage.Literal) params[i];
-                params[i] = smsg.getMessage();
             }
         }
 
