@@ -73,7 +73,6 @@ public class TowerRun extends JavaPlugin {
         new LobbyListener();
         new IngameListener();
         new GlobalListener();
-        new LobbyListener();
         new NotLobbyListener();
         final LobbyCountdown lobbyCountdown = new LobbyCountdown();
         new EndCountdown(lobbyCountdown);
