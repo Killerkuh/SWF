@@ -21,8 +21,8 @@ package de.steamwar.tntleague.command
 
 import de.steamwar.command.SWCommand
 import de.steamwar.command.TypeValidator
-import de.steamwar.message.SubMessage
 import de.steamwar.tntleague.colorByTeam
+import de.steamwar.tntleague.config.TNTLeagueConfig
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.message
 import net.md_5.bungee.api.chat.ClickEvent
@@ -32,6 +32,7 @@ object InviteCommand: SWCommand("invite") {
 
     @Register
     fun invitePlayer(@Validator("isLeader") sender: Player, target: Player) {
+        if (TNTLeagueConfig.isEvent()) return
         if (TNTLeagueGame.state != TNTLeagueGame.GameState.LOBBY) return
         if (TNTLeagueGame.getTeam(target) != null) return
 
@@ -39,8 +40,8 @@ object InviteCommand: SWCommand("invite") {
         team.invites.add(target)
 
         message
-            .send("INVITED", target, message.parse("INVITED_HOVER", target, SubMessage(team.name)),
-                ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + sender.name), sender.name.colorByTeam(team), SubMessage(team.name), )
+            .send("INVITED", target, message.parse("INVITED_HOVER", target, team.name),
+                ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + sender.name), sender.name.colorByTeam(team), team.name)
 
         message.send("INVITED_PLAYER", sender, target.name)
     }
