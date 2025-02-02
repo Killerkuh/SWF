@@ -139,7 +139,7 @@ data class TNTLeagueTeam(val config: TeamConfig) {
         if (TNTLeagueGame.state == TNTLeagueGame.GameState.LOBBY) {
             if (members.isEmpty()) {
                 plugin.server.onlinePlayers.firstOrNull { it != player && TNTLeagueGame.getTeam(it) == null }?.run {
-                    members.add(this)
+                    join(this)
                 }
             }
             if (leader == player) {
