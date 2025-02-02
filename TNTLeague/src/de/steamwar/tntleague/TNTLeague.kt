@@ -20,10 +20,7 @@
 package de.steamwar.tntleague
 
 import de.steamwar.message.Message
-import de.steamwar.tntleague.command.AcceptCommand
-import de.steamwar.tntleague.command.InviteCommand
-import de.steamwar.tntleague.command.LeaveCommand
-import de.steamwar.tntleague.command.RemoveCommand
+import de.steamwar.tntleague.command.*
 import de.steamwar.tntleague.events.GlobalListener
 import de.steamwar.tntleague.events.LobbyListener
 import de.steamwar.tntleague.game.TNTLeagueTeam
@@ -46,6 +43,7 @@ class TNTLeague : JavaPlugin() {
 
         logger.info("TNTLeague enabled")
 
+        ReadyCommand.register()
         InviteCommand.register()
         AcceptCommand.register()
         RemoveCommand.register()
