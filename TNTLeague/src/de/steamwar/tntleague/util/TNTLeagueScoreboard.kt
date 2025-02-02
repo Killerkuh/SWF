@@ -19,9 +19,7 @@
 
 package de.steamwar.tntleague.util
 
-import de.steamwar.message.SubMessage
 import de.steamwar.scoreboard.ScoreboardCallback
-import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.config.targetedBlocks
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.game.TNTLeagueTeam
