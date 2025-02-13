@@ -19,10 +19,7 @@
 
 package de.steamwar.providers;
 
-import de.steamwar.sql.SteamwarUser;
 import org.bukkit.Bukkit;
-
-import java.util.UUID;
 
 public class BauServerInfo {
     private static Integer bauOwner = null;
@@ -30,11 +27,7 @@ public class BauServerInfo {
     static {
         try {
             bauOwner = Integer.parseInt(Bukkit.getWorlds().get(0).getName());
-        } catch (NumberFormatException e) {
-            try {
-                bauOwner = SteamwarUser.get(UUID.fromString(Bukkit.getWorlds().get(0).getName())).getId();
-            } catch (IllegalArgumentException ignored) {}
-        }
+        } catch (NumberFormatException ignored) {}
     }
 
     public static Integer getOwnerId() {

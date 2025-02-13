@@ -19,7 +19,6 @@ commands:
   ready:
   kit:
   remove:
-  leader:
   lockschem:
   state:
   skip:

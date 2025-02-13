@@ -40,10 +40,6 @@ public class BungeeFightInfo {
     }
 
     private void send() {
-        Player player = Bukkit.getOnlinePlayers().stream().findAny().orElse(null);
-        if(player == null)
-            return;
-
         NetworkSender.send(new FightInfoPacket(
                 Config.world.getName(),
                 Config.SchematicType.toDB(),

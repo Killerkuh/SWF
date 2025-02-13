@@ -153,7 +153,6 @@ public class FightSystem extends JavaPlugin {
         new GamemodeCommand();
         new ReadyCommand();
         new AkCommand();
-        new LeaderCommand();
         new LockschemCommand();
         new StateCommand();
         new SkipCommand();

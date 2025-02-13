@@ -39,11 +39,6 @@ public class GlobalListener extends GameStateBukkitListener {
     }
 
     @EventHandler
-    public void onPlayerJoin(PlayerJoinEvent event) {
-        TowerRunPlayer.get(event.getPlayer());
-    }
-
-    @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         if (TowerRunGame.isAlive(TowerRunPlayer.get(event.getPlayer()))) {
             TowerRunGame.remove(TowerRunPlayer.get(event.getPlayer()));

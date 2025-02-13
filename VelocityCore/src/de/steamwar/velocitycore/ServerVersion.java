@@ -19,6 +19,8 @@
 
 package de.steamwar.velocitycore;
 
+import com.velocitypowered.api.network.ProtocolVersion;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import java.io.File;
@@ -27,12 +29,22 @@ import java.util.Map;
 import java.util.Set;
 
 @Getter
+@AllArgsConstructor
 public enum ServerVersion {
-    SPIGOT_12("spigot-1.12.2.jar", 12),
-    SPIGOT_15("spigot-1.15.2.jar", 15),
-    PAPER_19("paper-1.19.3.jar", 19),
-    PAPER_20("paper-1.20.1.jar", 20),
-    PAPER_21("paper-1.21.jar", 21);
+    SPIGOT_8("spigot-1.8.8.jar", 8, ProtocolVersion.MINECRAFT_1_8),
+    SPIGOT_9("spigot-1.9.4.jar", 9, ProtocolVersion.MINECRAFT_1_9),
+    SPIGOT_10("spigot-1.10.2.jar", 10, ProtocolVersion.MINECRAFT_1_10),
+    SPIGOT_12("spigot-1.12.2.jar", 12, ProtocolVersion.MINECRAFT_1_12_2),
+    SPIGOT_14("spigot-1.14.4.jar", 14, ProtocolVersion.MINECRAFT_1_14_4),
+    SPIGOT_15("spigot-1.15.2.jar", 15, ProtocolVersion.MINECRAFT_1_15_2),
+
+    PAPER_8("paper-1.8.8.jar", 8, ProtocolVersion.MINECRAFT_1_8),
+    PAPER_10("paper-1.10.2.jar", 10, ProtocolVersion.MINECRAFT_1_10),
+    PAPER_12("paper-1.12.2.jar", 12, ProtocolVersion.MINECRAFT_1_12_2),
+    PAPER_18("paper-1.18.2.jar", 15, ProtocolVersion.MINECRAFT_1_18_2),
+    PAPER_19("paper-1.19.3.jar", 19, ProtocolVersion.MINECRAFT_1_19_3),
+    PAPER_20("paper-1.20.1.jar", 20, ProtocolVersion.MINECRAFT_1_20),
+    PAPER_21("paper-1.21.3.jar", 21, ProtocolVersion.MINECRAFT_1_21_2);
 
     private static final Map<String, ServerVersion> chatMap = new HashMap<>();
 
@@ -74,13 +86,20 @@ public enum ServerVersion {
         return chatMap.keySet();
     }
 
+    private static final Map<Integer, ServerVersion> versionMap = new HashMap<>();
+
+    static {
+        for(ServerVersion version : values())
+            versionMap.put(version.getVersionSuffix(), version);
+    }
+
+    public static ServerVersion get(int version) {
+        return versionMap.get(version);
+    }
+
     private final String serverJar;
     private final int versionSuffix;
-
-    ServerVersion(String serverJar, int versionSuffix) {
-        this.serverJar = serverJar;
-        this.versionSuffix = versionSuffix;
-    }
+    private final ProtocolVersion protocolVersion;
 
     public String getWorldFolder(String base) {
         return base + versionSuffix + "/";

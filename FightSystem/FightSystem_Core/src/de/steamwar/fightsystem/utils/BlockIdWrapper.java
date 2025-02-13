@@ -19,7 +19,7 @@
 
 package de.steamwar.fightsystem.utils;
 
-import com.comphenix.tinyprotocol.Reflection;
+import de.steamwar.Reflection;
 import de.steamwar.core.VersionDependent;
 import de.steamwar.fightsystem.FightSystem;
 import org.bukkit.Material;
@@ -29,12 +29,12 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 public interface BlockIdWrapper {
-    Class<?> worldServer = Reflection.getClass("{nms.server.level}.WorldServer");
-    Reflection.MethodInvoker getWorldHandle = Reflection.getTypedMethod(Reflection.getClass("{obc}.CraftWorld"), "getHandle", worldServer);
+    Class<?> worldServer = Reflection.getClass("net.minecraft.server.level.ServerLevel");
+    Reflection.Method getWorldHandle = Reflection.getTypedMethod(Reflection.getClass("org.bukkit.craftbukkit.CraftWorld"), "getHandle", worldServer);
 
-    Class<?> craftPlayer = Reflection.getClass("{obc}.entity.CraftPlayer");
-    Class<?> entityPlayer = Reflection.getClass("{nms.server.level}.EntityPlayer");
-    Reflection.MethodInvoker getPlayer = Reflection.getTypedMethod(craftPlayer, "getHandle", entityPlayer);
+    Class<?> craftPlayer = Reflection.getClass("org.bukkit.craftbukkit.entity.CraftPlayer");
+    Class<?> entityPlayer = Reflection.getClass("net.minecraft.server.level.ServerPlayer");
+    Reflection.Method getPlayer = Reflection.getTypedMethod(craftPlayer, "getHandle", entityPlayer);
 
     BlockIdWrapper impl = VersionDependent.getVersionImpl(FightSystem.getPlugin());
 

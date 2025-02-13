@@ -56,6 +56,8 @@ public class DiscordConfig {
 
     private String ticketcategory;
 
+    private Map<String, String> councilThread;
+
     @NoArgsConstructor
     public static class DiscordRole {
 

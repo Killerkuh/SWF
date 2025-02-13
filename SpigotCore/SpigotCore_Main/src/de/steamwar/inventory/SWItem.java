@@ -21,21 +21,19 @@ package de.steamwar.inventory;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import de.steamwar.core.Core;
 import de.steamwar.core.FlatteningWrapper;
 import de.steamwar.core.TrickyTrialsWrapper;
-import de.steamwar.core.VersionDependent;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class SWItem {
 
@@ -189,6 +187,11 @@ public class SWItem {
 
     public void setLore(List<String> lore) {
         itemMeta.setLore(lore);
+        itemStack.setItemMeta(itemMeta);
+    }
+
+    public void setLore(String... lore) {
+        itemMeta.setLore(Arrays.stream(lore).collect(Collectors.toList()));
         itemStack.setItemMeta(itemMeta);
     }
 

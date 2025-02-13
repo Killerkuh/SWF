@@ -19,8 +19,9 @@
 
 package de.steamwar.tntleague.inventory
 
+import de.steamwar.inventory.SWInventory
 import de.steamwar.inventory.SWItem
-import de.steamwar.kotlin.inventory.SWInventoryHolder
+import de.steamwar.kotlin.KotlinInventory
 import de.steamwar.tntleague.config.TNTLeagueConfig
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.message
@@ -38,7 +39,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import java.util.*
 
-class DealerInventory(val player: Player): SWInventoryHolder() {
+class DealerInventory(player: Player): KotlinInventory(player) {
 
     init {
         this[10] = SWItem(Material.REDSTONE_BLOCK, message.parse("DEALER_REDSTONE", player)).itemStack to openCategory(TNTLeagueConfig.ItemCategory.REDSTONE)
@@ -51,9 +52,9 @@ class DealerInventory(val player: Player): SWInventoryHolder() {
         }
     }
 
-    private fun openCategory(cat: TNTLeagueConfig.ItemCategory): (e: InventoryClickEvent) -> Unit = { player.openInventory(CategoryInventory(player, cat).inventory) }
+    private fun openCategory(cat: TNTLeagueConfig.ItemCategory): (e: InventoryClickEvent) -> Unit = { CategoryInventory(player, cat).open() }
 
-    override fun createInventory(): Inventory = plugin.server.createInventory(this, 6 * 9, Component.text(message.parse("DEALER", player)))
+    override fun createInventory() = SWInventory(player, 9 * 6, message.parse("DEALER", player))
 
     companion object {
         private val priceKey = NamespacedKey(plugin, "price")
