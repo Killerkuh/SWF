@@ -115,7 +115,7 @@ fun Route.configureNewAuth() {
             call.respond(HttpStatusCode.OK)
         }
         route("/state") {
-            post("/create") {
+            post {
                 val request = call.receive<UsernamePassword>()
 
                 val user = SteamwarUser.get(request.name)
@@ -128,12 +128,12 @@ fun Route.configureNewAuth() {
 
                 call.respond(user.createAccessAndRefreshToken(request.keepLoggedIn))
             }
-            post("/refresh") {
+            put {
                 val token = call.principal<SWAuthPrincipal>()
 
                 if (token == null || token.token.type != TokenType.REFRESH_TOKEN) {
                     call.respond(HttpStatusCode.Forbidden, ResponseError("Invalid token type", "invalid"))
-                    return@post
+                    return@put
                 }
 
                 val code = token.token.name.substringAfterLast('-')
@@ -144,6 +144,19 @@ fun Route.configureNewAuth() {
                     .forEach { it.delete() }
 
                 call.respond(token.user.createAccessAndRefreshToken(true))
+            }
+            delete {
+                val token = call.principal<SWAuthPrincipal>()
+                token?.let { t ->
+                    t.token.delete()
+                    val code = t.token.name.substringAfterLast('-')
+                    Token.listUser(token.user)
+                        .filter { it.type == TokenType.REFRESH_TOKEN }
+                        .filter { it.name.endsWith(code) }
+                        .forEach { it.delete() }
+                }
+
+                call.respond(HttpStatusCode.OK)
             }
         }
     }
