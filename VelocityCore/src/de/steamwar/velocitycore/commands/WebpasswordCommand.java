@@ -19,9 +19,18 @@
 
 package de.steamwar.velocitycore.commands;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.steamwar.command.SWCommand;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.SteamwarUser;
+
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 
 public class WebpasswordCommand extends SWCommand {
 
@@ -29,19 +38,22 @@ public class WebpasswordCommand extends SWCommand {
         super("webpassword", "webpw", "web");
     }
 
+    private static final HttpClient client = HttpClient.newHttpClient();
 
     @Register(description = "WEB_USAGE")
-    public void genericCommand(Chatter sender, String password) {
-        if(password.length() < 8) {
-            sender.system("WEB_PASSWORD_LENGTH");
-            return;
-        }
-
+    public void genericCommand(Chatter sender) {
         SteamwarUser user = sender.user();
-        boolean resetPW = user.hasPassword();
 
-        user.setPassword(password);
+        HttpRequest request = HttpRequest.newBuilder()
+                        .POST(HttpRequest.BodyPublishers.noBody())
+                        .uri(URI.create("http://localhost:1337/v2/auth/enroll/" + user.getId())).build();
 
-        sender.system(resetPW ? "WEB_UPDATED" : "WEB_CREATED");
+        client.sendAsync(request, responseInfo -> HttpResponse.BodySubscribers.ofString(StandardCharsets.UTF_8)).thenAccept(httpResponse -> {
+            JsonObject jsonObject = JsonParser.parseString(httpResponse.body()).getAsJsonObject();
+
+            String token = jsonObject.get("token").getAsString();
+
+            sender.system("WEB_RESET_URL", URLEncoder.encode(token, StandardCharsets.UTF_8));
+        });
     }
 }
