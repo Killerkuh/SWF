@@ -61,32 +61,6 @@ fun SteamwarUser.createAccessAndRefreshToken(keepLoggedIn: Boolean = false): Aut
 
 fun Route.configureNewAuth() {
     route("/auth") {
-        route("/enroll") {
-            post("/{userId}") {
-                if (call.request.headers.contains("X-Forwarded-For") || call.request.header("Host") != "localhost:1337") {
-                    SWException.log("Request to /auth/register from", "Invalid IP")
-                    call.respond(HttpStatusCode.Forbidden, ResponseError("Invalid IP", "F_U"))
-                    return@post
-                }
-
-                val userId = call.parameters["userId"]?.toInt()
-                if (userId == null) {
-                    call.respond(HttpStatusCode.BadRequest, ResponseError("Missing or invalid userId"))
-                    return@post
-                }
-
-                val user = SteamwarUser.get(userId)
-                if (user == null) {
-                    call.respond(HttpStatusCode.BadRequest, ResponseError("Invalid userId"))
-                    return@post
-                }
-
-                val token = Token.createToken("PT-${user.userName}", user)
-
-                call.respond(HttpStatusCode.OK, ResponseToken(token, TokenType.RESET_PASSWORD.lifetime))
-            }
-        }
-
         post("/register") {
             val requester = call.request.header("X-Forwarded-For") ?: call.request.origin.remoteAddress
 
