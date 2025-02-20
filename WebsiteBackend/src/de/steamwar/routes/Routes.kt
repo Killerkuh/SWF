@@ -34,7 +34,6 @@ fun Application.configureRoutes() {
             configureStats()
             configurePage()
             configureSchematic()
-            configureAuthRoutes()
             configureNewAuth()
         }
     }
