@@ -42,6 +42,7 @@ import de.steamwar.velocitycore.network.NetworkSender;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -52,6 +53,8 @@ public class ChatListener extends BasicListener {
     private static final Logger cmdLogger = Logger.getLogger("Command logger");
 
     private static final List<String> rankedModes = ArenaMode.getAllModes().stream().filter(ArenaMode::isRanked).map(ArenaMode::getSchemTypeOrInternalName).toList();
+
+    private static final Set<String> noLogCommands = Set.of("webpw", "webpassword");
 
     @Subscribe(order = PostOrder.FIRST)
     public void fixCommands(CommandExecuteEvent e) {
@@ -73,7 +76,8 @@ public class ChatListener extends BasicListener {
     public void logCommands(CommandExecuteEvent e) {
         String command = e.getCommand();
         int space = command.indexOf(' ');
-        if(VelocityCore.getProxy().getCommandManager().hasCommand(space != -1 ? command.substring(0, space) : command)) {
+        String cmd = space != -1 ? command.substring(0, space) : command;
+        if(VelocityCore.getProxy().getCommandManager().hasCommand(cmd)) {
             CommandSource source = e.getCommandSource();
             String name;
             if(source instanceof Player player)
@@ -82,6 +86,10 @@ public class ChatListener extends BasicListener {
                 name = "«CONSOLE»";
             else
                 name = source.toString();
+
+            if (noLogCommands.contains(cmd)) {
+                return;
+            }
 
             cmdLogger.log(Level.INFO, "%s -> executed command /%s".formatted(name, command));
         } else if (e.getCommandSource() instanceof Player player) {
