@@ -22,11 +22,6 @@ package de.steamwar.velocitycore.commands;
 import de.steamwar.command.SWCommand;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.SteamwarUser;
-import de.steamwar.sql.Token;
-
-import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.nio.charset.StandardCharsets;
 
 public class WebpasswordCommand extends SWCommand {
 
@@ -34,13 +29,19 @@ public class WebpasswordCommand extends SWCommand {
         super("webpassword", "webpw", "web");
     }
 
-    private static final HttpClient client = HttpClient.newHttpClient();
 
     @Register(description = "WEB_USAGE")
-    public void genericCommand(Chatter sender) {
-        SteamwarUser user = sender.user();
+    public void genericCommand(Chatter sender, String password) {
+        if(password.length() < 8) {
+            sender.system("WEB_PASSWORD_LENGTH");
+            return;
+        }
 
-        String token = Token.createToken("PT" + user.getUserName(), user);
-        sender.system("WEB_RESET_URL", URLEncoder.encode(token, StandardCharsets.UTF_8));
+        SteamwarUser user = sender.user();
+        boolean resetPW = user.hasPassword();
+
+        user.setPassword(password);
+
+        sender.system(resetPW ? "WEB_UPDATED" : "WEB_CREATED");
     }
 }

@@ -54,7 +54,7 @@ public class ChatListener extends BasicListener {
 
     private static final List<String> rankedModes = ArenaMode.getAllModes().stream().filter(ArenaMode::isRanked).map(ArenaMode::getSchemTypeOrInternalName).toList();
 
-    private static final Set<String> noLogCommands = Set.of("webpw", "webpassword");
+    private static final Set<String> noLogCommands = Set.of("webpw", "webpassword", "web");
 
     @Subscribe(order = PostOrder.FIRST)
     public void fixCommands(CommandExecuteEvent e) {
