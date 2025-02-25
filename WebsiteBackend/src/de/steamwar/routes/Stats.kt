@@ -21,7 +21,6 @@ package de.steamwar.routes
 
 import de.steamwar.plugins.SWAuthPrincipal
 import de.steamwar.plugins.SWPermissionCheck
-import de.steamwar.plugins.getUser
 import de.steamwar.sql.*
 import io.ktor.http.*
 import io.ktor.server.application.*
