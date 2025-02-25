@@ -207,6 +207,8 @@ include(
 
 include("KotlinCore")
 
+include("LegacyBauSystem")
+
 include("LobbySystem")
 
 include("MissileWars")

@@ -148,6 +148,8 @@ public class TeamPlayer extends BasicListener {
             return;
         }
 
+        event.setCancelled(true);
+
         SteamwarUser target = SteamwarUser.get(event.getRightClicked().getName());
         String message;
         try {
