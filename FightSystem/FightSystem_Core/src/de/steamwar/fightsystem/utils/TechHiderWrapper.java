@@ -32,6 +32,7 @@ import de.steamwar.fightsystem.states.StateDependent;
 import de.steamwar.fightsystem.states.StateDependentListener;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.techhider.TechHider;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -112,6 +113,11 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
             if(exclusion.chunkOutside(chunkX, chunkZ))
                 CraftbukkitWrapper.impl.sendChunk(player, chunkX, chunkZ);
         });
+    }
+
+    @Override
+    public boolean suppressInteractions(Player player) {
+        return player.getGameMode() == GameMode.SPECTATOR;
     }
 
     @Override
