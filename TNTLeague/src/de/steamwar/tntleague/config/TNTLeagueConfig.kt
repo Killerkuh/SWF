@@ -52,7 +52,7 @@ data class TNTLeagueConfig(
     val redTeam: TeamConfig
 
     init {
-        if (eventFightId != null) {
+        if (isEvent() && eventFightId != null) {
             eventFight = EventFight.get(eventFightId) ?: throw IllegalArgumentException("EventFight with ID $eventFightId not found")
 
             event = Event.get(eventFight.eventID)
