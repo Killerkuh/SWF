@@ -48,15 +48,13 @@ public class TrippleCircle extends Circle {
 
         Vector vector = new Vector(distance, 0, 0);
         vector.rotateAroundY((particleTickData.getDeg() * speed) % 360);
-        ParticleTickData nParticleTickData = particleTickData.withLocation(location.clone().add(vector));
-        particleElement.tick(nParticleTickData);
 
-        vector.rotateAroundY(120);
-        nParticleTickData = particleTickData.withLocation(location.clone().add(vector));
-        second.tick(nParticleTickData);
+        particleElement.tick(particleTickData.withLocation(location.clone().add(vector)));
 
-        vector.rotateAroundY(120);
-        nParticleTickData = particleTickData.withLocation(location.clone().add(vector));
-        third.tick(nParticleTickData);
+        vector.rotateAroundY(120 / 180.0);
+        second.tick(particleTickData.withLocation(location.clone().add(vector)));
+
+        vector.rotateAroundY(120 / 180.0);
+        third.tick(particleTickData.withLocation(location.clone().add(vector)));
     }
 }
