@@ -24,6 +24,7 @@ public class TrippleCircle extends Circle {
     public TrippleCircle(ParticleElement first, ParticleElement second, ParticleElement third, double distance, double speed) {
         super(first);
         this.second = second;
+        this.third = third;
         this.distance = distance;
         this.speed = speed;
     }
