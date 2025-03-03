@@ -51,10 +51,10 @@ public class TrippleCircle extends Circle {
 
         particleElement.tick(particleTickData.withLocation(location.clone().add(vector)));
 
-        vector.rotateAroundY(120 / 180.0);
+        vector.rotateAroundY(Math.toRadians(120));
         second.tick(particleTickData.withLocation(location.clone().add(vector)));
 
-        vector.rotateAroundY(120 / 180.0);
+        vector.rotateAroundY(Math.toRadians(120));
         third.tick(particleTickData.withLocation(location.clone().add(vector)));
     }
 }
