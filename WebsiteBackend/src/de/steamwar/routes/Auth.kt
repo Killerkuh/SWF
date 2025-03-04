@@ -61,6 +61,7 @@ fun Route.configureAuth() {
         post {
             val request = call.receive<UsernamePassword>()
 
+            SteamwarUser.clear()
             val user = SteamwarUser.get(request.name)
             val valid = user?.verifyPassword(request.password) ?: false
 

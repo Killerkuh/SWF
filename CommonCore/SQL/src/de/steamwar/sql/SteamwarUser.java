@@ -335,7 +335,7 @@ public class SteamwarUser {
 
     public boolean verifyPassword(String password) {
         try {
-            if (this.password == null) {
+            if (!hasPassword()) {
                 return false;
             }
 
