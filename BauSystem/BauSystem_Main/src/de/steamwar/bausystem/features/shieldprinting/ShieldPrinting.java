@@ -177,6 +177,9 @@ public class ShieldPrinting implements Listener {
 
             BlockData worldOriginal = block.getBlockData();
             BlockData copied = entry.getValue().clone();
+            if (copied.getMaterial().isAir()) {
+                continue;
+            }
             for (BlockDataConfiguration blockDataConfiguration : stateConfigurations) {
                 if (blockDataConfiguration == null) continue;
                 blockDataConfiguration.apply(copied, worldOriginal);
