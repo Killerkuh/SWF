@@ -19,8 +19,12 @@
 
 package de.steamwar.towerrun.listener;
 
+import de.steamwar.sql.SteamwarUser;
 import de.steamwar.towerrun.TowerRun;
+import de.steamwar.towerrun.config.Config;
 import de.steamwar.towerrun.config.WorldConfig;
+import de.steamwar.towerrun.game.TowerRunGame;
+import de.steamwar.towerrun.game.TowerRunPlayer;
 import de.steamwar.towerrun.state.GameStateBukkitListener;
 import de.steamwar.towerrun.state.GameStates;
 import org.bukkit.GameMode;
@@ -34,6 +38,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 import java.util.EnumSet;
+import java.util.HashMap;
 
 public class LobbyListener extends GameStateBukkitListener {
     public LobbyListener() {
@@ -43,12 +48,29 @@ public class LobbyListener extends GameStateBukkitListener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+
         if (TowerRun.getTowerGenerator() != null) {
             player.teleport(TowerRun.getTowerGenerator().getSpawn());
             player.setGameMode(GameMode.SPECTATOR);
         } else {
             player.teleport(WorldConfig.SPAWN);
             player.setGameMode(GameMode.SURVIVAL);
+        }
+
+        if (Config.event()) {
+            SteamwarUser user = SteamwarUser.get(player.getUniqueId());
+            int team = user.getTeam();
+
+            if (team != Config.EVENT_TEAM_BLUE_ID && team != Config.EVENT_TEAM_RED_ID) {
+                player.setGameMode(GameMode.SPECTATOR);
+                return;
+            }
+
+            if (TowerRunGame.PLAYERS_ALIVE.stream().map(towerRunPlayer -> SteamwarUser.get(towerRunPlayer.player().getUniqueId()).getTeam()).filter(integer -> integer == team).count() < Config.EVENT_MAXIMUM_TEAM_MEMBERS) {
+                TowerRunGame.PLAYERS_ALIVE.add(TowerRunPlayer.get(player));
+            }
+        } else {
+            TowerRunGame.PLAYERS_ALIVE.add(TowerRunPlayer.get(player));
         }
     }
 

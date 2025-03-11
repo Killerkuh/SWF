@@ -1,7 +1,7 @@
 /*
  * This file is a part of the SteamWar software.
  *
- * Copyright (C) 2024  SteamWar.de-Serverteam
+ * Copyright (C) 2025 SteamWar.de-Serverteam
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -44,7 +44,7 @@ dependencyResolutionManagement {
 
         maven {
             if (isInCi) {
-                url = URI("file:///var/www/html/maven/")
+                url = URI("file:///var/www/maven/")
             } else {
                 url = URI("https://steamwar.de/maven/")
                 credentials {
@@ -206,6 +206,8 @@ include(
 )
 
 include("KotlinCore")
+
+include("LegacyBauSystem")
 
 include("LobbySystem")
 

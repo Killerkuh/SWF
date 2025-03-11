@@ -20,13 +20,11 @@
 package de.steamwar.tntleague
 
 import de.steamwar.message.Message
-import de.steamwar.tntleague.command.AcceptCommand
-import de.steamwar.tntleague.command.InviteCommand
-import de.steamwar.tntleague.command.LeaveCommand
-import de.steamwar.tntleague.command.RemoveCommand
+import de.steamwar.tntleague.command.*
 import de.steamwar.tntleague.events.GlobalListener
 import de.steamwar.tntleague.events.LobbyListener
 import de.steamwar.tntleague.game.TNTLeagueTeam
+import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
 
 lateinit var plugin: TNTLeague
@@ -45,10 +43,16 @@ class TNTLeague : JavaPlugin() {
 
         logger.info("TNTLeague enabled")
 
+        ReadyCommand.register()
         InviteCommand.register()
         AcceptCommand.register()
         RemoveCommand.register()
         LeaveCommand.register()
+
+        plugin.server.scheduler.runTaskLater(plugin, Runnable {
+            if (server.onlinePlayers.size >= 2) return@Runnable
+            Bukkit.shutdown()
+        }, 20 * 60 * 5)
     }
 }
 

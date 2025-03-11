@@ -46,13 +46,17 @@ public class ServerStarter {
     private static final Portrange ARENA_PORTS = VelocityCore.MAIN_SERVER ? new Portrange(3000, 3100) : (VelocityCore.get().getConfig().isEventmode() ? new Portrange(4000, 5000) : BAU_PORTS);
 
     public static final String SERVER_PATH = "/servers/";
-    private static final String USER_HOME = System.getProperty("user.home") + "/";
-    private static final String EVENT_PATH = USER_HOME + "event/";
-    public static final String TEMP_WORLD_PATH =  USER_HOME + "arenaserver/";
-    public static final String TUTORIAL_PATH = USER_HOME + "tutorials/";
 
-    public static final String WORLDS_BASE_PATH = USER_HOME + "userworlds";
-    public static final String BUILDER_BASE_PATH = USER_HOME + "builder";
+    private static final String TMP_DATA = System.getProperty("user.home") + "/";
+    private static final String EVENT_PATH = TMP_DATA + "event/";
+    public static final String TEMP_WORLD_PATH =  TMP_DATA + "arenaserver/";
+
+    private static final String WORLDS_FOLDER = "/worlds";
+    public static final String TUTORIAL_PATH = WORLDS_FOLDER + "/tutorials/";
+    public static final String WORLDS_BASE_PATH = WORLDS_FOLDER + "/userworlds";
+    public static final String BUILDER_BASE_PATH = WORLDS_FOLDER + "/builder";
+
+    private static final String WORLDS_STORAGE_BASE_PATH = "/mnt/storage/worlds/userworlds";
 
     private File directory = null;
     private String worldDir = null;
@@ -106,7 +110,7 @@ public class ServerStarter {
         fightMap = eventFight.getMap();
         gameMode = eventFight.getSpielmodus();
 
-        String serverName = Team.get(eventFight.getTeamBlue()).getTeamKuerzel() + " vs " + Team.get(eventFight.getTeamRed()).getTeamKuerzel();
+        String serverName = Team.get(eventFight.getTeamBlue()).getTeamKuerzel() + "_vs_" + Team.get(eventFight.getTeamRed()).getTeamKuerzel();
         serverNameProvider = port -> serverName;
         worldName = serverToWorldName(serverName + eventFight.getStartTime().toLocalDateTime().format(DateTimeFormatter.ISO_TIME));
         return this;
@@ -149,15 +153,21 @@ public class ServerStarter {
         this.version = version;
         directory = version.getServerDirectory("Bau");
         worldDir = version.getWorldFolder(WORLDS_BASE_PATH);
-        worldName = version != ServerVersion.SPIGOT_12 ? String.valueOf(SteamwarUser.get(owner).getId()) : owner.toString();
+        worldName = String.valueOf(SteamwarUser.get(owner).getId());
         checkpoint = true;
 
         build(owner);
 
         worldSetup = () -> {
             File world = new File(worldDir, worldName);
-            if (!world.exists())
-                copyWorld(node, new File(directory, "Bauwelt").getPath(), world.getPath());
+            if (!world.exists()) {
+                File storage = new File(version.getWorldFolder(WORLDS_STORAGE_BASE_PATH), worldName);
+
+                if(storage.exists())
+                    node.execute("mv", storage.getPath(), world.getPath());
+                else
+                    copyWorld(node, new File(directory, "Bauwelt").getPath(), world.getPath());
+            }
         };
 
         // Send players to existing server
@@ -185,6 +195,7 @@ public class ServerStarter {
     }
 
     public ServerStarter tutorial(Player owner, Tutorial tutorial) {
+        version = ServerVersion.SPIGOT_15;
         directory = new File(SERVER_PATH, "Tutorial");
         buildWithTemp(owner);
         tempWorld(TUTORIAL_PATH + tutorial.getTutorialId());

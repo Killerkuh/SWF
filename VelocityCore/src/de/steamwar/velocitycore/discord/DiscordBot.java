@@ -100,7 +100,7 @@ public class DiscordBot {
                 .createDefault(config.getToken())
                 .setStatus(OnlineStatus.ONLINE)
                 .setMemberCachePolicy(MemberCachePolicy.ONLINE)
-                .enableIntents(GatewayIntent.MESSAGE_CONTENT)
+                .enableIntents(GatewayIntent.GUILD_MEMBERS, GatewayIntent.MESSAGE_CONTENT)
                 .build();
 
         instance = this;
@@ -165,6 +165,7 @@ public class DiscordBot {
                 .setComponents(actionRows), DiscordTicketHandler::openTicket);
         eventChannel = new StaticMessageChannel(config.channel("events"), EventChannel::get);
         checklistChannel = new ChecklistChannel(config.channel("checklist"));
+        config.getCouncilThread().forEach((roleId, threadId) -> new CouncilChannel(DiscordBot.getGuild().getRoleById(roleId), DiscordBot.getGuild().getThreadChannelById(threadId)));
 
         announcementChannel = new DiscordChannel(config.channel("announcement")) {
             @Override
@@ -184,6 +185,8 @@ public class DiscordBot {
                 //ignored
             }
         }).repeat(30, TimeUnit.SECONDS).schedule();
+
+        VelocityCore.schedule(CouncilChannel::updateAll).repeat(1, TimeUnit.HOURS).schedule();
 
         jda.addEventListener(
                 new DiscordTicketHandler(),

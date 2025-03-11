@@ -61,7 +61,7 @@ public class PunishmentCommand {
             return null;
         }
 
-        return SteamwarUser.getOrCreate(uuid, name, u -> {}, (o, n) -> {});
+        return SteamwarUser.getOrCreate(uuid, name, u -> {});
     }
 
     private static UUID getUUIDofOfflinePlayer(String playerName) {

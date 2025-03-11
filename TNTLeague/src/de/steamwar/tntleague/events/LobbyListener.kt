@@ -23,7 +23,6 @@ import de.steamwar.tntleague.game.TNTLeagueGame
 import org.bukkit.GameMode
 import org.bukkit.entity.EntityType
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.inventory.InventoryClickEvent
@@ -37,11 +36,6 @@ object LobbyListener: Listener {
             join(e.player)
             TNTLeagueGame.checkStart()
         }
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST)
-    fun onPlayerQuit(e: PlayerQuitEvent) {
-        TNTLeagueGame.playerLeave(e.player)
     }
 
     @EventHandler

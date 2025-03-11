@@ -1,36 +1,38 @@
 build:
   - "./gradlew build --no-daemon"
 
+
 artifacts:
-  "/binarys/bausystem2.0.jar": "BauSystem/build/libs/BauSystem-all.jar"
+  "/jars/BauSystem.jar": "BauSystem/build/libs/BauSystem-all.jar"
+  "/jars/BauSystem-1.12.jar": "LegacyBauSystem/build/libs/LegacyBauSystem.jar"
 
-  "/binarys/fightsystem.jar": "FightSystem/build/libs/FightSystem-all.jar"
-  "/binarys/FightSystem_Standalone.jar": "FightSystem/FightSystem_Standalone/build/libs/FightSystem_Standalone-all.jar"
+  "/jars/FightSystem.jar": "FightSystem/build/libs/FightSystem-all.jar"
+  #"/binarys/FightSystem_Standalone.jar": "FightSystem/FightSystem_Standalone/build/libs/FightSystem_Standalone-all.jar"
 
-  "/binarys/kotlincore.jar": "KotlinCore/build/libs/KotlinCore-all.jar"
-  "/binarys/tntleague.jar": "TNTLeague/build/libs/TNTLeague.jar"
+  "/jars/KotlinCore.jar": "KotlinCore/build/libs/KotlinCore-all.jar"
+  "/jars/TNTLeague.jar": "TNTLeague/build/libs/TNTLeague.jar"
 
-  "/binarys/lobbysystem2.0.jar": "LobbySystem/build/libs/LobbySystem.jar"
+  "/jars/LobbySystem.jar": "LobbySystem/build/libs/LobbySystem.jar"
 
-  "/binarys/missilewars.jar": "MissileWars/build/libs/MissileWars.jar"
+  "/jars/MissileWars.jar": "MissileWars/build/libs/MissileWars.jar"
 
-  "/binarys/realtime.jar": "Realtime/build/libs/Realtime.jar"
+  "/jars/RealTime.jar": "Realtime/build/libs/Realtime.jar"
 
-  "/binarys/schematicsystem.jar": "SchematicSystem/build/libs/SchematicSystem-all.jar"
+  "/jars/SchematicSystem.jar": "SchematicSystem/build/libs/SchematicSystem-all.jar"
 
-  "/binarys/spigotcore.jar": "SpigotCore/build/libs/SpigotCore-all.jar"
+  "/jars/SpigotCore.jar": "SpigotCore/build/libs/SpigotCore-all.jar"
 
-  "/binarys/Builder.jar": "Teamserver/build/libs/Teamserver.jar"
+  "/jars/Builder.jar": "Teamserver/build/libs/Teamserver.jar"
 
-  "/binarys/towerrun.jar": "TowerRun/build/libs/TowerRun.jar"
+  "/jars/TowerRun.jar": "TowerRun/build/libs/TowerRun.jar"
 
-  "/binarys/tutorialsystem.jar": "TutorialSystem/build/libs/TutorialSystem.jar"
+  "/jars/TutorialSystem.jar": "TutorialSystem/build/libs/TutorialSystem.jar"
 
-  "/binarys/PersistentVelocityCore.jar": "VelocityCore/Persistent/build/libs/Persistent.jar"
-  "/binarys/VelocityCore.jar": "VelocityCore/build/libs/VelocityCore-all.jar"
-  "/binarys/deployarena.py": "VelocityCore/deployarena.py"
+  "/jars/PersistentVelocityCore.jar": "VelocityCore/Persistent/build/libs/Persistent.jar"
+  "/jars/VelocityCore.jar": "VelocityCore/build/libs/VelocityCore-all.jar"
+  "/usr/local/bin/deployarena.py": "VelocityCore/deployarena.py"
 
-  "/binarys/website-api.jar": "WebsiteBackend/build/libs/WebsiteBackend-all.jar"
+  "/jars/website-api.jar": "WebsiteBackend/build/libs/WebsiteBackend-all.jar"
 
 release:
   - "sudo systemctl restart api.service"

@@ -64,7 +64,7 @@ public class Event {
     }
 
     public static Event create(String eventName, Timestamp start, Timestamp end){
-        return get(create.insertGetKey(eventName, start, start, end, 5, false, false));
+        return get(create.insertGetKey(eventName, start, start, end, 5, false));
     }
 
     public static Event get(int eventID){

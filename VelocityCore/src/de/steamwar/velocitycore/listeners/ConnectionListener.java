@@ -39,6 +39,7 @@ import net.kyori.adventure.text.event.ClickEvent;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 public class ConnectionListener extends BasicListener {
 
@@ -56,7 +57,7 @@ public class ConnectionListener extends BasicListener {
             if(!(subject instanceof Player player))
                 return perm -> Tristate.TRUE;
 
-            Set<UserPerm> perms = SteamwarUser.getOrCreate(player.getUniqueId(), player.getUsername(), ConnectionListener::newPlayer, WebpasswordCommand::changeUsername).perms();
+            Set<UserPerm> perms = SteamwarUser.getOrCreate(player.getUniqueId(), player.getUsername(), ConnectionListener::newPlayer).perms();
             if(perms.contains(UserPerm.ADMINISTRATION))
                 return perm -> Tristate.TRUE;
             else if(perms.contains(UserPerm.TEAM))

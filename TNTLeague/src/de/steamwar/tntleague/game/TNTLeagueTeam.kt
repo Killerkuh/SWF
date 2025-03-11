@@ -22,6 +22,7 @@ package de.steamwar.tntleague.game
 import de.steamwar.message.SubMessage
 import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.config.TNTLeagueWorldConfig
+import de.steamwar.tntleague.config.TeamConfig
 import de.steamwar.tntleague.config.targetedBlocks
 import de.steamwar.tntleague.game.TNTLeagueGame.WinReason
 import de.steamwar.tntleague.game.TNTLeagueGame.updateFightinfo
@@ -32,11 +33,10 @@ import net.kyori.adventure.text.Component
 import org.bukkit.GameMode
 import org.bukkit.Material
 import org.bukkit.Sound
-import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 
-data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private val team: Team) {
+data class TNTLeagueTeam(val config: TeamConfig) {
 
     var leader: Player? = null
         set(player) {
@@ -52,11 +52,11 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
     val members = mutableListOf<Player>()
     val invites = mutableListOf<Player>()
 
-    val name: String
-        get() = team.name.uppercase()
+    val name: SubMessage
+        get() = config.name
 
     val color: Char
-        get() = team.color
+        get() = config.color
 
     var isReady: Boolean = false
         set(value) {
@@ -64,7 +64,7 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
             leader?.inventory?.setItem(4, readyItem())
             leader?.let { it.playSound(it.location, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f) }
 
-            message.broadcastActionbar(if (value) "IS_READY" else "IS_NOT_READY", SubMessage(name))
+            message.broadcastActionbar(if (value) "IS_READY" else "IS_NOT_READY", name)
 
             if (value && opposite.isReady) {
                 TNTLeagueGame.checkStart()
@@ -82,19 +82,27 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
     var coins: Int = 0
 
     val opposite: TNTLeagueTeam
-        get() = when (team) {
-            Team.BLUE -> TNTLeagueGame.redTeam
-            Team.RED -> TNTLeagueGame.blueTeam
+        get() = when (this) {
+            TNTLeagueGame.redTeam -> TNTLeagueGame.blueTeam
+            TNTLeagueGame.blueTeam -> TNTLeagueGame.redTeam
+            else -> error("Invalid Team")
+        }
+
+    val ergebnisInt: Int
+        get() = when (this) {
+            TNTLeagueGame.redTeam -> 2
+            TNTLeagueGame.blueTeam -> 3
+            else -> error("Invalid Team")
         }
 
     fun join(player: Player): Boolean {
         members.add(player)
 
         with(player) {
-            teleport(config.spawnLocation)
+            teleport(config.worldConfig.spawnLocation)
             gameMode = GameMode.ADVENTURE
             inventory.clear()
-            message.broadcast("JOIN_TEAM", name.colorByTeam(this@TNTLeagueTeam), SubMessage(this@TNTLeagueTeam.name))
+            message.broadcast("JOIN_TEAM", name.colorByTeam(this@TNTLeagueTeam), this@TNTLeagueTeam.name)
         }
 
         if (leader == null) {
@@ -128,10 +136,10 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
 
     fun leave(player: Player) {
         members.remove(player)
-        if (TNTLeagueGame.state != TNTLeagueGame.GameState.RUNNING) {
+        if (TNTLeagueGame.state == TNTLeagueGame.GameState.LOBBY) {
             if (members.isEmpty()) {
                 plugin.server.onlinePlayers.firstOrNull { it != player && TNTLeagueGame.getTeam(it) == null }?.run {
-                    members.add(this)
+                    join(this)
                 }
             }
             if (leader == player) {
@@ -154,13 +162,8 @@ data class TNTLeagueTeam(val config: TNTLeagueWorldConfig.TeamConfig, private va
             teleport(TNTLeagueWorldConfig.lobby)
             gameMode = GameMode.SPECTATOR
             inventory.clear()
-            message.broadcast("QUIT_TEAM", name.colorByTeam(this@TNTLeagueTeam), SubMessage(this@TNTLeagueTeam.name))
+            message.broadcast("QUIT_TEAM", name.colorByTeam(this@TNTLeagueTeam), this@TNTLeagueTeam.name)
         }
         updateFightinfo()
-    }
-
-    enum class Team(val color: Char) {
-        BLUE('3'),
-        RED('c');
     }
 }

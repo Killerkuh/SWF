@@ -41,11 +41,10 @@ public enum ServerVersion {
     PAPER_8("paper-1.8.8.jar", 8, ProtocolVersion.MINECRAFT_1_8),
     PAPER_10("paper-1.10.2.jar", 10, ProtocolVersion.MINECRAFT_1_10),
     PAPER_12("paper-1.12.2.jar", 12, ProtocolVersion.MINECRAFT_1_12_2),
-    PAPER_15("paper-1.15.2.jar", 15, ProtocolVersion.MINECRAFT_1_15_2),
     PAPER_18("paper-1.18.2.jar", 15, ProtocolVersion.MINECRAFT_1_18_2),
     PAPER_19("paper-1.19.3.jar", 19, ProtocolVersion.MINECRAFT_1_19_3),
     PAPER_20("paper-1.20.1.jar", 20, ProtocolVersion.MINECRAFT_1_20),
-    PAPER_21("paper-1.21.jar", 21, ProtocolVersion.MINECRAFT_1_21_2);
+    PAPER_21("paper-1.21.3.jar", 21, ProtocolVersion.MINECRAFT_1_21_2);
 
     private static final Map<String, ServerVersion> chatMap = new HashMap<>();
 
@@ -85,6 +84,17 @@ public enum ServerVersion {
 
     public static Set<String> chatVersions() {
         return chatMap.keySet();
+    }
+
+    private static final Map<Integer, ServerVersion> versionMap = new HashMap<>();
+
+    static {
+        for(ServerVersion version : values())
+            versionMap.put(version.getVersionSuffix(), version);
+    }
+
+    public static ServerVersion get(int version) {
+        return versionMap.get(version);
     }
 
     private final String serverJar;

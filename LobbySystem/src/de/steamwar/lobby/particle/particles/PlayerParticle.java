@@ -38,7 +38,7 @@ public enum PlayerParticle implements ParticleEnum {
             new SimpleParticle(Particle.SNOWBALL, 0.2F, 0.2F ,0.2F, 0.01))
     ),
     EFFECT(new ParticleData(Material.GLASS_BOTTLE, "PARTICLE_EFFECT",
-            new DustParticle(Particle.REDSTONE, 0, 0.2F, 0, 0.01, 5))
+            new DustParticle(Particle.REDSTONE, 0, 0.2F, 0, 0.01, 5, null))
     ),
     CAMPFIRE(new ParticleData(Material.CAMPFIRE, "PARTICLE_CAMPFIRE",
             new SimpleParticle(Particle.CAMPFIRE_COSY_SMOKE, 0, 0.2F ,0, 0.01))

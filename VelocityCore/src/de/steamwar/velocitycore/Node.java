@@ -97,9 +97,9 @@ public abstract class Node {
 
     protected void constructServerstart(File directory, List<String> cmd, String serverJar, String worldDir, String levelName, int port, String... dParams) {
         if (JAVA_8.contains(serverJar))
-            cmd.add("/usr/lib/jvm/java-8-openj9-amd64/bin/java");
+            cmd.add("/usr/lib/jvm/openj9-8/bin/java");
         else
-            cmd.add("/usr/lib/jvm/java-21-openj9-amd64/bin/java");
+            cmd.add("/usr/lib/jvm/openj9-21/bin/java");
 
         for(String param : dParams){
             cmd.add("-D" + param);
@@ -113,7 +113,7 @@ public abstract class Node {
             cmd.add("-XX:-CRIUSecProvider");
         }
         cmd.add("-jar");
-        cmd.add("/binarys/" + serverJar);
+        cmd.add("/jars/" + serverJar);
         cmd.add("--log-strip-color");
         cmd.add("--world-dir");
         cmd.add(worldDir);
