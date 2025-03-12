@@ -58,13 +58,13 @@ public class TraceManager implements Listener {
             return;
 
         for (File traceFile : traceFiles) {
-            if (traceFile.getName().contains(".records"))
+            if (traceFile.getName().contains(".meta"))
                 continue;
 
             if (TraceRepository.getVersion(traceFile) == TraceRepository.SERIALISATION_VERSION) {
                 add(TraceRepository.readTrace(traceFile));
             } else {
-                String uuid = traceFile.getName().replace(".meta", "");
+                String uuid = traceFile.getName().replace(".records", "");
 
                 new File(tracesFolder, uuid + ".records").deleteOnExit();
                 new File(tracesFolder, uuid + ".meta").deleteOnExit();
