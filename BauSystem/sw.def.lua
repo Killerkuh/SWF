@@ -222,7 +222,7 @@ tracer = {}
 
 ---@class Tracer
 ---@field getId fun(): string
----@field getRecords fun(): {[number]: TraceRecord}
+---@field getRecords fun(): {[number]: {[number]: TraceRecord}}
 
 function tracer.getTraces() return nil end
 
