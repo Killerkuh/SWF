@@ -46,6 +46,8 @@ public abstract class SimulatorBaseGui {
     }
 
     public final void open() {
+        if (!shouldOpen()) return;
+
         String newTitle = title();
         String originalTitle = player.getOpenInventory().getTitle();
 
@@ -84,6 +86,10 @@ public abstract class SimulatorBaseGui {
         SimulatorWatcher.watch(player, simulator, this::open);
         populate();
         inventory.open();
+    }
+
+    public boolean shouldOpen() {
+        return true;
     }
 
     private void setup() {

@@ -213,10 +213,14 @@ public interface Chatter {
     }
 
     static Chatter of(SteamwarUser user) {
-        return of(user.getUUID());
+        return of(user.getUUID(), false);
     }
 
     static Chatter of(UUID uuid) {
+        return of(uuid, false);
+    }
+
+    static Chatter of(UUID uuid, boolean playerlessChatShown) {
         Player player = VelocityCore.getProxy().getPlayer(uuid).orElse(null);
         if(player != null)
             return Chatter.of(player);
@@ -229,7 +233,7 @@ public interface Chatter {
 
             @Override
             public boolean chatShown() {
-                return false;
+                return playerlessChatShown;
             }
 
             @Override
