@@ -54,6 +54,16 @@ public class SimulatorMaterialGui extends SimulatorPageGui<Material> {
     }
 
     @Override
+    public boolean shouldOpen() {
+        if (player.getItemOnCursor().getType().isAir()) {
+            return true;
+        }
+        change.accept(player.getItemOnCursor().getType());
+        SimulatorWatcher.update(simulator);
+        return false;
+    }
+
+    @Override
     public String baseTitle() {
         return "Material";
     }
