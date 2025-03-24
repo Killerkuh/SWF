@@ -41,6 +41,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 
 public class CheckCommand extends SWCommand {
@@ -237,25 +238,29 @@ public class CheckCommand extends SWCommand {
         }
 
         private void accept(){
-            if(concludeCheckSession("freigegeben", fightTypes.get(schematic.getSchemtype()))) {
+            concludeCheckSession("freigegeben", fightTypes.get(schematic.getSchemtype()), () -> {
                 Chatter owner = Chatter.of(SteamwarUser.get(schematic.getOwner()).getUUID());
-                owner.withPlayerOrOffline(
+                boolean isOnline = owner.withPlayerOrOffline(
                         player -> owner.system("CHECK_ACCEPTED", schematic.getSchemtype().name(), schematic.getName()),
                         () -> DiscordAlert.send(owner, Color.GREEN, new Message("DC_TITLE_SCHEMINFO"), new Message("DC_SCHEM_ACCEPT", schematic.getName()), true)
                 );
                 notifyTeam(new Message("CHECK_ACCEPTED_TEAM", schematic.getName(), owner.user().getUserName()));
-            }
+
+                return isOnline;
+            });
         }
 
         private void decline(String reason){
-            if(concludeCheckSession(reason, SchematicType.Normal)) {
+            concludeCheckSession(reason, SchematicType.Normal, () -> {
                 Chatter owner = Chatter.of(SteamwarUser.get(schematic.getOwner()).getUUID());
-                owner.withPlayerOrOffline(
+                boolean isOnline = owner.withPlayerOrOffline(
                         player -> owner.system("CHECK_DECLINED", schematic.getSchemtype().name(), schematic.getName(), reason),
                         () -> DiscordAlert.send(owner, Color.RED, new Message("DC_TITLE_SCHEMINFO"), new Message("DC_SCHEM_DECLINE", schematic.getName(), reason), false)
                 );
                 notifyTeam(new Message("CHECK_DECLINED_TEAM", schematic.getName(), owner.user().getUserName(), reason));
-            }
+
+                return isOnline;
+            });
         }
 
         private void notifyTeam(Message message) {
@@ -264,14 +269,12 @@ public class CheckCommand extends SWCommand {
         }
 
         private void abort(){
-            concludeCheckSession("Prüfvorgang abgebrochen", null);
+            concludeCheckSession("Prüfvorgang abgebrochen", null, () -> true);
         }
 
-        private boolean concludeCheckSession(String reason, SchematicType type) {
-            boolean exists = SchematicNode.getSchematicNode(schematic.getId()) != null;
-
-            if(exists) {
-                CheckedSchematic.create(schematic, checker.user().getId(), startTime, Timestamp.from(Instant.now()), reason);
+        private void concludeCheckSession(String reason, SchematicType type, Supplier<Boolean> sendMessageIsOnline) {
+            if(SchematicNode.getSchematicNode(schematic.getId()) != null) {
+                CheckedSchematic.create(schematic, checker.user().getId(), startTime, Timestamp.from(Instant.now()), reason, sendMessageIsOnline.get());
                 if(type != null)
                     schematic.setSchemtype(type);
             }
@@ -282,7 +285,6 @@ public class CheckCommand extends SWCommand {
                 if(subserver != null)
                     subserver.stop();
             }).schedule();
-            return exists;
         }
 
         private void remove() {
