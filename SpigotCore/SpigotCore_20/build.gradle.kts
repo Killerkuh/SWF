@@ -26,6 +26,6 @@ dependencies {
 
     compileOnly(libs.spigotapi)
 
-    compileOnly(libs.worldedit15)
+    compileOnly(libs.fawe18)
     compileOnly(libs.nms20)
 }
