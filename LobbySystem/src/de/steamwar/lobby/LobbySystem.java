@@ -69,7 +69,7 @@ public class LobbySystem extends JavaPlugin {
         new PlayerSpawn();
         new DoubleJumpListener();
         new ParticleListener();
-        new InventoryInteraction();
+        // new InventoryInteraction();
         // new WorldInteraction();
         new PlayerSeatListener();
         new MapsRotateListener();
