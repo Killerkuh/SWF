@@ -53,12 +53,12 @@ public class PlayerSpawn extends BasicListener {
         Player player = e.getPlayer();
         e.setJoinMessage(null);
 
-        player.setGameMode(GameMode.SURVIVAL);
+        player.setGameMode(GameMode.ADVENTURE);
         player.setWalkSpeed(0.5f);
         player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation().clone().add(0.5, 0, 0.5));
         player.setHealth(20);
         player.setFoodLevel(20);
-        // giveItems(player);
+        giveItems(player);
 
         LobbySystem.getEntityServer(false).addPlayer(player);
         BoatRace.boatNpcServer.addPlayer(player);

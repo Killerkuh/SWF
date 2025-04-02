@@ -169,8 +169,8 @@ public class JumpAndRun extends BasicListener {
     }
 
     public static void reset(Player player) {
-        // PlayerSpawn.giveItems(player);
-        // player.setAllowFlight(true);
+        PlayerSpawn.giveItems(player);
+        player.setAllowFlight(true);
         CURRENT_POS.remove(player);
         START.remove(player);
         FAILS.remove(player);

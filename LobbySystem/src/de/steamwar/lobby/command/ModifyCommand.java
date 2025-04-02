@@ -60,7 +60,7 @@ public class ModifyCommand extends SWCommand implements Listener {
             LobbySystem.getEntityServer(true).removePlayer(player);
             player.setGameMode(GameMode.ADVENTURE);
             player.setOp(false);
-            // PlayerSpawn.giveItems(player);
+            PlayerSpawn.giveItems(player);
         }else {
             modifying.add(player);
             LobbySystem.getEntityServer(true).addPlayer(player);
