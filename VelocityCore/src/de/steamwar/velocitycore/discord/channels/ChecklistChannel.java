@@ -42,7 +42,7 @@ public class ChecklistChannel extends DiscordChannel {
        schems.removeIf(schem -> lastSchematics.contains(schem.getId()));
 
        for(SchematicNode schem : schems) {
-           String waitTime = "<t:" + ((java.sql.Timestamp.from(Instant.now()).getTime() - schem.getLastUpdate().getTime()) / 1000) + ":R>";
+           String waitTime = "<t:" + (schem.getLastUpdate().getTime() / 1000) + ":R>";
            system("CHECK_LIST_TO_CHECK", waitTime, schem.getSchemtype().getKuerzel(), SteamwarUser.get(schem.getOwner()).getUserName(), schem.getName());
            lastSchematics.add(schem.getId());
        }
