@@ -49,9 +49,8 @@ public class TechHider {
     public static final Class<?> craftMagicNumbers = Reflection.getClass("org.bukkit.craftbukkit.util.CraftMagicNumbers");
     private static final Reflection.Method getBlockByMaterial = Reflection.getTypedMethod(craftMagicNumbers, "getBlock", block, Material.class);
 
-    private static final Reflection.Method getCombinedIdByIBlockData = Reflection.getTypedMethod(block, null, int.class, iBlockData);
     public boolean iBlockDataHidden(Object iBlockData) {
-        return obfuscateIds.contains(getCombinedIdByIBlockData.invoke(null,  iBlockData));
+        return obfuscateIds.contains(BlockIds.impl.getCombinedId(iBlockData));
     }
 
     public static final Object AIR = getBlockDataByBlock.invoke(getBlockByMaterial.invoke(null, Material.AIR));
