@@ -66,8 +66,8 @@ public class BlockIds14 implements BlockIds {
         return getBlock.invoke(null, material);
     }
 
-    private static final Reflection.Method getCombinedId = Reflection.getTypedMethod(TechHider.block, null, int.class, TechHider.iBlockData);
-    private int getCombinedId(Object blockData) {
+    @Override
+    public int getCombinedId(Object blockData) {
         return (int) getCombinedId.invoke(null, blockData);
     }
 }
