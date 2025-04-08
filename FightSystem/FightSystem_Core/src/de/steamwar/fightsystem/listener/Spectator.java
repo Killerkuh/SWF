@@ -48,7 +48,7 @@ public class Spectator implements Listener {
     private final Set<Player> pseudoSpectator = new HashSet<>();
 
     public Spectator() {
-        new StateDependentListener(ArenaMode.All, FightState.All, this);
+        new StateDependentListener(ArenaMode.AntiTest, FightState.All, this);
         new StateDependentTask(ArenaMode.AntiTest, FightState.All, this::pseudoSpectatorCheck, 1, 1);
     }
 
