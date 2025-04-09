@@ -68,8 +68,16 @@ public class DiscordChannel extends Chatter.PlayerlessChatter {
     public DiscordChannel(MessageChannel channel, int maxNumberOfWebhooks) {
         this(maxNumberOfWebhooks, SteamwarUser.get(-1), channel);
         ChannelListener.getChannels().put(this.channel, this);
+
         if (channel instanceof TextChannel) {
-            webhooks.addAll(((TextChannel) channel).retrieveWebhooks().complete());
+            TextChannel textChannel = (TextChannel) channel;
+            webhooks.addAll(textChannel.retrieveWebhooks().complete());
+            while (webhooks.size() > maxNumberOfWebhooks) {
+                webhooks.remove().delete().queue();
+            }
+            while (webhooks.size() < maxNumberOfWebhooks) {
+                webhooks.add(textChannel.createWebhook(DiscordBot.getInstance().getJda().getSelfUser().getName()).complete());
+            }
         }
     }
 
@@ -102,10 +110,6 @@ public class DiscordChannel extends Chatter.PlayerlessChatter {
                 avatarUrl = DiscordBot.getInstance().getJda().getSelfUser().getAvatarUrl();
             }
 
-            TextChannel textChannel = (TextChannel) getChannel();
-            if (webhooks.size() < maxNumberOfWebhooks) {
-                webhooks.add(textChannel.createWebhook(DiscordBot.getInstance().getJda().getSelfUser().getName() + "_" + webhooks.size()).complete());
-            }
             Webhook webhook = webhooks.poll();
             webhooks.add(webhook);
 
