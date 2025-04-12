@@ -35,7 +35,7 @@ public class DownloadCommand extends SWCommand {
     @Register(help = true)
     public void genericCommand(Player player, String... args) {
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
-        SchematicNode copyNode = SchematicNode.getSchematicNode(user.getId(), "//copy", null);
+        SchematicNode copyNode = SchematicNode.getSchematicNode(user.getId(), "//copy", (Integer) null);
         boolean newSchem = false;
         if (copyNode == null) {
             copyNode = SchematicNode.createSchematicNode(user.getId(), "//copy", null, SchematicType.Normal.toDB(), "");
