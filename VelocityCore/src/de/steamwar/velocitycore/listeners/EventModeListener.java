@@ -19,31 +19,63 @@
 
 package de.steamwar.velocitycore.listeners;
 
+import java.net.InetSocketAddress;
+import java.util.List;
+
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
-import de.steamwar.messages.Chatter;
+import com.velocitypowered.api.event.player.ServerConnectedEvent;
+import com.velocitypowered.api.proxy.Player;
+
+import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.Event;
+import de.steamwar.sql.EventFight;
 import de.steamwar.sql.Referee;
+import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.TeamTeilnahme;
+import de.steamwar.velocitycore.EventStarter;
 
 public class EventModeListener extends BasicListener {
 
     @Subscribe
     public void onPostLogin(PostLoginEvent e) {
-        Chatter sender = Chatter.disconnect(e.getPlayer());
+        Player player = e.getPlayer();
+        SteamwarUser user = SteamwarUser.get(player.getUniqueId());
 
         Event event = Event.get();
-        if(event == null) {
-            sender.system("EVENTMODE_KICK");
+        if (event == null) {
+            player.transferToHost(new InetSocketAddress("steamwar.de", 25565));
             return;
         }
 
-        if(TeamTeilnahme.nimmtTeil(sender.user().getTeam(), event.getEventID()))
+        if (TeamTeilnahme.nimmtTeil(user.getTeam(), event.getEventID())) {
+
+            Subserver server = EventStarter.getEventServer().get(user.getTeam());
+
+            if (server != null) {
+                server.sendPlayer(player);
+            }
+
+            return;
+        }
+
+        if (Referee.get(event.getEventID()).contains(user.getId()))
             return;
 
-        if(Referee.get(event.getEventID()).contains(sender.user().getId()))
-            return;
+        player.transferToHost(new InetSocketAddress("steamwar.de", 25565));
+    }
 
-        sender.system("EVENTMODE_KICK");
+    @Subscribe
+    public void onLobby(ServerConnectedEvent e) {
+        Player player = e.getPlayer();
+        SteamwarUser user = SteamwarUser.get(player.getUniqueId());
+
+        EventFight.clearActiveFightsCache();
+        List<EventFight> activeFights = EventFight.getActiveFights();
+
+        if (activeFights.stream()
+                .noneMatch(fight -> fight.getTeamRed() == user.getTeam() || fight.getTeamBlue() == user.getTeam())) {
+            player.transferToHost(new InetSocketAddress("steamwar.de", 25565));
+        }
     }
 }
