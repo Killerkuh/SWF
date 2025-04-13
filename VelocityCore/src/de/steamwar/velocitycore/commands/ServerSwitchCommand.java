@@ -22,6 +22,7 @@ package de.steamwar.velocitycore.commands;
 import java.net.InetSocketAddress;
 import java.util.List;
 
+import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.command.SWCommand;
@@ -42,7 +43,7 @@ public class ServerSwitchCommand extends SWCommand {
 
     @Register
     public void genericCommand(PlayerChatter sender) {
-        if (isSpectateServer) {
+        if (isSpectateServer && sender.getPlayer().getProtocolVersion().noLessThan(ProtocolVersion.MINECRAFT_1_20_5)) {
             SteamwarUser user = SteamwarUser.get(sender.getPlayer().getUniqueId());
             List<EventFight> activeFights = EventFight.getActiveFights();
 

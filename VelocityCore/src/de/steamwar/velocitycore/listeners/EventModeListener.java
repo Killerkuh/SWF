@@ -20,13 +20,16 @@
 package de.steamwar.velocitycore.listeners;
 
 import java.net.InetSocketAddress;
+import java.nio.charset.Charset;
 import java.util.List;
 
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.player.ServerConnectedEvent;
+import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
 
+import de.steamwar.messages.Chatter;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.Event;
 import de.steamwar.sql.EventFight;
@@ -34,21 +37,35 @@ import de.steamwar.sql.Referee;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.TeamTeilnahme;
 import de.steamwar.velocitycore.EventStarter;
+import de.steamwar.velocitycore.VelocityCore;
+import net.kyori.adventure.key.Key;
 
 public class EventModeListener extends BasicListener {
+
+    public static final Key EVENT_TO_SPECTATE_KEY = Key.key("sw", "event_to_spectate");
 
     @Subscribe
     public void onPostLogin(PostLoginEvent e) {
         Player player = e.getPlayer();
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
+        Chatter sender = Chatter.disconnect(player);
 
         Event event = Event.get();
         if (event == null) {
-            player.transferToHost(new InetSocketAddress("steamwar.de", 25565));
+            if (player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_20_5)) {
+                sender.system("EVENTMODE_KICK");
+            } else {
+                player.transferToHost(new InetSocketAddress("steamwar.de", 25565));
+            }
             return;
         }
 
         if (TeamTeilnahme.nimmtTeil(user.getTeam(), event.getEventID())) {
+            if (player.getProtocolVersion().noLessThan(ProtocolVersion.MINECRAFT_1_20_5) && VelocityCore.getProxy().getAllPlayers().stream().map(p -> SteamwarUser.get(p.getUniqueId())).filter(u -> u.getTeam() == user.getTeam()).count() > event.getMaximumTeamMembers()) {
+                player.storeCookie(EVENT_TO_SPECTATE_KEY, "TRUE".getBytes());
+                player.transferToHost(new InetSocketAddress("steamwar.de", 25565));
+                return;
+            }
 
             Subserver server = EventStarter.getEventServer().get(user.getTeam());
 
@@ -62,12 +79,21 @@ public class EventModeListener extends BasicListener {
         if (Referee.get(event.getEventID()).contains(user.getId()))
             return;
 
-        player.transferToHost(new InetSocketAddress("steamwar.de", 25565));
+        if (player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_20_5)) {
+            sender.system("EVENTMODE_KICK");
+        } else {
+            player.transferToHost(new InetSocketAddress("steamwar.de", 25565));
+        }
     }
 
     @Subscribe
     public void onLobby(ServerConnectedEvent e) {
         Player player = e.getPlayer();
+
+        if (player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_20_5)) {
+            return;
+        }
+
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
 
         EventFight.clearActiveFightsCache();

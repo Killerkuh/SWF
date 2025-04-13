@@ -217,6 +217,7 @@ public class VelocityCore implements ReloadablePlugin {
             new TutorialCommand();
 
             new Broadcaster();
+            new CookieEvents();
         }else{
             new EventModeListener();
         }
@@ -288,7 +289,7 @@ public class VelocityCore implements ReloadablePlugin {
             if(server.getSpectatePort() != 0)
                 EventStarter.addSpectateServer(server.getSpectatePort(), cmd);
 
-            new ServerSwitchCommand(cmd, entry.getKey(), cmds.toArray(new String[0]));
+            new ServerSwitchCommand(cmd, entry.getKey(), server.getSpectatePort() != 0, cmds.toArray(new String[0]));
         }
     }
 }

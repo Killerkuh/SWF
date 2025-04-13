@@ -25,6 +25,7 @@ import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.EventFight;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.Team;
+import lombok.Getter;
 import net.kyori.adventure.text.event.ClickEvent;
 
 import java.sql.Timestamp;
@@ -37,6 +38,7 @@ import static de.steamwar.persistent.Storage.eventServer;
 
 public class EventStarter {
 
+    @Getter
     private static final Map<Integer, String> spectatePorts = new HashMap<>();
 
     public static void addSpectateServer(int port, String command) {
@@ -70,12 +72,14 @@ public class EventStarter {
                     eventServer.put(blue.getTeamId(), subserver);
                     eventServer.put(red.getTeamId(), subserver);
 
-                    VelocityCore.getProxy().getAllPlayers().forEach(player -> {
-                        SteamwarUser user = SteamwarUser.get(player.getUniqueId());
-                        if (user.getTeam() == blue.getTeamId() || user.getTeam() == red.getTeamId()) {
-                            subserver.sendPlayer(player);
-                        }
-                    });
+                    if (VelocityCore.get().getConfig().isEventmode()) {
+                        VelocityCore.getProxy().getAllPlayers().forEach(player -> {
+                            SteamwarUser user = SteamwarUser.get(player.getUniqueId());
+                            if (user.getTeam() == blue.getTeamId() || user.getTeam() == red.getTeamId()) {
+                                subserver.sendPlayer(player);
+                            }
+                        });
+                    }
                 }).start();
 
                 command = "/event " + blue.getTeamKuerzel();
