@@ -51,14 +51,15 @@ public class DiscordChannel extends Chatter.PlayerlessChatter {
     }
 
     private final Queue<Webhook> webhooks = new ArrayDeque<>();
-    private final int maxNumberOfWebhooks;
 
     private final SteamwarUser user;
     @Getter
     private final MessageChannel channel;
 
+    private final int maxNumberOfWebhooks;
+
     public DiscordChannel(User user) {
-        this(0, userOrPublic(user), user.openPrivateChannel().complete());
+        this(userOrPublic(user), user.openPrivateChannel().complete(), 0);
     }
 
     public DiscordChannel(String channel, int maxNumberOfWebhooks) {
@@ -66,7 +67,7 @@ public class DiscordChannel extends Chatter.PlayerlessChatter {
     }
 
     public DiscordChannel(MessageChannel channel, int maxNumberOfWebhooks) {
-        this(maxNumberOfWebhooks, SteamwarUser.get(-1), channel);
+        this(SteamwarUser.get(-1), channel, maxNumberOfWebhooks);
         ChannelListener.getChannels().put(this.channel, this);
 
         if (channel instanceof TextChannel) {
@@ -81,7 +82,7 @@ public class DiscordChannel extends Chatter.PlayerlessChatter {
         }
     }
 
-    public synchronized void send(String message) {
+    public void send(String message) {
         message = message
                 .replace("&", "")
                 .replace("@everyone", "`@everyone`")
