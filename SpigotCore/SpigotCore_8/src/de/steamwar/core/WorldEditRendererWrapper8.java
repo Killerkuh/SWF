@@ -17,31 +17,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.core.renderers;
+package de.steamwar.core;
 
-import com.sk89q.worldedit.regions.Region;
-import com.sk89q.worldedit.session.ClipboardHolder;
-import de.steamwar.entity.REntityServer;
-import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 
-public interface RegionRenderer<R extends Region> {
+public class WorldEditRendererWrapper8 implements WorldEditRendererWrapper {
 
-    boolean canDisplay(Region region);
-    void update(REntityServer server, R region, ClipboardHolder holder, BlockData block);
-    void clear();
-
-    final class NOOPImpl implements RegionRenderer<Region> {
-        @Override
-        public boolean canDisplay(Region region) {
-            return false;
-        }
-
-        @Override
-        public void update(REntityServer server, Region region, ClipboardHolder holder, BlockData block) {
-        }
-
-        @Override
-        public void clear() {
-        }
+    @Override
+    public void draw(Player player, Player owner, boolean clipboard, Vector pos1, Vector pos2) {
     }
 }
