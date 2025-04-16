@@ -70,8 +70,10 @@ public class WorldEditRendererWrapper9 implements WorldEditRendererWrapper {
             double dx = min.getX() - location.getX();
             double dy = min.getY() - location.getY();
             double dz = min.getZ() - location.getZ();
-            if (dx * dx + dy * dy + dz * dz > SQ_VIEW_DISTANCE)
+            if (dx * dx + dy * dy + dz * dz > SQ_VIEW_DISTANCE) {
+                min.add(stepSize);
                 continue;
+            }
 
             player.spawnParticle(particle, min.getX(), min.getY(), min.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
             min.add(stepSize);
