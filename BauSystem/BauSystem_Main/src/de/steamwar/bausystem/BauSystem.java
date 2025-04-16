@@ -19,7 +19,7 @@
 
 package de.steamwar.bausystem;
 
-import de.steamwar.WorldEditRendererCUIEditor;
+import de.steamwar.core.WorldEditRendererCUIEditor;
 import de.steamwar.bausystem.config.BauServer;
 import de.steamwar.bausystem.configplayer.Config;
 import de.steamwar.bausystem.configplayer.ConfigConverter;

@@ -17,10 +17,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar;
+package de.steamwar.core;
 
 import de.steamwar.command.SWCommand;
-import de.steamwar.core.Core;
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.sql.UserConfig;
@@ -90,7 +89,9 @@ public class WorldEditRendererCUIEditor {
     }
 
     public WorldEditRendererCUIEditor() {
-        new Command();
+        if (Core.getVersion() >= 21) {
+            new Command();
+        }
     }
 
     private static class Command extends SWCommand {

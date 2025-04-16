@@ -120,12 +120,16 @@ public class WorldEditRenderer implements Listener {
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
-        renderRegion(event.getPlayer(), we.getSession(event.getPlayer()));
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            renderRegion(event.getPlayer(), we.getSession(event.getPlayer()));
+        }, 0);
     }
 
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
-        renderRegion(event.getPlayer(), we.getSession(event.getPlayer()));
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            renderRegion(event.getPlayer(), we.getSession(event.getPlayer()));
+        }, 0);
     }
 
     @EventHandler
