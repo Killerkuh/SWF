@@ -82,7 +82,8 @@ public class WorldEditRendererWrapper20 implements WorldEditRendererWrapper {
         float width = type.getWidth(player).value;
         Material material = type.getMaterial(player);
         if (material == Material.BARRIER) {
-            hide(player, null, clipboard, true);
+            hide(player, owner, clipboard, true);
+            return;
         }
         BlockData block = material.createBlockData();
 

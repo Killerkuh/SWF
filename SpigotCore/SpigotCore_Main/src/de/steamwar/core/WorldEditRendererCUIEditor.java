@@ -89,7 +89,7 @@ public class WorldEditRendererCUIEditor {
     }
 
     public WorldEditRendererCUIEditor() {
-        if (Core.getVersion() >= 21) {
+        if (Core.getVersion() >= 20) {
             new Command();
         }
     }
