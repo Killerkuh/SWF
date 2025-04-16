@@ -72,7 +72,6 @@ public class WorldEditRenderer implements Listener {
             Vector b = WorldEditWrapper.impl.applyTransform(WorldEditWrapper.impl.getMaximum(region).subtract(WorldEditWrapper.impl.getOrigin(clipboard)), transform).add(pos);
             a = new Vector(a.getBlockX(), a.getBlockY(), a.getBlockZ());
             b = new Vector(b.getBlockX(), b.getBlockY(), b.getBlockZ());
-            WorldEditRendererWrapper.impl.hide(player, player, true, false);
             drawCuboid(Vector.getMinimum(a, b), Vector.getMaximum(a, b), true, player);
         } catch (EmptyClipboardException e) {
             WorldEditRendererWrapper.impl.hide(player, player, true, true);
@@ -85,7 +84,6 @@ public class WorldEditRenderer implements Listener {
             RegionSelector regionSelector = session.getRegionSelector(world);
             try {
                 Region region = regionSelector.getRegion();
-                WorldEditRendererWrapper.impl.hide(player, player, false, false);
                 drawCuboid(WorldEditWrapper.impl.getMinimum(region), WorldEditWrapper.impl.getMaximum(region), false, player);
             } catch (IncompleteRegionException e) {
                 WorldEditRendererWrapper.impl.hide(player, player, false, true);
@@ -114,8 +112,9 @@ public class WorldEditRenderer implements Listener {
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
-        WorldEditRendererWrapper.impl.tick(event.getPlayer());
-
+        if(event.getPlayer().getItemInHand().getType() == WAND) {
+            WorldEditRendererWrapper.impl.tick(event.getPlayer());
+        }
         renderClipboard(event.getPlayer(), we.getSession(event.getPlayer()));
     }
 
