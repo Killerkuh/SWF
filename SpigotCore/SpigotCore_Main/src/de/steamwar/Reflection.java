@@ -177,9 +177,30 @@ public final class Reflection {
 		}
 
 		public void set(Object target, Object value) {
+			// This now works for Fields in records!
 			try {
-				f.set(target, value);
-			} catch (IllegalAccessException e) {
+				long offset = Unsafe.getUnsafe().objectFieldOffset(f);
+				Class<?> type = f.getType();
+				if (type == int.class) {
+					Unsafe.getUnsafe().putInt(target, offset, (Integer) value);
+				} else if (type == float.class) {
+					Unsafe.getUnsafe().putFloat(target, offset, (Float) value);
+				} else if (type == double.class) {
+					Unsafe.getUnsafe().putDouble(target, offset, (Double) value);
+				} else if (type == boolean.class) {
+					Unsafe.getUnsafe().putBoolean(target, offset, (Boolean) value);
+				} else if (type == byte.class) {
+					Unsafe.getUnsafe().putByte(target, offset, (Byte) value);
+				} else if (type == char.class) {
+					Unsafe.getUnsafe().putChar(target, offset, (Character) value);
+				} else if (type == short.class) {
+					Unsafe.getUnsafe().putShort(target, offset, (Short) value);
+				} else if (type == long.class) {
+					Unsafe.getUnsafe().putLong(target, offset, (Long) value);
+				} else {
+					Unsafe.getUnsafe().putReference(target, offset, value);
+				}
+			} catch (Exception e) {
 				throw new IllegalArgumentException("Cannot write field", e);
 			}
 		}

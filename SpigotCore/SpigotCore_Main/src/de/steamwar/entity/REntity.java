@@ -396,10 +396,26 @@ public class REntity {
     public static final Class<?> teleportPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket");
     public static final Reflection.Field<Integer> teleportEntity = Reflection.getField(teleportPacket, int.class, 0);
     public static final BountifulWrapper.PositionSetter teleportPosition = BountifulWrapper.impl.getPositionSetter(teleportPacket, Core.getVersion() == 8 ? 1 : 0);
+    public static final Class<?> relative;
+    public static final Reflection.Field<Set> relatives;
+    static {
+        if (Core.getVersion() >= 21) {
+            relative = Reflection.getClass("net.minecraft.world.entity.Relative");
+            relatives = Reflection.getField(teleportPacket, Set.class, 0);
+        } else {
+            relative = null;
+            relatives = null;
+        }
+    }
     private Object getTeleportPacket(){
         Object packet = Reflection.newInstance(teleportPacket);
         teleportEntity.set(packet, entityId);
         teleportPosition.set(packet, x, y, z, pitch, yaw);
+        if (Core.getVersion() >= 21) {
+            // https://mappings.dev/1.21.3/net/minecraft/world/entity/Relative.html
+            Object[] constants = relative.getEnumConstants();
+            relatives.set(packet, new HashSet<>(Arrays.asList(constants[0], constants[1], constants[2], constants[3], constants[4], constants[5])));
+        }
         return packet;
     }
 
