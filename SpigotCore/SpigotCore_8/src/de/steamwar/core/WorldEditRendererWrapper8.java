@@ -27,4 +27,16 @@ public class WorldEditRendererWrapper8 implements WorldEditRendererWrapper {
     @Override
     public void draw(Player player, Player owner, boolean clipboard, Vector pos1, Vector pos2) {
     }
+
+    @Override
+    public void tick(Player player) {
+    }
+
+    @Override
+    public void hide(Player player, Player owner, boolean clipboard, boolean hide) {
+    }
+
+    @Override
+    public void remove(Player player) {
+    }
 }

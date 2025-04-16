@@ -36,12 +36,9 @@ public interface WorldEditRendererWrapper {
 
     void draw(Player player, Player owner, boolean clipboard, Vector pos1, Vector pos2);
 
-    default void tick(Player player) {
-    }
+    void tick(Player player);
 
-    default void hide(Player player, Player owner, boolean clipboard, boolean hide) {
-    }
+    void hide(Player player, Player owner, boolean clipboard, boolean hide);
 
-    default void remove(Player player) {
-    }
+    void remove(Player player);
 }

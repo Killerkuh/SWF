@@ -52,7 +52,7 @@ public class WorldEditRendererWrapper9 implements WorldEditRendererWrapper {
         drawLine(player, owner, clipboard, new Vector(max.getX(), max.getY(), min.getZ()), new Vector(max.getX(), max.getY(), max.getZ()));
     }
 
-    public void drawLine(Player player, Player owner, boolean clipboard, Vector min, Vector max) {
+    private void drawLine(Player player, Player owner, boolean clipboard, Vector min, Vector max) {
         Particle particle;
         if (player == owner) {
             if (clipboard) {
@@ -78,5 +78,17 @@ public class WorldEditRendererWrapper9 implements WorldEditRendererWrapper {
             player.spawnParticle(particle, min.getX(), min.getY(), min.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
             min.add(stepSize);
         }
+    }
+
+    @Override
+    public void tick(Player player) {
+    }
+
+    @Override
+    public void hide(Player player, Player owner, boolean clipboard, boolean hide) {
+    }
+
+    @Override
+    public void remove(Player player) {
     }
 }
