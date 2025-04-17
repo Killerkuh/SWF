@@ -68,7 +68,7 @@ public class IngameListener extends GameStateBukkitListener {
                     return;
                 }
                 blocks.forEach(block -> {
-                    if (!WorldConfig.MELTING_TIMES.containsKey(block.getType())) return;
+                    if (block.getType() == Material.AIR || block.getType() == Material.LAVA) return;
                     block.setType(Material.AIR);
                     block.getWorld().playSound(block.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 0.1F, 1);
                 });
@@ -189,6 +189,9 @@ public class IngameListener extends GameStateBukkitListener {
 
     @EventHandler
     public void onBlockPhysics(BlockPhysicsEvent event) {
+        if (!WorldConfig.MELTING) {
+            return;
+        }
         if (event.getSourceBlock().getType() != Material.LAVA) {
             return;
         }
@@ -202,11 +205,9 @@ public class IngameListener extends GameStateBukkitListener {
     }
 
     private void shouldMelt(Block block) {
-        int meltingTime = WorldConfig.MELTING_TIMES.getOrDefault(block.getType(), -1);
-        if (meltingTime == -1) {
-            return;
-        }
-        blocksToMelt.computeIfAbsent(time + meltingTime * 20, integer -> new ArrayList<>()).add(block);
+        if (block.getType().isBurnable()) return;
+        int meltingTime = (int) (block.getType().getHardness() * 48 * 20);
+        blocksToMelt.computeIfAbsent(time + meltingTime, integer -> new ArrayList<>()).add(block);
     }
 
     @EventHandler
