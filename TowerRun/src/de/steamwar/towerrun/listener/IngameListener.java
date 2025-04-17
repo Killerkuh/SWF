@@ -62,7 +62,7 @@ public class IngameListener extends GameStateBukkitListener {
         blocksToMeltRunnable = new BukkitRunnable() {
             @Override
             public void run() {
-                List<Block> blocks = blocksToMelt.get(time);
+                List<Block> blocks = blocksToMelt.remove(time);
                 time++;
                 if (blocks == null) {
                     return;
