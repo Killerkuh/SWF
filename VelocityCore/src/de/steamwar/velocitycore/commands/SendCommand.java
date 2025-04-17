@@ -35,6 +35,7 @@ import de.steamwar.velocitycore.VelocityCore;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -58,6 +59,11 @@ public class SendCommand extends SWCommand {
             }
         }
         sender.send(true, null, null, new Message("SEND_MESSAGE_SELF", count, serverName));
+    }
+
+    @Register
+    public void sendCommand(Chatter sender, RegisteredServer toServer, @Mapper("currentServer") RegisteredServer fromServer) {
+        sendCommand(sender, toServer, fromServer.getPlayersConnected().toArray(Player[]::new));
     }
 
     private boolean check(SteamwarUser user, RegisteredServer registeredServer) {
@@ -111,6 +117,36 @@ public class SendCommand extends SWCommand {
                 }
 
                 return tabCompletes;
+            }
+        };
+    }
+
+    @Mapper(value = "currentServer", local = true)
+    public TypeMapper<RegisteredServer> currentSubserverTypeMapper() {
+        return new TypeMapper<>() {
+            @Override
+            public RegisteredServer map(Chatter sender, PreviousArguments previousArguments, String s) {
+                RegisteredServer currentServer = sender.getPlayer().getCurrentServer().map(ServerConnection::getServer).orElse(null);
+                if (previousArguments.getAll(RegisteredServer.class).contains(currentServer)) {
+                    return null;
+                }
+                if (s.equals("current") && check(sender.user(), currentServer)) {
+                    return currentServer;
+                }
+                return null;
+            }
+
+            @Override
+            public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
+                RegisteredServer currentServer = sender.getPlayer().getCurrentServer().map(ServerConnection::getServer).orElse(null);
+                if (previousArguments.getAll(RegisteredServer.class).contains(currentServer)) {
+                    return Collections.emptyList();
+                }
+                if (check(sender.user(), currentServer)) {
+                    return List.of("current");
+                } else {
+                    return Collections.emptyList();
+                }
             }
         };
     }
