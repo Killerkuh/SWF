@@ -71,16 +71,16 @@ class DevServer extends DefaultTask {
 
     void uploadDependencies() {
         this.dependsOn.forEach {
-            Project resolved;
-            if (it instanceof Project) {
-                resolved = (Project) it;
-            } else if (it instanceof String) {
+            Project resolved
+            AbstractArchiveTask archiveTask
+            if (it instanceof String) {
                 resolved = project.findProject(it.substring(0, it.lastIndexOf(':')))
+                archiveTask = (AbstractArchiveTask) resolved.tasks.findByName(it.substring(it.lastIndexOf(':') + 1))
             } else {
                 throw new GradleException("Illegal argument for uploading dependencies")
             }
 
-            def archive = ((AbstractArchiveTask) resolved.tasks.findByName("shadowJar")).archiveFile.get().asFile
+            def archive = archiveTask.archiveFile.get().asFile
             println("Uploading $archive to ~/plugins/${template}")
             new ProcessBuilder("scp", archive.absolutePath, "sw:~/plugins/$template/${archive.name.replace("-all", "")}").start().waitFor()
             println("Uploaded  $archive to ~/plugins/${template}")
@@ -88,15 +88,21 @@ class DevServer extends DefaultTask {
     }
 
     void startDevServer() {
-        def devPy = new StringBuilder().append("dev.py")
-        if (port != null) devPy.append(" --port $port")
-        if (worldName != null) devPy.append(" -w $worldName")
-        devPy.append(" -p plugins/$template")
-        if (profile) devPy.append(" --profile")
-        if (forceUpgrade) devPy.append(" --forceUpgrade")
-        if (jar != null) devPy.append(" --jar $jar")
-        println("Starting $template with command ${devPy.toString()}")
-        devPy.append(" $template")
+        def devPy = new StringBuilder()
+        if (template.endsWith("Velocity")) {
+            devPy.append("cd DevVelocity")
+            devPy.append("; java -jar Velocity.jar --port 25566")
+        } else {
+            devPy.append("dev.py")
+            if (port != null) devPy.append(" --port $port")
+            if (worldName != null) devPy.append(" -w $worldName")
+            devPy.append(" -p plugins/$template")
+            if (profile) devPy.append(" --profile")
+            if (forceUpgrade) devPy.append(" --forceUpgrade")
+            if (jar != null) devPy.append(" --jar $jar")
+            println("Starting $template with command ${devPy.toString()}")
+            devPy.append(" $template")
+        }
 
         def process = new ProcessBuilder("ssh", "sw", "-T", devPy.toString()).start();
         def running = true;

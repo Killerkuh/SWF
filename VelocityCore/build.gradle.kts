@@ -67,3 +67,11 @@ dependencies {
 
     implementation(libs.nbt)
 }
+
+tasks.register<DevServer>("DevVelocity") {
+    group = "run"
+    description = "Run a Dev Velocity"
+    dependsOn(":VelocityCore:shadowJar")
+    dependsOn(":VelocityCore:Persistent:jar")
+    template = "Velocity"
+}
