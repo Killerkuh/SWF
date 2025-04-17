@@ -26,6 +26,12 @@ import java.util.Set;
 
 public class BlockIds8 implements BlockIds {
     @Override
+    public int getCombinedId(Object iBlockData) {
+        int id = (int) getCombinedId.invoke(null, iBlockData); // blockState << 12 | blockId
+        return (id & 4095) | (id >> 12);
+    }
+
+    @Override
     @SuppressWarnings("deprecation")
     public int materialToId(Material material) {
         return material.getId() << 4;

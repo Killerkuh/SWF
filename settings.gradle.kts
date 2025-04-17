@@ -27,7 +27,6 @@ private val isInCi by lazy { Os.isFamily(Os.FAMILY_UNIX) && ProcessBuilder("host
 
 dependencyResolutionManagement {
     repositories {
-
         maven {
             url = URI("https://m2.dv8tion.net/releases")
             content {
@@ -46,7 +45,7 @@ dependencyResolutionManagement {
             if (isInCi) {
                 url = URI("file:///var/www/maven/")
             } else {
-                url = URI("https://steamwar.de/maven/")
+                url = URI("https://maven.steamwar.de/")
                 credentials {
                     val swProps = Properties()
                     swProps.load(rootDir.resolve("steamwar.properties").inputStream())
@@ -206,6 +205,8 @@ include(
 )
 
 include("KotlinCore")
+
+include("LegacyBauSystem")
 
 include("LobbySystem")
 

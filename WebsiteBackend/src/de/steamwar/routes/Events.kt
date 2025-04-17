@@ -215,7 +215,7 @@ fun Route.configureEventsRoute() {
                     }
                 }
                 event.update(eventName, deadline, start, end, schemType, maxTeamMembers, publicSchemsOnly)
-                call.respond(ResponseEvent(event))
+                call.respond(ResponseEvent(Event.get(event.eventID)))
             }
             delete {
                 val id = call.parameters["id"]?.toIntOrNull()

@@ -41,7 +41,7 @@ public class EndCountdown extends Countdown {
 
     @Override
     int defaultTime() {
-        return 10;
+        return 30;
     }
 
     @Override

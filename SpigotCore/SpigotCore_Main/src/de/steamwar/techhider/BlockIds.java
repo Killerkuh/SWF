@@ -19,6 +19,7 @@
 
 package de.steamwar.techhider;
 
+import de.steamwar.Reflection;
 import de.steamwar.core.Core;
 import de.steamwar.core.VersionDependent;
 import org.bukkit.Material;
@@ -28,6 +29,9 @@ import java.util.Set;
 public interface BlockIds {
     BlockIds impl = VersionDependent.getVersionImpl(Core.getInstance());
 
+    Reflection.Method getCombinedId = Reflection.getTypedMethod(TechHider.block, null, int.class, TechHider.iBlockData);
+
+    int getCombinedId(Object iBlockData);
     int materialToId(Material material);
     Set<Integer> materialToAllIds(Material material);
 }
