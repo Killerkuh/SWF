@@ -77,7 +77,7 @@ public class ArenaMode extends GameModeConfig {
     public static List<String> getAllChatNames(boolean historic) {
         List<String> chatNames = new LinkedList<>();
         for(ArenaMode mode : byInternal.values()){
-            if(!mode.isNotActive() && historic == mode.isHistoric())
+            if(mode.isActive() && historic == mode.isHistoric())
                 chatNames.addAll(mode.getServer().getChatNames());
         }
         return chatNames;
@@ -118,10 +118,10 @@ public class ArenaMode extends GameModeConfig {
         return getServer().getChatNames().get(0);
     }
 
-    public boolean isNotActive() {
-        if (getServer().getChatNames().isEmpty()) return true;
-        if (ActiveMonths.isEmpty()) return false;
-        return !ActiveMonths.contains(LocalDateTime.now().getMonth().getValue());
+    public boolean isActive() {
+        if (getServer().getChatNames().isEmpty()) return false;
+        if (ActiveMonths.isEmpty()) return true;
+        return ActiveMonths.contains(LocalDateTime.now().getMonth().getValue());
     }
 
     public String getSchemTypeOrInternalName() {

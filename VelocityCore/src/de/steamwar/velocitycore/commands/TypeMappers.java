@@ -51,7 +51,7 @@ public class TypeMappers {
             public ArenaMode map(Chatter sender, PreviousArguments previousArguments, String s) {
                 ArenaMode arenaMode = ArenaMode.getByChat(s);
                 if (arenaMode.isHistoric() != historic) return null;
-                if (arenaMode.isNotActive()) return null;
+                if (!arenaMode.isActive()) return null;
                 return arenaMode;
             }
 
