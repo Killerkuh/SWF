@@ -42,7 +42,7 @@ class DevServer extends DefaultTask {
 
     @Input
     @Optional
-    Map<String, String> dParams = {}
+    Map<String, String> dParams = new HashMap<>()
 
     DevServer() {
         super()
