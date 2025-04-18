@@ -45,7 +45,7 @@ public class FightCommand extends SWCommand {
     private static void getModes(Chatter sender, String precommand, boolean historic){
         Component start = Component.empty();
         for(ArenaMode mode : ArenaMode.getAllModes()){
-            if(mode.withoutChatName() || mode.isHistoric() != historic)
+            if (mode.isNotActive() || mode.isHistoric() != historic)
                 continue;
 
             String command = precommand + mode.getChatName();
