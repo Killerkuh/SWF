@@ -24,8 +24,6 @@ import de.steamwar.message.SubMessage
 import de.steamwar.network.NetworkSender
 import de.steamwar.network.packets.common.FightInfoPacket
 import de.steamwar.scoreboard.SWScoreboard
-import de.steamwar.sql.Fight
-import de.steamwar.sql.FightPlayer
 import de.steamwar.sql.SteamwarUser
 import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.config.TNTLeagueConfig
@@ -37,10 +35,9 @@ import de.steamwar.tntleague.events.LobbyListener
 import de.steamwar.tntleague.inventory.DealerInventory
 import de.steamwar.tntleague.message
 import de.steamwar.tntleague.plugin
-import de.steamwar.tntleague.util.*
+import de.steamwar.tntleague.util.TNTLeagueScoreboard
 import org.bukkit.GameMode
 import org.bukkit.Location
-import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.entity.Item
 import org.bukkit.entity.Player
@@ -51,6 +48,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.scheduler.BukkitTask
 import java.sql.Timestamp
 import java.time.Instant
+import kotlin.random.Random
 
 object TNTLeagueGame {
     var state: GameState = GameState.LOBBY
@@ -87,18 +85,24 @@ object TNTLeagueGame {
 
         message.broadcast("GAME_STARTED")
 
-        val tnt = ItemStack(Material.TNT)
-
         start = Timestamp.from(Instant.now())
 
+        var spawnCount = 0
         spawnerTask = plugin.server.scheduler.runTaskTimer(plugin, bukkit {
+            val coinsToSpawn = if (spawnCount % 28 == 0) {
+                DealerInventory.huge_coins
+            } else if (spawnCount % 7 == 0) {
+                DealerInventory.big_coins
+            } else {
+                DealerInventory.coins
+            }
+            spawnCount++
+
             if (world.getNearbyEntitiesByType(Item::class.java, TNTLeagueWorldConfig.blueTeam.itemSpawn, 3.0).sumOf { it.itemStack.amount } <= 256) {
-                spawnItems(TNTLeagueWorldConfig.blueTeam.itemSpawn, tnt)
-                spawnItems(TNTLeagueWorldConfig.blueTeam.itemSpawn, DealerInventory.coins)
+                spawnItems(TNTLeagueWorldConfig.blueTeam.itemSpawn, coinsToSpawn)
             }
             if (world.getNearbyEntitiesByType(Item::class.java, TNTLeagueWorldConfig.redTeam.itemSpawn, 3.0).sumOf { it.itemStack.amount } <= 256) {
-                spawnItems(TNTLeagueWorldConfig.redTeam.itemSpawn, tnt)
-                spawnItems(TNTLeagueWorldConfig.redTeam.itemSpawn, DealerInventory.coins)
+                spawnItems(TNTLeagueWorldConfig.redTeam.itemSpawn, coinsToSpawn)
             }
         }, 5, 10)
 
