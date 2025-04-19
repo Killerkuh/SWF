@@ -32,12 +32,21 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 public class Depth {
+
+    private static final Map<Region, List<BiConsumer<Vector, Integer>>> callbacks = new HashMap<>();
+
+    public static void addCallback(Region region, BiConsumer<Vector, Integer> callback) {
+        callbacks.computeIfAbsent(region, k -> new ArrayList<>()).add(callback);
+    }
+
+    public static void removeCallback(Region region, BiConsumer<Vector, Integer> callback) {
+        callbacks.computeIfAbsent(region, k -> new ArrayList<>()).remove(callback);
+    }
 
     private Region region;
     private Vector minVector = null;
@@ -69,6 +78,10 @@ public class Depth {
             if (Config.getInstance().get(player).getPlainValueOrDefault("depth_message", true)) {
                 player.spigot().sendMessage(getMessage(player, dimensions.getBlockX() + 1, dimensions.getBlockY() + 1, dimensions.getBlockZ() + 1, tntCount));
             }
+        });
+
+        new ArrayList<>(callbacks.getOrDefault(region, Collections.emptyList())).forEach(consumer -> {
+            consumer.accept(dimensions, tntCount);
         });
     }
 
