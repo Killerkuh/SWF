@@ -24,6 +24,7 @@ import de.steamwar.Reflection;
 import de.steamwar.command.*;
 import de.steamwar.core.authlib.AuthlibInjector;
 import de.steamwar.core.events.*;
+import de.steamwar.inventory.ui.test.TestInvCommand;
 import de.steamwar.message.Message;
 import de.steamwar.network.NetworkReceiver;
 import de.steamwar.network.handlers.ServerDataHandler;
@@ -67,6 +68,7 @@ public class Core extends JavaPlugin{
 	
 	@Override
 	public void onEnable() {
+		new TestInvCommand();
 		errorHandler = new ErrorHandler();
 		crashDetector = new CrashDetector();
 

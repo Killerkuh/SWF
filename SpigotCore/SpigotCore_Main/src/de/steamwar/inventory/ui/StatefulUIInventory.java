@@ -31,7 +31,13 @@ public abstract class StatefulUIInventory<T> extends UIInventory implements Upda
     protected abstract UIComponent render(T state);
     protected abstract void update(T state);
 
+    public StatefulUIInventory(UpdateStream<T> stateObservable, int playerSlots) {
+        super(playerSlots);
+        this.stream = stateObservable;
+    }
+
     public StatefulUIInventory(UpdateStream<T> stateObservable) {
+        super();
         this.stream = stateObservable;
     }
 
