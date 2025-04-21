@@ -55,35 +55,44 @@ public class PageLayout<T> extends UIFragment {
 
     @Override
     public UIComponent build(RenderContext context) {
-        List<UIComponent> uiItems = new ArrayList<>();
 
         int itemsOnPage = context.getContainerSize().getWidth() * (context.getContainerSize().getHeight() - 1);
 
-        int ipageLimit = items.size() - page * itemsOnPage;
-        if (ipageLimit > itemsOnPage) {
-            ipageLimit = itemsOnPage;
-        }
+        List<UIComponent> uiItems = context.useMemo(() -> {
+            int i = page * itemsOnPage;
 
-        int i = page * itemsOnPage;
-        for (int ipage = 0; ipage < ipageLimit; ipage++) {
-            UIListEntry<T> e = items.get(i);
+            int ipageLimit = items.size() - page * itemsOnPage;
+            if (ipageLimit > itemsOnPage) {
+                ipageLimit = itemsOnPage;
+            }
 
-            uiItems.add(new UIItem(e.item).onClickNoUpdate(inventoryClickEvent -> callback.clicked(inventoryClickEvent.getClick(), e.object)));
-            i++;
-        }
+            List<UIComponent> pageItems = new ArrayList<>();
+            for (int ipage = 0; ipage < ipageLimit; ipage++) {
+                UIListEntry<T> e = items.get(i);
 
-        Map<Integer, UIComponent> uiBar = new HashMap<>(itemsOnBar);
+                pageItems.add(new UIItem(e.item).onClickNoUpdate(inventoryClickEvent -> callback.clicked(inventoryClickEvent.getClick(), e.object)));
+                i++;
+            }
 
-        if (page != 0) {
-            uiBar.put(0, new UIItem(ItemBuilder.color(DyeColor.LIME).message(Core.MESSAGE).translateName("SWLISINV_PREVIOUS_PAGE_ACTIVE")).onClick(inventoryClickEvent -> page--));
-        } else {
-            uiBar.put(0, new UIItem(ItemBuilder.color(DyeColor.GRAY).message(Core.MESSAGE).translateName("SWLISINV_PREVIOUS_PAGE_INACTIVE")).cancelOnClick());
-        }
-        if (page < items.size() / itemsOnPage - (items.size() % itemsOnPage == 0 ? 1 : 0)) {
-            uiBar.put(8, new UIItem(ItemBuilder.color(DyeColor.LIME).message(Core.MESSAGE).translateName("SWLISINV_NEXT_PAGE_ACTIVE")).onClick(inventoryClickEvent -> page++));
-        } else {
-            uiBar.put(8, new UIItem(ItemBuilder.color(DyeColor.GRAY).message(Core.MESSAGE).translateName("SWLISINV_NEXT_PAGE_INACTIVE")).cancelOnClick());
-        }
+            return pageItems;
+        }, Arrays.asList(page, items.size(), itemsOnPage));
+
+        Map<Integer, UIComponent> uiBar = context.useMemo(() -> {
+            Map<Integer, UIComponent> content = new HashMap<>(itemsOnBar);
+
+            if (page != 0) {
+                content.put(0, new UIItem(ItemBuilder.color(DyeColor.LIME).message(Core.MESSAGE).translateName("SWLISINV_PREVIOUS_PAGE_ACTIVE")).onClick(inventoryClickEvent -> page--));
+            } else {
+                content.put(0, new UIItem(ItemBuilder.color(DyeColor.GRAY).message(Core.MESSAGE).translateName("SWLISINV_PREVIOUS_PAGE_INACTIVE")).cancelOnClick());
+            }
+            if (page < items.size() / itemsOnPage - (items.size() % itemsOnPage == 0 ? 1 : 0)) {
+                content.put(8, new UIItem(ItemBuilder.color(DyeColor.LIME).message(Core.MESSAGE).translateName("SWLISINV_NEXT_PAGE_ACTIVE")).onClick(inventoryClickEvent -> page++));
+            } else {
+                content.put(8, new UIItem(ItemBuilder.color(DyeColor.GRAY).message(Core.MESSAGE).translateName("SWLISINV_NEXT_PAGE_INACTIVE")).cancelOnClick());
+            }
+
+            return content;
+        }, Arrays.asList(page, items.size(), itemsOnPage));
 
         return new Column(
                 new FixedSizeContainer(context.getContainerSize().shrink(0, 1),

@@ -26,6 +26,7 @@ import de.steamwar.inventory.ui.util.RenderItem;
 import de.steamwar.inventory.ui.util.Size;
 import de.steamwar.message.Message;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -38,6 +39,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public abstract class UIInventory {
@@ -48,6 +50,9 @@ public abstract class UIInventory {
     private UIInventory parent;
     private Player currentRender;
     private final int playerSlots;
+
+    private List<MemoHookMeta<?>> memoHooks = new ArrayList<>();
+    private int buildHookCount = 0;
 
     protected UIInventory() {
         this(0);
@@ -62,6 +67,31 @@ public abstract class UIInventory {
     public abstract Message getMessages();
 
     void onClose() { }
+
+    public  <T> T useMemo(Supplier<T> supplier, List<Object> dependencies) {
+        int currentHook = buildHookCount++;
+
+        if (currentHook >= memoHooks.size()) {
+            T value = supplier.get();
+            memoHooks.add(new MemoHookMeta<>(dependencies, value));
+            return value;
+        }
+
+        MemoHookMeta<T> hook = (MemoHookMeta<T>) memoHooks.get(currentHook);
+
+        if (!hook.getDependencies().equals(dependencies)) {
+            hook.setDependencies(dependencies);
+            T value = supplier.get();
+            hook.setValue(value);
+            return value;
+        }
+
+        return hook.getValue();
+    }
+
+    public <T> T useMemo(Supplier<T> supplier) {
+        return useMemo(supplier, Collections.emptyList());
+    }
 
     public void addViewer(Player... players) {
         viewers.addAll(Arrays.asList(players));
@@ -92,7 +122,9 @@ public abstract class UIInventory {
         int invSize = inventoryHeight * width;
 
         currentRender = player;
+        buildHookCount = 0;
         ComponentRender render = render().render(new RenderContext(new Size(width, height), new Size(width, height), this));
+        buildHookCount = -1;
         currentRender = null;
 
         if (render.getSize().getWidth() > width || render.getSize().getHeight() > height) {
@@ -198,5 +230,13 @@ public abstract class UIInventory {
 
             onClose();
         }
+    }
+
+    @Getter
+    @Setter
+    @AllArgsConstructor
+    private class MemoHookMeta<T> {
+        private List<Object> dependencies;
+        private T value;
     }
 }

@@ -64,24 +64,28 @@ public class HorizontalScrollLayout extends UIFragment {
         boolean hasPrev = scroll > 0;
         boolean hasNext = data.size() - scroll > 9;
 
-        Map<Integer, UIComponent> actionBar = new HashMap<>(this.actionBar);
+        Map<Integer, UIComponent> actionBar = context.useMemo(() -> {
+            Map<Integer, UIComponent> content = new HashMap<>(this.actionBar);
 
-        actionBar.put(0, new UIItem(ItemBuilder.color(hasPrev ? DyeColor.LIME : DyeColor.GRAY).message(Core.MESSAGE).translateName(hasPrev ? "SWLISINV_PREVIOUS_PAGE_ACTIVE" : "SWLISINV_PREVIOUS_PAGE_INACTIVE")).onClickWithUpdate(inventoryClickEvent -> {
-            if (scroll > 0) {
-                scroll = Math.max(0, scroll - 9);
-                return true;
-            } else {
-                return false;
-            }
-        }));
-        actionBar.put(8, new UIItem(ItemBuilder.color(hasNext ? DyeColor.LIME : DyeColor.GRAY).message(Core.MESSAGE).translateName(hasNext ? "SWLISINV_NEXT_PAGE_ACTIVE" : "SWLISINV_NEXT_PAGE_INACTIVE")).onClickWithUpdate(inventoryClickEvent -> {
-            if (hasNext) {
-                scroll = Math.min(scroll + 9, data.size() - 9);
-                return true;
-            } else {
-                return false;
-            }
-        }));
+            content.put(0, new UIItem(ItemBuilder.color(hasPrev ? DyeColor.LIME : DyeColor.GRAY).message(Core.MESSAGE).translateName(hasPrev ? "SWLISINV_PREVIOUS_PAGE_ACTIVE" : "SWLISINV_PREVIOUS_PAGE_INACTIVE")).onClickWithUpdate(inventoryClickEvent -> {
+                if (scroll > 0) {
+                    scroll = Math.max(0, scroll - 9);
+                    return true;
+                } else {
+                    return false;
+                }
+            }));
+            content.put(8, new UIItem(ItemBuilder.color(hasNext ? DyeColor.LIME : DyeColor.GRAY).message(Core.MESSAGE).translateName(hasNext ? "SWLISINV_NEXT_PAGE_ACTIVE" : "SWLISINV_NEXT_PAGE_INACTIVE")).onClickWithUpdate(inventoryClickEvent -> {
+                if (hasNext) {
+                    scroll = Math.min(scroll + 9, data.size() - 9);
+                    return true;
+                } else {
+                    return false;
+                }
+            }));
+
+            return content;
+        }, Arrays.asList(hasPrev, hasNext));
 
         return new Column(
                 new FixedSizeContainer(context.getContainerSize().shrink(0, 1),

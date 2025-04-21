@@ -52,10 +52,14 @@ public class ActionBar extends UIFragment {
 
     @Override
     public UIComponent build(RenderContext context) {
-        UIComponent[] components = new UIComponent[context.getContainerSize().getWidth()];
-        for (int i = 0; i < components.length; i++) {
-            components[i] = actionBar.getOrDefault(i, filler);
-        }
+        UIComponent[] components = context.useMemo(() -> {
+            UIComponent[] cmp = new UIComponent[context.getContainerSize().getWidth()];
+            for (int i = 0; i < cmp.length; i++) {
+                cmp[i] = actionBar.getOrDefault(i, filler);
+            }
+
+            return cmp;
+        }, Arrays.asList(actionBar));
 
         return new Row(Arrays.asList(components)).size(new Size(context.getContainerSize().getWidth(), 1));
     }

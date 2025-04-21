@@ -183,4 +183,23 @@ public class ItemBuilder {
         itemMeta.setCustomModelData(modelData);
         return this;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+
+        ItemBuilder that = (ItemBuilder) o;
+        return Objects.equals(itemStack, that.itemStack) && Objects.equals(itemMeta, that.itemMeta) && Objects.equals(message, that.message) && Objects.equals(translateName, that.translateName) && Objects.equals(translateLore, that.translateLore);
+    }
+
+    @Override
+    public String toString() {
+        return "ItemBuilder{" +
+                "itemStack=" + itemStack +
+                ", itemMeta=" + itemMeta +
+                ", message=" + message +
+                ", translateName=" + translateName +
+                ", translateLore=" + translateLore +
+                '}';
+    }
 }

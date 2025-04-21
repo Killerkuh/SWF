@@ -21,9 +21,11 @@ package de.steamwar.inventory.ui.item;
 
 import de.steamwar.inventory.ui.UIComponent;
 import de.steamwar.inventory.ui.util.*;
+import lombok.EqualsAndHashCode;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Arrays;
+import java.util.Objects;
 
 public class UIItem implements UIComponent {
 
@@ -43,5 +45,20 @@ public class UIItem implements UIComponent {
                 Arrays.asList(new RenderItem(0, 0, itemStack, null)),
                 new Size(1, 1)
         );
+    }
+
+    @Override
+    public String toString() {
+        return "UIItem{" +
+                "itemStack=" + itemStack +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+
+        UIItem uiItem = (UIItem) o;
+        return Objects.equals(itemStack, uiItem.itemStack);
     }
 }

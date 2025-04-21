@@ -34,4 +34,9 @@ public class Space implements UIComponent {
                 new Size(1, 1)
         );
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof Space;
+    }
 }

@@ -26,7 +26,6 @@ import de.steamwar.inventory.ui.util.RenderItem;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class OnClick implements UIComponent {
@@ -55,5 +54,21 @@ public class OnClick implements UIComponent {
         }
 
         return render;
+    }
+
+    @Override
+    public String toString() {
+        return "OnClick{" +
+                "children=" + children +
+                ", allowDoubleClick=" + allowDoubleClick +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+
+        OnClick onClick = (OnClick) o;
+        return allowDoubleClick == onClick.allowDoubleClick && children.equals(onClick.children);
     }
 }

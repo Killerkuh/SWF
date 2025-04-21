@@ -23,10 +23,21 @@ import de.steamwar.inventory.ui.UIInventory;
 import lombok.Data;
 import lombok.With;
 
+import java.util.List;
+import java.util.function.Supplier;
+
 @Data
 @With
 public class RenderContext {
     private final Size inventorySize;
     private final Size containerSize;
     private final UIInventory inventory;
+
+    public  <T> T useMemo(Supplier<T> supplier, List<Object> dependencies) {
+        return inventory.useMemo(supplier, dependencies);
+    }
+
+    public <T> T useMemo(Supplier<T> supplier) {
+        return inventory.useMemo(supplier);
+    }
 }
