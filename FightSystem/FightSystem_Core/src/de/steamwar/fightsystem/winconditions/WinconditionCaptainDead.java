@@ -42,6 +42,8 @@ public class WinconditionCaptainDead extends Wincondition implements Listener {
             return;
 
         FightTeam team = leader.getTeam();
+        if (team.isIgnoreWinconditions())
+            return;
         win(Fight.getOpposite(team), "WIN_LEADER_DEAD", team.getPrefix() + leader.getEntity().getName());
     }
 }

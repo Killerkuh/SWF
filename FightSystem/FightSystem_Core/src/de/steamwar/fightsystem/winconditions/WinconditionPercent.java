@@ -40,6 +40,8 @@ public class WinconditionPercent extends Wincondition implements PrintableWincon
     private final Map<FightTeam, TeamPercent> teamMap = new HashMap<>();
 
     protected Consumer<FightTeam> checkWin = team -> {
+        if (team.isIgnoreWinconditions())
+            return;
         if (getPercent(team) >= Config.PercentWin) {
             win(Fight.getOpposite(team), "WIN_PERCENT", team.getColoredName());
         }

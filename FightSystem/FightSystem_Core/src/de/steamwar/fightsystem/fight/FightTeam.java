@@ -42,6 +42,7 @@ import de.steamwar.inventory.SWItem;
 import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SteamwarUser;
 import lombok.Getter;
+import lombok.Setter;
 import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.*;
 import org.bukkit.entity.LivingEntity;
@@ -99,6 +100,10 @@ public class FightTeam {
     private FightPlayer leader;
     @Getter
     private boolean publicsOnly;
+
+    @Getter
+    @Setter
+    private boolean ignoreWinconditions;
 
     private final Map<UUID, FightPlayer> players = new HashMap<>();
 
@@ -385,7 +390,7 @@ public class FightTeam {
     }
 
     public void pasteSchem(SchematicNode schematic){
-        if(schematic.getSchemtype().check()) {
+        if(schematic.getSchemtype().check() || schematic.getSchemtype().writeable()) {
             FightStatistics.unrank();
             FightSystem.getMessage().broadcast("SCHEMATIC_UNCHECKED", getColoredName());
         }
