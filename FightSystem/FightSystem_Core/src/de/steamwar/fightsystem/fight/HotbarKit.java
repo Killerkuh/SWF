@@ -119,6 +119,7 @@ public class HotbarKit extends Kit {
 
             Player player = (Player) event.getWhoClicked();
             click(player, slot, event);
+            player.setItemOnCursor(null);
         }
 
         private void click(Player player, int slot, Cancellable event) {
