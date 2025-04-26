@@ -154,6 +154,7 @@ fun Route.configureSchematic() {
                         val fawe = schem.getCompound("Metadata")
                             .getCompound("WorldEdit")
                             .getString("Version")
+                            .value
 
                         if (fawe.equals("2.12.3-SNAPSHOT")) {
                             SWException.log("Schematic with Bugged Version Uploaded", """
