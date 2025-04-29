@@ -71,10 +71,7 @@ public class TechhiderbugCommand implements CommandExecutor {
             Bukkit.getOnlinePlayers().forEach(p -> writer.append(p.getName()).append(": ").append(String.join(" ", TinyProtocol.instance.getPlayerInterceptors().get(p).getChannel().pipeline().names())).append('\n'));
         } catch (Exception e) {
             writer.append("Error while generating bug report: ").append(e.getMessage()).append('\n');
-            writer.flush();
             Bukkit.getLogger().log(Level.SEVERE, "Error while generating bug report", e);
-        } finally {
-            writer.flush();
         }
 
         SWException.log("Techhider-Bug reported by " + sender.getName() + ": " + Arrays.toString(args), writer.toString());
