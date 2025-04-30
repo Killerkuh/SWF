@@ -53,6 +53,10 @@ public class RCursorManager {
     }
 
     private void updateCursor(Player player) {
+        if (!activeCursors.containsKey(player)) {
+            return;
+        }
+
         synchronized (calculationActive) {
             if (calculationActive.contains(player)) {
                 return;
@@ -62,6 +66,7 @@ public class RCursorManager {
         }
 
         SoftReference<RCursor> cursorRef = activeCursors.get(player);
+
         RCursor cursor = cursorRef.get();
 
         if (cursor == null) {
@@ -74,4 +79,5 @@ public class RCursorManager {
             calculationActive.remove(player);
         }
     }
+
 }
