@@ -71,43 +71,58 @@ public class EventGroup {
     @Field
     private int pointsPerDraw;
 
+    private Map<Team, Integer> points;
+
     public List<EventFight> getFights() {
         return EventFight.get(this);
     }
 
+    public Optional<EventFight> getLastFight() {
+        return EventFight.getLast(this);
+    }
+
+    public List<EventRelation> getDependents() {
+        return EventRelation.getGroupRelations(this);
+    }
+
     public Map<Team, Integer> calculatePoints() {
-        Map<Integer, Team> teams = new HashMap<>();
-        Map<Team, Integer> points = new HashMap<>();
+        if (points == null) {
+            Map<Integer, Team> teams = new HashMap<>();
 
-        for(EventFight fight : getFights()) {
-            int blueTeamAdd = 0;
-            int redTeamAdd = 0;
+            for(EventFight fight : getFights()) {
+                int blueTeamAdd = 0;
+                int redTeamAdd = 0;
 
-            switch (fight.getErgebnis()) {
-                case 1:
-                    blueTeamAdd += pointsPerWin;
-                    redTeamAdd += pointsPerLoss;
-                    break;
-                case 2:
-                    blueTeamAdd += pointsPerLoss;
-                    redTeamAdd += pointsPerWin;
-                    break;
-                case 0:
-                    if (fight.getFightID() != 0) {
-                        blueTeamAdd += pointsPerDraw;
-                        redTeamAdd += pointsPerDraw;
-                    }
-                    break;
+                switch (fight.getErgebnis()) {
+                    case 1:
+                        blueTeamAdd += pointsPerWin;
+                        redTeamAdd += pointsPerLoss;
+                        break;
+                    case 2:
+                        blueTeamAdd += pointsPerLoss;
+                        redTeamAdd += pointsPerWin;
+                        break;
+                    case 0:
+                        if (fight.getFightID() != 0) {
+                            blueTeamAdd += pointsPerDraw;
+                            redTeamAdd += pointsPerDraw;
+                        }
+                        break;
+                }
+
+                Team blueTeam = teams.computeIfAbsent(fight.getTeamBlue(), Team::get);
+                Team redTeam = teams.computeIfAbsent(fight.getTeamRed(), Team::get);
+
+                points.put(blueTeam, points.getOrDefault(blueTeam, 0) + blueTeamAdd);
+                points.put(redTeam, points.getOrDefault(redTeam, 0) + redTeamAdd);
             }
-
-            Team blueTeam = teams.computeIfAbsent(fight.getTeamBlue(), Team::get);
-            Team redTeam = teams.computeIfAbsent(fight.getTeamRed(), Team::get);
-
-            points.put(blueTeam, points.getOrDefault(blueTeam, 0) + blueTeamAdd);
-            points.put(redTeam, points.getOrDefault(redTeam, 0) + redTeamAdd);
         }
 
         return points;
+    }
+
+    public boolean needsTieBreak() {
+        return calculatePoints().values().stream().sorted().limit(2).distinct().count() < 2;
     }
 
     public static enum EventGroupType {
