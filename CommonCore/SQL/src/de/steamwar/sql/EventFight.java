@@ -37,6 +37,7 @@ public class EventFight implements Comparable<EventFight> {
 
     private static final Table<EventFight> table = new Table<>(EventFight.class);
     private static final SelectStatement<EventFight> byId = table.select(Table.PRIMARY);
+    private static final SelectStatement<EventFight> byGroup = new SelectStatement<EventFight>(table, "SELECT * FROM EventFight WHERE GroupID = ? ORDER BY StartTime ASC");
     private static final SelectStatement<EventFight> allComing = new SelectStatement<>(table, "SELECT * FROM EventFight WHERE StartTime > now() ORDER BY StartTime ASC");
     private static final SelectStatement<EventFight> event = new SelectStatement<>(table, "SELECT * FROM EventFight WHERE EventID = ? ORDER BY StartTime ASC");
     private static final Statement reschedule = table.update(Table.PRIMARY, "StartTime");
@@ -52,6 +53,10 @@ public class EventFight implements Comparable<EventFight> {
 
     public static EventFight get(int fightID) {
         return byId.select(fightID);
+    }
+
+    public static List<EventFight> get(EventGroup group) {
+        return byGroup.listSelect(group.getId());
     }
 
     public static void loadAllComingFights() {
@@ -73,6 +78,10 @@ public class EventFight implements Comparable<EventFight> {
     @Getter
     @Field(keys = {Table.PRIMARY}, autoincrement = true)
     private final int fightID;
+    @Getter
+    @Setter
+    @Field(nullable = true, def = "null")
+    private Integer groupId;
     @Getter
     @Setter
     @Field
@@ -98,10 +107,24 @@ public class EventFight implements Comparable<EventFight> {
     @Field(nullable = true)
     private Integer spectatePort;
     @Getter
+    @Setter
+    @Field(def = "1")
+    private int bestOf;
+    @Getter
     @Field(def = "0")
     private int ergebnis;
     @Field(nullable = true)
     private int fight;
+
+    public Optional<EventGroup> getGroup() {
+        return Optional.ofNullable(groupId).flatMap(EventGroup::get);
+    }
+
+    public Optional<Team> getWinner() {
+        if(ergebnis == 0)
+            return Optional.empty();
+        return Optional.ofNullable(ergebnis == 1 ? Team.get(teamBlue) : Team.get(teamRed));
+    }
 
     public void setErgebnis(int winner) {
         this.ergebnis = winner;
