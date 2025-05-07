@@ -86,7 +86,10 @@ public class PrepareSchem implements Listener {
                 if(schemExists(schem))
                     return;
 
+                SchematicNode old = schem;
                 schem = SchematicNode.createSchematicNode(schem.getOwner(), preparedName(schem), schem.getParent(), Config.SchematicType.checkType().toDB(), schem.getItem());
+                schem.setReplaceColor(old.replaceColor());
+                schem.setAllowReplay(old.allowReplay());
 
                 try{
                     WorldeditWrapper.impl.saveSchem(schem, region, minY);
