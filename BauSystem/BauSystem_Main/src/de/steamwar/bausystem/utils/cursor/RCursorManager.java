@@ -52,19 +52,23 @@ public class RCursorManager implements Listener {
     }
 
     void registerCursor(RCursor cursor) {
-        SoftReference<RCursor> currentPlayerCursorRef = activeCursors.get(cursor.getOwner());
-        if(currentPlayerCursorRef != null) {
-            RCursor currentCursor = currentPlayerCursorRef.get();
-            if(currentCursor != null) {
-                currentCursor.close();
-            };
-        };
+        closeCursorOf(cursor.getOwner());
 
         activeCursors.put(cursor.getOwner(), new SoftReference<>(cursor));
     }
 
     void unregisterCursor(RCursor cursor) {
         activeCursors.remove(cursor.getOwner());
+    }
+
+    private void closeCursorOf(Player player) {
+        SoftReference<RCursor> currentPlayerCursorRef = activeCursors.get(player);
+        if(currentPlayerCursorRef != null) {
+            RCursor currentCursor = currentPlayerCursorRef.get();
+            if(currentCursor != null) {
+                currentCursor.close();
+            };
+        };
     }
 
 
