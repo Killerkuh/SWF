@@ -13,8 +13,12 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.block.Action;
 import org.bukkit.util.Vector;
+import yapion.hierarchy.types.YAPIONType;
 
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 
 @Getter
@@ -26,21 +30,28 @@ public class RCursor {
 
     private final Player owner;
     private final Material highlightMaterial;
+    private final ClickHandler onClickHandler;
+
+    private RFallingBlockEntity cursorEntity;
+
+    private Location cursorLocation;
+    private boolean isHittingEntity = false;
 
     @Setter
     private Material cursorMaterial;
     @Setter
     private CursorMode cursorMode;
-
     private boolean visible = true;
-    private RFallingBlockEntity cursorEntity;
 
-    public RCursor(REntityServer targetServer, Player owner, Material highlightMaterial, Material cursorMaterial, CursorMode cursorMode) {
+
+
+    public RCursor(REntityServer targetServer, Player owner, Material highlightMaterial, Material cursorMaterial, CursorMode cursorMode, ClickHandler onClickHandler) {
         this.targetServer = targetServer;
         this.owner = owner;
         this.highlightMaterial = highlightMaterial;
         this.cursorMaterial = cursorMaterial;
         this.cursorMode = cursorMode;
+        this.onClickHandler = onClickHandler;
 
         cursorServer = new REntityServer();
         cursorServer.addPlayer(owner);
@@ -64,6 +75,9 @@ public class RCursor {
         Material activeCursorMaterial = hitEntity == null ? cursorMaterial : highlightMaterial;
         Location activeCursorLocation = hitEntity == null ? cursorMode.positionTransform.apply(owner, rayTraceResult).toLocation(WORLD)
                 : new Vector(hitEntity.getX(), hitEntity.getY(), hitEntity.getZ()).toLocation(WORLD);
+
+        cursorLocation = activeCursorLocation;
+        isHittingEntity = hitEntity != null;
 
         if (cursorEntity == null) {
             cursorEntity = new RFallingBlockEntity(cursorServer, activeCursorLocation, activeCursorMaterial);
@@ -90,6 +104,12 @@ public class RCursor {
 
     public void show() {
         visible = true;
+    }
+
+    void handleClick(Action action) {
+        if(!visible || cursorLocation == null) return;
+
+        onClickHandler.handle(cursorLocation, isHittingEntity, action);
     }
 
     @AllArgsConstructor
@@ -171,5 +191,9 @@ public class RCursor {
 
 
         private final BiFunction<Player, RayTraceUtils.RRayTraceResult, Vector> positionTransform;
+    }
+
+    public interface ClickHandler{
+        public void handle(Location cursorLocation, boolean didHitEntity, Action action);
     }
 }
