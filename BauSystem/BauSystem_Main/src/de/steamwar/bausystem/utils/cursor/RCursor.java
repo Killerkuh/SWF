@@ -112,6 +112,11 @@ public class RCursor {
         onClickHandler.handle(cursorLocation, isHittingEntity, action);
     }
 
+    public void close() {
+        cursorServer.close();
+        RCursorManager.getInstance().unregisterCursor(this);
+    }
+
     @AllArgsConstructor
     public enum CursorMode {
         FREE((player, rayTraceResult) -> {
