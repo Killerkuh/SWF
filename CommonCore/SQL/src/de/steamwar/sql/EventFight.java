@@ -47,6 +47,7 @@ public class EventFight implements Comparable<EventFight> {
 
     private static final Statement create = table.insertFields(true, "eventID", "startTime", "spielmodus", "map", "teamBlue", "teamRed", "spectatePort");
     private static final Statement update = table.update(Table.PRIMARY, "startTime", "spielModus", "map", "teamBlue", "teamRed", "spectatePort");
+    private static final Statement setGroup = table.update(Table.PRIMARY, "GroupID");
     private static final Statement delete = table.delete(Table.PRIMARY);
 
     @Getter
@@ -150,6 +151,11 @@ public class EventFight implements Comparable<EventFight> {
         //Fight.FightID, not EventFight.FightID
         this.fight = fight;
         setFight.update(fight, fightID);
+    }
+
+    public void setGroup(EventGroup group) {
+        setGroup.update(group.getId(), fightID);
+        this.groupId = group.getId();
     }
 
     public boolean hasFinished() {

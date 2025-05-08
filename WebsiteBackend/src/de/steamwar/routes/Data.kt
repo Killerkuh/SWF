@@ -20,7 +20,6 @@
 package de.steamwar.routes
 
 import de.steamwar.ResponseError
-import de.steamwar.data.Groups
 import de.steamwar.data.getCachedSkin
 import de.steamwar.plugins.SWAuthPrincipal
 import de.steamwar.plugins.SWPermissionCheck
@@ -101,9 +100,6 @@ fun Route.configureDataRoutes() {
                     return@get
                 }
                 call.respond(YamlConfiguration.loadConfiguration(file).getStringList("Server.Maps"))
-            }
-            get("/groups") {
-                call.respond(Groups.getAllGroups())
             }
         }
         get("/server") {

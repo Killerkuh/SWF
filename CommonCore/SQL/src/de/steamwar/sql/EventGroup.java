@@ -19,11 +19,7 @@
 
 package de.steamwar.sql;
 
-import de.steamwar.sql.internal.Field;
-import de.steamwar.sql.internal.SelectStatement;
-import de.steamwar.sql.internal.SqlTypeMapper;
-import de.steamwar.sql.internal.Table;
-import lombok.AllArgsConstructor;
+import de.steamwar.sql.internal.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -32,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@AllArgsConstructor
 @Getter
 @Setter
 public class EventGroup {
@@ -45,8 +40,17 @@ public class EventGroup {
     private static final SelectStatement<EventGroup> get = table.select(Table.PRIMARY);
     private static final SelectStatement<EventGroup> byEvent = new SelectStatement<>(table, "SELECT * FROM EventGroup WHERE EventID = ?");
 
+    private static final Statement insert = table.insertFields(true, "EventID", "Name", "Type");
+    private static final Statement update = table.update(Table.PRIMARY, "Name", "Type", "PointsPerWin", "PointsPerLoss", "PointsPerDraw");
+    private static final Statement delete = table.delete(Table.PRIMARY);
+
     public static List<EventGroup> get(Event eventID) {
-        return byEvent.listSelect(eventID);
+        return byEvent.listSelect(eventID.getEventID());
+    }
+
+    public static EventGroup create(Event event, String name, EventGroupType type) {
+        int key = insert.insertGetKey(event.getEventID(), name, type);
+        return EventGroup.get(key).get();
     }
 
     public static Optional<EventGroup> get(int id) {
@@ -56,7 +60,10 @@ public class EventGroup {
     @Field(keys = Table.PRIMARY)
     private final int id;
 
-    @Field
+    @Field(keys = "EVENT_NAME")
+    private int eventID;
+
+    @Field(keys = "EVENT_NAME")
     private String name;
 
     @Field
@@ -70,6 +77,16 @@ public class EventGroup {
 
     @Field
     private int pointsPerDraw;
+
+    public EventGroup(int id, int eventID, String name, EventGroupType type, int pointsPerWin, int pointsPerLoss, int pointsPerDraw) {
+        this.id = id;
+        this.eventID = eventID;
+        this.name = name;
+        this.type = type;
+        this.pointsPerWin = pointsPerWin;
+        this.pointsPerLoss = pointsPerLoss;
+        this.pointsPerDraw = pointsPerDraw;
+    }
 
     private Map<Team, Integer> points;
 
@@ -88,8 +105,9 @@ public class EventGroup {
     public Map<Team, Integer> calculatePoints() {
         if (points == null) {
             Map<Integer, Team> teams = new HashMap<>();
+            points = new HashMap<>();
 
-            for(EventFight fight : getFights()) {
+            for (EventFight fight : getFights()) {
                 int blueTeamAdd = 0;
                 int redTeamAdd = 0;
 
@@ -121,8 +139,21 @@ public class EventGroup {
         return points;
     }
 
+    public void update(String name, EventGroupType type, int pointsPerWin, int pointsPerLoss, int pointsPerDraw) {
+        update.update(id, name, type, pointsPerWin, pointsPerLoss, pointsPerDraw);
+        this.name = name;
+        this.type = type;
+        this.pointsPerWin = pointsPerWin;
+        this.pointsPerLoss = pointsPerLoss;
+        this.pointsPerDraw = pointsPerDraw;
+    }
+
     public boolean needsTieBreak() {
         return calculatePoints().values().stream().sorted().limit(2).distinct().count() < 2;
+    }
+
+    public void delete() {
+        delete.update(id);
     }
 
     public static enum EventGroupType {

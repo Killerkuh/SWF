@@ -42,10 +42,15 @@ public class EventRelation {
 
     private static final SelectStatement<EventRelation> get = new SelectStatement<>(table, "SELECT * FROM EventRelation WHERE FromType = ? AND FromId = ?");
     private static final SelectStatement<EventRelation> byId = new SelectStatement<>(table, "SELECT * FROM EventRelation WHERE id = ?");
+    private static final SelectStatement<EventRelation> byEvent = new SelectStatement<>(table, "SELECT ER.* FROM EventRelation ER JOIN EventFight EF ON EF.id = ER.fightId WHERE EF.EventID = ?");
     private static final Statement insert = table.insertAll(true);
     private static final Statement update = table.update(Table.PRIMARY, "fromType", "fromId", "fromPlace");
     private static final Statement updateTeam = table.update(Table.PRIMARY, "fightTeam");
     private static final Statement delete = table.delete(Table.PRIMARY);
+
+    public static List<EventRelation> get(Event event) {
+        return byId.listSelect(event.getEventID());
+    }
 
     public static EventRelation get(int id) {
         return byId.select(id);
