@@ -7,6 +7,8 @@ import de.steamwar.linkage.Linked;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.player.PlayerInteractEvent;
 
 import java.lang.ref.SoftReference;
 import java.util.HashMap;
@@ -80,4 +82,13 @@ public class RCursorManager {
         }
     }
 
+    @EventHandler
+    private void handlePlayerInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        RCursor cursorOfPlayer = activeCursors.get(player).get();
+
+        if(cursorOfPlayer == null) return;
+
+        cursorOfPlayer.handleClick(event.getAction());
+    }
 }
