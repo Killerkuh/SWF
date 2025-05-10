@@ -249,6 +249,7 @@ fun Route.configureEventsRoute() {
             configureEventTeams()
             configureEventGroups()
             configureEventRelations()
+            configureEventRefereesRouting()
         }
     }
 }

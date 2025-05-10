@@ -25,6 +25,7 @@ import de.steamwar.plugins.SWAuthPrincipal
 import de.steamwar.plugins.SWPermissionCheck
 import de.steamwar.sql.SchematicType
 import de.steamwar.sql.SteamwarUser
+import de.steamwar.sql.Team
 import de.steamwar.sql.UserPerm
 import de.steamwar.sql.loadSchematicTypes
 import de.steamwar.util.fetchData
@@ -76,6 +77,9 @@ fun Route.configureDataRoutes() {
             }
             get("/users") {
                 call.respond(SteamwarUser.getAll().map { ResponseUser(it) })
+            }
+            get("/teams") {
+                call.respond(Team.getAll().map { ResponseTeam(it) })
             }
             get("/schematicTypes") {
                 val types = mutableListOf<SchematicType>()
