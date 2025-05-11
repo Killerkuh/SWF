@@ -147,6 +147,7 @@ public class TowerRunGame {
                 player.setGameMode(GameMode.SURVIVAL);
             }
             player.teleport(WorldConfig.SPAWN);
+            PLAYERS_ALIVE.add(TowerRunPlayer.get(player));
         });
     }
 
