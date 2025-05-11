@@ -216,6 +216,8 @@ public class IngameListener extends GameStateBukkitListener {
         int meltingTime = (int) (block.getType().getHardness() * 48 * 20);
         switch (block.getType()) {
             case TINTED_GLASS:
+                meltingTime = meltingTime * 2;
+                break;
             case WHITE_STAINED_GLASS:
             case ORANGE_STAINED_GLASS:
             case MAGENTA_STAINED_GLASS:
