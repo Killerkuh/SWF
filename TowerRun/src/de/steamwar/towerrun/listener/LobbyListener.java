@@ -62,12 +62,13 @@ public class LobbyListener extends GameStateBukkitListener {
             int team = user.getTeam();
 
             if (team != Config.EVENT_TEAM_BLUE_ID && team != Config.EVENT_TEAM_RED_ID) {
-                player.setGameMode(GameMode.SPECTATOR);
                 return;
             }
 
             if (TowerRunGame.PLAYERS_ALIVE.stream().map(towerRunPlayer -> SteamwarUser.get(towerRunPlayer.player().getUniqueId()).getTeam()).filter(integer -> integer == team).count() < Config.EVENT_MAXIMUM_TEAM_MEMBERS) {
                 TowerRunGame.PLAYERS_ALIVE.add(TowerRunPlayer.get(player));
+            } else {
+                player.setGameMode(GameMode.SPECTATOR);
             }
         } else {
             TowerRunGame.PLAYERS_ALIVE.add(TowerRunPlayer.get(player));
