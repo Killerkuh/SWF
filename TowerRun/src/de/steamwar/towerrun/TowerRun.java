@@ -80,7 +80,5 @@ public class TowerRun extends JavaPlugin {
         gameCountdown = new GameCountdown();
 
         Bukkit.getScheduler().runTaskTimer(this, new FightInfoPacketSender(), 20, 20);
-
-        TowerRunGame.reset();
     }
 }
