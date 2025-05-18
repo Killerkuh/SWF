@@ -68,7 +68,8 @@ data class UpdateEventFight(
     val spielmodus: String? = null,
     val map: String? = null,
     val group: Int? = null,
-    val spectatePort: Int? = null
+    val spectatePort: Int? = null,
+    val ergebnis: Int? = null,
 )
 
 @Serializable
@@ -133,6 +134,11 @@ fun Route.configureEventFightRoutes() {
                         fight.groupId = updateFight.group
                     }
                 }
+
+                if (updateFight.ergebnis != null) {
+                    fight.ergebnis = updateFight.ergebnis
+                }
+
                 fight.update(start, spielmodus, map, teamBlue, teamRed, spectatePort)
                 call.respond(HttpStatusCode.OK, ResponseEventFight(fight))
             }
