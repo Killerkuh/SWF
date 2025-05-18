@@ -83,7 +83,7 @@ public class EventStarter {
                 ArenaMode mode = blueVote;
 
                 if (!blueVote.getInternalName().equals(redVote.getInternalName())) {
-                    mode = ArenaMode.getByChat(VOTES_REVERSE.get(Math.abs(3 - VOTES.get(blueVote.getChatName()) - VOTES.get(redVote.getChatName()))));
+                    mode = ArenaMode.getByChat(VOTES_REVERSE.get(Math.abs(3 - VOTES.get(blueVote.getInternalName()) - VOTES.get(redVote.getInternalName()))));
                 }
 
                 next.update(
