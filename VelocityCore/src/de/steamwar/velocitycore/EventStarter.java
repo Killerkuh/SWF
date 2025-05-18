@@ -24,6 +24,7 @@ import de.steamwar.messages.Message;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.EventFight;
 import de.steamwar.sql.Team;
+import de.steamwar.velocitycore.commands.EventCommand;
 import net.kyori.adventure.text.event.ClickEvent;
 
 import java.sql.Timestamp;
@@ -40,6 +41,19 @@ public class EventStarter {
 
     public static void addSpectateServer(int port, String command) {
         spectatePorts.put(port, command);
+    }
+
+    private static final Map<String, Integer> VOTES = new HashMap<>();
+    private static final Map<Integer, String> VOTES_REVERSE = new HashMap<>();
+
+    static {
+        VOTES.put("MissileWars", 0);
+        VOTES.put("TowerRun", 1);
+        VOTES.put("TNTLeague", 2);
+
+        VOTES_REVERSE.put(0, "MissileWars");
+        VOTES_REVERSE.put(1, "TowerRun");
+        VOTES_REVERSE.put(2, "TNTLeague");
     }
 
     public EventStarter() {
@@ -63,6 +77,24 @@ public class EventStarter {
             //Don't start EventServer if not the event bungee
             String command;
             if(VelocityCore.get().getConfig().isEventmode() || next.getSpectatePort() == null) {
+                ArenaMode blueVote = ArenaMode.getByChat(EventCommand.TEAM_VOTES.getOrDefault(blue.getTeamId(), "TowerRun"));
+                ArenaMode redVote = ArenaMode.getByChat(EventCommand.TEAM_VOTES.getOrDefault(red.getTeamId(), "TowerRun"));
+
+                ArenaMode mode = blueVote;
+
+                if (!blueVote.getInternalName().equals(redVote.getInternalName())) {
+                    mode = ArenaMode.getByChat(VOTES_REVERSE.get(3 - VOTES.get(blueVote.getInternalName()) - VOTES.get(redVote.getInternalName())));
+                }
+
+                next.update(
+                        next.getStartTime(),
+                        mode.getInternalName(),
+                        mode.getRandomMap(),
+                        next.getTeamBlue(),
+                        next.getTeamRed(),
+                        next.getSpectatePort()
+                );
+
                 ServerStarter starter = new ServerStarter().event(next);
 
                 starter.callback(subserver -> {

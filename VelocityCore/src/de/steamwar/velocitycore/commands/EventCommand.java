@@ -27,6 +27,7 @@ import de.steamwar.messages.Chatter;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.*;
+import de.steamwar.velocitycore.ArenaMode;
 import de.steamwar.velocitycore.EventStarter;
 import de.steamwar.velocitycore.SubserverSystem;
 
@@ -46,6 +47,39 @@ public class EventCommand extends SWCommand {
     @Validator("noEvent")
     public TypeValidator<Chatter> noEventValidator() {
         return (sender, value, messageSender) -> Event.get() == null;
+    }
+
+    public static final Map<Integer, String> TEAM_VOTES = new HashMap<>();
+
+    @Register("vote")
+    public void eventVote(@Validator(value = "noEvent", invert = true) PlayerChatter sender, ArenaMode gamemode) {
+        if (!TeamTeilnahme.nimmtTeil(sender.user().getTeam(), Event.get().getEventID())) {
+            return;
+        }
+
+        TEAM_VOTES.put(sender.user().getTeam(), gamemode.getChatName());
+        sender.system("EVENT_VOTE_SUCCESS");
+    }
+
+    @ClassMapper(value = ArenaMode.class, local = true)
+    public TypeMapper<ArenaMode> eventGamemode() {
+        return new TypeMapper<>() {
+            @Override
+            public ArenaMode map(Chatter sender, PreviousArguments previousArguments, String s) {
+                ArenaMode mode = ArenaMode.getByChat(s);
+
+                if (tabCompletes(null, previousArguments, null).contains(mode.getChatName())) {
+                    return mode;
+                }
+
+                return null;
+            }
+
+            @Override
+            public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
+                return Arrays.asList("TowerRun", "MissileWars", "TNTLeague");
+            }
+        };
     }
 
     @Register
