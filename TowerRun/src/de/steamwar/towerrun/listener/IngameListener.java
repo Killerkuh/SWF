@@ -70,11 +70,11 @@ public class IngameListener extends GameStateBukkitListener {
             @Override
             public void run() {
                 List<Pos> posList = blocksToMelt.remove(time);
-                System.out.println(blocksToMelt.size() + (posList != null ? 1 : 0) + "   " + (posList != null ? posList.size() : "<EMPTY>"));
                 time++;
                 if (posList == null) {
                     return;
                 }
+                System.out.println(blocksToMelt.size() + "   " + posList.size() + "   " + blocksToMelt.values().stream().mapToInt(List::size).sum());
                 int maxBlocks = 1_000;
                 while (maxBlocks > 0 && !posList.isEmpty()) {
                     Pos pos = posList.removeFirst();
