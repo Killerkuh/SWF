@@ -80,7 +80,6 @@ public class IngameListener extends GameStateBukkitListener {
                 if (blocksToBreak.isEmpty()) {
                     return;
                 }
-                System.out.println(blocksToBreak.size() + "/" + blocksToMelt.size());
                 for (Pos pos : blocksToBreak) {
                     blocksToMelt.remove(pos);
                     Block block = Bukkit.getWorlds().get(0).getBlockAt(pos.x, pos.y, pos.z);
