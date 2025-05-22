@@ -138,7 +138,7 @@ dependencyResolutionManagement {
             library("velocityapi", "com.velocitypowered:velocity-api:3.3.0-SNAPSHOT")
             library("viaapi", "com.viaversion:viaversion-api:4.3.1")
             library("viavelocity", "com.viaversion:viaversion-velocity:4.3.1")
-            library("jda", "net.dv8tion:JDA:5.2.0")
+            library("jda", "net.dv8tion:JDA:5.5.1")
             library("msgpack", "org.msgpack:msgpack-core:0.9.8")
             library("apolloprotos", "com.lunarclient:apollo-protos:1.0-SNAPSHOT")
 
