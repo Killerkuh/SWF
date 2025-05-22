@@ -74,7 +74,6 @@ data class UpdateEventFight(
 
 @Serializable
 data class CreateEventFight(
-    val event: Int,
     val spielmodus: String,
     val map: String,
     val blueTeam: Int,
@@ -91,6 +90,8 @@ fun Route.configureEventFightRoutes() {
             call.respond(EventFight.getEvent(event.eventID).map { ResponseEventFight(it) })
         }
         post {
+            val event = call.receiveEvent() ?: return@post
+
             val fight = call.receiveNullable<CreateEventFight>()
             if (fight == null) {
                 call.respond(HttpStatusCode.BadRequest, ResponseError("Invalid body"))
@@ -98,7 +99,7 @@ fun Route.configureEventFightRoutes() {
             }
 
             val eventFight = EventFight.create(
-                fight.event,
+                event.eventID,
                 Timestamp.from(Instant.ofEpochMilli(fight.start)),
                 fight.spielmodus,
                 fight.map,
@@ -129,9 +130,9 @@ fun Route.configureEventFightRoutes() {
 
                 if (updateFight.group != null) {
                     if (updateFight.group == -1) {
-                        fight.groupId = null
+                        fight.setGroup(null)
                     } else {
-                        fight.groupId = updateFight.group
+                        fight.setGroup(updateFight.group)
                     }
                 }
 

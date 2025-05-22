@@ -153,9 +153,9 @@ public class EventFight implements Comparable<EventFight> {
         setFight.update(fight, fightID);
     }
 
-    public void setGroup(EventGroup group) {
-        setGroup.update(group.getId(), fightID);
-        this.groupId = group.getId();
+    public void setGroup(Integer group) {
+        setGroup.update(group, fightID);
+        this.groupId = group;
     }
 
     public boolean hasFinished() {
