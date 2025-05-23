@@ -24,6 +24,7 @@ plugins {
 dependencies {
     compileOnly(project(":SpigotCore", "default"))
     compileOnly(project(":SchematicSystem:SchematicSystem_Core", "default"))
+    compileOnly(project(":SchematicSystem:SchematicSystem_15", "default"))
 
     compileOnly(libs.spigotapi)
 
