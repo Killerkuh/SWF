@@ -39,5 +39,6 @@ public enum Winconditions {
     METEOR,
     AMONG_US,
     PERSISTENT_DAMAGE,
-    TNT_DISTRIBUTION
+    TNT_DISTRIBUTION,
+    NO_GRAVITY,
 }
