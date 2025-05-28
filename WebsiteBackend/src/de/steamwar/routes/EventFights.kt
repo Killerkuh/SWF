@@ -40,7 +40,8 @@ data class ResponseEventFight(
     val start: Long,
     val ergebnis: Int,
     val spectatePort: Int?,
-    val group: ResponseGroups?
+    val group: ResponseGroups?,
+    val hasFinished: Boolean
 ) {
     constructor(eventFight: EventFight) : this(
         eventFight.fightID,
@@ -51,7 +52,8 @@ data class ResponseEventFight(
         eventFight.startTime.time,
         eventFight.ergebnis,
         eventFight.spectatePort,
-        eventFight.group.orElse(null)?.let { ResponseGroups(it) }
+        eventFight.group.orElse(null)?.let { ResponseGroups(it, short = true) },
+        eventFight.hasFinished()
     )
 }
 
