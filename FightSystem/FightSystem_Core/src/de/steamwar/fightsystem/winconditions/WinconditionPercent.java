@@ -40,8 +40,6 @@ public class WinconditionPercent extends Wincondition implements PrintableWincon
     private final Map<FightTeam, TeamPercent> teamMap = new HashMap<>();
 
     protected Consumer<FightTeam> checkWin = team -> {
-        if (team.isIgnoreWinconditions())
-            return;
         if (getPercent(team) >= Config.PercentWin) {
             win(Fight.getOpposite(team), "WIN_PERCENT", team.getColoredName());
         }
@@ -80,6 +78,7 @@ public class WinconditionPercent extends Wincondition implements PrintableWincon
 
         private int totalBlocks = 0;
         private int currentBlocks = 0;
+        private boolean countAnyBlock = false;
 
         private TeamPercent(FightTeam team, Winconditions wincondition) {
             this.team = team;
@@ -100,7 +99,7 @@ public class WinconditionPercent extends Wincondition implements PrintableWincon
             }
 
             event.blockList().forEach(block -> {
-                if (Config.PercentBlocks.contains(block.getType()) == Config.PercentBlocksWhitelist) {
+                if (countAnyBlock || Config.PercentBlocks.contains(block.getType()) == Config.PercentBlocksWhitelist) {
                     currentBlocks--;
                 }
             });
@@ -110,10 +109,16 @@ public class WinconditionPercent extends Wincondition implements PrintableWincon
 
         private void enable() {
             totalBlocks = 0;
+            countAnyBlock = false;
             team.getSchemRegion().forEach((x, y, z) -> {
                 if (Config.PercentBlocks.contains(Config.world.getBlockAt(x, y, z).getType()) == Config.PercentBlocksWhitelist)
                     totalBlocks++;
             });
+            // Edge Case for DirtBlock
+            if (totalBlocks == 0) {
+                totalBlocks = team.getSchemRegion().volume();
+                countAnyBlock = true;
+            }
             currentBlocks = totalBlocks;
             postEnable.accept(team);
         }

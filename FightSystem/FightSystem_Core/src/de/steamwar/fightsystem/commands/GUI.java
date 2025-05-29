@@ -212,9 +212,7 @@ public class GUI {
             SchematicNode node = SchematicNode.getSchematicNode(-1, Config.GameName, (Integer) null);
             if (node != null) {
                 inv.setItem(2, new SWItem(SWItem.getMaterial(node.getItem()), msg.parse("SCHEM_DIRT", p), click -> {
-                    schemSelect(p, node, fightTeam -> {
-                        fightTeam.setIgnoreWinconditions(true);
-                    });
+                    schemSelect(p, node);
                 }));
             }
         }
@@ -253,19 +251,16 @@ public class GUI {
 
     private static void schemDialog(Player p, SchematicType type, boolean publicSchems, boolean unchecked){
         SchematicSelector selector = new SchematicSelector(p, Config.test() ? SchematicSelector.selectSchematic() : SchematicSelector.selectSchematicType(unchecked ? type.checkType() : type), node -> {
-            schemSelect(p, node, fightTeam -> {
-                fightTeam.setIgnoreWinconditions(false);
-            });
+            schemSelect(p, node);
         });
         selector.setPublicMode(publicSchems?SchematicSelector.PublicMode.PUBLIC_ONLY:SchematicSelector.PublicMode.PRIVATE_ONLY);
         selector.open();
     }
 
-    private static void schemSelect(Player p, SchematicNode node, Consumer<FightTeam> fightTeamConsumer) {
+    private static void schemSelect(Player p, SchematicNode node) {
         FightTeam fightTeam = Fight.getPlayerTeam(p);
         if(fightTeam == null)
             return;
-        fightTeamConsumer.accept(fightTeam);
         if(Config.test() || FightState.getFightState() != FightState.POST_SCHEM_SETUP)
             fightTeam.pasteSchem(node);
         p.closeInventory();
