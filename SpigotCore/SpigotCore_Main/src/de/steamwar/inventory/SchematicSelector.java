@@ -24,6 +24,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
 import de.steamwar.core.Core;
+import de.steamwar.data.CMDs;
 import de.steamwar.sql.*;
 import lombok.*;
 import org.bukkit.Bukkit;
@@ -113,7 +114,7 @@ public class SchematicSelector {
         List<SWListInv.SWListEntry<SchematicNode>> list = new ArrayList<>();
 
         if(depth != 0) {
-            list.add(new SWListInv.SWListEntry<>(new SWItem(Material.ARROW, Core.MESSAGE.parse("SCHEM_SELECTOR_BACK", player), clickType -> {}).setCustomModelData(1), null));
+            list.add(new SWListInv.SWListEntry<>(new SWItem(Material.ARROW, Core.MESSAGE.parse("SCHEM_SELECTOR_BACK", player), clickType -> {}).setCustomModelData(CMDs.BACK), null));
         }
 
         for (SchematicNode node : nodes) {

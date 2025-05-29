@@ -24,4 +24,5 @@ plugins {
 dependencies {
     api(project(":CommonCore:SQL"))
     api(project(":CommonCore:Network"))
+    api(project(":CommonCore:Data"))
 }
