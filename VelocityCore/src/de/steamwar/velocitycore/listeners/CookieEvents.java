@@ -37,6 +37,7 @@ public class CookieEvents extends BasicListener {
 
             EventFight.getActiveFights().stream()
                     .filter(fight -> fight.getTeamRed() == user.getTeam() || fight.getTeamBlue() == user.getTeam())
+                    .filter(fight -> fight.getSpectatePort() != null)
                     .filter(fight -> fight.getSpectatePort() != 0)
                     .findFirst()
                     .flatMap(fight -> VelocityCore.getProxy().getServer(EventStarter.getSpectatePorts().get(fight.getSpectatePort())))
