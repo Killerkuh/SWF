@@ -20,6 +20,7 @@
 package de.steamwar.inventory;
 
 import de.steamwar.core.Core;
+import de.steamwar.data.CMDs;
 import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SchematicType;
 import org.bukkit.Bukkit;
@@ -66,25 +67,25 @@ public class SWListInv<T> extends SWInventory {
                 setItem(45, new SWItem(SWItem.getDye(10), (byte) 10, Core.MESSAGE.parse("SWLISINV_PREVIOUS_PAGE_ACTIVE", player), (ClickType click) -> {
                     page--;
                     open();
-                }).setCustomModelData(1));
+                }).setCustomModelData(CMDs.PREVIOUS_PAGE));
             } else {
                 setItem(45, new SWItem(SWItem.getDye(8), (byte) 8, Core.MESSAGE.parse("SWLISINV_PREVIOUS_PAGE_INACTIVE", player), (ClickType click) -> {
-                }).setCustomModelData(1));
+                }).setCustomModelData(CMDs.PREVIOUS_PAGE));
             }
             if (page < elements.size() / 45 - (elements.size() % 45 == 0 ? 1 : 0)) {
                 setItem(53, new SWItem(SWItem.getDye(10), (byte) 10, Core.MESSAGE.parse("SWLISINV_NEXT_PAGE_ACTIVE", player), (ClickType click) -> {
                     page++;
                     open();
-                }).setCustomModelData(2));
+                }).setCustomModelData(CMDs.NEXT_PAGE));
             } else {
                 setItem(53, new SWItem(SWItem.getDye(8), (byte) 8, Core.MESSAGE.parse("SWLISINV_NEXT_PAGE_INACTIVE", player), (ClickType click) -> {
-                }).setCustomModelData(2));
+                }).setCustomModelData(CMDs.NEXT_PAGE));
             }
         } else if (!dynamicSize) {
             setItem(45, new SWItem(SWItem.getDye(8), (byte) 8, Core.MESSAGE.parse("SWLISINV_PREVIOUS_PAGE_INACTIVE", player), (ClickType click) -> {
-            }).setCustomModelData(1));
+            }).setCustomModelData(CMDs.PREVIOUS_PAGE));
             setItem(53, new SWItem(SWItem.getDye(8), (byte) 8, Core.MESSAGE.parse("SWLISINV_NEXT_PAGE_INACTIVE", player), (ClickType click) -> {
-            }).setCustomModelData(2));
+            }).setCustomModelData(CMDs.NEXT_PAGE));
         }
 
         int ipageLimit = elements.size() - page * 45;
