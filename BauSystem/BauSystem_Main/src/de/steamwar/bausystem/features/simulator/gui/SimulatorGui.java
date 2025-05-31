@@ -51,7 +51,7 @@ public class SimulatorGui extends SimulatorPageGui<SimulatorGroup> {
         }));
         inventory.setItem(49, new SWItem(Material.REPEATER, "§eSettings", clickType -> {
             new SimulatorSettingsGui(player, simulator, this).open();
-        }).setCustomModelData(CMDs.SIMULATOR_SETTINGS));
+        }).setCustomModelData(CMDs.Simulator.SETTINGS));
     }
 
     @Override

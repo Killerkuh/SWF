@@ -128,12 +128,12 @@ public class SchematicSelector {
                 inv.setItem(48, new SWItem(Material.BUCKET, Core.MESSAGE.parse("SCHEM_SELECTOR_OWN", player), clickType -> {
                     this.user = SteamwarUser.get(player.getUniqueId());
                     openList(null);
-                }).setCustomModelData(CMDs.SCHEMATIC_GUI_OWN));
+                }).setCustomModelData(CMDs.Schematic.OWN_SCHEMS));
             } else {
                 inv.setItem(48, new SWItem(Material.GLASS, Core.MESSAGE.parse("SCHEM_SELECTOR_PUB", player), clickType -> {
                     this.user = SteamwarUser.get(0);
                     openList(null);
-                }).setCustomModelData(CMDs.SCHEMATIC_GUI_PUBLIC));
+                }).setCustomModelData(CMDs.Schematic.PUBLIC_SCHEMS));
             }
         }
         if(target.target.dirs) {
@@ -143,9 +143,9 @@ public class SchematicSelector {
             });
         }
         if(user.getId() != 0) {
-            inv.setItem(50, new SWItem(Material.CHEST, Core.MESSAGE.parse("SCHEM_SELECTOR_NEW_DIR", player), clickType -> createFolderIn(parent)).setCustomModelData(CMDs.SCHEMATIC_GUI_NEW_DIR));
+            inv.setItem(50, new SWItem(Material.CHEST, Core.MESSAGE.parse("SCHEM_SELECTOR_NEW_DIR", player), clickType -> createFolderIn(parent)).setCustomModelData(CMDs.Schematic.NEW_DIR));
         }
-        inv.setItem(51, new SWItem(Material.NAME_TAG, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER", player), clickType -> openFilter()).setCustomModelData(CMDs.SCHEMATIC_GUI_FILTER));
+        inv.setItem(51, new SWItem(Material.NAME_TAG, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER", player), clickType -> openFilter()).setCustomModelData(CMDs.Schematic.FILTER));
         inv.setItem(47, new SWItem(sorting.mat, Core.MESSAGE.parse("SCHEM_SELECTOR_SORTING", player), Arrays.asList(
                 Core.MESSAGE.parse("SCHEM_SELECTOR_SORTING_CURRENT", player, sorting.parseName(player)),
                 Core.MESSAGE.parse("SCHEM_SELECTOR_SORTING_DIRECTION", player, Core.MESSAGE.parse(invertSorting?"SCHEM_SELECTOR_SORTING_DSC":"SCHEM_SELECTOR_SORTING_ASC", player))
@@ -156,7 +156,7 @@ public class SchematicSelector {
                 invertSorting = !invertSorting;
             }
             openList(parent);
-        }).setCustomModelData(invertSorting ? CMDs.SCHEMATIC_SORT_DESCENDING : CMDs.SCHEMATIC_SORT_ASCENDING));
+        }).setCustomModelData(invertSorting ? CMDs.Schematic.SORT_DESCENDING : CMDs.Schematic.SORT_ASCENDING));
 
         injectable.onListRender(this, inv, parent);
         inv.open();
