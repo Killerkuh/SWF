@@ -84,6 +84,9 @@ public class WinconditionBlocks extends Wincondition implements PrintableWincond
         }
 
         private void check() {
+            // Edge Case for DirtBlock
+            if (blocks.isEmpty()) return;
+
             blocks.removeIf(block -> !isOfType.test(block));
             if(blocks.isEmpty())
                 win(Fight.getOpposite(team), "WIN_TECHKO", team.getColoredName());

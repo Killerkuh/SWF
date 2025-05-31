@@ -51,7 +51,7 @@ public enum ServerVersion {
     static {
         chatMap.put("21", ServerVersion.PAPER_21);
         chatMap.put("1.21", ServerVersion.PAPER_21);
-        chatMap.put("1.21.5", ServerVersion.PAPER_21);
+        chatMap.put("1.21.3", ServerVersion.PAPER_21);
 
         chatMap.put("20", ServerVersion.PAPER_20);
         chatMap.put("1.20", ServerVersion.PAPER_20);

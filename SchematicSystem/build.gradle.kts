@@ -30,4 +30,5 @@ dependencies {
     implementation(project(":SchematicSystem:SchematicSystem_Core"))
     implementation(project(":SchematicSystem:SchematicSystem_8"))
     implementation(project(":SchematicSystem:SchematicSystem_15"))
+    implementation(project(":SchematicSystem:SchematicSystem_19"))
 }
