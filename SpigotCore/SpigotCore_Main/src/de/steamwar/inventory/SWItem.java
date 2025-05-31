@@ -142,6 +142,9 @@ public class SWItem {
             loreArray.forEach(jsonElement -> lore.add(jsonElement.getAsString()));
             item.setLore(lore);
         }
+
+        if (itemJson.has("customModelData"))
+            item.setCustomModelData(itemJson.get("customModelData").getAsInt());
         return item;
     }
 
