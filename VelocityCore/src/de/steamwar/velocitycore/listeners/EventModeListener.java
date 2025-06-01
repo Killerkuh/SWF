@@ -96,7 +96,6 @@ public class EventModeListener extends BasicListener {
 
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
 
-        EventFight.clearActiveFightsCache();
         List<EventFight> activeFights = EventFight.getActiveFights();
 
         if (activeFights.stream()
