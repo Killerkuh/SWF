@@ -20,6 +20,7 @@
 package de.steamwar.towerrun.countdowns;
 
 import de.steamwar.towerrun.TowerRun;
+import de.steamwar.towerrun.config.Config;
 import de.steamwar.towerrun.game.TowerRunGame;
 import de.steamwar.towerrun.state.GameStates;
 import org.bukkit.Bukkit;
@@ -41,14 +42,18 @@ public class EndCountdown extends Countdown {
 
     @Override
     int defaultTime() {
-        return 10;
+        return 30;
     }
 
     @Override
     void timerEnd() {
         Bukkit.getOnlinePlayers().forEach(player -> player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 1));
         if (RESETS) {
-            TowerRunGame.reset();
+            if (Config.event()) {
+                Bukkit.shutdown();
+            } else {
+                TowerRunGame.reset();
+            }
             lobbyCountdown.setTime(lobbyCountdown.defaultTime());
         } else {
             Bukkit.shutdown();

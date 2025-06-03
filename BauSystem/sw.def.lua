@@ -200,27 +200,31 @@ function tnt.onlyTb() return nil end
 ---@return boolean
 function tnt.onlyBuild() return nil end
 
----@class trace
-local trace = {}
-
----@return boolean
-function trace.active() return nil end
-
----@return boolean
-function trace.auto() return nil end
-
----@return string
-function trace.status() return nil end
-
----@return number
-function trace.time() return nil end
-
 ---@param name string
 ---@return iregion
 function region.get(name) return nil end
 
 ---@return iregion[]
 function region.list() return nil end
+
+---@class tracerLib
+tracer = {}
+
+---@class TraceRecord
+---@field pos Position
+---@field vel Position
+---@field ticksSinceStart number
+---@field fuse number
+---@field isExplosion boolean
+---@field isInWater boolean
+---@field hasDestroyedBuild boolean
+---@field hasDestroyedTestblock boolean
+
+---@class Tracer
+---@field getId fun(): string
+---@field getRecords fun(): {[number]: {[number]: TraceRecord}}
+
+function tracer.getTraces() return nil end
 
 ---@class Position
 ---@field x number

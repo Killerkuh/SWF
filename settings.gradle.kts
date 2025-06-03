@@ -27,7 +27,6 @@ private val isInCi by lazy { Os.isFamily(Os.FAMILY_UNIX) && ProcessBuilder("host
 
 dependencyResolutionManagement {
     repositories {
-
         maven {
             url = URI("https://m2.dv8tion.net/releases")
             content {
@@ -46,7 +45,7 @@ dependencyResolutionManagement {
             if (isInCi) {
                 url = URI("file:///var/www/maven/")
             } else {
-                url = URI("https://steamwar.de/maven/")
+                url = URI("https://maven.steamwar.de/")
                 credentials {
                     val swProps = Properties()
                     swProps.load(rootDir.resolve("steamwar.properties").inputStream())
@@ -139,7 +138,7 @@ dependencyResolutionManagement {
             library("velocityapi", "com.velocitypowered:velocity-api:3.3.0-SNAPSHOT")
             library("viaapi", "com.viaversion:viaversion-api:4.3.1")
             library("viavelocity", "com.viaversion:viaversion-velocity:4.3.1")
-            library("jda", "net.dv8tion:JDA:5.2.0")
+            library("jda", "net.dv8tion:JDA:5.5.1")
             library("msgpack", "org.msgpack:msgpack-core:0.9.8")
             library("apolloprotos", "com.lunarclient:apollo-protos:1.0-SNAPSHOT")
 
@@ -219,6 +218,7 @@ include(
     "SchematicSystem",
     "SchematicSystem:SchematicSystem_8",
     "SchematicSystem:SchematicSystem_15",
+    "SchematicSystem:SchematicSystem_19",
     "SchematicSystem:SchematicSystem_Core"
 )
 

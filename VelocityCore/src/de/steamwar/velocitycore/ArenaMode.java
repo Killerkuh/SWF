@@ -22,6 +22,7 @@ package de.steamwar.velocitycore;
 import de.steamwar.sql.SchematicType;
 import lombok.Getter;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 public class ArenaMode extends GameModeConfig {
@@ -76,7 +77,7 @@ public class ArenaMode extends GameModeConfig {
     public static List<String> getAllChatNames(boolean historic) {
         List<String> chatNames = new LinkedList<>();
         for(ArenaMode mode : byInternal.values()){
-            if(historic == mode.isHistoric())
+            if(mode.isActive() && historic == mode.isHistoric())
                 chatNames.addAll(mode.getServer().getChatNames());
         }
         return chatNames;
@@ -93,6 +94,9 @@ public class ArenaMode extends GameModeConfig {
     private String internalName;
     @Getter
     private String config;
+
+    @Getter
+    private List<Integer> ActiveMonths = Collections.emptyList();
 
     public String hasMap(String map){
         for(String m : getMaps()) {
@@ -114,8 +118,10 @@ public class ArenaMode extends GameModeConfig {
         return getServer().getChatNames().get(0);
     }
 
-    public boolean withoutChatName(){
-        return getServer().getChatNames().isEmpty();
+    public boolean isActive() {
+        if (getServer().getChatNames().isEmpty()) return false;
+        if (ActiveMonths.isEmpty()) return true;
+        return ActiveMonths.contains(LocalDateTime.now().getMonth().getValue());
     }
 
     public String getSchemTypeOrInternalName() {
