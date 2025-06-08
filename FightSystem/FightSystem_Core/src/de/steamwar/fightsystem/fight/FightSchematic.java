@@ -140,6 +140,11 @@ public class FightSchematic extends StateDependent {
         FreezeWorld freezer = new FreezeWorld();
 
         team.teleportToSpawn();
+
+        if(Config.mode == ArenaMode.CHECK) {
+            WorldeditWrapper.impl.fillRegion(Config.world, region, Material.AIR);
+        }
+
         Vector dims = WorldeditWrapper.impl.getDimensions(clipboard);
         WorldeditWrapper.impl.pasteClipboard(
                 clipboard,
