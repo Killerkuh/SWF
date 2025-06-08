@@ -167,6 +167,7 @@ public class SteamWarLuaPlugin extends TwoArgFunction {
         env.set("rawset", NIL);
         env.set("xpcall", NIL);
         env.set("require", NIL);
+        env.set("package", NIL);
         return null;
     }
 
