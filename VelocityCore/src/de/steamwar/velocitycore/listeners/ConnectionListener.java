@@ -94,6 +94,8 @@ public class ConnectionListener extends BasicListener {
             } else {
                 chatter.system("CHECK_DECLINED", type.name(), checkedSchematic.getSchemName(), checkedSchematic.getDeclineReason());
             }
+
+            checkedSchematic.setSeen(true);
         }
 
         if(newPlayers.contains(player.getUniqueId())){
