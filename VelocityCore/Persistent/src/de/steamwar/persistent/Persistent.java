@@ -221,8 +221,13 @@ public class Persistent {
     }
 
     public int queueRestart(CommandContext<CommandSource> context) {
-        restartQueued = true;
-        context.getSource().sendRichMessage("§eRestart queued§8.");
+        if (restartQueued) {
+            restartQueued = false;
+            context.getSource().sendRichMessage("§eRestart dequeued§8.");
+        } else {
+            restartQueued = true;
+            context.getSource().sendRichMessage("§eRestart queued§8.");
+        }
         return Command.SINGLE_SUCCESS;
     }
 }
