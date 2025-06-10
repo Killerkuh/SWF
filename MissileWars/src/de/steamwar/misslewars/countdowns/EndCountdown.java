@@ -37,7 +37,7 @@ public class EndCountdown extends StateDependent {
     @Override
     public void enable() {
         if (Config.isEvent()) {
-            task = Bukkit.getScheduler().runTaskLater(MissileWars.getPlugin(), this::stop, 1200);
+            task = Bukkit.getScheduler().runTaskLater(MissileWars.getPlugin(), this::stop, 200);
         } else {
             task = Bukkit.getScheduler().runTaskLater(MissileWars.getPlugin(), this::restart, Config.EndTime);
         }

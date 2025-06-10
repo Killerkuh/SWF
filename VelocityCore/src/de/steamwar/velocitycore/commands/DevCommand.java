@@ -135,12 +135,12 @@ public class DevCommand extends SWCommand {
         });
 
         devServerPorts.forEach((username, value) -> {
-            if (devServers.containsKey(username))
-                return;
-
             SteamwarUser user = SteamwarUser.get(username);
             String name = "Dev " + user.getUserName();
             ((VelocityViaConfig) Via.getConfig()).getVelocityServerProtocols().put(name, ServerVersion.get(devServerVersions.get(username)).getProtocolVersion().getProtocol());
+
+            if (devServers.containsKey(username))
+                return;
             devServers.put(user.getUserName().toLowerCase(), VelocityCore.getProxy().registerServer(new ServerInfo(name, new InetSocketAddress("127.0.0.1", value))));
         });
     }

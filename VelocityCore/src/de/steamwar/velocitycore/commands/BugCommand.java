@@ -19,9 +19,11 @@
 
 package de.steamwar.velocitycore.commands;
 
+import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.SWException;
 import de.steamwar.command.SWCommand;
 import de.steamwar.messages.Chatter;
+import de.steamwar.velocitycore.SubserverSystem;
 
 public class BugCommand extends SWCommand {
     public BugCommand() {
@@ -35,5 +37,9 @@ public class BugCommand extends SWCommand {
                 sender.withPlayerOrOffline(player -> player.getCurrentServer().map(connection -> connection.getServerInfo().getName()).orElse("offline"), () -> "offline") + " " + sender.user().getUserName() + " " + sender.user().getId()
         );
         sender.system("BUG_MESSAGE", id);
+
+        if (Subserver.isArena(Subserver.getSubserver(sender.getPlayer()))) {
+            sender.getPlayer().spoofChatInput("/techhiderbug");
+        }
     }
 }

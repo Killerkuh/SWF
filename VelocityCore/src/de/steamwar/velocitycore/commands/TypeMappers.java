@@ -49,7 +49,11 @@ public class TypeMappers {
         return new TypeMapper<>() {
             @Override
             public ArenaMode map(Chatter sender, PreviousArguments previousArguments, String s) {
-                return ArenaMode.getByChat(s);
+                ArenaMode arenaMode = ArenaMode.getByChat(s);
+                if (arenaMode == null) return null;
+                if (arenaMode.isHistoric() != historic) return null;
+                if (!arenaMode.isActive()) return null;
+                return arenaMode;
             }
 
             @Override
