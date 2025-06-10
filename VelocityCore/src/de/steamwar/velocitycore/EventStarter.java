@@ -23,7 +23,9 @@ import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.EventFight;
+import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.Team;
+import lombok.Getter;
 import net.kyori.adventure.text.event.ClickEvent;
 
 import java.sql.Timestamp;
@@ -36,6 +38,7 @@ import static de.steamwar.persistent.Storage.eventServer;
 
 public class EventStarter {
 
+    @Getter
     private static final Map<Integer, String> spectatePorts = new HashMap<>();
 
     public static void addSpectateServer(int port, String command) {
@@ -68,6 +71,15 @@ public class EventStarter {
                 starter.callback(subserver -> {
                     eventServer.put(blue.getTeamId(), subserver);
                     eventServer.put(red.getTeamId(), subserver);
+
+                    if (VelocityCore.get().getConfig().isEventmode()) {
+                        VelocityCore.getProxy().getAllPlayers().forEach(player -> {
+                            SteamwarUser user = SteamwarUser.get(player.getUniqueId());
+                            if (user.getTeam() == blue.getTeamId() || user.getTeam() == red.getTeamId()) {
+                                subserver.sendPlayer(player);
+                            }
+                        });
+                    }
                 }).start();
 
                 command = "/event " + blue.getTeamKuerzel();
@@ -76,6 +88,7 @@ public class EventStarter {
             }
             Chatter.broadcast().system("EVENT_FIGHT_BROADCAST", new Message("EVENT_FIGHT_BROADCAST_HOVER"), ClickEvent.runCommand(command), blue.getTeamColor(), blue.getTeamName(), red.getTeamColor(), red.getTeamName());
         }
+        EventFight.clearActiveFightsCache();
     }
 
     private EventFight nextFight(Queue<EventFight> fights){
