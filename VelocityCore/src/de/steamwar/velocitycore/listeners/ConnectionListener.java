@@ -29,6 +29,8 @@ import com.velocitypowered.api.proxy.Player;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.persistent.Subserver;
+import de.steamwar.sql.CheckedSchematic;
+import de.steamwar.sql.SchematicType;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
 import de.steamwar.velocitycore.EventStarter;
@@ -81,6 +83,16 @@ public class ConnectionListener extends BasicListener {
         for(Subserver subserver : Subserver.getServerList()) {
             if(Subserver.isArena(subserver)) {
                 chatter.system("JOIN_ARENA", new Message("JOIN_ARENA_HOVER"), ClickEvent.runCommand("/arena " + subserver.getServer().getName()), subserver.getServer().getName());
+            }
+        }
+
+        for (CheckedSchematic checkedSchematic : CheckedSchematic.getUnseen(user)) {
+            SchematicType type = SchematicType.fromDB(checkedSchematic.getNodeType());
+            if(type == null) continue;
+            if (checkedSchematic.getDeclineReason().equals("freigegeben")) {
+                chatter.system("CHECK_ACCEPTED", type.name(), checkedSchematic.getSchemName());
+            } else {
+                chatter.system("CHECK_DECLINED", type.name(), checkedSchematic.getSchemName(), checkedSchematic.getDeclineReason());
             }
         }
 
