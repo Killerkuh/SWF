@@ -63,7 +63,7 @@ public class ListCommand extends SWCommand {
             if (server.equals("Bau")) {
                 serverName = sender.parseToLegacy("TABLIST_BAU");
             }
-            sender.prefixless("LIST_COMMAND", serverName, playerMap.get(server).stream().map(Player::getUsername).collect(Collectors.joining(", ")));
+            sender.prefixless("LIST_COMMAND", serverName, playerMap.get(server).size(), playerMap.get(server).stream().map(Player::getUsername).collect(Collectors.joining(", ")));
         }
     }
 }
