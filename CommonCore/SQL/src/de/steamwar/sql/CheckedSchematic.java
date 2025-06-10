@@ -75,8 +75,10 @@ public class CheckedSchematic {
     @Field
     private final String declineReason;
     @Getter
+    @Field
     private boolean seen;
     @Getter
+    @Field
     private final String nodeType;
 
     public int getNode() {
