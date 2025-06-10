@@ -153,6 +153,7 @@ public class VelocityCore implements ReloadablePlugin {
         new CheckListener();
         new IPSanitizer();
         new VersionAnnouncer();
+        new TexturePackSystem();
 
         local = new Node.LocalNode();
         if(MAIN_SERVER) {

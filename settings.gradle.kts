@@ -184,6 +184,7 @@ include("CommandFramework")
 
 include(
     "CommonCore",
+    "CommonCore:Data",
     "CommonCore:SQL",
     "CommonCore:Network"
 )
