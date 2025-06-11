@@ -19,38 +19,23 @@
 
 package de.steamwar.entity;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import de.steamwar.Reflection;
-import de.steamwar.core.BountifulWrapper;
-import de.steamwar.core.Core;
-import de.steamwar.core.FlatteningWrapper;
-import de.steamwar.core.ProtocolWrapper;
+import de.steamwar.core.*;
+import de.steamwar.network.NetworkSender;
+import de.steamwar.network.packets.common.PlayerSkinRequestPacket;
 import lombok.Getter;
-import lombok.SneakyThrows;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Getter
 public class RPlayer extends REntity {
@@ -87,54 +72,19 @@ public class RPlayer extends REntity {
         server.addEntity(this);
     }
 
-    private static final Map<UUID, Property> skinData = new LinkedHashMap<UUID, Property>() {
+    public static final Map<UUID, Promise<Property>> SKIN_DATA_PROMISES = new LinkedHashMap<UUID, Promise<Property>>() {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<UUID, Property> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<UUID, Promise<Property>> eldest) {
             return size() > 100;
         }
     };
 
-    @SneakyThrows
-    public static Property fetchSkinData(UUID uuid) {
-        if (skinData.containsKey(uuid)) {
-            return skinData.get(uuid);
-        }
-
-        String url = "https://sessionserver.mojang.com/session/minecraft/profile/" + uuid.toString().replace("-", "") + "?unsigned=false";
-
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-        connection.setReadTimeout(5000);
-        connection.setConnectTimeout(5000);
-        connection.setRequestProperty("User-Agent", "SkinFetcher");
-
-        if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
-            return null;
-        }
-
-        InputStream is = connection.getInputStream();
-        String json = new BufferedReader(new InputStreamReader(is))
-                .lines().collect(Collectors.joining("\n"));
-
-        JsonObject obj = JsonParser.parseString(json).getAsJsonObject();
-        JsonArray properties = obj.getAsJsonArray("properties");
-        for (JsonElement propElement : properties) {
-            JsonObject prop = propElement.getAsJsonObject();
-            if (prop.get("name").getAsString().equals("textures")) {
-                Property property = new Property(
-                        prop.get("name").getAsString(),
-                        prop.get("value").getAsString(),
-                        prop.get("signature").getAsString()
-                );
-                skinData.put(uuid, property);
-                return property;
-            }
-        }
-
-        throw new IOException("Failed to fetch skin profile");
-    }
-
     private GameProfile getGameProfile() {
-        Property property = fetchSkinData(actualUUID);
+        Property property = SKIN_DATA_PROMISES.computeIfAbsent(uuid, __ -> {
+            Promise<Property> future = new Promise<>();
+            NetworkSender.sendOrQueue(new PlayerSkinRequestPacket(uuid));
+            return future;
+        }).getValue();
         if (property != null) {
             GameProfile gameProfile = new GameProfile(uuid, name);
             gameProfile.getProperties().put("textures", property);

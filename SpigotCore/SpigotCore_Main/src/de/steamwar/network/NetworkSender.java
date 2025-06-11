@@ -24,8 +24,49 @@ import de.steamwar.network.packets.NetworkPacket;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
-public class NetworkSender {
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class NetworkSender implements Listener {
+
+    private static AtomicInteger numberOfPlayers = new AtomicInteger(0);
+    private static List<NetworkPacket> queued = new ArrayList<>();
+
+    static {
+        Bukkit.getPluginManager().registerEvents(new NetworkSender(), Core.getInstance());
+    }
+
+    private NetworkSender() {
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        numberOfPlayers.incrementAndGet();
+        if (numberOfPlayers.get() > 1) return;
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            queued.forEach(NetworkSender::send);
+            queued.clear();
+        }, 1);
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        numberOfPlayers.decrementAndGet();
+    }
+
+    public static void sendOrQueue(NetworkPacket packet) {
+        if (numberOfPlayers.get() > 0) {
+            send(packet);
+        } else {
+            queued.add(packet);
+        }
+    }
 
     public static void send(NetworkPacket packet) {
         Bukkit.getOnlinePlayers().stream().findAny().ifPresent(player -> send(packet, player));

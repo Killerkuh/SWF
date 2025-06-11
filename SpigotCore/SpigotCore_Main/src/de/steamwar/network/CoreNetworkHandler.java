@@ -19,9 +19,13 @@
 
 package de.steamwar.network;
 
+import com.mojang.authlib.properties.Property;
 import de.steamwar.core.BountifulWrapper;
+import de.steamwar.core.Promise;
+import de.steamwar.entity.RPlayer;
 import de.steamwar.network.handlers.InventoryHandler;
 import de.steamwar.network.packets.PacketHandler;
+import de.steamwar.network.packets.common.PlayerSkinResponsePacket;
 import de.steamwar.network.packets.server.*;
 import de.steamwar.sql.BauweltMember;
 import de.steamwar.sql.SteamwarUser;
@@ -67,5 +71,12 @@ public class CoreNetworkHandler extends PacketHandler {
     @Handler
     public void handleLocaleChange(LocaleInvalidationPacket packet) {
         SteamwarUser.invalidate(packet.getPlayerId());
+    }
+
+    @Handler
+    public void handlePlayerSkinResponse(PlayerSkinResponsePacket packet) {
+        Promise<Property> propertyPromise = RPlayer.SKIN_DATA_PROMISES.get(packet.getUuid());
+        if (propertyPromise == null) return;
+        propertyPromise.setValue(new Property("textures", packet.getSkin(), packet.getSignature()));
     }
 }
