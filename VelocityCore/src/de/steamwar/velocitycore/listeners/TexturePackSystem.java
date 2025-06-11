@@ -42,17 +42,16 @@ public class TexturePackSystem extends BasicListener {
     public TexturePackSystem() {
         // https://minecraft.wiki/w/Pack_format#List_of_resource_pack_formats
         // https://minecraft.wiki/w/Minecraft_Wiki:Projects/wiki.vg_merge/Protocol_version_numbers
-        protocolVersionToPackVersion.put(759, 9);
-        protocolVersionToPackVersion.put(761, 12);
-        protocolVersionToPackVersion.put(762, 13);
+        protocolVersionToPackVersion.put(759, 10);
+        protocolVersionToPackVersion.put(762, 12);
         protocolVersionToPackVersion.put(763, 15);
         protocolVersionToPackVersion.put(764, 18);
-        protocolVersionToPackVersion.put(765, 22);
-        protocolVersionToPackVersion.put(766, 32);
-        protocolVersionToPackVersion.put(767, 34);
-        protocolVersionToPackVersion.put(768, 42);
-        protocolVersionToPackVersion.put(769, 46);
-        protocolVersionToPackVersion.put(770, 55);
+        protocolVersionToPackVersion.put(765, 26);
+        protocolVersionToPackVersion.put(766, 41);
+        protocolVersionToPackVersion.put(767, 48);
+        protocolVersionToPackVersion.put(768, 57);
+        protocolVersionToPackVersion.put(769, 61);
+        protocolVersionToPackVersion.put(770, 71);
     }
 
     @Subscribe
