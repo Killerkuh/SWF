@@ -41,6 +41,7 @@ public class CLine extends CEntity {
     private Location to;
     private float width = DEFAULT_WIDTH;
     private BlockData blockData = RBlockDisplay.DEFAULT_BLOCK;
+    private boolean hide = false;
 
     public CLine(REntityServer server) {
         super(server);
@@ -77,8 +78,6 @@ public class CLine extends CEntity {
         });
         return this;
     }
-
-    private boolean hide = false;
 
     @Override
     public void hide(boolean hide) {
