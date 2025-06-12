@@ -23,6 +23,7 @@ import de.steamwar.techhider.ProtocolUtils;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 
 import java.util.function.ObjIntConsumer;
@@ -75,6 +76,14 @@ public class Region {
 
     private int getMaxChunkZ(){
         return ProtocolUtils.posToChunk(maxZ);
+    }
+
+    public Location getMinLocation(World world) {
+        return new Location(world, minX, minY, minZ);
+    }
+
+    public Location getMaxLocation(World world) {
+        return new Location(world, maxX, maxY, maxZ);
     }
 
     public boolean chunkOutside(int cX, int cZ) {
