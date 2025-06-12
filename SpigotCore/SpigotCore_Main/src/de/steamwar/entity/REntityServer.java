@@ -291,10 +291,8 @@ public class REntityServer implements Listener {
     }
 
     public void tick() {
-        for(HashSet<REntity> entitiesInChunk : entities.values()) {
-            for(REntity entity : entitiesInChunk) {
-                entity.tick();
-            }
+        for (REntity entity : entityMap.values()) {
+            entity.tick();
         }
     }
 
