@@ -22,7 +22,10 @@ package de.steamwar.entity;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import de.steamwar.Reflection;
-import de.steamwar.core.*;
+import de.steamwar.core.BountifulWrapper;
+import de.steamwar.core.Core;
+import de.steamwar.core.FlatteningWrapper;
+import de.steamwar.core.ProtocolWrapper;
 import de.steamwar.network.NetworkSender;
 import de.steamwar.network.packets.common.PlayerSkinRequestPacket;
 import lombok.Getter;
@@ -72,22 +75,21 @@ public class RPlayer extends REntity {
         server.addEntity(this);
     }
 
-    public static final Map<UUID, Promise<Property>> SKIN_DATA_PROMISES = new LinkedHashMap<UUID, Promise<Property>>() {
+    public static final Map<UUID, Property> SKIN_DATA_PROMISES = new LinkedHashMap<UUID, Property>() {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<UUID, Promise<Property>> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<UUID, Property> eldest) {
             return size() > 100;
         }
     };
 
     private GameProfile getGameProfile() {
-        Property property = SKIN_DATA_PROMISES.computeIfAbsent(uuid, __ -> {
-            Promise<Property> future = new Promise<>();
+        Property skinData = SKIN_DATA_PROMISES.computeIfAbsent(uuid, __ -> {
             NetworkSender.sendOrQueue(new PlayerSkinRequestPacket(uuid));
-            return future;
-        }).getValue();
-        if (property != null) {
+            return new Property("textures", null, null);
+        });
+        if (skinData.getValue() != null) {
             GameProfile gameProfile = new GameProfile(uuid, name);
-            gameProfile.getProperties().put("textures", property);
+            gameProfile.getProperties().put("textures", skinData);
             return gameProfile;
         } else {
             return new GameProfile(actualUUID, name);
