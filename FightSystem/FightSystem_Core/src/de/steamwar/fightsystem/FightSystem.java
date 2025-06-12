@@ -177,6 +177,8 @@ public class FightSystem extends JavaPlugin {
                     Fight.getRedTeam().setSchem(unpreparedSchematicNode);
                 }
             }
+
+            new TechareaCommand();
         }else if(Config.mode == ArenaMode.PREPARE) {
             Fight.getUnrotated().setSchem(SchematicNode.getSchematicNode(Config.PrepareSchemID));
         }
