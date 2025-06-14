@@ -42,6 +42,7 @@ public class WGCommand implements CommandExecutor {
         }
         FightWorld.resetWorld();
         Fight.getBlueTeam().pasteSchem();
+        Fight.getRedTeam().pasteSchem();
         return false;
     }
 }
