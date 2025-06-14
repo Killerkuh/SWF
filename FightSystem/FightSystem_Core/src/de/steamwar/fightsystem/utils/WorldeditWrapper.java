@@ -27,8 +27,6 @@ import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.sql.SchematicNode;
 import org.bukkit.DyeColor;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.util.Vector;
 
 import java.io.IOException;
@@ -42,5 +40,4 @@ public interface WorldeditWrapper {
     Vector getDimensions(Clipboard clipboard);
     Clipboard loadChar(String charName) throws IOException;
     void saveSchem(SchematicNode schem, Region region, int minY) throws WorldEditException;
-    void fillRegion(World world, Region region, Material material);
 }

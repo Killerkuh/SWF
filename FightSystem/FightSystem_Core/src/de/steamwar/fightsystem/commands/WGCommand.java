@@ -21,6 +21,7 @@ package de.steamwar.fightsystem.commands;
 
 import de.steamwar.fightsystem.ArenaMode;
 import de.steamwar.fightsystem.fight.Fight;
+import de.steamwar.fightsystem.fight.FightWorld;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentCommand;
 import org.bukkit.command.Command;
@@ -39,6 +40,7 @@ public class WGCommand implements CommandExecutor {
         if(!(sender instanceof Player)) {
             return false;
         }
+        FightWorld.resetWorld();
         Fight.getBlueTeam().pasteSchem();
         return false;
     }
