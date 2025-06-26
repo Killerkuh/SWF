@@ -20,10 +20,7 @@
 package de.steamwar.network.packets.server;
 
 import de.steamwar.network.packets.NetworkPacket;
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.UUID;
 
@@ -31,6 +28,7 @@ import java.util.UUID;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class ClientVersionPacket extends NetworkPacket {
     private static final long serialVersionUID = 3686482311704273200L;
 
