@@ -22,6 +22,7 @@ package de.steamwar.velocitycore.util;
 public enum BauLockState {
 
     NOBODY, // Locks the build server for all users
+    SUPERVISOR, // Locks the build server for supervisors
     SERVERTEAM, // opens the build server only for every added user which is a server team member
     TEAM_AND_SERVERTEAM, //opens the build server only for every added user which is in the same team as the buildOwner and every server team member
     TEAM, //opens the build server only for every added user which is in the same team as the buildOwner

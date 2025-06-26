@@ -20,6 +20,7 @@
 package de.steamwar.velocitycore.util;
 
 import de.steamwar.messages.Chatter;
+import de.steamwar.sql.BauweltMember;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserConfig;
 import de.steamwar.sql.UserPerm;
@@ -43,6 +44,10 @@ public class BauLock {
         switch (state == null ? BauLockState.OPEN : BauLockState.valueOf(state)) {
             case NOBODY:
                 locked = true;
+                break;
+            case SUPERVISOR:
+                BauweltMember member = BauweltMember.getBauMember(owner.getId(), target.getId());
+                locked = !member.isSupervisor();
                 break;
             case SERVERTEAM:
                 locked = !target.hasPerm(UserPerm.TEAM);
