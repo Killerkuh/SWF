@@ -25,7 +25,7 @@ import org.bukkit.util.Vector;
 public class WorldEditRendererWrapper8 implements WorldEditRendererWrapper {
 
     @Override
-    public void draw(Player player, Player owner, boolean clipboard, Vector pos1, Vector pos2) {
+    public void draw(Player player, boolean scheduled, boolean clipboard, Vector pos1, Vector pos2) {
     }
 
     @Override
@@ -33,7 +33,7 @@ public class WorldEditRendererWrapper8 implements WorldEditRendererWrapper {
     }
 
     @Override
-    public void hide(Player player, Player owner, boolean clipboard, boolean hide) {
+    public void hide(Player player, boolean clipboard, boolean hide) {
     }
 
     @Override

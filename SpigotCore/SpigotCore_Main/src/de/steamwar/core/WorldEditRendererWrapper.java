@@ -26,19 +26,19 @@ public interface WorldEditRendererWrapper {
     WorldEditRendererWrapper fallback = VersionDependent.getVersionImpl(Core.getInstance(), 9);
     WorldEditRendererWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
 
-    static void safeDraw(Player player, Player owner, boolean clipboard, Vector pos1, Vector pos2) {
+    static void safeDraw(Player player, boolean scheduled, boolean clipboard, Vector pos1, Vector pos2) {
         if (Core.isBedrockPlayer(player) || PlayerVersion.getVersion(player) < 20) {
-            fallback.draw(player, owner, clipboard, pos1, pos2);
+            fallback.draw(player, scheduled, clipboard, pos1, pos2);
         } else {
-            impl.draw(player, owner, clipboard, pos1, pos2);
+            impl.draw(player, scheduled, clipboard, pos1, pos2);
         }
     }
 
-    void draw(Player player, Player owner, boolean clipboard, Vector pos1, Vector pos2);
+    void draw(Player player, boolean scheduled, boolean clipboard, Vector pos1, Vector pos2);
 
     void tick(Player player);
 
-    void hide(Player player, Player owner, boolean clipboard, boolean hide);
+    void hide(Player player, boolean clipboard, boolean hide);
 
     void remove(Player player);
 }
