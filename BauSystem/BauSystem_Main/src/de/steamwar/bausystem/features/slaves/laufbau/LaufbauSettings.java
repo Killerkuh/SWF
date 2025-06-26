@@ -60,7 +60,7 @@ public class LaufbauSettings {
                 open();
                 return;
             }
-            if (clickType.isCreativeAction()) {
+            if (clickType.isLeftClick()) {
                 open(entry.getKey());
                 return;
             }
