@@ -24,8 +24,42 @@ import de.steamwar.network.packets.NetworkPacket;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 
-public class NetworkSender {
+import java.util.ArrayList;
+import java.util.List;
+
+public class NetworkSender implements Listener {
+
+    private static List<NetworkPacket> queued = new ArrayList<>();
+
+    static {
+        Bukkit.getPluginManager().registerEvents(new NetworkSender(), Core.getInstance());
+    }
+
+    private NetworkSender() {
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        if (!Bukkit.getOnlinePlayers().isEmpty()) {
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            queued.forEach(NetworkSender::send);
+            queued.clear();
+        }, 1);
+    }
+
+    public static void sendOrQueue(NetworkPacket packet) {
+        if (!Bukkit.getOnlinePlayers().isEmpty()) {
+            send(packet);
+        } else {
+            queued.add(packet);
+        }
+    }
 
     public static void send(NetworkPacket packet) {
         Bukkit.getOnlinePlayers().stream().findAny().ifPresent(player -> send(packet, player));

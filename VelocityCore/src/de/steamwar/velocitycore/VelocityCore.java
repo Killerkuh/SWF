@@ -225,7 +225,7 @@ public class VelocityCore implements ReloadablePlugin {
 
         for(PacketHandler handler : new PacketHandler[] {
                 new EloPlayerHandler(), new EloSchemHandler(), new ExecuteCommandHandler(), new FightInfoHandler(),
-                new ImALobbyHandler(), new InventoryCallbackHandler(), new PrepareSchemHandler()
+                new ImALobbyHandler(), new InventoryCallbackHandler(), new PrepareSchemHandler(), new PlayerSkinHandler()
         })
             handler.register();
 
