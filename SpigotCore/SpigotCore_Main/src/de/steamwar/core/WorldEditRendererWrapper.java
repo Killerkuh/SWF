@@ -27,7 +27,7 @@ public interface WorldEditRendererWrapper {
     WorldEditRendererWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
 
     static void safeDraw(Player player, Player owner, boolean clipboard, Vector pos1, Vector pos2) {
-        if (Core.isBedrockPlayer(player) || Core.getPlayerVersion(player) < 20) {
+        if (Core.isBedrockPlayer(player) || PlayerVersion.getVersion(player) < 20) {
             fallback.draw(player, owner, clipboard, pos1, pos2);
         } else {
             impl.draw(player, owner, clipboard, pos1, pos2);

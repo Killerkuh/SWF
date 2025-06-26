@@ -20,8 +20,6 @@
 package de.steamwar.core;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import de.steamwar.Reflection;
 import de.steamwar.command.*;
 import de.steamwar.core.authlib.AuthlibInjector;
@@ -38,35 +36,21 @@ import de.steamwar.sql.internal.Statement;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.plugin.messaging.PluginMessageListener;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.logging.Level;
 
-public class Core extends JavaPlugin implements PluginMessageListener, Listener {
+public class Core extends JavaPlugin {
 
 	public static final Message MESSAGE = new Message("SpigotCore", Core.class.getClassLoader());
 
-	private static final String CHANNEL = "vv:proxy_details";
-	private static final Gson GSON = new Gson();
-	private static final Map<Player, Integer> playerVersions = new HashMap<>();
-
 	public static int getVersion(){
 		return Reflection.MAJOR_VERSION;
-	}
-
-	public static int getPlayerVersion(Player player) {
-		return playerVersions.getOrDefault(player, -1);
 	}
 
 	public static boolean isBedrockPlayer(Player player) {
@@ -91,8 +75,7 @@ public class Core extends JavaPlugin implements PluginMessageListener, Listener 
 	
 	@Override
 	public void onEnable() {
-		this.getServer().getMessenger().registerIncomingPluginChannel(this, CHANNEL, this);
-		Bukkit.getPluginManager().registerEvents(this, this);
+		new PlayerVersion();
 
 		errorHandler = new ErrorHandler();
 		crashDetector = new CrashDetector();
@@ -150,21 +133,5 @@ public class Core extends JavaPlugin implements PluginMessageListener, Listener 
 		if(crashDetector.onMainThread())
 			Statement.closeAll();
 		this.getServer().getMessenger().unregisterIncomingPluginChannel(this);
-	}
-
-	@Override
-	public void onPluginMessageReceived(String channel, Player player, byte[] bytes) {
-		if (!channel.equals(CHANNEL)) {
-			return;
-		}
-
-		final JsonObject payload = GSON.fromJson(new String(bytes), JsonObject.class);
-		final String version = payload.get("versionName").getAsString();
-		playerVersions.put(player, Integer.parseInt(version.split("-")[0].split("\\.")[1]));
-	}
-
-	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-	public void onPlayerQuit(PlayerQuitEvent event) {
-		playerVersions.remove(event.getPlayer());
 	}
 }

@@ -106,11 +106,6 @@ public class WorldEditRenderer implements Listener {
     }
 
     @EventHandler
-    public void onPlayerJoin(PlayerJoinEvent event) {
-        renderPlayer(event.getPlayer());
-    }
-
-    @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         if(event.getPlayer().getItemInHand().getType() == WAND) {
             WorldEditRendererWrapper.impl.tick(event.getPlayer());
