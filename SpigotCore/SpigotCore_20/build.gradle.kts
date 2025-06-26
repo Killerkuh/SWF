@@ -26,5 +26,6 @@ dependencies {
 
     compileOnly(libs.spigotapi)
 
+    compileOnly(libs.fawe18)
     compileOnly(libs.nms20)
 }
