@@ -127,6 +127,5 @@ public class Core extends JavaPlugin {
 		errorHandler.unregister();
 		if(crashDetector.onMainThread())
 			Statement.closeAll();
-		this.getServer().getMessenger().unregisterIncomingPluginChannel(this);
 	}
 }
