@@ -44,11 +44,14 @@ public class VersionAnnouncer extends BasicListener {
         int serverVersion = ((VelocityViaConfig) Via.getConfig()).getVelocityServerProtocols().get(server.getName());
 
         int playerVersion = Via.getAPI().getPlayerVersion(player);
-        String version = ProtocolVersion.getProtocolVersion(playerVersion).getVersionIntroducedIn();
-        // PluginChannel 'vv:proxy_details' from ViaVersion apparently does not work any longer!
-        VelocityCore.schedule(() -> {
-            NetworkSender.send(player, new ClientVersionPacket(player.getUniqueId(), Integer.parseInt(version.split("-")[0].split("\\.")[1])));
-        }).delay(Duration.of(100, ChronoUnit.MILLIS)).schedule();
+        ProtocolVersion protocolVersion = ProtocolVersion.getProtocolVersion(serverVersion);
+        if (protocolVersion.isSupported()) {
+            // PluginChannel 'vv:proxy_details' from ViaVersion apparently does not work any longer!
+            VelocityCore.schedule(() -> {
+                String[] strings = protocolVersion.getVersionIntroducedIn().split("\\.");
+                NetworkSender.send(player, new ClientVersionPacket(player.getUniqueId(), Integer.parseInt(strings[1])));
+            }).delay(Duration.of(100, ChronoUnit.MILLIS)).schedule();
+        }
 
         if(playerVersion == serverVersion)
             return;

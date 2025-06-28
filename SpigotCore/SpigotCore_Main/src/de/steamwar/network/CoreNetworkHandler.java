@@ -74,8 +74,7 @@ public class CoreNetworkHandler extends PacketHandler {
 
     @Handler
     public void handlePlayerSkinResponse(PlayerSkinResponsePacket packet) {
-        Property property = RPlayer.SKIN_DATA_PROMISES.get(packet.getUuid());
-        if (property == null) return;
+        if (!RPlayer.SKIN_DATA_PROMISES.containsKey(packet.getUuid())) return;
         RPlayer.SKIN_DATA_PROMISES.put(packet.getUuid(), new Property("textures", packet.getSkin(), packet.getSignature()));
     }
 }
