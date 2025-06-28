@@ -26,6 +26,7 @@ import de.steamwar.core.BountifulWrapper;
 import de.steamwar.core.Core;
 import de.steamwar.core.FlatteningWrapper;
 import de.steamwar.core.ProtocolWrapper;
+import de.steamwar.network.CoreNetworkHandler;
 import de.steamwar.network.NetworkSender;
 import de.steamwar.network.packets.common.PlayerSkinRequestPacket;
 import lombok.Getter;
@@ -34,7 +35,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -75,15 +75,8 @@ public class RPlayer extends REntity {
         server.addEntity(this);
     }
 
-    public static final Map<UUID, Property> SKIN_DATA_PROMISES = new LinkedHashMap<UUID, Property>() {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<UUID, Property> eldest) {
-            return size() > 100;
-        }
-    };
-
     private GameProfile getGameProfile() {
-        Property skinData = SKIN_DATA_PROMISES.computeIfAbsent(uuid, __ -> {
+        Property skinData = CoreNetworkHandler.SKIN_DATA_PROMISES.computeIfAbsent(uuid, __ -> {
             NetworkSender.sendOrQueue(new PlayerSkinRequestPacket(uuid));
             return new Property("textures", null, null);
         });

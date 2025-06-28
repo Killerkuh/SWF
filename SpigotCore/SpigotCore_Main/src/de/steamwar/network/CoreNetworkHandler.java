@@ -21,7 +21,6 @@ package de.steamwar.network;
 
 import com.mojang.authlib.properties.Property;
 import de.steamwar.core.BountifulWrapper;
-import de.steamwar.entity.RPlayer;
 import de.steamwar.network.handlers.InventoryHandler;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.common.PlayerSkinResponsePacket;
@@ -31,6 +30,8 @@ import de.steamwar.sql.SteamwarUser;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public class CoreNetworkHandler extends PacketHandler {
@@ -72,9 +73,16 @@ public class CoreNetworkHandler extends PacketHandler {
         SteamwarUser.invalidate(packet.getPlayerId());
     }
 
+    public static final Map<UUID, Property> SKIN_DATA_PROMISES = new LinkedHashMap<UUID, Property>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<UUID, Property> eldest) {
+            return size() > 100;
+        }
+    };
+
     @Handler
     public void handlePlayerSkinResponse(PlayerSkinResponsePacket packet) {
-        if (!RPlayer.SKIN_DATA_PROMISES.containsKey(packet.getUuid())) return;
-        RPlayer.SKIN_DATA_PROMISES.put(packet.getUuid(), new Property("textures", packet.getSkin(), packet.getSignature()));
+        if (!SKIN_DATA_PROMISES.containsKey(packet.getUuid())) return;
+        SKIN_DATA_PROMISES.put(packet.getUuid(), new Property("textures", packet.getSkin(), packet.getSignature()));
     }
 }
