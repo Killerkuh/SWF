@@ -44,7 +44,7 @@ public class NetworkSender implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        if (!Bukkit.getOnlinePlayers().isEmpty()) {
+        if (Bukkit.getOnlinePlayers().size() > 1) {
             return;
         }
         Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
