@@ -24,6 +24,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -141,7 +142,7 @@ public class EventRelation {
         } else if (fromType == FromType.GROUP) {
             return getFromGroup().map(EventGroup::calculatePoints)
                     .flatMap(points -> points.entrySet().stream()
-                            .sorted(Map.Entry.comparingByValue())
+                            .sorted(Map.Entry.<Team, Integer>comparingByValue().reversed())
                             .skip(fromPlace)
                             .findFirst()
                             .map(Map.Entry::getKey));
