@@ -110,7 +110,7 @@ fun Route.configureEventFightRoutes() {
                 fight.spectatePort
             )
             if (fight.group != null) {
-                eventFight.groupId = fight.group
+                eventFight.setGroup(fight.group)
             }
             call.respond(HttpStatusCode.Created, ResponseEventFight(eventFight))
         }
