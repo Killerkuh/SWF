@@ -111,11 +111,11 @@ dependencyResolutionManagement {
             library("spigotapi", "org.spigotmc:spigot-api:1.20-R0.1-SNAPSHOT")
             library("spigotannotations", "org.spigotmc:plugin-annotations:1.2.3-SNAPSHOT")
             library("paperapi", "io.papermc.paper:paper-api:1.19.2-R0.1-SNAPSHOT")
-            library("paperapi21", "io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+            library("paperapi21", "io.papermc.paper:paper-api:1.21.6-R0.1-SNAPSHOT")
             library("authlib", "com.mojang:authlib:1.5.25")
             library("datafixer", "com.mojang:datafixerupper:4.0.26")
             library("brigadier", "com.mojang:brigadier:1.0.18")
-            library("anvilgui", "net.wesjd:anvilgui:1.10.5-SNAPSHOT")
+            library("anvilgui", "net.wesjd:anvilgui:1.10.6-SNAPSHOT")
 
             library("nms8", "de.steamwar:spigot:1.8")
             library("nms9", "de.steamwar:spigot:1.9")
