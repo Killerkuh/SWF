@@ -95,8 +95,8 @@ public class WorldEditRenderer implements Listener {
             WorldEditRendererWrapper.impl.hide(owner, true, true);
             WorldEditRendererWrapper.impl.hide(owner, false, true);
         } else {
-            WorldEditRendererWrapper.impl.hide(owner, true, false);
-            WorldEditRendererWrapper.impl.hide(owner, false, false);
+            WorldEditRendererWrapper.impl.hide(owner, true, WorldEditRendererCUIEditor.Type.CLIPBOARD.getMaterial(owner) == Material.BARRIER);
+            WorldEditRendererWrapper.impl.hide(owner, false, WorldEditRendererCUIEditor.Type.SELECTION.getMaterial(owner) == Material.BARRIER);
             WorldEditRendererWrapper.safeDraw(owner, scheduled, clipboard, min, max);
         }
     }
