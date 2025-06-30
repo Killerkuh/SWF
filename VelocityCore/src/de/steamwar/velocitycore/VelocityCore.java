@@ -215,7 +215,6 @@ public class VelocityCore implements ReloadablePlugin {
             new ChallengeCommand();
             new HistoricCommand();
             new ReplayCommand();
-            new TutorialCommand();
 
             new Broadcaster();
             new CookieEvents();
