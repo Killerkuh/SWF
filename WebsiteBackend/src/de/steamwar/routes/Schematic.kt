@@ -89,7 +89,7 @@ fun Route.configureSchematic() {
                 return@get
             }
 
-            val data = NodeData.get(node) ?: run {
+            val data = NodeData.getLatest(node) ?: run {
                 call.respond(HttpStatusCode.InternalServerError)
                 return@get
             }
@@ -166,8 +166,7 @@ fun Route.configureSchematic() {
                     } catch (_: Exception) {}
                 }
 
-                val data = NodeData(node.id, version)
-                data.saveFromStream(content.inputStream(), version)
+                NodeData.saveFromStream(node, content.inputStream(), version)
 
                 call.respond(ResponseSchematic(node))
             } catch (e: Exception) {
