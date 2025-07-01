@@ -51,16 +51,13 @@ dependencies {
     compileOnly(libs.viavelocity)
 
     compileOnly(project(":VelocityCore:Persistent", "default"))
+    compileOnly(project(":VelocityCore:DiscordDependency", "default"))
 
     implementation(project(":CommonCore"))
     implementation(project(":CommandFramework"))
 
     implementation(libs.sqlite)
     implementation(libs.mysql)
-
-    implementation(libs.jda) {
-        exclude(module = "opus-java")
-    }
 
     implementation(libs.msgpack)
     implementation(libs.apolloprotos)
