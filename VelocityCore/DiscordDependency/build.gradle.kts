@@ -19,6 +19,7 @@
 
 plugins {
     steamwar.java
+    alias(libs.plugins.shadow)
 }
 
 java {

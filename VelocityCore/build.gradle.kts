@@ -70,5 +70,6 @@ tasks.register<DevServer>("DevVelocity") {
     description = "Run a Dev Velocity"
     dependsOn(":VelocityCore:shadowJar")
     dependsOn(":VelocityCore:Persistent:jar")
+    dependsOn(":VelocityCore:DiscordDependency:jar")
     template = "DevVelocity"
 }
