@@ -19,6 +19,7 @@
 
 package de.steamwar.providers;
 
+import de.steamwar.sql.SteamwarUser;
 import org.bukkit.Bukkit;
 
 public class BauServerInfo {
@@ -36,5 +37,10 @@ public class BauServerInfo {
 
     public static boolean isBauServer() {
         return bauOwner != null;
+    }
+
+    public static SteamwarUser getOwnerUser() {
+        if (bauOwner == null) return null;
+        return SteamwarUser.get(bauOwner);
     }
 }
