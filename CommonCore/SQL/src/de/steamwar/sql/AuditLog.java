@@ -19,7 +19,10 @@
 
 package de.steamwar.sql;
 
-import de.steamwar.sql.internal.*;
+import de.steamwar.sql.internal.Field;
+import de.steamwar.sql.internal.SqlTypeMapper;
+import de.steamwar.sql.internal.Statement;
+import de.steamwar.sql.internal.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NonNull;
@@ -38,13 +41,7 @@ public class AuditLog {
 
     private static final Table<AuditLog> table = new Table<>(AuditLog.class);
 
-    private static final SelectStatement<AuditLog> byId = table.select(Table.PRIMARY);
-
     private static final Statement create = table.insertFields(true, "time", "serverName", "serverOwner", "actor", "actionType", "actionText");
-
-    @Getter
-    @Field(keys = {Table.PRIMARY}, autoincrement = true)
-    private final int auditLogId;
 
     @Getter
     @Field
