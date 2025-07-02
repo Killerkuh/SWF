@@ -9,60 +9,56 @@ import org.bukkit.util.Vector;
 
 import java.io.*;
 import java.util.*;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 public class TraceRepository {
 
     /**
      * Increment this when changing serialisation format
      */
-    public static final int SERIALISATION_VERSION = 1;
+    public static final int SERIALISATION_VERSION = 2;
+    public static final int WRITE_TICK_DATA = 0x01;
+    public static final int EXPLOSION = 0x02;
+    public static final int IN_WATER = 0x04;
+    public static final int AFTER_FIRST_EXPLOSION = 0x08;
+    public static final int DESTROYED_BUILD_AREA = 0x10;
+    public static final int DESTROYED_TEST_BLOCK = 0x20;
     public static File tracesFolder = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "traces");
-
-    @SneakyThrows
-    protected static int getVersion(File metadataFile) {
-        @Cleanup
-        ObjectInputStream reader = new ObjectInputStream(new FileInputStream(metadataFile));
-        reader.readUTF();
-        reader.readUTF();
-        reader.readObject();
-        try {
-            int version = reader.readInt();
-            return version;
-        } catch (EOFException e) {
-            return 0;
-        }
-    }
 
     @SneakyThrows
     public static Trace readTrace(File recordsFile) {
         @Cleanup
-        ObjectInputStream reader = new ObjectInputStream(new FileInputStream(recordsFile));
+        ObjectInputStream reader = new ObjectInputStream(new GZIPInputStream(new FileInputStream(recordsFile)));
         UUID uuid = UUID.fromString(reader.readUTF());
         Region region = Region.getREGION_MAP().get(reader.readUTF());
         Date date = (Date) reader.readObject();
         int serialisationVersion = reader.readInt();
-        int recordsCount = reader.readInt();
+        if (serialisationVersion != SERIALISATION_VERSION) {
+            return null;
+        }
+        int tntIdCount = reader.readInt();
 
-        return new Trace(uuid, region, date, recordsFile, recordsFile, recordsCount);
+        return new Trace(uuid, region, date, recordsFile, tntIdCount);
     }
 
     @SneakyThrows
     protected static void writeTrace(Trace trace, List<TNTPoint> records) {
-        ObjectOutputStream outputStream = new ObjectOutputStream(new FileOutputStream(trace.getMetadataSaveFile()));
+        ObjectOutputStream outputStream = new ObjectOutputStream(new GZIPOutputStream(new FileOutputStream(trace.getRecordsSaveFile())));
         outputStream.writeUTF(trace.getUuid().toString());
         outputStream.writeUTF(trace.getRegion().getName());
         outputStream.writeObject(trace.getDate());
-        outputStream.writeInt(SERIALISATION_VERSION + 1);
-        outputStream.writeInt(records.size());
+        outputStream.writeInt(SERIALISATION_VERSION);
 
         Map<Integer, List<TNTPoint>> pointsByTNTId = new HashMap<>();
         records.forEach(tntPoint -> {
             pointsByTNTId.computeIfAbsent(tntPoint.getTntId(), integer -> new ArrayList<>()).add(tntPoint);
         });
 
+        outputStream.writeInt(pointsByTNTId.size());
         for (Map.Entry<Integer, List<TNTPoint>> entry : pointsByTNTId.entrySet()) {
             outputStream.writeInt(entry.getKey());
-            outputStream.write(entry.getValue().size());
+            outputStream.writeInt(entry.getValue().size());
 
             for (int i = 0; i < entry.getValue().size(); i++) {
                 TNTPoint current = entry.getValue().get(i);
@@ -89,12 +85,12 @@ public class TraceRepository {
     @SneakyThrows
     private static void writeTNTPoint(ObjectOutputStream outputStream, TNTPoint tntPoint, boolean writeTickData) {
         byte data = 0;
-        if (writeTickData) data |= 0x01;
-        if (tntPoint.isExplosion()) data |= 0x02;
-        if (tntPoint.isInWater()) data |= 0x04;
-        if (tntPoint.isAfterFirstExplosion()) data |= 0x08;
-        if (tntPoint.isDestroyedBuildArea()) data |= 0x10;
-        if (tntPoint.isDestroyedTestBlock()) data |= 0x20;
+        if (writeTickData) data |= WRITE_TICK_DATA;
+        if (tntPoint.isExplosion()) data |= EXPLOSION;
+        if (tntPoint.isInWater()) data |= IN_WATER;
+        if (tntPoint.isAfterFirstExplosion()) data |= AFTER_FIRST_EXPLOSION;
+        if (tntPoint.isDestroyedBuildArea()) data |= DESTROYED_BUILD_AREA;
+        if (tntPoint.isDestroyedTestBlock()) data |= DESTROYED_TEST_BLOCK;
         outputStream.write(data);
 
         if (writeTickData) {
@@ -114,16 +110,24 @@ public class TraceRepository {
     }
 
     @SneakyThrows
-    protected static TNTPoint readTraceRecord(DataInputStream objectInput) {
+    protected static TNTPoint readTraceRecord(int tntId, TNTPoint last, ObjectInputStream objectInput) {
 
-        int tntId = objectInput.readInt();
-        boolean explosion = objectInput.readBoolean();
-        boolean inWater = objectInput.readBoolean();
-        boolean afterFirstExplosion = objectInput.readBoolean();
-        boolean destroyedBuildArea = objectInput.readBoolean();
-        boolean destroyedTestBlock = objectInput.readBoolean();
-        long ticksSinceStart = objectInput.readLong();
-        int fuse = objectInput.readInt();
+        int data = objectInput.read();
+        boolean explosion = (data & EXPLOSION) > 0;
+        boolean inWater = (data & IN_WATER) > 0;
+        boolean afterFirstExplosion = (data & AFTER_FIRST_EXPLOSION) > 0;
+        boolean destroyedBuildArea = (data & DESTROYED_BUILD_AREA) > 0;
+        boolean destroyedTestBlock = (data & DESTROYED_TEST_BLOCK) > 0;
+
+        long ticksSinceStart;
+        int fuse;
+        if ((data & WRITE_TICK_DATA) > 0) {
+            ticksSinceStart = objectInput.readLong();
+            fuse = objectInput.readInt();
+        } else {
+            ticksSinceStart = last.getTicksSinceStart() + 1;
+            fuse = last.getFuse() - 1;
+        }
 
         double locX = objectInput.readDouble();
         double locY = objectInput.readDouble();
@@ -142,21 +146,29 @@ public class TraceRepository {
     protected static List<TNTPoint> readTraceRecords(Trace trace) {
         File recordsFile = trace.getRecordsSaveFile();
         @Cleanup
-        DataInputStream inputStream = new DataInputStream(new FileInputStream(recordsFile));
+        ObjectInputStream inputStream = new ObjectInputStream(new GZIPInputStream(new FileInputStream(recordsFile)));
+        inputStream.readUTF();
+        inputStream.readUTF();
+        inputStream.readObject();
+        inputStream.readInt();
+        inputStream.readInt();
 
         List<TNTPoint> records = new ArrayList<>();
-        for (int i = 0; i < trace.getRecordsCount(); i++) {
-            records.add(readTraceRecord(inputStream));
-        }
-
         Map<Integer, List<TNTPoint>> histories = new HashMap<>();
-        for (TNTPoint record : records) {
-            int tntId = record.getTntId();
-            List<TNTPoint> history = histories.computeIfAbsent(tntId, id -> new ArrayList<>());
-            history.add(record);
-            record.setHistory(history);
-        }
+        for (int i = 0; i < trace.getTntIdCount(); i++) {
+            int tntId = inputStream.readInt();
+            int size = inputStream.readInt();
+            List<TNTPoint> points = histories.computeIfAbsent(tntId, id -> new ArrayList<>());
 
+            TNTPoint last = null;
+            for (int j = 0; j < size; j++) {
+                TNTPoint point = readTraceRecord(tntId, last, inputStream);
+                point.setHistory(points);
+                points.add(point);
+                last = point;
+                records.add(point);
+            }
+        }
         return records;
     }
 }
