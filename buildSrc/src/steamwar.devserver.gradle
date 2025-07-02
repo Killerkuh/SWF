@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 /*
  * This file is a part of the SteamWar software.
  *
@@ -121,6 +123,22 @@ class DevServer extends DefaultTask {
             }
 
             def archive = archiveTask.archiveFile.get().asFile
+
+            Process process = new ProcessBuilder("ssh", host, "-T", "sha1sum $base/${archive.name.replace("-all", "")}").start();
+            byte[] bytes = MessageDigest.getInstance("sha1").digest(archive.bytes)
+            StringBuilder sb = new StringBuilder()
+            for (byte b : bytes) {
+                sb.append(String.format("%02X", b))
+            }
+            boolean same = false
+            process.inputStream.readLines().forEach {
+                same |= it.startsWith(sb.toString().toLowerCase())
+            }
+            if (same) {
+                println("Skipping  $archive")
+                return
+            }
+
             println("Uploading $archive")
             new ProcessBuilder("ssh", host, "-T", "rm $base/${archive.name.replace("-all", "")}").start().waitFor()
             new ProcessBuilder("scp", archive.absolutePath, "$host:~/$base/${archive.name.replace("-all", "")}").start().waitFor()
