@@ -84,6 +84,7 @@ public class PrepareSchem implements Listener {
                 }
 
                 schem.setSchemtype(Config.SchematicType.checkType());
+                schem.setPrepared(true);
 
                 try{
                     WorldeditWrapper.impl.saveSchem(schem, region, minY);
