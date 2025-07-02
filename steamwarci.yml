@@ -29,6 +29,7 @@ artifacts:
   "/jars/TutorialSystem.jar": "TutorialSystem/build/libs/TutorialSystem.jar"
 
   "/jars/PersistentVelocityCore.jar": "VelocityCore/Persistent/build/libs/Persistent.jar"
+  "/jars/DependenciesVelocityCore.jar": "VelocityCore/Dependencies/build/libs/Dependencies-all.jar"
   "/jars/VelocityCore.jar": "VelocityCore/build/libs/VelocityCore-all.jar"
   "/usr/local/bin/deployarena.py": "VelocityCore/deployarena.py"
 

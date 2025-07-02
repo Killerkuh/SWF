@@ -22,19 +22,6 @@ plugins {
     alias(libs.plugins.shadow)
 }
 
-tasks.shadowJar {
-    exclude("META-INF/*")
-    exclude("org/sqlite/native/FreeBSD/**', 'org/sqlite/native/Mac/**', 'org/sqlite/native/Windows/**', 'org/sqlite/native/Linux-Android/**', 'org/sqlite/native/Linux-Musl/**")
-    exclude("org/sqlite/native/Linux/aarch64/**', 'org/sqlite/native/Linux/arm/**', 'org/sqlite/native/Linux/armv6/**', 'org/sqlite/native/Linux/armv7/**', 'org/sqlite/native/Linux/ppc64/**', 'org/sqlite/native/Linux/x86/**")
-    exclude("org/slf4j/**")
-    //https://imperceptiblethoughts.com/shadow/configuration/minimizing/
-    minimize {
-        exclude(project(":VelocityCore"))
-        exclude(dependency("mysql:mysql-connector-java:.*"))
-    }
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
-}
-
 tasks.build {
     finalizedBy(tasks.shadowJar)
 }
@@ -51,21 +38,10 @@ dependencies {
     compileOnly(libs.viavelocity)
 
     compileOnly(project(":VelocityCore:Persistent", "default"))
+    compileOnly(project(":VelocityCore:Dependencies", "default"))
 
     implementation(project(":CommonCore"))
     implementation(project(":CommandFramework"))
-
-    implementation(libs.sqlite)
-    implementation(libs.mysql)
-
-    implementation(libs.jda) {
-        exclude(module = "opus-java")
-    }
-
-    implementation(libs.msgpack)
-    implementation(libs.apolloprotos)
-
-    implementation(libs.nbt)
 }
 
 tasks.register<DevServer>("DevVelocity") {
@@ -73,5 +49,6 @@ tasks.register<DevServer>("DevVelocity") {
     description = "Run a Dev Velocity"
     dependsOn(":VelocityCore:shadowJar")
     dependsOn(":VelocityCore:Persistent:jar")
+    dependsOn(":VelocityCore:Dependencies:shadowJar")
     template = "DevVelocity"
 }
