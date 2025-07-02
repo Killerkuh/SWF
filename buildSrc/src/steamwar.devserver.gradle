@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 /*
  * This file is a part of the SteamWar software.
  *
@@ -46,19 +48,6 @@ class DevServer extends DefaultTask {
 
     DevServer() {
         super()
-        List<Task> upToDateTasks = []
-        project.gradle.taskGraph.addTaskExecutionListener(new TaskExecutionListener() {
-            @Override
-            void beforeExecute(Task task) {
-            }
-
-            @Override
-            void afterExecute(Task task, TaskState state) {
-                if (state.upToDate) {
-                    upToDateTasks.add(task);
-                }
-            }
-        })
         doFirst {
             List<Project> projects = []
             projects.add(project)
@@ -83,7 +72,7 @@ class DevServer extends DefaultTask {
         }
         doLast {
             checkHasTemplate()
-            uploadDependencies(upToDateTasks)
+            uploadDependencies()
             startDevServer()
         }
         finalizedBy(new Finalizer())
@@ -120,7 +109,7 @@ class DevServer extends DefaultTask {
         }
     }
 
-    void uploadDependencies(List<Task> upToDateTasks) {
+    void uploadDependencies() {
         def base = plugins == null ? "$template/plugins" : plugins
         println("Uploading to ~/$base")
         this.dependsOn.forEach {
@@ -132,8 +121,20 @@ class DevServer extends DefaultTask {
             } else {
                 throw new GradleException("Illegal argument for uploading dependencies")
             }
+
             def archive = archiveTask.archiveFile.get().asFile
-            if (upToDateTasks.contains(archiveTask)) {
+
+            Process process = new ProcessBuilder("ssh", host, "-T", "sha1sum $base/${archive.name.replace("-all", "")}").start();
+            byte[] bytes = MessageDigest.getInstance("sha1").digest(archive.bytes)
+            StringBuilder sb = new StringBuilder()
+            for (byte b : bytes) {
+                sb.append(String.format("%02X", b))
+            }
+            boolean same = false
+            process.inputStream.readLines().forEach {
+                same |= it.startsWith(sb.toString().toLowerCase())
+            }
+            if (same) {
                 println("Skipping  $archive")
                 return
             }
