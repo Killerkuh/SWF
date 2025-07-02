@@ -22,8 +22,8 @@ package de.steamwar.discord;
 import com.velocitypowered.api.plugin.Plugin;
 
 @Plugin(
-        id = "discordvelocitycore",
-        name = "DiscordVelocityCore"
+        id = "depencendiesvelocitycore",
+        name = "DepencendiesVelocityCore"
 )
-public class Discord {
+public class Dependencies {
 }

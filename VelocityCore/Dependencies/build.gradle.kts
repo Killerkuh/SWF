@@ -22,6 +22,10 @@ plugins {
     alias(libs.plugins.shadow)
 }
 
+tasks.build {
+    finalizedBy(tasks.shadowJar)
+}
+
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
@@ -34,4 +38,12 @@ dependencies {
     implementation(libs.jda) {
         exclude(module = "opus-java")
     }
+
+    implementation(libs.sqlite)
+    implementation(libs.mysql)
+
+    implementation(libs.msgpack)
+    implementation(libs.apolloprotos)
+
+    implementation(libs.nbt)
 }

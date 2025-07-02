@@ -247,7 +247,7 @@ include("TutorialSystem")
 
 include(
     "VelocityCore",
-    "VelocityCore:DiscordDependency",
+    "VelocityCore:Dependencies",
     "VelocityCore:Persistent"
 )
 

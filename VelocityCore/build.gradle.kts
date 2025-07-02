@@ -51,18 +51,10 @@ dependencies {
     compileOnly(libs.viavelocity)
 
     compileOnly(project(":VelocityCore:Persistent", "default"))
-    compileOnly(project(":VelocityCore:DiscordDependency", "default"))
+    compileOnly(project(":VelocityCore:Dependencies", "default"))
 
     implementation(project(":CommonCore"))
     implementation(project(":CommandFramework"))
-
-    implementation(libs.sqlite)
-    implementation(libs.mysql)
-
-    implementation(libs.msgpack)
-    implementation(libs.apolloprotos)
-
-    implementation(libs.nbt)
 }
 
 tasks.register<DevServer>("DevVelocity") {
@@ -70,6 +62,6 @@ tasks.register<DevServer>("DevVelocity") {
     description = "Run a Dev Velocity"
     dependsOn(":VelocityCore:shadowJar")
     dependsOn(":VelocityCore:Persistent:jar")
-    dependsOn(":VelocityCore:DiscordDependency:jar")
+    dependsOn(":VelocityCore:Dependencies:shadowJar")
     template = "DevVelocity"
 }
