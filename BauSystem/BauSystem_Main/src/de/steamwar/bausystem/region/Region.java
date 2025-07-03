@@ -28,12 +28,15 @@ import org.bukkit.Location;
 import javax.annotation.Nullable;
 import java.io.File;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface Region {
 
     static Region getRegion(Location location) {
         return RegionSystem.INSTANCE.get(location);
     }
+
+    UUID getID();
 
     RegionType getType();
 

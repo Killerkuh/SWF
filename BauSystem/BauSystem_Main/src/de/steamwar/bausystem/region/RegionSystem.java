@@ -23,6 +23,7 @@ import org.bukkit.Location;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 public interface RegionSystem {
@@ -35,7 +36,7 @@ public interface RegionSystem {
     Region getGlobalRegion();
 
     Region get(Location location);
-    Optional<Region> getRegion(String name);
+    Optional<Region> getRegion(UUID id);
 
     Stream<Region> getRegions();
 
@@ -68,7 +69,7 @@ public interface RegionSystem {
                 }
 
                 @Override
-                public Optional<Region> getRegion(String name) {
+                public Optional<Region> getRegion(UUID id) {
                     throw new UnsupportedOperationException();
                 }
 
