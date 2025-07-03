@@ -51,7 +51,7 @@ public class Tablist extends ChannelInboundHandlerAdapter {
 
     private static final UUID[] swUuids = IntStream.range(0, 80).mapToObj(i -> UUID.randomUUID()).toArray(UUID[]::new);
     private static final String[] swNames = IntStream.range(0, 80).mapToObj(i -> " »SW« " + String.format("%02d", i)).toArray(String[]::new);
-    public static final UpdateTeamsPacket createTeamPacket = new UpdateTeamsPacket("zzzzzsw-tab", UpdateTeamsPacket.Mode.CREATE, Component.empty(), Component.empty(), Component.empty(), UpdateTeamsPacket.NameTagVisibility.NEVER, UpdateTeamsPacket.CollisionRule.ALWAYS, 21, (byte)0x00, Arrays.stream(Tablist.swNames).toList());
+    public static final UpdateTeamsPacket createTeamPacket = new UpdateTeamsPacket21("zzzzzsw-tab", UpdateTeamsPacket.Mode.CREATE, Component.empty(), Component.empty(), Component.empty(), UpdateTeamsPacket.NameTagVisibility.NEVER, UpdateTeamsPacket.CollisionRule.ALWAYS, 21, (byte)0x00, Arrays.stream(Tablist.swNames).toList());
 
     private final Map<UUID, UpsertPlayerInfoPacket.Entry> directTabItems;
     private final List<UpsertPlayerInfoPacket.Entry> current = new ArrayList<>();
@@ -75,26 +75,12 @@ public class Tablist extends ChannelInboundHandlerAdapter {
         List<TablistPart.Item> tablist = new ArrayList<>();
         List<TablistPart.Item> direct = new ArrayList<>();
         global.print(viewer, player, tablist, direct);
-
-        // NPC handling
-        List<UpsertPlayerInfoPacket.Entry> update = new ArrayList<>();
-        synchronized (directTabItems) {
-            for (TablistPart.Item item : direct) {
-                UpsertPlayerInfoPacket.Entry tabItem = directTabItems.get(item.getUuid());
-
-                if(tabItem == null) {
-                    tablist.add(0, item);
-                } else if(!item.getDisplayName().equals(getDisplayName(tabItem))) {
-                    tabItem.setDisplayName(new ComponentHolder(player.getProtocolVersion(), item.getDisplayName()));
-                    tabItem.setListed(true);
-                    update.add(tabItem);
-                }
-            }
-        }
+        tablist.addAll(0, direct);
 
         // Main list handling
         int i = 0;
         List<UpsertPlayerInfoPacket.Entry> add = new ArrayList<>();
+        List<UpsertPlayerInfoPacket.Entry> update = new ArrayList<>();
         List<UpsertPlayerInfoPacket.Entry> remove = new ArrayList<>();
         for (; i < tablist.size() && i < 80; i++) {
             TablistPart.Item item = tablist.get(i);
@@ -146,15 +132,6 @@ public class Tablist extends ChannelInboundHandlerAdapter {
             if(player.getProtocolVersion().greaterThan(ProtocolVersion.MINECRAFT_1_20)) {
                 sendTabPacket(current, null);
                 current.clear();
-            }
-
-            if (player.getProtocolVersion().noLessThan(ProtocolVersion.MINECRAFT_1_21_5)) {
-                sendTabPacket(new ArrayList<>(directTabItems.values()), null);
-                directTabItems.clear();
-                sendTabPacket(current, null);
-                current.clear();
-                // TODO: Misformed Team Packet?
-                return;
             }
 
             sendPacket(player, createTeamPacket);
