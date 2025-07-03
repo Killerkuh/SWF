@@ -149,8 +149,10 @@ public class Tablist extends ChannelInboundHandlerAdapter {
             }
 
             if (player.getProtocolVersion().noLessThan(ProtocolVersion.MINECRAFT_1_21_5)) {
-                // TODO: Misformed Packet?
-                return;
+                sendTabPacket(new ArrayList<>(directTabItems.values()), null);
+                directTabItems.clear();
+                sendTabPacket(current, null);
+                current.clear();
             }
 
             sendPacket(player, createTeamPacket);
