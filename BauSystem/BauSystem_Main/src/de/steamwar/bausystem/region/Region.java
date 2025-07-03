@@ -47,8 +47,6 @@ public interface Region {
 
     Optional<Area> getTestblockArea();
 
-    // TODO: Add forEachChunk and getChunkOutsidePredicate
-
     Optional<File> getGameModeConfig();
 
     RegionHistory getHistory();
