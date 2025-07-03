@@ -61,7 +61,7 @@ public interface Region {
 
         boolean inRegion(Location location, boolean extension);
 
-        Optional<EditSession> copy(boolean extension);
+        EditSession copy(boolean extension);
 
         void reset(@Nullable SchematicNode schematicNode, boolean extension);
 
