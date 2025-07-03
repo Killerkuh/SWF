@@ -153,6 +153,8 @@ public class Tablist extends ChannelInboundHandlerAdapter {
                 directTabItems.clear();
                 sendTabPacket(current, null);
                 current.clear();
+                // TODO: Misformed Team Packet?
+                return;
             }
 
             sendPacket(player, createTeamPacket);
