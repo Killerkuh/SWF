@@ -70,7 +70,6 @@ public class TraceManager implements Listener {
             traceFiles = new File[0];
         }
 
-        // TODO: Cleanup all traces if a .meta is present!
         for (File traceFile : traceFiles) {
             Trace trace = TraceRepository.readTrace(traceFile);
             if (trace == null) {
