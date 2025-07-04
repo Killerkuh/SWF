@@ -23,6 +23,7 @@ import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.SWUtils;
 import de.steamwar.bausystem.features.simulator.data.Simulator;
 import de.steamwar.bausystem.features.simulator.execute.SimulatorExecutor;
+import de.steamwar.bausystem.features.simulator.preview.SimulatorPreviewData;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
@@ -88,6 +89,15 @@ public class SimulatorCommand extends SWCommand {
         } else {
             BauSystem.MESSAGE.send("SIMULATOR_ERROR_COPY", p);
         }
+    }
+
+    @Register(value = "test")
+    public void test(Player player) {
+        SimulatorPreviewData data = new SimulatorPreviewData(null);
+        data.spawnTNT(0, 120, 0);
+        data.tick();
+        data.tick();
+        data.tick();
     }
 
     @ClassMapper(value = Simulator.class, local = true)
