@@ -79,6 +79,7 @@ public class SimulatorPreviewData {
     }
 
     public void tick() {
+        System.out.println("TICK");
         tnts.forEach(SimulatorPreviewTNT::tick);
     }
 

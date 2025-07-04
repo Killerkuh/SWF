@@ -81,14 +81,24 @@ public class SimulatorPreviewAABB {
         return voxelShape.getBoundingBoxes()
                 .stream()
                 .filter(boundingBox -> {
+                    System.out.println(boundingBox);
                     return minX - (x + boundingBox.getMaxX()) < -1.0E-7 &&
-                            maxX - (x + boundingBox.getMinX()) > 1.0E-7 &&
+                            maxX - (x + boundingBox.getMinX()) > 1.0E-7 ||
                             minY - (y + boundingBox.getMaxY()) < -1.0E-7 &&
-                            maxY - (y + boundingBox.getMinY()) > 1.0E-7 &&
+                                    maxY - (y + boundingBox.getMinY()) > 1.0E-7 ||
                             minZ - (z + boundingBox.getMaxZ()) < -1.0E-7 &&
-                            maxZ - (z + boundingBox.getMinZ()) > 1.0E-7;
+                                    maxZ - (z + boundingBox.getMinZ()) > 1.0E-7;
                 })
                 .collect(Collectors.toList());
+    }
+
+    public boolean intersects(double x, double y, double z, BoundingBox boundingBox) {
+        return minX - (x + boundingBox.getMaxX()) < -1.0E-7 &&
+                maxX - (x + boundingBox.getMinX()) > 1.0E-7 &&
+                minY - (y + boundingBox.getMaxY()) < -1.0E-7 &&
+                maxY - (y + boundingBox.getMinY()) > 1.0E-7 &&
+                minZ - (z + boundingBox.getMaxZ()) < -1.0E-7 &&
+                maxZ - (z + boundingBox.getMinZ()) > 1.0E-7;
     }
 
     public boolean intersectsX(double x, double y, double z, BoundingBox boundingBox) {
@@ -97,8 +107,9 @@ public class SimulatorPreviewAABB {
     }
 
     public boolean intersectsY(int x, int y, int z, BoundingBox boundingBox) {
-        return minY - (y + boundingBox.getMaxY()) < -1.0E-7 &&
-                maxY - (y + boundingBox.getMinY()) > 1.0E-7;
+        return (minY < y + boundingBox.getMinY() && maxY > y + boundingBox.getMinY()) ||
+                (minY < y + boundingBox.getMaxY() && maxY > y + boundingBox.getMaxY()) ||
+                (minY > y + boundingBox.getMinY() && maxY < y + boundingBox.getMaxY());
     }
 
     public boolean intersectsZ(double x, double y, double z, BoundingBox boundingBox) {
