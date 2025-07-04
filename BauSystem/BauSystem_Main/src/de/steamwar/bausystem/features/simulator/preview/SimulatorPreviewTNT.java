@@ -19,15 +19,11 @@
 
 package de.steamwar.bausystem.features.simulator.preview;
 
-import lombok.RequiredArgsConstructor;
 import org.bukkit.Axis;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.bukkit.util.VoxelShape;
-import yapion.hierarchy.output.AbstractOutput;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 public class SimulatorPreviewTNT {
@@ -35,20 +31,21 @@ public class SimulatorPreviewTNT {
     private static final double size = 0.98;
     private static final Random random = new Random();
 
-    private final SimulatorPreviewData data;
+    private final SimulatorPreviewCalculator data;
     private boolean gravity = true;
-    private int fuse = 80;
-    private double x;
-    private double y;
-    private double z;
-    private double vx;
-    private double vy;
-    private double vz;
+    int fuse = 80;
+    double x;
+    double y;
+    double z;
+    double vx;
+    double vy;
+    double vz;
 
     private SimulatorPreviewVec collide = new SimulatorPreviewVec();
     private boolean onGround;
+    boolean removed = false;
 
-    public SimulatorPreviewTNT(SimulatorPreviewData data, double x, double y, double z) {
+    public SimulatorPreviewTNT(SimulatorPreviewCalculator data, double x, double y, double z) {
         this.data = data;
 
         this.x = x;
@@ -62,6 +59,8 @@ public class SimulatorPreviewTNT {
     }
 
     public void tick() {
+        // TODO: Issue in movement still!
+        // System.out.println(x + " " + y + " " + z);
         // Gravity
         if (gravity) {
             vy -= 0.04;
@@ -115,15 +114,15 @@ public class SimulatorPreviewTNT {
             if (xCollision) vx = 0;
             if (zCollision) vz = 0;
         }
-        // vx = collide.x;
+        vx = collide.x;
         vy = collide.y;
-        // vz = collide.z;
+        vz = collide.z;
         // TODO: Get Block -> updateEntityMovementAfterFallOn!
         // TODO: Get BlockSpeedFactor multiply
     }
 
-    public static boolean equal(double x, double y) {
-        return Math.abs(y - x) < (double) 1.0E-5F;
+    public static boolean equal(double first, double second) {
+        return Math.abs(second - first) < (double) 1.0E-5F;
     }
 
     public void collide() {
@@ -136,36 +135,10 @@ public class SimulatorPreviewTNT {
             return;
         }
         SimulatorPreviewAABB box = new SimulatorPreviewAABB(x, y, z, x + size, y + size, z + size);
-        // SimulatorPreviewAABB initialCollisionBox = box.copy();
-        // initialCollisionBox.expandTowards(vx, vy, vz);
-        // System.out.println(vy + " " + initialCollisionBox);
-
-        // List<CollisionData> collisionDataList = new ArrayList<>();
-        // for (int x = floor(initialCollisionBox.minX - 1.0E-7) - 1; x < floor(initialCollisionBox.maxX + 1.0E-7) + 1; x++) {
-        //     for (int y = floor(initialCollisionBox.minY - 1.0E-7) - 1; y < floor(initialCollisionBox.maxY + 1.0E-7) + 1; y++) {
-        //         for (int z = floor(initialCollisionBox.minZ - 1.0E-7) - 1; z < floor(initialCollisionBox.maxZ + 1.0E-7) + 1; z++) {
-        //             VoxelShape shape = data.getBlockShape(x, y, z);
-        //             if (shape == null) continue;
-        //             List<BoundingBox> collisionBoxes = initialCollisionBox.intersects(x, y, z, shape);
-        //             System.out.println(x + " " + y + " " + z + " " + collisionBoxes);
-        //             if (collisionBoxes.isEmpty()) continue;
-        //             collisionDataList.add(new CollisionData(x, y, z, collisionBoxes));
-        //         }
-        //     }
-        // }
-        // if (collisionDataList.isEmpty()) {
-        //     System.out.println("No collision found");
-        //     collide.x = vx;
-        //     collide.y = vy;
-        //     collide.z = vz;
-        //     return;
-        // }
 
         double vx = this.vx;
         double vy = this.vy;
         double vz = this.vz;
-
-        System.out.println(vx + " " + vy + " " + vz);
 
         if (vy != 0) {
             vy = iterateBlocks(box.copy(), Axis.Y, vy);
@@ -179,7 +152,7 @@ public class SimulatorPreviewTNT {
         }
 
         if (vx != 0) {
-            vz = iterateBlocks(box.copy(), Axis.X, vx);
+            vx = iterateBlocks(box.copy(), Axis.X, vx);
             if (vx != 0) box.add(vx, 0, 0);
         }
 
@@ -187,8 +160,6 @@ public class SimulatorPreviewTNT {
             vz = iterateBlocks(box.copy(), Axis.Z, vz);
             if (vz != 0) box.add(0, 0, vz);
         }
-
-        System.out.println(vx + " " + vy + " " + vz);
 
         collide.x = vx;
         collide.y = vy;
@@ -201,6 +172,7 @@ public class SimulatorPreviewTNT {
             case Y -> box.expandTowards(0, v, 0);
             case Z -> box.expandTowards(0, 0, v);
         }
+        boolean negative = v < 0;
         for (int x = floor(box.minX - 1.0E-7) - 1; x < floor(box.maxX + 1.0E-7) + 1; x++) {
             for (int y = floor(box.minY - 1.0E-7) - 1; y < floor(box.maxY + 1.0E-7) + 1; y++) {
                 for (int z = floor(box.minZ - 1.0E-7) - 1; z < floor(box.maxZ + 1.0E-7) + 1; z++) {
@@ -210,8 +182,7 @@ public class SimulatorPreviewTNT {
                         switch (axis) {
                             case X -> {
                                 if (box.intersects(x, y, z, other)) {
-                                    System.out.println(x + " " + y + " " + z);
-                                    if (x < 0) {
+                                    if (negative) {
                                         v = Math.max(v, x + other.getMaxX() - this.x);
                                     } else {
                                         v = Math.min(v, x + other.getMinX() - this.x - size);
@@ -220,8 +191,7 @@ public class SimulatorPreviewTNT {
                             }
                             case Y -> {
                                 if (box.intersects(x, y, z, other)) {
-                                    System.out.println(x + " " + y + " " + z);
-                                    if (v < 0) {
+                                    if (negative) {
                                         v = Math.max(v, y + other.getMaxY() - this.y);
                                     } else {
                                         v = Math.min(v, y + other.getMinY() - this.y - size);
@@ -230,8 +200,7 @@ public class SimulatorPreviewTNT {
                             }
                             case Z -> {
                                 if (box.intersects(x, y, z, other)) {
-                                    System.out.println(x + " " + y + " " + z);
-                                    if (z < 0) {
+                                    if (negative) {
                                         v = Math.max(v, z + other.getMaxZ() - this.z);
                                     } else {
                                         v = Math.min(v, z + other.getMinZ() - this.z - size);
@@ -251,73 +220,8 @@ public class SimulatorPreviewTNT {
         return value < (double) i ? i - 1 : i;
     }
 
-    public static double collideX(SimulatorPreviewAABB box, CollisionData collisionData, double vx) {
-        if (vx < 0) {
-            for (BoundingBox boundingBox : collisionData.collisions) {
-                if (box.intersectsX(collisionData.x + vx, collisionData.y, collisionData.z, boundingBox)) {
-                    vx = Math.max(vx, boundingBox.getMaxX());
-                }
-            }
-        } else {
-            for (BoundingBox boundingBox : collisionData.collisions) {
-                if (box.intersectsX(collisionData.x + vx, collisionData.y, collisionData.z, boundingBox)) {
-                    vx = Math.min(vx, boundingBox.getMinX());
-                }
-            }
-            vx -= box.sizeY();
-        }
-        return vx;
-    }
-
-    public static double collideY(SimulatorPreviewAABB box, CollisionData collisionData, double vy) {
-        double size = box.sizeY();
-        box = box.copy();
-        box.expandTowards(0, vy, 0);
-        if (vy < 0) {
-            for (BoundingBox boundingBox : collisionData.collisions) {
-                if (box.intersectsY(collisionData.x, collisionData.y, collisionData.z, boundingBox)) {
-                    vy = Math.max(vy, boundingBox.getMaxY() + collisionData.y - box.minY - size);
-                }
-            }
-            System.out.println("N: " + vy);
-        } else {
-            for (BoundingBox boundingBox : collisionData.collisions) {
-                if (box.intersectsY(collisionData.x, collisionData.y, collisionData.z, boundingBox)) {
-                    vy = Math.min(vy, boundingBox.getMinY() + collisionData.y - box.minY - size);
-                }
-            }
-            System.out.println("P: " + vy);
-        }
-        return vy;
-    }
-
-    public static double collideZ(SimulatorPreviewAABB box, CollisionData collisionData, double vz) {
-        if (vz < 0) {
-            for (BoundingBox boundingBox : collisionData.collisions) {
-                if (box.intersectsZ(collisionData.x, collisionData.y, collisionData.z + vz, boundingBox)) {
-                    vz = Math.max(vz, boundingBox.getMaxZ());
-                }
-            }
-        } else {
-            for (BoundingBox boundingBox : collisionData.collisions) {
-                if (box.intersectsZ(collisionData.x, collisionData.y, collisionData.z + vz, boundingBox)) {
-                    vz = Math.min(vz, boundingBox.getMinZ());
-                }
-            }
-            vz -= box.sizeZ();
-        }
-        return vz;
-    }
-
     public void explode() {
+        removed = true;
         // TODO: Implement
-    }
-
-    @RequiredArgsConstructor
-    private class CollisionData {
-        private final int x;
-        private final int y;
-        private final int z;
-        private final List<BoundingBox> collisions;
     }
 }

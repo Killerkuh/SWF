@@ -23,7 +23,7 @@ import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.SWUtils;
 import de.steamwar.bausystem.features.simulator.data.Simulator;
 import de.steamwar.bausystem.features.simulator.execute.SimulatorExecutor;
-import de.steamwar.bausystem.features.simulator.preview.SimulatorPreviewData;
+import de.steamwar.bausystem.features.simulator.preview.SimulatorPreviewCalculator;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
@@ -31,6 +31,7 @@ import de.steamwar.command.TypeValidator;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.LinkedInstance;
 import de.steamwar.linkage.MinVersion;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -93,11 +94,16 @@ public class SimulatorCommand extends SWCommand {
 
     @Register(value = "test")
     public void test(Player player) {
-        SimulatorPreviewData data = new SimulatorPreviewData(null);
-        data.spawnTNT(0, 120, 0);
-        data.tick();
-        data.tick();
-        data.tick();
+        for (int i = 0; i < 100; i++) {
+            SimulatorPreviewCalculator data = new SimulatorPreviewCalculator(null);
+            data.spawnTNT(0, 166, 0);
+            data.calculate(simulatorPreviewResult -> {
+                simulatorPreviewResult.show(player);
+                Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
+                    simulatorPreviewResult.hide(player);
+                }, 100);
+            });
+        }
     }
 
     @ClassMapper(value = Simulator.class, local = true)
