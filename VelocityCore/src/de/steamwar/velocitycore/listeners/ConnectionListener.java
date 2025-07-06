@@ -23,6 +23,7 @@ import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.permission.PermissionsSetupEvent;
+import com.velocitypowered.api.event.player.KickedFromServerEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.permission.Tristate;
 import com.velocitypowered.api.proxy.Player;
@@ -38,6 +39,7 @@ import de.steamwar.velocitycore.commands.*;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.discord.util.DiscordRanks;
 import de.steamwar.velocitycore.mods.ModUtils;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 
 import java.util.HashSet;
@@ -107,6 +109,13 @@ public class ConnectionListener extends BasicListener {
 
         if (player.getProtocolVersion().noLessThan(ProtocolVersion.MINECRAFT_1_20_5)) {
             player.requestCookie(EventModeListener.EVENT_TO_SPECTATE_KEY);
+        }
+    }
+
+    @Subscribe
+    public void kickEvent(KickedFromServerEvent event) {
+        if (event.getResult() instanceof KickedFromServerEvent.RedirectPlayer red) {
+            event.setResult(KickedFromServerEvent.RedirectPlayer.create(red.getServer(), Component.empty()));
         }
     }
 
