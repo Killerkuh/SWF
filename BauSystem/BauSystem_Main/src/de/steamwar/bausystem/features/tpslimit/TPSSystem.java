@@ -25,6 +25,7 @@ import de.steamwar.bausystem.SWUtils;
 import de.steamwar.bausystem.linkage.specific.BauGuiItem;
 import de.steamwar.bausystem.region.GlobalRegion;
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.utils.NativeTickManager;
 import de.steamwar.bausystem.utils.ScoreboardElement;
 import de.steamwar.bausystem.utils.TickEndEvent;
 import de.steamwar.bausystem.utils.bossbar.BauSystemBossbar;
@@ -40,6 +41,7 @@ import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.LinkedInstance;
 import de.steamwar.linkage.MaxVersion;
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.boss.BarColor;
@@ -52,10 +54,9 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Arrays;
 
 @Linked
-@MaxVersion(20) // Hotfix for 1.21 tps limit! -> Backport coming later
+@MaxVersion(20)
 public class TPSSystem implements Listener {
 
-    @Getter
     private static double currentTPSLimit = 20;
 
     public TPSSystem() {
@@ -66,7 +67,7 @@ public class TPSSystem implements Listener {
         }
         new TPSLimitCommand();
         new TickLimitCommand();
-        if (Core.getVersion() >= 15 && Core.getVersion() <= 20) { // If 1.21 support is not directly present
+        if (Core.getVersion() >= 15 && Core.getVersion() <= 20) {
             new TPSWarpCommand();
             new TickWarpCommand();
             if (TPSFreezeUtils.isCanFreeze()) {
@@ -320,7 +321,14 @@ public class TPSSystem implements Listener {
 
         @Override
         public String get(Region region, Player p) {
-            if (tpsSystem != null && tpsSystem.currentlyStepping) {
+            boolean isWarping = tpsSystem.currentlyStepping;
+            boolean isFrozen = TPSFreezeUtils.frozen();
+            if (Core.getVersion() >= 21) {
+                isWarping = NativeTickManager.impl.isSprinting();
+                isFrozen = NativeTickManager.impl.getFreezeState();
+            }
+
+            if (tpsSystem != null && isWarping) {
                 long time = System.currentTimeMillis() % 1000;
                 if (time < 250) {
                     return "§e" + BauSystem.MESSAGE.parse("SCOREBOARD_TPS", p) + "§8: §7•••";
@@ -331,7 +339,7 @@ public class TPSSystem implements Listener {
                 } else {
                     return "§e" + BauSystem.MESSAGE.parse("SCOREBOARD_TPS", p) + "§8: §7••§e•";
                 }
-            } else if (TPSFreezeUtils.frozen()) {
+            } else if (isFrozen) {
                 return "§e" + BauSystem.MESSAGE.parse("SCOREBOARD_TPS", p) + "§8: " + BauSystem.MESSAGE.parse("SCOREBOARD_TPS_FROZEN", p);
             } else {
                 return "§e" + BauSystem.MESSAGE.parse("SCOREBOARD_TPS", p) + "§8: " + tpsColor() + TPSWatcher.getTPSUnlimited(TPSWatcher.TPSType.ONE_SECOND) + tpsLimit();
@@ -354,6 +362,14 @@ public class TPSSystem implements Listener {
                 return "";
             }
             return "§8/§7" + TPSSystem.getCurrentTPSLimit();
+        }
+    }
+
+    public static double getCurrentTPSLimit() {
+        if (Core.getVersion() >= 21) {
+            return NativeTickManager.impl.tickrate();
+        } else {
+            return currentTPSLimit;
         }
     }
 
