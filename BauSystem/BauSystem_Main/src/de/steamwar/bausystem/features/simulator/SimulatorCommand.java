@@ -94,7 +94,7 @@ public class SimulatorCommand extends SWCommand {
 
     @Register(value = "test")
     public void test(Player player) {
-        for (int i = 0; i < 100; i++) {
+        for (int i = 0; i < 1; i++) {
             SimulatorPreviewCalculator data = new SimulatorPreviewCalculator(null);
             data.spawnTNT(0, 166, 0);
             data.calculate(simulatorPreviewResult -> {

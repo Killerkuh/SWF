@@ -59,6 +59,7 @@ public class SimulatorPreviewTNT {
     }
 
     public void tick() {
+        System.out.println(x + " " + y + " " + z);
         // TODO: Issue in movement still!
         // System.out.println(x + " " + y + " " + z);
         // Gravity
