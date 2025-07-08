@@ -71,7 +71,6 @@ public class NativeTickManager21 implements NativeTickManager {
     @Override
     public void setFreeze(boolean freeze) {
         manager.setFrozen(freeze);
-        manager.tick();
     }
 
     @Override
