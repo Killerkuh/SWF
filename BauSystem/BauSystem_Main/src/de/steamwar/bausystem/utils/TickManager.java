@@ -21,16 +21,26 @@ package de.steamwar.bausystem.utils;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.core.VersionDependent;
+import org.bukkit.event.Listener;
 
-public interface NativeTickManager {
-    NativeTickManager impl = VersionDependent.getVersionImpl(BauSystem.getInstance());
+public interface TickManager extends Listener {
+    TickManager impl = VersionDependent.getVersionImpl(BauSystem.getInstance());
 
     void setTickRate(float tickRate);
-    boolean getFreezeState();
+    float getTickRate();
+
+    boolean canFreeze();
     void setFreeze(boolean freeze);
-    void stepTick(int ticks);
+    boolean isFrozen();
+
+    void stepTicks(int ticks);
+    boolean isStepping();
+
     void sprintTicks(int ticks);
     boolean isSprinting();
-    float tickrate();
+
     void blockTpsPacket(boolean block);
+    long getRemainingTicks();
+    long getDoneTicks();
+    long getTotalTicks();
 }
