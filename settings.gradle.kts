@@ -113,6 +113,7 @@ dependencyResolutionManagement {
             library("paperapi", "io.papermc.paper:paper-api:1.19.2-R0.1-SNAPSHOT")
             library("paperapi21", "io.papermc.paper:paper-api:1.21.6-R0.1-SNAPSHOT")
             library("authlib", "com.mojang:authlib:1.5.25")
+            library("authlib2", "com.mojang:authlib:6.0.58")
             library("datafixer", "com.mojang:datafixerupper:4.0.26")
             library("brigadier", "com.mojang:brigadier:1.0.18")
             library("anvilgui", "net.wesjd:anvilgui:1.10.6-SNAPSHOT")
