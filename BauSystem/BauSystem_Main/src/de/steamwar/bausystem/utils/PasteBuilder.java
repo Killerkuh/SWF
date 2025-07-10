@@ -26,8 +26,8 @@ import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.world.block.BaseBlock;
 import com.sk89q.worldedit.world.block.BlockType;
 import com.sk89q.worldedit.world.block.BlockTypes;
-import de.steamwar.bausystem.region.Color;
 import de.steamwar.bausystem.region.Point;
+import de.steamwar.bausystem.region.flags.ColorMode;
 import de.steamwar.sql.SchematicData;
 import de.steamwar.sql.SchematicNode;
 import lombok.Getter;
@@ -102,8 +102,8 @@ public class PasteBuilder {
         return this;
     }
 
-    public PasteBuilder color(Color color) {
-        if (color == Color.PINK) return this;
+    public PasteBuilder color(ColorMode color) {
+        if (color == ColorMode.PINK) return this;
 
         Map<String, BaseBlock> blockCache = new HashMap<>();
         return map((clipboard, blockVector3) -> {
@@ -122,7 +122,7 @@ public class PasteBuilder {
     }
 
     /**
-     * Can only be used before {@link #color(Color)}.
+     * Can only be used before {@link #color(ColorMode)}.
      */
     public PasteBuilder onlyColors(boolean onlyColors) {
         if (!onlyColors) return this;

@@ -34,6 +34,9 @@ public interface Region {
     static Region getRegion(Location location) {
         return RegionSystem.INSTANCE.get(location);
     }
+    static Region getGlobalRegion() {
+        return RegionSystem.INSTANCE.getGlobalRegion();
+    }
 
     UUID getID();
 
