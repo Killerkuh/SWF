@@ -54,7 +54,7 @@ public class TickManager21 implements TickManager {
     }
 
     @Override
-    public void blockTpsPacket(boolean block) {
+    public void setBlockTpsPacket(boolean block) {
         blockTpsPacket = block;
         if (blockTpsPacket) {
             ClientboundTickingStatePacket packet = new ClientboundTickingStatePacket(20, manager.isFrozen());

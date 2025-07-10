@@ -291,12 +291,12 @@ public class TPSSystem implements Listener {
 
         @Register(value = "normalclient")
         public void smooth(@Validator Player player) {
-            TickManager.impl.blockTpsPacket(true);
+            TickManager.impl.setBlockTpsPacket(true);
         }
 
         @Register(value = "slowclient")
         public void unsmooth(@Validator Player player) {
-            TickManager.impl.blockTpsPacket(false);
+            TickManager.impl.setBlockTpsPacket(false);
         }
     }
 

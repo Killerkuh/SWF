@@ -39,7 +39,7 @@ public interface TickManager extends Listener {
     void sprintTicks(int ticks);
     boolean isSprinting();
 
-    void blockTpsPacket(boolean block);
+    void setBlockTpsPacket(boolean block);
     long getRemainingTicks();
     long getDoneTicks();
     long getTotalTicks();

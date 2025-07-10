@@ -110,7 +110,7 @@ public class TickManager15 implements TickManager, Listener {
     }
 
     @Override
-    public void blockTpsPacket(boolean block) {
+    public void setBlockTpsPacket(boolean block) {
 
     }
 
