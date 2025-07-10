@@ -219,8 +219,7 @@ public class Subserver {
         Exception ex = null;
         try {
             if (checkpoint) {
-                start(process.getErrorStream(), line -> line.contains("Restore finished successfully."));
-                Thread.sleep(300); //Wait for port to be reopened
+                start(process.getErrorStream(), line -> line.contains("Checkpoint restored"));
             } else {
                 start(process.getInputStream(), line -> {
                     if (line.contains("Loading libraries, please wait"))
