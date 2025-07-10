@@ -25,12 +25,6 @@ import de.steamwar.bausystem.features.simulator.data.SimulatorGroup;
 import de.steamwar.bausystem.features.tpslimit.TPSUtils;
 import de.steamwar.bausystem.features.tracer.TraceRecorder;
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.region.RegionUtils;
-import de.steamwar.bausystem.region.flags.Flag;
-import de.steamwar.bausystem.region.flags.flagvalues.ColorMode;
-import de.steamwar.bausystem.region.utils.RegionExtensionType;
-import de.steamwar.bausystem.region.utils.RegionType;
-import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.bausystem.utils.TickEndEvent;
 import de.steamwar.bausystem.utils.TickStartEvent;
 import de.steamwar.linkage.Linked;
@@ -43,7 +37,6 @@ import org.bukkit.event.Listener;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.logging.Level;
 
 @Linked
 @MinVersion(19)
@@ -91,7 +84,9 @@ public class SimulatorExecutor implements Listener {
                                     });
                         }
 
-                        onEnd.run();
+                        if (onEnd != null) {
+                            onEnd.run();
+                        }
                     }
                 });
 
