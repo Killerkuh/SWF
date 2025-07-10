@@ -40,8 +40,10 @@ public final class Simulator {
     private SimulatorStabGenerator stabGenerator = null;
     private Material material = Material.BARREL;
     private final String name;
-    private boolean autoTrace = false;
     private final List<SimulatorGroup> groups = new ArrayList<>();
+
+    private boolean autoTrace = false;
+    private boolean autoTestblock = false;
 
     public void move(int x, int y, int z) {
         groups.forEach(simulatorGroup -> {

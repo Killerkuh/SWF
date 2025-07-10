@@ -25,6 +25,7 @@ import de.steamwar.bausystem.features.simulator.data.tnt.TNTElement;
 import de.steamwar.bausystem.features.simulator.data.tnt.TNTPhase;
 import de.steamwar.bausystem.region.Region;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.logging.Level;
@@ -38,6 +39,7 @@ public class StabData {
     protected static final int TNT_INCREASE = 10;
     protected static final int MIN_BLOCK_TO_COUNT_AS_DEPTH = 20;
 
+    protected final Player player;
     protected final Region region;
     protected final Simulator simulator;
     protected final TNTElement tntElement;
