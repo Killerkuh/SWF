@@ -30,8 +30,8 @@ public class SimulatorStabGenerator {
 
     private final StabData stabData;
 
-    public SimulatorStabGenerator(Player player, Region region, Simulator simulator, TNTElement tntElement, int depthLimit) {
-        stabData = new StabData(player, region, simulator, tntElement, tntElement.getPhases(), depthLimit);
+    public SimulatorStabGenerator(Region region, Simulator simulator, TNTElement tntElement, int depthLimit) {
+        stabData = new StabData(region, simulator, tntElement, tntElement.getPhases(), depthLimit);
         new StabSetup(stabData);
     }
 

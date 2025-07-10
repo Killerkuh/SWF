@@ -95,7 +95,7 @@ public class SimulatorExecutor implements Listener {
                     }
                 });
 
-        if (simulator.isAutoTestblock()) {
+        if (player != null && simulator.isAutoTestblock()) {
             player.performCommand("tb");
         }
         if (simulator.isAutoTrace() && onEnd == null) {
