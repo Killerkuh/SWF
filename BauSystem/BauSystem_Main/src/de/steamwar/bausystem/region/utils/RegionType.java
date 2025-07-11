@@ -19,15 +19,15 @@ public enum RegionType implements EnumDisplay {
             (region, extension) -> region.getArea().getMinPoint(false),
             (region, extension) -> region.getArea().getMaxPoint(false)),
     BUILD("REGION_TYPE_BUILD",
-            region -> region.getBuildArea().isPresent(),
-            region -> region.getBuildArea().get(),
-            (region, extension) -> region.getBuildArea().get().getMinPoint(extension),
-            (region, extension) -> region.getBuildArea().get().getMaxPoint(extension)),
+            region -> !region.getBuildArea().isEmpty(),
+            Region::getBuildArea,
+            (region, extension) -> region.getBuildArea().getMinPoint(extension),
+            (region, extension) -> region.getBuildArea().getMaxPoint(extension)),
     TESTBLOCK("REGION_TYPE_ONLY_TB",
-            region -> region.getTestblockArea().isPresent(),
-            region -> region.getTestblockArea().get(),
-            (region, extension) -> region.getTestblockArea().get().getMinPoint(extension),
-            (region, extension) -> region.getTestblockArea().get().getMaxPoint(extension)),
+            region -> !region.getTestblockArea().isEmpty(),
+            Region::getTestblockArea,
+            (region, extension) -> region.getTestblockArea().getMinPoint(extension),
+            (region, extension) -> region.getTestblockArea().getMaxPoint(extension)),
     ;
 
     private String chatValue;

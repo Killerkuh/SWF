@@ -21,13 +21,11 @@ package de.steamwar.bausystem.region;
 
 import de.steamwar.bausystem.region.flags.Flag;
 
-import java.util.Optional;
-
 public interface FlagStorage {
 
     <T extends Enum<T> & Flag.Value<T>> RegionFlagPolicy has(Flag<T> flag);
 
     <T extends Enum<T> & Flag.Value<T>> boolean set(Flag<T> flag, T value);
 
-    <T extends Enum<T> & Flag.Value<T>> Optional<T> get(Flag<T> flag);
+    <T extends Enum<T> & Flag.Value<T>> FlagOptional<T> get(Flag<T> flag);
 }

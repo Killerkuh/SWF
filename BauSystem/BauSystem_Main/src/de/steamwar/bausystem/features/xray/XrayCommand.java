@@ -70,7 +70,7 @@ public class XrayCommand extends SWCommand implements Listener, ScoreboardElemen
         }
 
         Optional<TechHider> techHider = techHiders.computeIfAbsent(region, rg -> {
-            File file = rg.gameModeConfig();
+            File file = rg.getGameModeConfig().orElse(null);
             if (file == null) {
                 return Optional.empty();
             }

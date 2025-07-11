@@ -69,7 +69,7 @@ public class TechHiderCommand extends SWCommand implements Listener, ScoreboardE
         }
 
         Optional<TechHider> techHider = techHiders.computeIfAbsent(region, rg -> {
-            File file = rg.gameModeConfig();
+            File file = rg.getGameModeConfig().orElse(null);
             if (file == null) {
                 return Optional.empty();
             }
