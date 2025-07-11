@@ -1,6 +1,7 @@
 package de.steamwar.bausystem.features.world;
 
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.flags.ColorMode;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.utils.ScoreboardElement;
 import de.steamwar.linkage.Linked;
@@ -101,8 +102,8 @@ public class BauScoreboard implements Listener {
                 Region region = Region.getRegion(player.getLocation());
                 if (region.getType().isGlobal()) return "§eSteam§8War";
                 String colorCode = "§e";
-                if (region.hasFlag(Flag.COLOR).isReadable()) {
-                    colorCode = "§" + region.getFlag(Flag.COLOR).get().getColor().getColorCode();
+                if (region.getFlags().has(Flag.COLOR).isReadable()) {
+                    colorCode = "§" + region.getFlags().get(Flag.COLOR).orElse(ColorMode.PINK).getColorCode();
                 }
                 return colorCode + "■ §eSteam§8War " + colorCode + "■"; // ■
             }

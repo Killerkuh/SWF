@@ -85,8 +85,8 @@ public class TechHiderCommand extends SWCommand implements Listener, ScoreboardE
             Set<String> hiddenBlocks = Collections.unmodifiableSet(new HashSet<>(config.getStringList("Techhider.HiddenBlocks")));
             Set<String> hiddenBlockEntities = Collections.unmodifiableSet(new HashSet<>(config.getStringList("Techhider.HiddenBlockEntities")));
 
-            TechHider current = new TechHider((TechHider.LocationEvaluator) (p, cX, cY) -> {
-                if (rg.buildChunkOutside(cX, cY)) return true;
+            TechHider current = new TechHider((p, cX, cY) -> {
+                if (rg.getBuildArea().isChunkOutside(cX, cY)) return true;
                 return !hidden.get(rg).contains(p);
             }, Material.valueOf(obfuscateWith.toUpperCase()), hiddenBlocks.stream().map(String::toUpperCase).map(Material::valueOf).collect(Collectors.toSet()), hiddenBlockEntities);
             current.enable();
@@ -105,7 +105,7 @@ public class TechHiderCommand extends SWCommand implements Listener, ScoreboardE
             hidden.get(region).add(player);
             BauSystem.MESSAGE.sendPrefixless("TECHHIDER_ON", player, ChatMessageType.ACTION_BAR);
         }
-        region.forEachChunk((x, z) -> {
+        region.getBuildArea().forEachChunk((x, z) -> {
             CraftbukkitWrapper.impl.sendChunk(player, x, z);
         });
     }

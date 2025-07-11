@@ -46,15 +46,64 @@ public interface Region {
 
     Area getArea();
 
-    Optional<Area> getBuildArea();
+    Area getBuildArea();
 
-    Optional<Area> getTestblockArea();
+    Area getTestblockArea();
 
     Optional<File> getGameModeConfig();
 
     RegionHistory getHistory();
 
     interface Area {
+
+        Area EMPTY = new Area() {
+            @Override
+            public boolean isEmpty() {
+                return true;
+            }
+
+            @Override
+            public Point getMinPoint(boolean extension) {
+                return Point.ZERO;
+            }
+
+            @Override
+            public Point getMaxPoint(boolean extension) {
+                return Point.ZERO;
+            }
+
+            @Override
+            public Point getCopyPoint() {
+                return Point.ZERO;
+            }
+
+            @Override
+            public boolean inRegion(Location location, boolean extension) {
+                return false;
+            }
+
+            @Override
+            public EditSession copy(boolean extension) {
+                return null;
+            }
+
+            @Override
+            public void reset(@Nullable SchematicNode schematicNode, boolean extension) {
+            }
+
+            @Override
+            public void forEachChunk(BiConsumer<Integer, Integer> executor) {
+            }
+
+            @Override
+            public boolean isChunkOutside(int chunkX, int chunkZ) {
+                return false;
+            }
+        };
+
+        default boolean isEmpty() {
+            return false;
+        }
 
         Point getMinPoint(boolean extension);
 
