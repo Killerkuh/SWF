@@ -53,11 +53,11 @@ public class NoGravityCommand extends SWCommand {
     }
 
     private boolean toggle(Region region) {
-        if (region.isFlag(Flag.NO_GRAVITY, NoGravityMode.ACTIVE)) {
-            region.setFlag(Flag.NO_GRAVITY, NoGravityMode.INACTIVE);
+        if (region.getFlags().get(Flag.NO_GRAVITY).isWithDefault(NoGravityMode.ACTIVE)) {
+            region.getFlags().set(Flag.NO_GRAVITY, NoGravityMode.INACTIVE);
             return false;
         } else {
-            region.setFlag(Flag.NO_GRAVITY, NoGravityMode.ACTIVE);
+            region.getFlags().set(Flag.NO_GRAVITY, NoGravityMode.ACTIVE);
             return true;
         }
     }

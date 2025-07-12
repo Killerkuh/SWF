@@ -53,11 +53,11 @@ public class FireCommand extends SWCommand {
     }
 
     private boolean toggle(Region region) {
-        if (region.isFlag(Flag.FIRE, FireMode.ALLOW)) {
-            region.setFlag(Flag.FIRE, FireMode.DENY);
+        if (region.getFlags().get(Flag.FIRE).isWithDefault(FireMode.ALLOW)) {
+            region.getFlags().set(Flag.FIRE, FireMode.DENY);
             return true;
         } else {
-            region.setFlag(Flag.FIRE, FireMode.ALLOW);
+            region.getFlags().set(Flag.FIRE, FireMode.ALLOW);
             return false;
         }
     }

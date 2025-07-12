@@ -53,12 +53,20 @@ public class FlagOptional<T extends Enum<T> & Flag.Value<T>> {
         return this.value.equals(value);
     }
 
+    public boolean isNot(T value) {
+        return !is(value);
+    }
+
     public boolean isWithDefault(T value) {
         if (isEmpty()) {
             return flag.getDefaultValue().equals(value);
         } else {
             return this.value.equals(value);
         }
+    }
+
+    public boolean isNotWithDefault(T value) {
+        return !isWithDefault(value);
     }
 
     public T get() {
