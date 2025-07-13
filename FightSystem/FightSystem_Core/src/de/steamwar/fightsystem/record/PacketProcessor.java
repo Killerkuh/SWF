@@ -154,7 +154,6 @@ public class PacketProcessor implements Listener {
         packetDecoder[0xc6] = this::winMessage;
         packetDecoder[0xc7] = this::bossBarMessage;
         packetDecoder[0xef] = source::readUTF;
-        packetDecoder[0xfd] = this::randomSeed;
         packetDecoder[0xff] = this::tick;
 
         execSync(FightWorld::forceLoad);
@@ -646,14 +645,6 @@ public class PacketProcessor implements Listener {
         boolean perma = source.readBoolean();
 
         execSync(() -> entities.get(entityId).setOnFire(perma));
-    }
-
-    private void randomSeed() throws IOException {
-        long seed = source.readLong();
-
-        execSync(() -> {
-            Fight.getRandomSeed().setSeed(seed);
-        });
     }
 
     private void tick(){
