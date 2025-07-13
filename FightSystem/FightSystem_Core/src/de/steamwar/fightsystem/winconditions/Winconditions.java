@@ -31,7 +31,8 @@ public enum Winconditions {
     POINTS,
     POINTS_AIRSHIP,
 
-    TIME_TECH_KO,
+    DAMAGE_TECH_KO,
+    TIMED_DAMAGE_TECH_KO,
     WATER_TECH_KO,
     PUMPKIN_TECH_KO,
 
@@ -41,4 +42,5 @@ public enum Winconditions {
     PERSISTENT_DAMAGE,
     TNT_DISTRIBUTION,
     NO_GRAVITY,
+    RANDOM_ROTATE,
 }

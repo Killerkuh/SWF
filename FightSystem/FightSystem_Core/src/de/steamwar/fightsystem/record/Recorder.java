@@ -133,6 +133,7 @@ public interface Recorder {
      * WinPacket (0xc6) + byte team + Message subtitle
      * BossBarPacket (0xc7) + double leftBlueProgress, leftRedProgress + Message leftBlueText, leftRedText
      *
+     * RandomSeed (0xfd) + long seed
      * CommentPacket (0xfe) + String comment
      * TickPacket (0xff)
      *
@@ -310,6 +311,10 @@ public interface Recorder {
         write(0xc6, bTeam, new Message(subtitle, params));
     }
 
+    default void seed(long seed) {
+        write(0xfd, seed);
+    }
+
     default void tick(){
         write(0xff);
     }
@@ -339,6 +344,8 @@ public interface Recorder {
             stream.writeShort((Short)o);
         else if(o instanceof Integer)
             stream.writeInt((Integer)o);
+        else if(o instanceof Long)
+            stream.writeLong((Long)o);
         else if(o instanceof Float)
             stream.writeFloat((Float)o);
         else if(o instanceof Double)
