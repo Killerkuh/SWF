@@ -36,6 +36,7 @@ import de.steamwar.sql.SchematicData;
 import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SchematicType;
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.DyeColor;
 import org.bukkit.Location;
@@ -52,7 +53,10 @@ public class FightSchematic extends StateDependent {
 
     private final FightTeam team;
     private final Region region;
-    private final boolean rotate;
+
+    @Getter
+    @Setter
+    private boolean rotate;
 
     @Getter
     private Clipboard clipboard = null;
@@ -120,10 +124,13 @@ public class FightSchematic extends StateDependent {
         }
 
         if(ArenaMode.AntiReplay.contains(Config.mode)) {
+            if (Config.ActiveWinconditions.contains(Winconditions.RANDOM_ROTATE)) {
+                rotate = new Random().nextBoolean();
+            }
             if(team.isBlue())
-                GlobalRecorder.getInstance().blueSchem(schematic);
+                GlobalRecorder.getInstance().blueSchem(schematic, rotate);
             else
-                GlobalRecorder.getInstance().redSchem(schematic);
+                GlobalRecorder.getInstance().redSchem(schematic, rotate);
         }
 
         Bukkit.getScheduler().runTask(FightSystem.getPlugin(), this::paste);
@@ -141,12 +148,6 @@ public class FightSchematic extends StateDependent {
         FreezeWorld freezer = new FreezeWorld();
 
         team.teleportToSpawn();
-
-        boolean rotate = this.rotate;
-        if (Fight.getRandomSeed().isInitialized() && Config.ActiveWinconditions.contains(Winconditions.RANDOM_ROTATE)) {
-            rotate = Fight.getRandomSeed().getRandom(schematic).nextBoolean();
-        }
-
         Vector dims = WorldeditWrapper.impl.getDimensions(clipboard);
         WorldeditWrapper.impl.pasteClipboard(
                 clipboard,

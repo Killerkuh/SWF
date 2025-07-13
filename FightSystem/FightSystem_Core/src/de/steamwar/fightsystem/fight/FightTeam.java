@@ -458,6 +458,14 @@ public class FightTeam {
         return schematic.getId();
     }
 
+    public boolean getSchematicRotate() {
+        return schematic.isRotate();
+    }
+
+    public void setSchematicRotate(boolean rotate) {
+        schematic.setRotate(rotate);
+    }
+
     public Clipboard getClipboard() {
         return schematic.getClipboard();
     }

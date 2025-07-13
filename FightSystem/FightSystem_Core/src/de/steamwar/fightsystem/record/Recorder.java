@@ -61,9 +61,9 @@ public interface Recorder {
     default void enableTeam(FightTeam team){
         if(FightState.Schem.contains(FightState.getFightState())){
             if(team.isBlue())
-                blueSchem(team.getSchematic());
+                blueSchem(team.getSchematic(), team.getSchematicRotate());
             else
-                redSchem(team.getSchematic());
+                redSchem(team.getSchematic(), team.getSchematicRotate());
         }
 
         if(FightState.AntiSpectate.contains(FightState.getFightState())){
@@ -123,6 +123,8 @@ public interface Recorder {
      * TeamIDPacket (0xb2) + int blueTeamId, redTeamId
      * BlueEmbeddedSchemPacket (0xb3) + int blueSchemId + gzipt NBT blob
      * RedEmbeddedSchemPacket (0xb4) + int redSchemId + gzipt NBT blob
+     * BlueSchemRotatePacket (0xb5) + boolean rotate
+     * RedSchemRotatePacket (0xb6) + boolean rotate
      *
      * DEPRECATED ScoreboardTitlePacket (0xc0) + String scoreboardTitle
      * DEPRECATED ScoreboardDataPacket (0xc1) + String key + int value
@@ -133,7 +135,6 @@ public interface Recorder {
      * WinPacket (0xc6) + byte team + Message subtitle
      * BossBarPacket (0xc7) + double leftBlueProgress, leftRedProgress + Message leftBlueText, leftRedText
      *
-     * RandomSeed (0xfd) + long seed
      * CommentPacket (0xfe) + String comment
      * TickPacket (0xff)
      *
@@ -260,12 +261,18 @@ public interface Recorder {
         write(0xb2, blueTeamId, redTeamId);
     }
 
-    default void blueSchem(int schemId) {
+    default void blueSchem(int schemId, boolean rotate) {
+        rotate(0xb5, rotate);
         schem(0xb3, 0xb0, schemId);
     }
 
-    default void redSchem(int schemId) {
+    default void redSchem(int schemId, boolean rotate) {
+        rotate(0xb6, rotate);
         schem(0xb4, 0xb1, schemId);
+    }
+
+    default void rotate(int packetId, boolean rotate) {
+        write(packetId, rotate);
     }
 
     default void schem(int embedId, int noEmbedId, int schemId){
@@ -309,10 +316,6 @@ public interface Recorder {
             bTeam = (byte) (team.isBlue() ? 0x01 : 0x02);
         }
         write(0xc6, bTeam, new Message(subtitle, params));
-    }
-
-    default void seed(long seed) {
-        write(0xfd, seed);
     }
 
     default void tick(){
