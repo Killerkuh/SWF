@@ -31,8 +31,8 @@ public enum Winconditions {
     POINTS,
     POINTS_AIRSHIP,
 
-    DAMAGE_TECH_KO,
     TIMED_DAMAGE_TECH_KO,
+    TIME_TECH_KO,
     WATER_TECH_KO,
     PUMPKIN_TECH_KO,
 

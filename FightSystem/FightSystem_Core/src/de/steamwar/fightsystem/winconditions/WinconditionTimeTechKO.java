@@ -50,9 +50,9 @@ public class WinconditionTimeTechKO extends Wincondition implements Listener {
     public WinconditionTimeTechKO(){
         super("TechKO");
 
-        new StateDependentListener(Winconditions.TIMED_DAMAGE_TECH_KO, FightState.Running, this);
-        new StateDependentTask(Winconditions.TIMED_DAMAGE_TECH_KO, FightState.Running, this::run, 20, 20);
-        new StateDependent(Winconditions.TIMED_DAMAGE_TECH_KO, FightState.Running) {
+        new StateDependentListener(Winconditions.TIME_TECH_KO, FightState.Running, this);
+        new StateDependentTask(Winconditions.TIME_TECH_KO, FightState.Running, this::run, 20, 20);
+        new StateDependent(Winconditions.TIME_TECH_KO, FightState.Running) {
             @Override
             public void enable() {
                 Fight.teams().forEach(team -> currentTime.put(team, TECH_KO_HALF_TIME));
