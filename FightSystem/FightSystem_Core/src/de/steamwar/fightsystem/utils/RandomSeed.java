@@ -35,6 +35,7 @@ public class RandomSeed {
 
     public RandomSeed() {
         new OneShotStateDependent(ArenaMode.AntiReplay, FightState.PreSchemSetup, () -> {
+            initialized = true;
             this.seed = System.nanoTime();
             GlobalRecorder.getInstance().seed(seed);
         });
