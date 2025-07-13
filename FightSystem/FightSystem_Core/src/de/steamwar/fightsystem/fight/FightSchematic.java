@@ -143,7 +143,7 @@ public class FightSchematic extends StateDependent {
         team.teleportToSpawn();
 
         boolean rotate = this.rotate;
-        if (Config.ActiveWinconditions.contains(Winconditions.RANDOM_ROTATE)) {
+        if (Fight.getRandomSeed().isInitialized() && Config.ActiveWinconditions.contains(Winconditions.RANDOM_ROTATE)) {
             rotate = Fight.getRandomSeed().getRandom(schematic).nextBoolean();
         }
 

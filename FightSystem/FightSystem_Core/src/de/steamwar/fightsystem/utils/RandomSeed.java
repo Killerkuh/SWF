@@ -23,13 +23,14 @@ import de.steamwar.fightsystem.ArenaMode;
 import de.steamwar.fightsystem.record.GlobalRecorder;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.OneShotStateDependent;
-import lombok.Setter;
+import lombok.Getter;
 
 import java.util.Random;
 
 public class RandomSeed {
 
-    @Setter
+    @Getter
+    private boolean initialized = false;
     private long seed;
 
     public RandomSeed() {
@@ -37,6 +38,11 @@ public class RandomSeed {
             this.seed = System.nanoTime();
             GlobalRecorder.getInstance().seed(seed);
         });
+    }
+
+    public void setSeed(long seed) {
+        initialized = true;
+        this.seed = seed;
     }
 
     public Random getRandom(int derivation) {
