@@ -531,10 +531,10 @@ public class PacketProcessor implements Listener {
     }
 
     private void rotateSchem(FightTeam team) throws IOException {
-        boolean rotate = source.readBoolean();
+        boolean changeRotate = source.readBoolean();
 
         execSync(() -> {
-            team.setSchematicRotate(rotate);
+            team.setSchematicChangeRotate(changeRotate);
         });
     }
 
