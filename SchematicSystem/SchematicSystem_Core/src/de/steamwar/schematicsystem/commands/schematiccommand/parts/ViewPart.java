@@ -92,7 +92,7 @@ public class ViewPart extends SWCommand {
     }
 
     @Register("download")
-    public void download(Player player, @Validator("isOwnerSchematicValidator") SchematicNode node) {
+    public void download(Player player, @Validator("isSchemValidator") SchematicNode node) {
         SchematicCommandUtils.download(player, node);
     }
 }
