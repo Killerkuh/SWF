@@ -220,6 +220,7 @@ public class Subserver {
         try {
             if (checkpoint) {
                 start(process.getErrorStream(), line -> line.contains("Checkpoint restored"));
+                Thread.sleep(300);
             } else {
                 start(process.getInputStream(), line -> {
                     if (line.contains("Loading libraries, please wait"))
