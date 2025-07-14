@@ -49,7 +49,7 @@ class CheckpointUtilsJ9 {
 
     static void freeze() {
         String checkpointFile = System.getProperty("checkpoint");
-        if(!CRIUSupport.isCheckpointAllowed() || checkpointFile == null || true) {
+        if(!CRIUSupport.isCheckpointAllowed() || checkpointFile == null) {
             Bukkit.shutdown();
             return;
         }
