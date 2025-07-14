@@ -467,7 +467,7 @@ public class SchematicNode {
     }
 
     public boolean getConfig(ConfigFlags flag) {
-        return (config & (1 << flag.ordinal())) == 1;
+        return (config & (1 << flag.ordinal())) != 0;
     }
 
     public void setConfig(ConfigFlags flag, boolean value) {
