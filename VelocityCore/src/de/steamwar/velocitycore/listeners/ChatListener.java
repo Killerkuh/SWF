@@ -27,6 +27,8 @@ import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.event.player.TabCompleteEvent;
 import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.ServerConnection;
+import com.velocitypowered.api.proxy.server.ServerInfo;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.ChatterGroup;
 import de.steamwar.messages.Message;
@@ -80,15 +82,30 @@ public class ChatListener extends BasicListener {
         if(VelocityCore.getProxy().getCommandManager().hasCommand(cmd)) {
             CommandSource source = e.getCommandSource();
             String name;
-            if(source instanceof Player player)
+            SteamwarUser user = null;
+            if (source instanceof Player player) {
+                user = SteamwarUser.get(player.getUniqueId());
                 name = player.getUsername();
-            else if(source instanceof ConsoleCommandSource)
+            } else if (source instanceof ConsoleCommandSource) {
+                user = SteamwarUser.get(-1);
                 name = "«CONSOLE»";
-            else
+            } else {
                 name = source.toString();
+            }
 
             if (noLogCommands.contains(cmd)) {
                 return;
+            }
+
+            switch (cmd) {
+                case "msg":
+                case "r":
+                case "tc":
+                    AuditLog.createSensitiveCommand(AuditLog.SERVER_NAME_VELOCITY, null, user, "/" + command);
+                    break;
+                default:
+                    AuditLog.createCommand(AuditLog.SERVER_NAME_VELOCITY, null, user, "/" + command);
+                    break;
             }
 
             cmdLogger.log(Level.INFO, "%s -> executed command /%s".formatted(name, command));
@@ -106,8 +123,8 @@ public class ChatListener extends BasicListener {
 
         e.setResult(PlayerChatEvent.ChatResult.denied());
 
+        SteamwarUser user = SteamwarUser.get(player.getUniqueId());
         if (message.contains("jndi:ldap")) {
-            SteamwarUser user = SteamwarUser.get(player.getUniqueId());
             PunishmentCommand.ban(user, Punishment.PERMA_TIME, "Versuchte Exploit-Ausnutzung", SteamwarUser.get(-1), true);
             VelocityCore.getLogger().log(Level.SEVERE,  "%s %s wurde automatisch wegen jndi:ldap gebannt.".formatted(user.getUserName(), user.getId()));
             return;
@@ -117,13 +134,20 @@ public class ChatListener extends BasicListener {
             return;
 
         Subserver subserver = Subserver.getSubserver(player);
+        String serverName = AuditLog.SERVER_NAME_VELOCITY;
         if(Subserver.isArena(subserver) && subserver.getServer() == player.getCurrentServer().orElseThrow().getServerInfo()) {
+            serverName = subserver.getServer().getName();
             localChat(Chatter.of(player), message);
         } else if (message.startsWith("+")) {
+            serverName = player.getCurrentServer()
+                    .map(ServerConnection::getServerInfo)
+                    .map(ServerInfo::getName)
+                    .orElse(serverName);
             localChat(Chatter.of(player), message.substring(1));
         } else {
             sendChat(Chatter.of(player), Chatter.globalChat(), "CHAT_GLOBAL", null, message);
         }
+        AuditLog.createChat(serverName, null, user, message);
     }
 
     private static boolean isMistypedCommand(Player player, String message) {
