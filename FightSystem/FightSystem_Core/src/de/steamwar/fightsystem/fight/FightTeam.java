@@ -416,7 +416,7 @@ public class FightTeam {
     }
 
     public void setSchem(SchematicNode schematic, int revision){
-        this.schematic.setSchematic(schematic);
+        this.schematic.setSchematic(schematic, revision);
         broadcast("SCHEMATIC_CHOSEN", Config.GameName, schematic.getName());
     }
 
