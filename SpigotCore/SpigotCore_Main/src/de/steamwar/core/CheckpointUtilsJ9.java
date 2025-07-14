@@ -134,6 +134,8 @@ class CheckpointUtilsJ9 {
             port = stream.readInt();
         }
 
+        System.out.println(port);
+
         // Reopen socket
         bind.invoke(serverConnection, InetAddress.getLoopbackAddress(), port);
         if(Core.getVersion() > 12) {
