@@ -121,7 +121,6 @@ class CheckpointUtilsJ9 {
         } catch (JVMCRIUException e) {
             Path logfile = path.resolve("criu.log");
             if(logfile.toFile().exists()) {
-                System.out.println("Reading criu log");
                 throw new IllegalStateException("Could not create checkpoint, criu log:\n" + new String(Files.readAllBytes(logfile)), e);
             }
 
@@ -133,8 +132,6 @@ class CheckpointUtilsJ9 {
         try (DataInputStream stream = new DataInputStream(Files.newInputStream(path.resolve("port").toFile().toPath()))) {
             port = stream.readInt();
         }
-
-        System.out.println(port);
 
         // Reopen socket
         bind.invoke(serverConnection, InetAddress.getLoopbackAddress(), port);
