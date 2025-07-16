@@ -21,7 +21,7 @@ package de.steamwar.core;
 
 import de.steamwar.Reflection;
 import net.minecraft.world.entity.PositionMoveRotation;
-import net.minecraft.world.phys.Vec3D;
+import net.minecraft.world.phys.Vec3;
 
 public class BountifulWrapper21 extends BountifulWrapper9 {
 
@@ -33,7 +33,7 @@ public class BountifulWrapper21 extends BountifulWrapper9 {
             return (packet, x, y, z, pitch, yaw) -> {
                 PositionMoveRotation pos = field.get(packet);
 
-                field.set(packet, new PositionMoveRotation(new Vec3D(x, y, z), pos.b(), yaw, pitch));
+                field.set(packet, new PositionMoveRotation(new Vec3(x, y, z), pos.deltaMovement(), yaw, pitch));
             };
         } catch (IllegalArgumentException e) {
             return super.getPositionSetter(packetClass, fieldOffset);

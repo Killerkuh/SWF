@@ -28,36 +28,33 @@ import lombok.Getter;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 @AllArgsConstructor
 public class CheckedSchematic {
 
-    public static final String INVESTIGATION_PENDING_KEY = "$invest:";
-
     private static final Table<CheckedSchematic> table = new Table<>(CheckedSchematic.class);
-    private static final SelectStatement<CheckedSchematic> statusOfNode = new SelectStatement<>(table, "SELECT * FROM CheckedSchematic WHERE NodeId = ? AND DeclineReason != 'Prüfvorgang abgebrochen' AND DeclineReason NOT LIKE '" + INVESTIGATION_PENDING_KEY + "%' ORDER BY EndTime DESC");
-    private static final SelectStatement<CheckedSchematic> lastCheck = new SelectStatement<>(table, "SELECT * FROM CheckedSchematic WHERE NodeId = ? AND DeclineReason != 'Prüfvorgang abgebrochen' ORDER BY EndTime DESC LIMIT 1");
+    private static final SelectStatement<CheckedSchematic> statusOfNode = new SelectStatement<>(table, "SELECT * FROM CheckedSchematic WHERE NodeId = ? AND DeclineReason != 'Prüfvorgang abgebrochen' ORDER BY EndTime DESC");
+    private static final SelectStatement<CheckedSchematic> nodeHistory = new SelectStatement<>(table, "SELECT * FROM CheckedSchematic WHERE NodeId = ? AND DeclineReason != '' AND DeclineReason != 'Prüfvorgang abgebrochen' ORDER BY EndTime DESC");
     private static final Statement insert = table.insertAll();
 
-    public static void create(int nodeId, String name, int owner, int validator, Timestamp startTime, Timestamp endTime, String reason){
-        insert.update(nodeId, owner, name, validator, startTime, endTime, reason);
+    private static final SelectStatement<CheckedSchematic> getUnseen = new SelectStatement<>(table, "SELECT * FROM CheckedSchematic WHERE Seen = 0 AND NodeOwner = ? ORDER BY StartTime DESC");
+    private static final Statement updateSeen = new Statement("UPDATE CheckedSchematic SET Seen = ? WHERE StartTime = ? AND EndTime = ? AND NodeName = ?");
+
+    public static void create(SchematicNode node, int validator, Timestamp startTime, Timestamp endTime, String reason, boolean seen) {
+        insert.update(node.getId(), node.getOwner(), node.getName(), validator, startTime, endTime, reason, seen, node.getSchemtype().toDB().substring(1));
     }
 
-    public static void create(SchematicNode node, int validator, Timestamp startTime, Timestamp endTime, String reason){
-        create(node.getId(), node.getName(), node.getOwner(), validator, startTime, endTime, reason);
-    }
-
-    public static void createInvestigationPending(SchematicNode node, Timestamp startTime, Timestamp endTime, int validator, String reason){
-        create(node, validator, startTime, endTime, INVESTIGATION_PENDING_KEY + reason);
-    }
-
-    public static List<CheckedSchematic> getLastDeclinedOfNode(int node){
+    public static List<CheckedSchematic> getLastDeclinedOfNode(int node) {
         return statusOfNode.listSelect(node);
     }
 
-    public static Optional<CheckedSchematic> getLastCheck(int node){
-        return Optional.ofNullable(lastCheck.select(node));
+    public static List<CheckedSchematic> previousChecks(SchematicNode node) {
+        return nodeHistory.listSelect(node.getId());
+    }
+
+    public static List<CheckedSchematic> getUnseen(SteamwarUser owner) {
+        return getUnseen.listSelect(owner);
     }
 
     @Field(nullable = true)
@@ -78,6 +75,12 @@ public class CheckedSchematic {
     @Getter
     @Field
     private final String declineReason;
+    @Getter
+    @Field
+    private boolean seen;
+    @Getter
+    @Field
+    private final String nodeType;
 
     public int getNode() {
         return nodeId;
@@ -91,19 +94,8 @@ public class CheckedSchematic {
         return nodeOwner;
     }
 
-    public boolean isInvestigationPending() {
-        return declineReason.startsWith(INVESTIGATION_PENDING_KEY);
-    }
-
-    public String getInvestigationPendingReason() {
-        return declineReason.substring(INVESTIGATION_PENDING_KEY.length());
-    }
-
-    public Optional<CheckedSchematic> castToUserSafe() {
-        if (isInvestigationPending()) {
-            return Optional.empty();
-        } else {
-            return Optional.of(this);
-        }
+    public void setSeen(boolean seen) {
+        this.seen = seen;
+        updateSeen.update(seen, startTime, endTime, nodeName);
     }
 }

@@ -26,4 +26,5 @@ dependencies {
     compileOnly(project(":SpigotCore:SpigotCore_8", "default"))
 
     compileOnly(libs.nms9)
+    compileOnly(libs.worldedit12)
 }

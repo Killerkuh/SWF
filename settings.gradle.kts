@@ -111,11 +111,11 @@ dependencyResolutionManagement {
             library("spigotapi", "org.spigotmc:spigot-api:1.20-R0.1-SNAPSHOT")
             library("spigotannotations", "org.spigotmc:plugin-annotations:1.2.3-SNAPSHOT")
             library("paperapi", "io.papermc.paper:paper-api:1.19.2-R0.1-SNAPSHOT")
-            library("paperapi21", "io.papermc.paper:paper-api:1.21-R0.1-SNAPSHOT")
+            library("paperapi21", "io.papermc.paper:paper-api:1.21.6-R0.1-SNAPSHOT")
             library("authlib", "com.mojang:authlib:1.5.25")
             library("datafixer", "com.mojang:datafixerupper:4.0.26")
             library("brigadier", "com.mojang:brigadier:1.0.18")
-            library("anvilgui", "net.wesjd:anvilgui:1.10.3-SNAPSHOT")
+            library("anvilgui", "net.wesjd:anvilgui:1.10.6-SNAPSHOT")
 
             library("nms8", "de.steamwar:spigot:1.8")
             library("nms9", "de.steamwar:spigot:1.9")
@@ -126,7 +126,7 @@ dependencyResolutionManagement {
             library("nms18", "de.steamwar:spigot:1.18")
             library("nms19", "de.steamwar:spigot:1.19")
             library("nms20", "de.steamwar:spigot:1.20")
-            library("nms21", "de.steamwar:spigot:1.21")
+            library("nms21", "de.steamwar:spigot:1.21.5")
 
             library("axiom", "de.steamwar:axiompaper:RELEASE")
             library("worldedit12", "de.steamwar:worldedit:1.12")
@@ -184,6 +184,7 @@ include("CommandFramework")
 
 include(
     "CommonCore",
+    "CommonCore:Data",
     "CommonCore:SQL",
     "CommonCore:Network"
 )
@@ -246,6 +247,7 @@ include("TutorialSystem")
 
 include(
     "VelocityCore",
+    "VelocityCore:Dependencies",
     "VelocityCore:Persistent"
 )
 

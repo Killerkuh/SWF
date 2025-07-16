@@ -94,6 +94,7 @@ class CheckpointUtilsJ9 {
     private static final Reflection.Method bind = Reflection.getMethod(TinyProtocol.serverConnection, null, InetAddress.class, int.class);
     private static void freezeInternal(Path path) throws Exception {
         Bukkit.getPluginManager().callEvent(new CRIUSleepEvent());
+
         Bukkit.getWorlds().forEach(FlatteningWrapper.impl::syncSave);
         Statement.closeAll();
 
@@ -119,8 +120,9 @@ class CheckpointUtilsJ9 {
             criu.checkpointJVM();
         } catch (JVMCRIUException e) {
             Path logfile = path.resolve("criu.log");
-            if(logfile.toFile().exists())
+            if(logfile.toFile().exists()) {
                 throw new IllegalStateException("Could not create checkpoint, criu log:\n" + new String(Files.readAllBytes(logfile)), e);
+            }
 
             throw e;
         }

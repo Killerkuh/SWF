@@ -1,7 +1,0 @@
-name: TutorialSystem
-version: "1.0"
-authors:
-  - Lixfel
-main: de.steamwar.tutorial.TutorialSystem
-depend: [SpigotCore]
-api-version: "1.13"

@@ -59,6 +59,7 @@ public class Config {
     public static final Region RedExtendRegion;
     public static final Region ArenaRegion;
     public static final Region PlayerRegion;
+    public static final Region BlueInsetRegion;
 
     public static final Location TeamBlueSpawn;
     public static final Location TeamRedSpawn;
@@ -107,6 +108,7 @@ public class Config {
     public static final boolean PercentEntern;
     public static final boolean PercentBlocksWhitelist;
     public static final Set<Material> PercentBlocks;
+    public static final int TechKoTime;
 
     //default kits
     public static final String MemberDefault;
@@ -193,6 +195,11 @@ public class Config {
         ReplaceWithBlockupdates = config.getBoolean("Schematic.ReplaceWithBlockupdates", false);
         UnlimitedPrepare = config.getBoolean("Schematic.UnlimitedPrepare", false);
 
+        int schemInsetX = config.getInt("Schematic.Inset.x", 0);
+        int schemInsetZ = config.getInt("Schematic.Inset.z", 0);
+        int schemInsetBottom = config.getInt("Schematic.Inset.bottom", 0);
+        int schemInsetTop = config.getInt("Schematic.Inset.top", 0);
+
         GameName = config.getString("GameName", "WarGear");
         TeamChatDetection = config.getString("TeamChatPrefix", "+");
 
@@ -203,6 +210,7 @@ public class Config {
         PercentEntern = config.getBoolean("WinConditionParams.PercentEntern", true);
         PercentBlocksWhitelist = config.getBoolean("WinConditionParams.BlocksWhitelist", false);
         PercentBlocks = Collections.unmodifiableSet(config.getStringList("WinConditionParams.Blocks").stream().map(Material::valueOf).collect(Collectors.toSet()));
+        TechKoTime = config.getInt("WinConditionParams.TechKoTime", 90);
 
         EnterStages = Collections.unmodifiableList(config.getIntegerList("EnterStages"));
         AllowMissiles = config.getBoolean("Arena.AllowMissiles", !EnterStages.isEmpty());
@@ -318,6 +326,8 @@ public class Config {
         ArenaRegion = Region.withExtension(arenaMinX, blueCornerY, arenaMinZ, arenaMaxX - arenaMinX, schemsizeY, arenaMaxZ - arenaMinZ, 0, PreperationArea, 0);
         PlayerRegion = new Region(arenaMinX, underBorder, arenaMinZ, arenaMaxX, world.getMaxHeight(), arenaMaxZ);
 
+        BlueInsetRegion = new Region(BluePasteRegion.getMinX() + schemInsetX, BluePasteRegion.getMinY() + schemInsetBottom, BluePasteRegion.getMinZ() + schemInsetZ, BluePasteRegion.getMaxX() - schemInsetX, BluePasteRegion.getMaxY() - schemInsetTop, BluePasteRegion.getMaxZ() - schemInsetZ);
+
         int eventKampfID = Integer.parseInt(System.getProperty("fightID", "0"));
         if(eventKampfID >= 1){
             EventKampf = EventFight.get(eventKampfID);
@@ -359,7 +369,7 @@ public class Config {
         }else{
             //No event
             TeamRedColor = config.getString("Red.Prefix", "§c");
-            TeamBlueColor = config.getString("Blue.Prefix", "§3");
+            TeamBlueColor = config.getString("Blue.Prefix", "§9");
             TeamRedName = config.getString("Red.Name", "Rot");
             TeamBlueName = config.getString("Blue.Name", "Blau");
             OnlyPublicSchematics = config.getBoolean("Schematic.OnlyPublicSchematics", false);

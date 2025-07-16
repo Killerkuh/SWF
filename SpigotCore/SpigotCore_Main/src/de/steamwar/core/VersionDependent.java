@@ -31,8 +31,16 @@ public class VersionDependent {
     }
 
     public static <T> T getVersionImpl(Plugin plugin, String className){
+        return getVersionImpl(plugin, Core.getVersion(), className);
+    }
+
+    public static <T> T getVersionImpl(Plugin plugin, int fromVersion){
+        return getVersionImpl(plugin, fromVersion, (new Exception()).getStackTrace()[1].getClassName());
+    }
+
+    public static <T> T getVersionImpl(Plugin plugin, int fromVersion, String className){
         ClassLoader loader = plugin.getClass().getClassLoader();
-        for(int version = Core.getVersion(); version >= 8; version--) {
+        for(int version = fromVersion; version >= 8; version--) {
             try {
                 return ((Class<? extends T>) Class.forName(className + version, true, loader)).getDeclaredConstructor().newInstance();
             } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {

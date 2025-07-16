@@ -17,3 +17,7 @@ bin/
 
 # Other
 lib
+/WebsiteBackend/data
+/WebsiteBackend/logs
+/WebsiteBackend/skins
+/WebsiteBackend/config.json

@@ -19,22 +19,41 @@
 
 package de.steamwar.velocitycore.commands;
 
+import java.net.InetSocketAddress;
+import java.util.List;
+
+import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.command.SWCommand;
 import de.steamwar.messages.PlayerChatter;
+import de.steamwar.sql.EventFight;
+import de.steamwar.sql.SteamwarUser;
 
 public class ServerSwitchCommand extends SWCommand {
 
     private final RegisteredServer server;
+    private final boolean isSpectateServer;
 
-    public ServerSwitchCommand(String cmd, String name, String... aliases) {
+    public ServerSwitchCommand(String cmd, String name, boolean isSpectateServer, String... aliases) {
         super(cmd, null, aliases);
         server = VelocityCore.getProxy().getServer(name).orElseThrow();
+        this.isSpectateServer = isSpectateServer;
     }
 
     @Register
     public void genericCommand(PlayerChatter sender) {
+        if (isSpectateServer && sender.getPlayer().getProtocolVersion().noLessThan(ProtocolVersion.MINECRAFT_1_20_5)) {
+            SteamwarUser user = SteamwarUser.get(sender.getPlayer().getUniqueId());
+            List<EventFight> activeFights = EventFight.getActiveFights();
+
+            if (activeFights.stream()
+                    .anyMatch(fight -> fight.getTeamRed() == user.getTeam() || fight.getTeamBlue() == user.getTeam())) {
+                sender.getPlayer().transferToHost(new InetSocketAddress("steamwar.de", 25566));
+                return;
+            }
+        }
+
         sender.getPlayer().createConnectionRequest(server).fireAndForget();
     }
 }

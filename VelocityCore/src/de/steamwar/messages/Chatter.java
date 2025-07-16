@@ -87,10 +87,11 @@ public interface Chatter {
     }
     default void withPlayerOrOffline(Consumer<Player> withPlayer, Runnable withOffline) {
         Player player = getPlayer();
-        if(player == null)
+        if(player == null) {
             withOffline.run();
-        else
+        } else {
             withPlayer.accept(player);
+        }
     }
     default void withPlayer(Consumer<Player> function) {
         withPlayerOrOffline(function, () -> {});

@@ -94,7 +94,7 @@ public class DiscordSchemUpload extends ListenerAdapter {
                     version = NodeData.SchematicFormat.MCEDIT;
                 }
 
-                NodeData.get(node).saveFromStream(new ByteArrayInputStream(bytes), version);
+                NodeData.saveFromStream(node, new ByteArrayInputStream(bytes), version);
                 sender.system("DC_SCHEMUPLOAD_SUCCESS", name);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

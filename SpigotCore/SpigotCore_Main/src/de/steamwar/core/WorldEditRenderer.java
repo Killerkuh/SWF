@@ -29,20 +29,15 @@ import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.regions.RegionSelector;
 import com.sk89q.worldedit.world.World;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.player.*;
 import org.bukkit.util.Vector;
 
-public class WorldEditRenderer {
-
-    private static final int VIEW_DISTANCE = 64;
-    private static final int SQ_VIEW_DISTANCE = VIEW_DISTANCE * VIEW_DISTANCE;
-
-    private static final double STEP_SIZE = 0.5;
-
-    private static final Vector ONES = new Vector(1, 1, 1);
+public class WorldEditRenderer implements Listener {
 
     private static final Material WAND = FlatteningWrapper.impl.getMaterial("WOOD_AXE");
 
@@ -50,77 +45,116 @@ public class WorldEditRenderer {
 
     public WorldEditRenderer() {
         we = WorldEditWrapper.getWorldEditPlugin();
+        Bukkit.getPluginManager().registerEvents(this, Core.getInstance());
 
-        Bukkit.getScheduler().runTaskTimer(Core.getInstance(), this::render, 20, 20);
+        Bukkit.getScheduler().runTaskTimer(Core.getInstance(), () -> {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                renderPlayer(player, true);
+            }
+        }, 20, 20);
     }
 
-    private void render() {
-        for(Player player : Bukkit.getOnlinePlayers()) {
-            //noinspection deprecation
-            if(player.getItemInHand().getType() != WAND)
-                continue;
+    private void renderPlayer(Player player, boolean scheduled) {
+        LocalSession session = we.getSession(player);
+        renderClipboard(player, session, scheduled);
+        renderRegion(player, session, scheduled);
+    }
 
-            LocalSession session = we.getSession(player);
+    private void renderClipboard(Player player, LocalSession session, boolean scheduled) {
+        try {
+            Clipboard clipboard = session.getClipboard().getClipboard();
+            Vector pos = player.getLocation().toVector();
+            Region region = clipboard.getRegion();
+            Transform transform = session.getClipboard().getTransform();
+            Vector a = WorldEditWrapper.impl.applyTransform(WorldEditWrapper.impl.getMinimum(region).subtract(WorldEditWrapper.impl.getOrigin(clipboard)), transform).add(pos);
+            Vector b = WorldEditWrapper.impl.applyTransform(WorldEditWrapper.impl.getMaximum(region).subtract(WorldEditWrapper.impl.getOrigin(clipboard)), transform).add(pos);
+            a = new Vector(a.getBlockX(), a.getBlockY(), a.getBlockZ());
+            b = new Vector(b.getBlockX(), b.getBlockY(), b.getBlockZ());
+            drawCuboid(Vector.getMinimum(a, b), Vector.getMaximum(a, b), scheduled, true, player);
+        } catch (EmptyClipboardException e) {
+            WorldEditRendererWrapper.impl.hide(player, true, true);
+        }
+    }
+
+    private void renderRegion(Player player, LocalSession session, boolean scheduled) {
+        World world = session.getSelectionWorld();
+        if(world != null) {
+            RegionSelector regionSelector = session.getRegionSelector(world);
             try {
-                Clipboard clipboard = session.getClipboard().getClipboard();
-                Vector pos = player.getLocation().toVector();
-                Region region = clipboard.getRegion();
-                Transform transform = session.getClipboard().getTransform();
-                Vector a = WorldEditWrapper.impl.applyTransform(WorldEditWrapper.impl.getMinimum(region).subtract(WorldEditWrapper.impl.getOrigin(clipboard)), transform).add(pos);
-                Vector b = WorldEditWrapper.impl.applyTransform(WorldEditWrapper.impl.getMaximum(region).subtract(WorldEditWrapper.impl.getOrigin(clipboard)), transform).add(pos);
-                drawCuboid(Vector.getMinimum(a, b), Vector.getMaximum(a, b), TrickyParticleWrapper.impl.getVillagerHappy(), player);
-            } catch (EmptyClipboardException e) {
-                //ignore
-            }
-
-            World world = session.getSelectionWorld();
-            if(world != null) {
-                RegionSelector regionSelector = session.getRegionSelector(world);
-                try {
-                    Region region = regionSelector.getRegion();
-                    drawCuboid(WorldEditWrapper.impl.getMinimum(region), WorldEditWrapper.impl.getMaximum(region), Particle.DRAGON_BREATH, player);
-                } catch (IncompleteRegionException e) {
-                    //ignore
-                }
+                Region region = regionSelector.getRegion();
+                drawCuboid(WorldEditWrapper.impl.getMinimum(region), WorldEditWrapper.impl.getMaximum(region), scheduled, false, player);
+            } catch (IncompleteRegionException e) {
+                WorldEditRendererWrapper.impl.hide(player, false, true);
             }
         }
     }
 
-    private void drawCuboid(Vector min, Vector max, Particle particle, Player owner) {
-        max.add(ONES);
-
-        for(double x = min.getBlockX(); x <= max.getBlockX(); x += STEP_SIZE) {
-            draw(x, min.getBlockY(), min.getBlockZ(), particle, owner);
-            draw(x, min.getBlockY(), max.getBlockZ(), particle, owner);
-            draw(x, max.getBlockY(), min.getBlockZ(), particle, owner);
-            draw(x, max.getBlockY(), max.getBlockZ(), particle, owner);
-        }
-
-        for(double y = min.getBlockY() + STEP_SIZE; y <= max.getBlockY() - STEP_SIZE; y += STEP_SIZE) {
-            draw(min.getBlockX(), y, min.getBlockZ(), particle, owner);
-            draw(min.getBlockX(), y, max.getBlockZ(), particle, owner);
-            draw(max.getBlockX(), y, min.getBlockZ(), particle, owner);
-            draw(max.getBlockX(), y, max.getBlockZ(), particle, owner);
-        }
-
-        for(double z = min.getBlockZ() + STEP_SIZE; z <= max.getBlockZ() - STEP_SIZE; z += STEP_SIZE) {
-            draw(min.getBlockX(), min.getBlockY(), z, particle, owner);
-            draw(min.getBlockX(), max.getBlockY(), z, particle, owner);
-            draw(max.getBlockX(), min.getBlockY(), z, particle, owner);
-            draw(max.getBlockX(), max.getBlockY(), z, particle, owner);
+    private void drawCuboid(Vector min, Vector max, boolean scheduled, boolean clipboard, Player owner) {
+        //noinspection deprecation
+        if(owner.getItemInHand().getType() != WAND) {
+            WorldEditRendererWrapper.impl.hide(owner, true, true);
+            WorldEditRendererWrapper.impl.hide(owner, false, true);
+        } else {
+            WorldEditRendererWrapper.impl.hide(owner, true, WorldEditRendererCUIEditor.Type.CLIPBOARD.getMaterial(owner) == Material.BARRIER);
+            WorldEditRendererWrapper.impl.hide(owner, false, WorldEditRendererCUIEditor.Type.SELECTION.getMaterial(owner) == Material.BARRIER);
+            WorldEditRendererWrapper.safeDraw(owner, scheduled, clipboard, min, max);
         }
     }
 
-    private void draw(double x, double y, double z, Particle particle, Player owner) {
-        for(Player player : Bukkit.getOnlinePlayers()) {
-            Location location = player.getLocation();
-            double dx = x - location.getX();
-            double dy = y - location.getY();
-            double dz = z - location.getZ();
-            if(dx*dx + dy*dy + dz*dz > SQ_VIEW_DISTANCE)
-                continue;
-
-            player.spawnParticle(player == owner ? particle : Particle.TOWN_AURA, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
+    @EventHandler
+    public void onPlayerMove(PlayerMoveEvent event) {
+        if(event.getPlayer().getItemInHand().getType() == WAND) {
+            WorldEditRendererWrapper.impl.tick(event.getPlayer());
         }
+        renderClipboard(event.getPlayer(), we.getSession(event.getPlayer()), false);
+    }
+
+    @EventHandler
+    public void onPlayerInteract(PlayerInteractEvent event) {
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            renderRegion(event.getPlayer(), we.getSession(event.getPlayer()), false);
+        }, 0);
+    }
+
+    @EventHandler
+    public void onBlockBreak(BlockBreakEvent event) {
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            renderRegion(event.getPlayer(), we.getSession(event.getPlayer()), false);
+        }, 0);
+    }
+
+    @EventHandler
+    public void onPlayerCommandPreprocess(PlayerCommandPreprocessEvent event) {
+        if (event.getMessage().startsWith("//")) {
+            Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+                LocalSession session = we.getSession(event.getPlayer());
+                renderRegion(event.getPlayer(), session, false);
+                renderClipboard(event.getPlayer(), session, false);
+            }, 5);
+        }
+    }
+
+    @EventHandler
+    public void onPlayerSwapHandItems(PlayerSwapHandItemsEvent event) {
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            renderPlayer(event.getPlayer(), false);
+        }, 1);
+    }
+
+    @EventHandler
+    public void onPlayerDropItem(PlayerDropItemEvent event) {
+        renderPlayer(event.getPlayer(), false);
+    }
+
+    @EventHandler
+    public void onPlayerItemHeld(PlayerItemHeldEvent event) {
+        Bukkit.getScheduler().runTaskLater(Core.getInstance(), () -> {
+            renderPlayer(event.getPlayer(), false);
+        }, 1);
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        WorldEditRendererWrapper.impl.remove(event.getPlayer());
     }
 }

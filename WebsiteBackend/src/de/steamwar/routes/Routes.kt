@@ -28,7 +28,6 @@ fun Application.configureRoutes() {
         authenticate("sw-auth", optional = true) {
             configureEventsRoute()
             configureDataRoutes()
-            configureEventFightRoutes()
             configureUserPerms()
             configureStats()
             configurePage()

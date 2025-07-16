@@ -412,7 +412,11 @@ public class FightTeam {
     }
 
     public void setSchem(SchematicNode schematic){
-        this.schematic.setSchematic(schematic);
+        setSchem(schematic, -1);
+    }
+
+    public void setSchem(SchematicNode schematic, int revision){
+        this.schematic.setSchematic(schematic, revision);
         broadcast("SCHEMATIC_CHOSEN", Config.GameName, schematic.getName());
     }
 
@@ -456,6 +460,10 @@ public class FightTeam {
 
     public int getSchematic() {
         return schematic.getId();
+    }
+
+    public void setSchematicChangeRotate(boolean rotate) {
+        schematic.setChangeRotate(rotate);
     }
 
     public Clipboard getClipboard() {

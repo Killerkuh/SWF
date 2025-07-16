@@ -60,7 +60,7 @@ import java.util.logging.Logger;
 @Plugin(
         id = "velocitycore",
         name = "VelocityCore",
-        dependencies = { @Dependency(id = "persistentvelocitycore") }
+        dependencies = { @Dependency(id = "persistentvelocitycore"), @Dependency(id = "depencendiesvelocitycore") }
 )
 public class VelocityCore implements ReloadablePlugin {
 
@@ -153,6 +153,7 @@ public class VelocityCore implements ReloadablePlugin {
         new CheckListener();
         new IPSanitizer();
         new VersionAnnouncer();
+        new TexturePackSystem();
 
         local = new Node.LocalNode();
         if(MAIN_SERVER) {
@@ -214,16 +215,16 @@ public class VelocityCore implements ReloadablePlugin {
             new ChallengeCommand();
             new HistoricCommand();
             new ReplayCommand();
-            new TutorialCommand();
 
             new Broadcaster();
+            new CookieEvents();
         }else{
             new EventModeListener();
         }
 
         for(PacketHandler handler : new PacketHandler[] {
                 new EloPlayerHandler(), new EloSchemHandler(), new ExecuteCommandHandler(), new FightInfoHandler(),
-                new ImALobbyHandler(), new InventoryCallbackHandler(), new PrepareSchemHandler()
+                new ImALobbyHandler(), new InventoryCallbackHandler(), new PrepareSchemHandler(), new PlayerSkinHandler()
         })
             handler.register();
 
@@ -288,7 +289,7 @@ public class VelocityCore implements ReloadablePlugin {
             if(server.getSpectatePort() != 0)
                 EventStarter.addSpectateServer(server.getSpectatePort(), cmd);
 
-            new ServerSwitchCommand(cmd, entry.getKey(), cmds.toArray(new String[0]));
+            new ServerSwitchCommand(cmd, entry.getKey(), server.getSpectatePort() != 0, cmds.toArray(new String[0]));
         }
     }
 }

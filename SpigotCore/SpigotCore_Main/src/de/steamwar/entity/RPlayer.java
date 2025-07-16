@@ -19,12 +19,16 @@
 
 package de.steamwar.entity;
 
-import de.steamwar.Reflection;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
+import de.steamwar.Reflection;
 import de.steamwar.core.BountifulWrapper;
 import de.steamwar.core.Core;
 import de.steamwar.core.FlatteningWrapper;
 import de.steamwar.core.ProtocolWrapper;
+import de.steamwar.network.CoreNetworkHandler;
+import de.steamwar.network.NetworkSender;
+import de.steamwar.network.packets.common.PlayerSkinRequestPacket;
 import lombok.Getter;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -36,7 +40,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-@Getter
 public class RPlayer extends REntity {
 
     private static int skinPartsIndex() {
@@ -61,17 +64,38 @@ public class RPlayer extends REntity {
 
     private static final Object skinPartsDataWatcher = BountifulWrapper.impl.getDataWatcherObject(skinPartsIndex(), Byte.class);
 
+    @Getter
+    private final UUID actualUUID;
+    @Getter
     private final String name;
 
     public RPlayer(REntityServer server, UUID uuid, String name, Location location) {
-        super(server, EntityType.PLAYER, uuid, location,0);
+        super(server, EntityType.PLAYER, UUID.randomUUID(), location,0);
+        this.actualUUID = uuid;
         this.name = name;
         server.addEntity(this);
     }
 
+    private GameProfile getGameProfile() {
+        Property skinData = CoreNetworkHandler.SKIN_DATA_PROMISES.computeIfAbsent(actualUUID, __ -> {
+            NetworkSender.sendOrQueue(new PlayerSkinRequestPacket(actualUUID));
+            return new Property("textures", null, null);
+        });
+        if (skinData.getValue() != null) {
+            GameProfile gameProfile = new GameProfile(uuid, name);
+            gameProfile.getProperties().put("textures", skinData);
+            return gameProfile;
+        } else {
+            return new GameProfile(actualUUID, name);
+        }
+    }
+
+    private GameProfile saved;
+
     @Override
     void list(Consumer<Object> packetSink) {
-        packetSink.accept(ProtocolWrapper.impl.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.ADD, new GameProfile(uuid, name), GameMode.CREATIVE));
+        saved = getGameProfile();
+        packetSink.accept(ProtocolWrapper.impl.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.ADD, saved, GameMode.CREATIVE));
     }
 
     @Override
@@ -88,7 +112,8 @@ public class RPlayer extends REntity {
 
     @Override
     void delist(Consumer<Object> packetSink) {
-        packetSink.accept(ProtocolWrapper.impl.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.REMOVE, new GameProfile(uuid, name), GameMode.CREATIVE));
+        if (saved == null) saved = getGameProfile();
+        packetSink.accept(ProtocolWrapper.impl.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.REMOVE, saved, GameMode.CREATIVE));
     }
 
     private static final Class<?> namedSpawnPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundAddPlayerPacket");

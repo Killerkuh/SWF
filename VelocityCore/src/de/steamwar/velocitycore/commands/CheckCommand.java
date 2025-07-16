@@ -41,6 +41,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import java.util.logging.Level;
 
 public class CheckCommand extends SWCommand {
@@ -98,12 +99,11 @@ public class CheckCommand extends SWCommand {
         for (SchematicNode schematic : schematicList) {
             CheckSession current = currentSchems.get(schematic.getId());
             if (current == null) {
-                Optional<CheckedSchematic> lastCheck = CheckedSchematic.getLastCheck(schematic.getId());
                 sender.prefixless("CHECK_LIST_TO_CHECK",
-                        lastCheck.map(CheckedSchematic::isInvestigationPending).orElse(false) ? new Message("PLAIN_STRING", lastCheck.map(CheckedSchematic::getInvestigationPendingReason).orElseThrow()) : new Message("CHECK_LIST_TO_CHECK_HOVER"),
-                        !lastCheck.map(CheckedSchematic::isInvestigationPending).orElse(false) || sender.user().hasPerm(UserPerm.MODERATION) ? ClickEvent.runCommand("/check schematic " + schematic.getId()) : ClickEvent.suggestCommand(""),
+                        new Message("CHECK_LIST_TO_CHECK_HOVER"),
+                        ClickEvent.runCommand("/check schematic " + schematic.getId()),
                         getWaitTime(schematic),
-                        schematic.getSchemtype().getKuerzel(), SteamwarUser.get(schematic.getOwner()).getUserName(), (lastCheck.map(CheckedSchematic::isInvestigationPending).orElse(false) ? "§c" : "") + schematic.getName());
+                        schematic.getSchemtype().getKuerzel(), SteamwarUser.get(schematic.getOwner()).getUserName(), schematic.getName());
             } else {
                 sender.prefixless("CHECK_LIST_CHECKING",
                         new Message("CHECK_LIST_CHECKING_HOVER"),
@@ -128,10 +128,6 @@ public class CheckCommand extends SWCommand {
         }else if(schem.getOwner() == sender.user().getId()) {
             sender.system("CHECK_SCHEMATIC_OWN");
             return;
-        }
-        Optional<CheckedSchematic> lastCheck = CheckedSchematic.getLastCheck(schem.getId());
-        if(!lastCheck.map(CheckedSchematic::isInvestigationPending).orElse(false) || sender.user().hasPerm(UserPerm.MODERATION)) {
-            sender.system("CHECK_SCHEMATIC_INVESTIGATION_PENDING");
         }
 
         int playerTeam = sender.user().hasPerm(UserPerm.MODERATION) ? 0 : sender.user().getTeam();
@@ -170,19 +166,19 @@ public class CheckCommand extends SWCommand {
     }
 
     @Register(value = "decline", description = "CHECK_HELP_DECLINE")
+    public void decline(PlayerChatter sender) {
+        if(notChecking(sender.getPlayer()))
+            return;
+
+        currentCheckers.get(sender.getPlayer().getUniqueId()).markDeclined();
+    }
+
+    @Register(value = "decline", description = "CHECK_HELP_DECLINE")
     public void decline(PlayerChatter sender, String... message) {
         if(notChecking(sender.getPlayer()))
             return;
 
         currentCheckers.get(sender.getPlayer().getUniqueId()).decline(String.join(" ", message));
-    }
-
-    @Register(value = "block")
-    public void block(PlayerChatter sender, String... message) {
-        if(notChecking(sender.getPlayer()))
-            return;
-
-        currentCheckers.get(sender.getPlayer().getUniqueId()).block(String.join(" ", message));
     }
 
     public static List<SchematicNode> getSchemsToCheck(){
@@ -213,6 +209,8 @@ public class CheckCommand extends SWCommand {
         private final SchematicNode schematic;
         private final Timestamp startTime;
         private final ListIterator<String> checkList;
+        private String currentQuestion;
+        private final List<String> declinedQuestions = new ArrayList<>();
 
         private CheckSession(PlayerChatter checker, SchematicNode schematic){
             this.checker = checker;
@@ -225,7 +223,7 @@ public class CheckCommand extends SWCommand {
                 currentCheckers.put(checker.user().getUUID(), this);
                 currentSchems.put(schematic.getId(), this);
 
-                for(CheckedSchematic previous : CheckedSchematic.getLastDeclinedOfNode(schematic.getId()))
+                for(CheckedSchematic previous : CheckedSchematic.previousChecks(schematic))
                     checker.prefixless("CHECK_SCHEMATIC_PREVIOUS", previous.getEndTime(), SteamwarUser.get(previous.getValidator()).getUserName(), previous.getDeclineReason());
                 next();
             }).start();
@@ -233,42 +231,70 @@ public class CheckCommand extends SWCommand {
 
         private void next() {
             if(!checkList.hasNext()){
-                accept();
+                if (declinedQuestions.isEmpty()) {
+                    accept();
+                } else {
+                    checker.system("CHECK_DECLINED_QUESTIONS");
+                    int i = 1;
+                    for (String s : declinedQuestions) {
+                        checker.prefixless("CHECK_DECLINED_QUESTION_FORMAT", i++, s);
+                    }
+                    declinedQuestions.clear();
+                    checker.sendMessage(Component
+                            .text(checker.parseToPlain("CHECK_ACCEPT"))
+                            .color(NamedTextColor.GREEN)
+                            .clickEvent(ClickEvent.suggestCommand("/check accept"))
+                            .append(Component
+                                    .text("   " + checker.parseToPlain("CHECK_DECLINE"))
+                                    .color(NamedTextColor.RED)
+                                    .clickEvent(ClickEvent.suggestCommand("/check decline "))));
+                }
                 return;
             }
 
-            checker.prefixless("PLAIN_STRING", checkList.next());
+            currentQuestion = checkList.next();
+
+            checker.prefixless("PLAIN_STRING", currentQuestion);
 
             checker.sendMessage(Component
                     .text(checker.parseToPlain(checkList.hasNext() ? "CHECK_NEXT" : "CHECK_ACCEPT"))
                     .color(NamedTextColor.GREEN)
                     .clickEvent(ClickEvent.runCommand("/check next"))
                     .append(Component
-                            .text("   " + checker.parseToPlain("CHECK_DECLINE"))
+                            .text("   " + checker.parseToPlain("CHECK_MARK_DECLINE"))
                             .color(NamedTextColor.RED)
-                            .clickEvent(ClickEvent.suggestCommand("/check decline "))));
+                            .clickEvent(ClickEvent.runCommand("/check decline"))));
+        }
+
+        private void markDeclined() {
+            declinedQuestions.add(currentQuestion);
+            next();
         }
 
         private void accept(){
-            if(concludeCheckSession("freigegeben", fightTypes.get(schematic.getSchemtype()), false)) {
+            concludeCheckSession("freigegeben", fightTypes.get(schematic.getSchemtype()), () -> {
                 Chatter owner = Chatter.of(SteamwarUser.get(schematic.getOwner()).getUUID());
                 owner.withPlayerOrOffline(
                         player -> owner.system("CHECK_ACCEPTED", schematic.getSchemtype().name(), schematic.getName()),
                         () -> DiscordAlert.send(owner, Color.GREEN, new Message("DC_TITLE_SCHEMINFO"), new Message("DC_SCHEM_ACCEPT", schematic.getName()), true)
                 );
                 notifyTeam(new Message("CHECK_ACCEPTED_TEAM", schematic.getName(), owner.user().getUserName()));
-            }
+
+                return owner.getPlayer() != null;
+            });
         }
 
         private void decline(String reason){
-            if(concludeCheckSession(reason, SchematicType.Normal, false)) {
+            concludeCheckSession(reason, SchematicType.Normal, () -> {
                 Chatter owner = Chatter.of(SteamwarUser.get(schematic.getOwner()).getUUID());
                 owner.withPlayerOrOffline(
                         player -> owner.system("CHECK_DECLINED", schematic.getSchemtype().name(), schematic.getName(), reason),
                         () -> DiscordAlert.send(owner, Color.RED, new Message("DC_TITLE_SCHEMINFO"), new Message("DC_SCHEM_DECLINE", schematic.getName(), reason), false)
                 );
                 notifyTeam(new Message("CHECK_DECLINED_TEAM", schematic.getName(), owner.user().getUserName(), reason));
-            }
+
+                return owner.getPlayer() != null;
+            });
         }
 
         private void notifyTeam(Message message) {
@@ -277,20 +303,18 @@ public class CheckCommand extends SWCommand {
         }
 
         private void abort(){
-            concludeCheckSession("Prüfvorgang abgebrochen", null, false);
+            concludeCheckSession("Prüfvorgang abgebrochen", null, () -> true);
         }
 
-        private boolean concludeCheckSession(String reason, SchematicType type, boolean investigation) {
-            boolean exists = SchematicNode.getSchematicNode(schematic.getId()) != null;
-
-            if(exists) {
-                if (investigation) {
-                    CheckedSchematic.createInvestigationPending(schematic, startTime, Timestamp.from(Instant.now()), checker.user().getId(), reason);
-                } else {
-                    CheckedSchematic.create(schematic, checker.user().getId(), startTime, Timestamp.from(Instant.now()), reason);
-                }
-                if(type != null)
+        private void concludeCheckSession(String reason, SchematicType type, BooleanSupplier sendMessageIsOnline) {
+            if(SchematicNode.getSchematicNode(schematic.getId()) != null) {
+                CheckedSchematic.create(schematic, checker.user().getId(), startTime, Timestamp.from(Instant.now()), reason, sendMessageIsOnline.getAsBoolean());
+                if(type != null) {
                     schematic.setSchemtype(type);
+                    if (type == SchematicType.Normal) {
+                        schematic.setPrepared(false);
+                    }
+                }
             }
 
             remove();
@@ -299,16 +323,11 @@ public class CheckCommand extends SWCommand {
                 if(subserver != null)
                     subserver.stop();
             }).schedule();
-            return exists;
         }
 
         private void remove() {
             currentCheckers.remove(checker.user().getUUID());
             currentSchems.remove(schematic.getId());
-        }
-
-        public void block(String reason) {
-           concludeCheckSession(reason, null, true);
         }
     }
 }

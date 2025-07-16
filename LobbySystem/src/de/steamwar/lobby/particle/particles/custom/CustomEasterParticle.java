@@ -78,14 +78,17 @@ public enum CustomEasterParticle implements ParticleEnum {
     // TODO: Implement TheReaper22122!
     // TODO: Implement Bosslar!
     // TODO: Implement ATOM65!
-    PLAYER_3266(new ParticleData(Material.CHORUS_FRUIT, "PARTICLE_PLAYER_3266", ParticleRequirement.easterEventSpecificPlayer(3266),
-            new Always(new NonFlying(new Cloud(new LocationMutator(new TrippleCircle(
-                    new DustParticle(Particle.REDSTONE, new Gradient(Color.CYAN, Color.BLUE, Color.MAGENTA.darker(), Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN)),
-                    new DustParticle(Particle.REDSTONE, new Gradient(Color.CYAN, Color.BLUE, Color.MAGENTA.darker(), Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN)),
-                    new DustParticle(Particle.REDSTONE, new Gradient(Color.CYAN, Color.BLUE, Color.MAGENTA.darker(), Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN)),
-                    0.7,
-                    0.5), location -> location.add(0, 0.6, 0)
-            )))))
+    PLAYER_3266(new ParticleData(Material.BREAD, "PARTICLE_PLAYER_3266", ParticleRequirement.easterEventSpecificPlayer(3266),
+            new Group(
+                    new Always(new Sneaking(new LocationMutator(new None(), location -> location))),
+                    new Always(new NonFlying(new LocationMutator(new TrippleCircle(
+                            new DustParticle(Particle.REDSTONE, new Gradient(Color.CYAN, Color.BLUE, Color.MAGENTA.darker(), Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN)),
+                            new DustParticle(Particle.REDSTONE, new Gradient(Color.CYAN, Color.BLUE, Color.MAGENTA.darker(), Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN)),
+                            new DustParticle(Particle.REDSTONE, new Gradient(Color.CYAN, Color.BLUE, Color.MAGENTA.darker(), Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN)),
+                            0.7,
+                            0.5), location -> location.add(0, 0.6, 0)
+                    ))))
+            )
     ),
     // TODO: Implement Gehfxhler!
     // TODO: Implement SchwarzerFuerst

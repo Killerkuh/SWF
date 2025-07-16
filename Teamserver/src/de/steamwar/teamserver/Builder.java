@@ -19,6 +19,7 @@
 
 package de.steamwar.teamserver;
 
+import de.steamwar.core.WorldEditRendererCUIEditor;
 import de.steamwar.message.Message;
 import de.steamwar.teamserver.command.*;
 import de.steamwar.teamserver.listener.AxiomHandshakeListener;
@@ -58,6 +59,7 @@ public final class Builder extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(materialCommand, this);
 
         Bukkit.getWorlds().get(0).setGameRule(GameRule.REDUCED_DEBUG_INFO, false);
+        new WorldEditRendererCUIEditor();
     }
 
     @Override

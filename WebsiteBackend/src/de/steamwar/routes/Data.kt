@@ -20,12 +20,12 @@
 package de.steamwar.routes
 
 import de.steamwar.ResponseError
-import de.steamwar.data.Groups
 import de.steamwar.data.getCachedSkin
 import de.steamwar.plugins.SWAuthPrincipal
 import de.steamwar.plugins.SWPermissionCheck
 import de.steamwar.sql.SchematicType
 import de.steamwar.sql.SteamwarUser
+import de.steamwar.sql.Team
 import de.steamwar.sql.UserPerm
 import de.steamwar.sql.loadSchematicTypes
 import de.steamwar.util.fetchData
@@ -78,6 +78,9 @@ fun Route.configureDataRoutes() {
             get("/users") {
                 call.respond(SteamwarUser.getAll().map { ResponseUser(it) })
             }
+            get("/teams") {
+                call.respond(Team.getAll().map { ResponseTeam(it) })
+            }
             get("/schematicTypes") {
                 val types = mutableListOf<SchematicType>()
                 loadSchematicTypes(types, mutableMapOf())
@@ -101,9 +104,6 @@ fun Route.configureDataRoutes() {
                     return@get
                 }
                 call.respond(YamlConfiguration.loadConfiguration(file).getStringList("Server.Maps"))
-            }
-            get("/groups") {
-                call.respond(Groups.getAllGroups())
             }
         }
         get("/server") {

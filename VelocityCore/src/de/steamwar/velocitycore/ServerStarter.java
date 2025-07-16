@@ -52,7 +52,6 @@ public class ServerStarter {
     public static final String TEMP_WORLD_PATH =  TMP_DATA + "arenaserver/";
 
     private static final String WORLDS_FOLDER = "/worlds";
-    public static final String TUTORIAL_PATH = WORLDS_FOLDER + "/tutorials/";
     public static final String WORLDS_BASE_PATH = WORLDS_FOLDER + "/userworlds";
     public static final String BUILDER_BASE_PATH = WORLDS_FOLDER + "/builder";
 
@@ -194,15 +193,6 @@ public class ServerStarter {
         return this;
     }
 
-    public ServerStarter tutorial(Player owner, Tutorial tutorial) {
-        version = ServerVersion.SPIGOT_15;
-        directory = new File(SERVER_PATH, "Tutorial");
-        buildWithTemp(owner);
-        tempWorld(TUTORIAL_PATH + tutorial.getTutorialId());
-        arguments.put("tutorial", String.valueOf(tutorial.getTutorialId()));
-        return send(owner);
-    }
-
     private void tempWorld(String template) {
         worldDir = TEMP_WORLD_PATH;
         worldSetup = () -> copyWorld(node, template, worldDir + worldName);
@@ -286,6 +276,7 @@ public class ServerStarter {
 
                 int port = portrange.freePort();
                 String serverName = serverNameProvider.apply(port);
+                arguments.put("serverName", serverName);
 
                 if(node == null) {
                     node = Node.getNode();

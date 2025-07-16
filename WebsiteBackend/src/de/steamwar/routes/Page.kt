@@ -24,7 +24,6 @@ import de.steamwar.plugins.SWAuthPrincipal
 import de.steamwar.plugins.SWPermissionCheck
 import de.steamwar.sql.UserPerm
 import io.ktor.client.*
-import io.ktor.client.call.*
 import io.ktor.client.engine.java.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.contentnegotiation.*
@@ -37,11 +36,13 @@ import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.util.reflect.*
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
+import java.time.Instant
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Base64
+import java.util.Date
 
 val pathPageIdMap = mutableMapOf<String, Int>()
 var pageId = 1
@@ -91,6 +92,9 @@ data class PageResponse(
 data class CreatePageRequest(val path: String, val slug: String?, val title: String?)
 
 @Serializable
+data class AddImageRequest(val name: String, val data: String)
+
+@Serializable
 data class CreateBranchRequest(val branch: String)
 
 @Serializable
@@ -101,6 +105,9 @@ data class MergeBranchRequest(val branch: String, val message: String)
 
 @Serializable
 data class DeletePageRequest(val sha: String, val message: String)
+
+@Serializable
+data class CreateGiteaPageRequest(val message: String, val content: String, val branch: String, val author: Identity)
 
 fun Route.configurePage() {
     val client = HttpClient(Java) {
@@ -113,70 +120,44 @@ fun Route.configurePage() {
         }
     }
 
+    suspend fun filesInDirectory(path: String, branch: String = "master", fileFilter: (name: String) -> Boolean = { true }): List<PageResponseList> {
+        val filesToCheck = mutableListOf(path)
+        val files = mutableListOf<PageResponseList>()
+
+        while (filesToCheck.isNotEmpty()) {
+            val path = filesToCheck.removeAt(0)
+            val res = client.get("repos/SteamWar/Website/contents/$path?ref=$branch")
+            val fileJson = Json.parseToJsonElement(res.bodyAsText())
+
+            if (fileJson is JsonArray) {
+                fileJson.forEach {
+                    val obj = it.jsonObject
+                    if (obj["type"]?.jsonPrimitive?.content == "dir") {
+                        filesToCheck.add(obj["path"]?.jsonPrimitive?.content!!)
+                    } else if (obj["type"]?.jsonPrimitive?.content == "file" && fileFilter(obj["name"]!!.jsonPrimitive.content)) {
+                        files.add(PageResponseList(obj, pathPageIdMap.computeIfAbsent(obj["path"]?.jsonPrimitive?.content!!) { pageId++ }))
+                    }
+                }
+            } else {
+                files.add(PageResponseList(fileJson.jsonObject, pathPageIdMap.computeIfAbsent(fileJson.jsonObject["path"]?.jsonPrimitive?.content!!) { pageId++ }))
+            }
+        }
+
+        return files
+    }
+
     route("page") {
         install(SWPermissionCheck) {
             permission = UserPerm.MODERATION
         }
         get {
             val branch = call.request.queryParameters["branch"] ?: "master"
-            val filesToCheck = mutableListOf("src/content")
-            val files = mutableListOf<PageResponseList>()
 
-            while (filesToCheck.isNotEmpty()) {
-                val path = filesToCheck.removeAt(0)
-                val res = client.get("repos/SteamWar/Website/contents/$path?ref=$branch")
-                val fileJson = Json.parseToJsonElement(res.bodyAsText())
-
-                if (fileJson is JsonArray) {
-                    fileJson.forEach {
-                        val obj = it.jsonObject
-                        if (obj["type"]?.jsonPrimitive?.content == "dir") {
-                            filesToCheck.add(obj["path"]?.jsonPrimitive?.content!!)
-                        } else if (obj["type"]?.jsonPrimitive?.content == "file" && (obj["name"]?.jsonPrimitive?.content?.endsWith(".md") == true || obj["name"]?.jsonPrimitive?.content?.endsWith(".json") == true)) {
-                            files.add(PageResponseList(obj, pathPageIdMap.computeIfAbsent(obj["path"]?.jsonPrimitive?.content!!) { pageId++ }))
-                        }
-                    }
-                } else {
-                    files.add(PageResponseList(fileJson.jsonObject, pathPageIdMap.computeIfAbsent(fileJson.jsonObject["path"]?.jsonPrimitive?.content!!) { pageId++ }))
-                }
-            }
-
-            call.respond(files)
-        }
-        get("branch") {
-            val res = client.get("repos/SteamWar/Website/branches")
-            call.respond(res.status, Json.parseToJsonElement(res.bodyAsText()).jsonArray.map { it.jsonObject["name"]?.jsonPrimitive?.content!! })
-        }
-        post("branch") {
-            @Serializable
-            data class CreateGiteaBranchRequest(val new_branch_name: String, val old_branch_name: String)
-
-            val branch = call.receive<CreateBranchRequest>().branch
-            val res = client.post("repos/SteamWar/Website/branches") {
-                contentType(ContentType.Application.Json)
-                setBody(CreateGiteaBranchRequest(branch, "master"))
-            }
-
-
-            @Serializable
-            data class CreateGiteaMergeRequest(val base: String, val head: String, val title: String)
-
-            client.post("repos/SteamWar/Website/pulls") {
-                contentType(ContentType.Application.Json)
-                setBody(CreateGiteaMergeRequest("master", branch, "Merge branch $branch"))
-            }
-
-            call.respond(res.status)
-        }
-        delete("branch") {
-            val branch = call.receive<CreateBranchRequest>().branch
-            val res = client.delete("repos/SteamWar/Website/branches/$branch")
-            call.respond(res.status)
+            call.respond(filesInDirectory("/src/content", branch) {
+                it.endsWith(".md") || it.endsWith(".json")
+            })
         }
         post {
-            @Serializable
-            data class CreateGiteaPageRequest(val message: String, val content: String, val branch: String, val author: Identity)
-
             val req = call.receive<CreatePageRequest>()
             if(req.path.startsWith("src/content/")) {
                 call.respond(HttpStatusCode.BadRequest, "Invalid path")
@@ -186,66 +167,125 @@ fun Route.configurePage() {
                 contentType(ContentType.Application.Json)
                 setBody(CreateGiteaPageRequest(
                     "Create page ${req.path}",
-                    Base64.getEncoder().encodeToString("""
+                    Base64.getEncoder().encodeToString((
+                            if (req.path.endsWith(".md")) """
                         ---
-                        title: ${req.title ?: "[Enter Title]"}
-                        description: [Enter Description]
-                        slug: ${req.slug ?: "[Enter Slug]"}
+                        title: ${req.title?.removeSuffix(".md") ?: "Enter Title"}
+                        description: Enter Description
+                        key: ${req.slug?.lowercase()?.removeSuffix(".md") ?: "Enter Slug"}
+                        created: ${LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)}
+                        tags: 
+                        - test
                         ---
                         
                         # ${req.path}
-                    """.trimIndent().toByteArray()),
+                    """ else "{}"
+                            ).trimIndent().toByteArray()),
                     call.request.queryParameters["branch"] ?: "master",
                     Identity(call.principal<SWAuthPrincipal>()!!.user.userName, "admin-tool@steamwar.de"
-                )))
+                    )))
             }
             call.respond(res.status)
         }
-        get("{id}") {
-            val id = call.parameters["id"]?.toIntOrNull() ?: return@get call.respond(HttpStatusCode.BadRequest, "Invalid id")
-            val path = pathPageIdMap.entries.find { it.value == id }?.key ?: return@get call.respond(HttpStatusCode.NotFound, "Page not found")
-
-            val branch = call.request.queryParameters["branch"] ?: "master"
-            val res = client.get("repos/SteamWar/Website/contents/$path?ref=$branch")
-            val fileJson = Json.parseToJsonElement(res.bodyAsText())
-            if (fileJson is JsonArray) {
-                return@get call.respond(HttpStatusCode.BadRequest, "Invalid id")
+        route("branch") {
+            get {
+                val res = client.get("repos/SteamWar/Website/branches")
+                call.respond(res.status, Json.parseToJsonElement(res.bodyAsText()).jsonArray.map { it.jsonObject["name"]?.jsonPrimitive?.content!! })
             }
+            post {
+                @Serializable
+                data class CreateGiteaBranchRequest(val new_branch_name: String, val old_branch_name: String)
 
-            val file = PageResponse(fileJson.jsonObject, id)
-            call.respond(file)
+                val branch = call.receive<CreateBranchRequest>().branch
+                val res = client.post("repos/SteamWar/Website/branches") {
+                    contentType(ContentType.Application.Json)
+                    setBody(CreateGiteaBranchRequest(branch, "master"))
+                }
+
+
+                @Serializable
+                data class CreateGiteaMergeRequest(val base: String, val head: String, val title: String)
+
+                client.post("repos/SteamWar/Website/pulls") {
+                    contentType(ContentType.Application.Json)
+                    setBody(CreateGiteaMergeRequest("master", branch, "Merge branch $branch"))
+                }
+
+                call.respond(res.status)
+            }
+            delete {
+                val branch = call.receive<CreateBranchRequest>().branch
+                val res = client.delete("repos/SteamWar/Website/branches/$branch")
+                call.respond(res.status)
+            }
         }
+        route("{id}") {
+            get {
+                val id = call.parameters["id"]?.toIntOrNull() ?: return@get call.respond(HttpStatusCode.BadRequest, "Invalid id")
+                val path = pathPageIdMap.entries.find { it.value == id }?.key ?: return@get call.respond(HttpStatusCode.NotFound, "Page not found")
 
-        delete("{id}") {
-            val data = call.receive<DeletePageRequest>()
+                val branch = call.request.queryParameters["branch"] ?: "master"
+                val res = client.get("repos/SteamWar/Website/contents/$path?ref=$branch")
+                val fileJson = Json.parseToJsonElement(res.bodyAsText())
+                if (fileJson is JsonArray) {
+                    return@get call.respond(HttpStatusCode.BadRequest, "Invalid id")
+                }
 
-            val path = pathPageIdMap.entries.find { it.value == call.parameters["id"]?.toIntOrNull() }?.key ?: return@delete call.respond(HttpStatusCode.NotFound, "Page not found")
-            val branch = call.request.queryParameters["branch"] ?: "master"
-
-            @Serializable
-            data class DeleteGiteaPageRequest(val sha: String, val message: String, val branch: String, val author: Identity)
-
-            val res = client.delete("repos/SteamWar/Website/contents/$path") {
-                contentType(ContentType.Application.Json)
-                setBody(DeleteGiteaPageRequest(data.sha, data.message, branch, Identity(call.principal<SWAuthPrincipal>()!!.user.userName, "admin-tool@steamwar.de")))
+                val file = PageResponse(fileJson.jsonObject, id)
+                call.respond(file)
             }
+            delete {
+                val data = call.receive<DeletePageRequest>()
 
-            call.respond(res.status)
+                val path = pathPageIdMap.entries.find { it.value == call.parameters["id"]?.toIntOrNull() }?.key ?: return@delete call.respond(HttpStatusCode.NotFound, "Page not found")
+                val branch = call.request.queryParameters["branch"] ?: "master"
+
+                @Serializable
+                data class DeleteGiteaPageRequest(val sha: String, val message: String, val branch: String, val author: Identity)
+
+                val res = client.delete("repos/SteamWar/Website/contents/$path") {
+                    contentType(ContentType.Application.Json)
+                    setBody(DeleteGiteaPageRequest(data.sha, data.message, branch, Identity(call.principal<SWAuthPrincipal>()!!.user.userName, "admin-tool@steamwar.de")))
+                }
+
+                call.respond(res.status)
+            }
+            put {
+                @Serializable
+                data class UpdateGiteaPageRequest(val content: String, val sha: String, val message: String, val branch: String, val author: Identity)
+
+                val data = call.receive<UpdatePageRequest>()
+                val path = pathPageIdMap.entries.find { it.value == call.parameters["id"]?.toIntOrNull() }?.key ?: return@put call.respond(HttpStatusCode.NotFound, "Page not found")
+
+                val res = client.put("repos/SteamWar/Website/contents/$path") {
+                    contentType(ContentType.Application.Json)
+                    setBody(UpdateGiteaPageRequest(data.content, data.sha, data.message, (call.request.queryParameters["branch"] ?: "master"), Identity(call.principal<SWAuthPrincipal>()!!.user.userName, "admin-tool@steamwar.de")))
+                }
+
+                call.respond(res.status)
+            }
         }
+        route("images") {
+            get {
+                val branch = call.request.queryParameters["branch"] ?: "master"
 
-        put("{id}") {
-            @Serializable
-            data class UpdateGiteaPageRequest(val content: String, val sha: String, val message: String, val branch: String, val author: Identity)
-
-            val data = call.receive<UpdatePageRequest>()
-            val path = pathPageIdMap.entries.find { it.value == call.parameters["id"]?.toIntOrNull() }?.key ?: return@put call.respond(HttpStatusCode.NotFound, "Page not found")
-
-            val res = client.put("repos/SteamWar/Website/contents/$path") {
-                contentType(ContentType.Application.Json)
-                setBody(UpdateGiteaPageRequest(data.content, data.sha, data.message, (call.request.queryParameters["branch"] ?: "master"), Identity(call.principal<SWAuthPrincipal>()!!.user.userName, "admin-tool@steamwar.de")))
+                call.respond(filesInDirectory("/src/images", branch))
             }
+            post {
+                val req = call.receive<AddImageRequest>()
 
-            call.respond(res.status)
+                client.post("repos/SteamWar/Website/contents/src/images/${req.name}") {
+                    contentType(ContentType.Application.Json)
+                    setBody(CreateGiteaPageRequest(
+                        "Add Image ${req.name}",
+                        req.data,
+                        call.request.queryParameters["branch"] ?: "master",
+                        Identity(call.principal<SWAuthPrincipal>()!!.user.userName, "admin-tool@steamwar.de"
+                        )))
+                }
+
+                call.respond(HttpStatusCode.Created)
+            }
         }
     }
 }

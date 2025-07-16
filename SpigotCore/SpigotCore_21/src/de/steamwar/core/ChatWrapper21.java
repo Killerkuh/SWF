@@ -19,26 +19,26 @@
 
 package de.steamwar.core;
 
-import net.minecraft.network.chat.IChatMutableComponent;
-import net.minecraft.network.chat.contents.LiteralContents;
-import net.minecraft.network.protocol.game.PacketPlayOutEntityMetadata;
-import net.minecraft.network.syncher.DataWatcher;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.PlainTextContents;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
 
 import java.util.ArrayList;
 
 public class ChatWrapper21 implements ChatWrapper {
     @Override
     public Object stringToChatComponent(String text) {
-        return IChatMutableComponent.a(LiteralContents.a(text));
+        return MutableComponent.create(PlainTextContents.create(text));
     }
 
     @Override
     public Object getDataWatcherPacket(int entityId, Object... dataWatcherKeyValues) {
-        ArrayList<DataWatcher.c<?>> nativeWatchers = new ArrayList<>(1);
+        ArrayList<SynchedEntityData.DataValue<?>> nativeWatchers = new ArrayList<>(1);
         for(int i = 0; i < dataWatcherKeyValues.length; i+=2) {
-            nativeWatchers.add(((DataWatcher.Item<?>) BountifulWrapper.impl.getDataWatcherItem(dataWatcherKeyValues[i], dataWatcherKeyValues[i+1])).e());
+            nativeWatchers.add(((SynchedEntityData.DataItem<?>) BountifulWrapper.impl.getDataWatcherItem(dataWatcherKeyValues[i], dataWatcherKeyValues[i+1])).value());
         }
 
-        return new PacketPlayOutEntityMetadata(entityId, nativeWatchers);
+        return new ClientboundSetEntityDataPacket(entityId, nativeWatchers);
     }
 }

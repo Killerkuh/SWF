@@ -23,17 +23,23 @@ import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.permission.PermissionsSetupEvent;
+import com.velocitypowered.api.event.player.KickedFromServerEvent;
+import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.permission.Tristate;
 import com.velocitypowered.api.proxy.Player;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.persistent.Subserver;
+import de.steamwar.sql.CheckedSchematic;
+import de.steamwar.sql.SchematicType;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
+import de.steamwar.velocitycore.EventStarter;
 import de.steamwar.velocitycore.commands.*;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.discord.util.DiscordRanks;
 import de.steamwar.velocitycore.mods.ModUtils;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 
 import java.util.HashSet;
@@ -82,12 +88,35 @@ public class ConnectionListener extends BasicListener {
             }
         }
 
+        for (CheckedSchematic checkedSchematic : CheckedSchematic.getUnseen(user)) {
+            SchematicType type = SchematicType.fromDB(checkedSchematic.getNodeType());
+            if(type == null) continue;
+            if (checkedSchematic.getDeclineReason().equals("freigegeben")) {
+                chatter.system("CHECK_ACCEPTED", type.name(), checkedSchematic.getSchemName());
+            } else {
+                chatter.system("CHECK_DECLINED", type.name(), checkedSchematic.getSchemName(), checkedSchematic.getDeclineReason());
+            }
+
+            checkedSchematic.setSeen(true);
+        }
+
         if(newPlayers.contains(player.getUniqueId())){
             Chatter.broadcast().system("JOIN_FIRST", player);
             newPlayers.remove(player.getUniqueId());
         }
 
         DiscordBot.withBot(bot -> DiscordRanks.update(user));
+
+        if (player.getProtocolVersion().noLessThan(ProtocolVersion.MINECRAFT_1_20_5)) {
+            player.requestCookie(EventModeListener.EVENT_TO_SPECTATE_KEY);
+        }
+    }
+
+    @Subscribe
+    public void kickEvent(KickedFromServerEvent event) {
+        if (event.getResult() instanceof KickedFromServerEvent.RedirectPlayer red) {
+            event.setResult(KickedFromServerEvent.RedirectPlayer.create(red.getServer(), Component.empty()));
+        }
     }
 
     @Subscribe

@@ -25,6 +25,6 @@ public class CraftbukkitWrapper21 extends CraftbukkitWrapper18 {
 
     @Override
     public float headRotation(Entity e) {
-        return getEntity(e).bS();
+        return getEntity(e).getYHeadRot();
     }
 }

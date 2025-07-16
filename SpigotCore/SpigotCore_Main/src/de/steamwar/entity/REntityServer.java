@@ -54,7 +54,8 @@ public class REntityServer implements Listener {
     private static final Function<Object, Integer> getEntityAction;
     static {
         if(Core.getVersion() > 15) {
-            Reflection.Method useEntityGetAction = Reflection.getMethod(useEntityEnumAction, "a");
+            Class<?> useEntityEnumActionType = Reflection.getClass("net.minecraft.network.protocol.game.ServerboundInteractPacket$ActionType");
+            Reflection.Method useEntityGetAction = Reflection.getTypedMethod(useEntityEnumAction, null, useEntityEnumActionType);
             getEntityAction = value -> ((Enum<?>) useEntityGetAction.invoke(value)).ordinal();
         } else {
             getEntityAction = value -> ((Enum<?>) value).ordinal();
@@ -291,10 +292,8 @@ public class REntityServer implements Listener {
     }
 
     public void tick() {
-        for(HashSet<REntity> entitiesInChunk : entities.values()) {
-            for(REntity entity : entitiesInChunk) {
-                entity.tick();
-            }
+        for (REntity entity : entityMap.values()) {
+            entity.tick();
         }
     }
 
