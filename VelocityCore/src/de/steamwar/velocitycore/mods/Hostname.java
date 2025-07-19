@@ -57,6 +57,7 @@ public class Hostname extends BasicListener {
         knownHostnames.add("78.31.71.136");
         knownHostnames.add("memewar.de"); // Chaoscaot
         knownHostnames.add("dampfkrieg.de"); // Chaoscaot
+        knownHostnames.add("steamshrimp.de"); // Chaoscaot
         knownHostnames.add("127.0.0.1"); // Geyser
 
         knownHostnames.add("@mat:matdoes.dev "); //https://github.com/mat-1/matscan
