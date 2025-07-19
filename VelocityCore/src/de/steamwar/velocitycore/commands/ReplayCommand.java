@@ -39,28 +39,48 @@ public class ReplayCommand extends SWCommand {
     }
 
     @Register
+    public void genericCommand(PlayerChatter sender, int replayId, @StaticValue(value = {"", "-a"}, allowISE=true) @OptionalValue("") boolean isAdmin, @OptionalValue("") String optionalMap) {
+        Fight fight = Fight.getById(replayId);
+
+        if (fight == null) {
+            sender.system("REPLAY_UNAVAILABLE");
+            return;
+        }
+
+        startReplay(sender, isAdmin, optionalMap, fight);
+    }
+
+    @Register
     public void genericCommand(PlayerChatter sender, @OptionalValue("") String optionalMap) {
         if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer))
             return;
 
         new SWStreamInv<>(sender, new Message("REPLAY_TITLE"), (click, fight) -> {
-            ArenaMode mode = ArenaMode.getBySchemType(fight.getSchemType());
-            ServerStarter starter = new ServerStarter().replay(fight.getFightID()).blueLeader(sender.getPlayer());
-
-            String map = mode.getRandomMap();
-            if (!optionalMap.equals("")) {
-                String tMap = mode.hasMap(optionalMap);
-                if (tMap != null) map = tMap;
-            }
-
-            if (sender.user().hasPerm(UserPerm.MODERATION) && click.isShiftClick() && fight.replayExists()) {
-                starter.test(mode, map, sender.getPlayer()).start();
-            } else if(!fight.replayAllowed()) {
-                sender.system("REPLAY_UNAVAILABLE");
-            } else {
-                starter.arena(mode, map).start();
-            }
+            startReplay(sender, click.isShiftClick(), optionalMap, fight);
         }, page -> Fight.getPage(page, 45).stream().map(fight -> new SWListInv.SWListEntry<>(getFightItem(fight), fight)).toList()).open();
+    }
+
+    private void startReplay(PlayerChatter sender, boolean isAdmin, String optionalMap, Fight fight) {
+        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer))
+            return;
+
+        ArenaMode mode = ArenaMode.getBySchemType(fight.getSchemType());
+        ServerStarter starter = new ServerStarter().replay(fight.getFightID()).blueLeader(sender.getPlayer());
+
+        String map = mode.getRandomMap();
+        if (!optionalMap.isEmpty()) {
+            String tMap = mode.hasMap(optionalMap);
+            if (tMap != null) map = tMap;
+        }
+
+        if (sender.user().hasPerm(UserPerm.MODERATION) && isAdmin && fight.replayExists()) {
+            System.out.println("Starting admin replay");
+            starter.test(mode, map, sender.getPlayer()).start();
+        } else if(!fight.replayAllowed()) {
+            sender.system("REPLAY_UNAVAILABLE");
+        } else {
+            starter.arena(mode, map).start();
+        }
     }
 
     private SWItem getFightItem(Fight fight) {
@@ -71,7 +91,7 @@ public class ReplayCommand extends SWCommand {
         lore.add(parseLeader(fight.getRedLeader(), fight.getRedPlayers().size(), fight.getWin() == 2));
         lore.add(new Message("REPLAY_TIME", fight.getStartTime()));
         lore.add(new Message("SPACER"));
-        lore.add(new Message("REPLAY_SERVER", fight.getServer()));
+        lore.add(new Message("REPLAY_SERVER", fight.getServer(), Integer.toString(fight.getFightID())));
         if(!fight.replayAllowed())
             lore.add(new Message("REPLAY_UNAVAILABLE"));
         item.setLore(lore);
