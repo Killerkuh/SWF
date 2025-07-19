@@ -83,7 +83,7 @@ public class NodeData {
     @Field(keys = {Table.PRIMARY})
     private final int nodeId;
 
-    @Field
+    @Field(keys = {Table.PRIMARY})
     private Timestamp createdAt;
 
     @Field
