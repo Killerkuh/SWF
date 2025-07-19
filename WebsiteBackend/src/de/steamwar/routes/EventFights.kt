@@ -20,6 +20,7 @@
 package de.steamwar.routes
 
 import de.steamwar.ResponseError
+import de.steamwar.data.VelocitySync
 import de.steamwar.sql.*
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -112,6 +113,7 @@ fun Route.configureEventFightRoutes() {
             if (fight.group != null) {
                 eventFight.setGroup(fight.group)
             }
+            VelocitySync.reloadEvent()
             call.respond(HttpStatusCode.Created, ResponseEventFight(eventFight))
         }
         route("/{fight}") {
@@ -143,11 +145,13 @@ fun Route.configureEventFightRoutes() {
                 }
 
                 fight.update(start, spielmodus, map, teamBlue, teamRed, spectatePort)
+                VelocitySync.reloadEvent()
                 call.respond(HttpStatusCode.OK, ResponseEventFight(fight))
             }
             delete {
                 val fight = call.receiveFight() ?: return@delete
                 fight.delete()
+                VelocitySync.reloadEvent()
                 call.respond(HttpStatusCode.OK)
             }
 

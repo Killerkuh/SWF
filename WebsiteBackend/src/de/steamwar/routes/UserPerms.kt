@@ -19,6 +19,7 @@
 
 package de.steamwar.routes
 
+import de.steamwar.data.VelocitySync
 import de.steamwar.plugins.SWPermissionCheck
 import de.steamwar.plugins.getUser
 import de.steamwar.sql.SteamwarUser
@@ -86,6 +87,8 @@ fun Route.configureUserPerms() {
                 }
 
                 UserPerm.addPerm(user, UserPerm.entries.find { it == prefix }!!)
+
+                VelocitySync.reloadPlayer(user)
                 call.respond(HttpStatusCode.Accepted)
             }
             put("/{perm}") {
@@ -96,6 +99,8 @@ fun Route.configureUserPerms() {
                     call.respond(HttpStatusCode.Accepted)
                     return@put
                 }
+
+                VelocitySync.reloadPlayer(user)
                 call.respond(HttpStatusCode.NoContent)
             }
             delete("/{perm}") {
@@ -106,6 +111,8 @@ fun Route.configureUserPerms() {
                     call.respond(HttpStatusCode.Accepted)
                     return@delete
                 }
+
+                VelocitySync.reloadPlayer(user)
                 call.respond(HttpStatusCode.NoContent)
             }
         }

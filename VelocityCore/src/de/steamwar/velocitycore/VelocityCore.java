@@ -95,6 +95,7 @@ public class VelocityCore implements ReloadablePlugin {
     private Config config;
     private ErrorLogger errorLogger;
     private TablistManager tablistManager;
+    private BackendSync backendSync;
 
     @Getter
     private TeamCommand teamCommand;
@@ -146,6 +147,8 @@ public class VelocityCore implements ReloadablePlugin {
         new FabricModSender();
         new ReplayMod();
         new FML2();
+
+        backendSync = new BackendSync();
 
         new ConnectionListener();
         new ChatListener();
@@ -267,6 +270,8 @@ public class VelocityCore implements ReloadablePlugin {
         } catch (Throwable e) {
             logger.log(Level.SEVERE, "Could not shutdown discord bot", e);
         }
+
+        backendSync.stop();
 
         if(tablistManager != null)
             tablistManager.disable();
