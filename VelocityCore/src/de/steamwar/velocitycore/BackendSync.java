@@ -86,6 +86,7 @@ public class BackendSync implements Runnable {
                         Files.delete(path);
                     }
                 }
+                key.reset();
             }
         } catch (InterruptedException | ClosedWatchServiceException ignored) {
             Thread.currentThread().interrupt();
