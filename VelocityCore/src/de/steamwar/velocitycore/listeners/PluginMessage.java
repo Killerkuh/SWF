@@ -338,7 +338,8 @@ public class PluginMessage extends BasicListener {
                 "frozenlib:moving_restriction_sound_packet", "frozenlib:remove_entity_screen_shakes_packet",
                 "frozenlib:remove_screen_shakes_packet", "frozenlib:screen_shake_entity_packet",
                 "frozenlib:screen_shake_packet", "frozenlib:spotting_icon_packet", "frozenlib:wind_disturbance_packet",
-                "frozenlib:spotting_icon_remove_packet", "frozenlib:starting_moving_restriction_looping_sound_packet"
+                "frozenlib:spotting_icon_remove_packet", "frozenlib:starting_moving_restriction_looping_sound_packet",
+                "imm_ptl:remote_cts" //https://www.curseforge.com/minecraft/mc-mods/immersive-portals-mod
         ))
             channelRegisterHandlers.put(channel, player -> {});
 
