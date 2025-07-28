@@ -145,12 +145,23 @@ public class PasteBuilder {
     public PasteBuilder removeWater(boolean removeWater) {
         if (!removeWater) return this;
         BaseBlock water = Objects.requireNonNull(BlockTypes.get("water")).getDefaultState().toBaseBlock();
+        BlockType bubble_column_type = BlockTypes.get("bubble_column");
+        BaseBlock bubble_column;
+        if (bubble_column_type == null) {
+            bubble_column = null;
+        } else {
+            bubble_column = bubble_column_type.getDefaultState().toBaseBlock();
+        }
         BaseBlock air = Objects.requireNonNull(BlockTypes.get("air")).getDefaultState().toBaseBlock();
         WaterloggedRemover waterloggedRemover = new WaterloggedRemover(getClipboard());
 
         return map((clipboard, blockVector3) -> {
             BaseBlock baseBlock = clipboard.getFullBlock(blockVector3);
             if (baseBlock.equals(water)) {
+                clipboard.setBlock(blockVector3, air);
+                return;
+            }
+            if (bubble_column != null && baseBlock.equals(bubble_column)) {
                 clipboard.setBlock(blockVector3, air);
                 return;
             }
