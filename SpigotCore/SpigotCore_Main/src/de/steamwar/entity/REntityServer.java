@@ -189,6 +189,7 @@ public class REntityServer implements Listener {
     private void removeEntityFromChunk(REntity entity) {
         long id = entityToId(entity);
         HashSet<REntity> entitiesInChunk = entities.get(id);
+        if (entitiesInChunk == null) return;
         entitiesInChunk.remove(entity);
         if(entitiesInChunk.isEmpty())
             entities.remove(id);

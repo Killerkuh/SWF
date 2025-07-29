@@ -22,9 +22,11 @@ package de.steamwar.bausystem.features.util;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.MinVersion;
 import org.bukkit.entity.Player;
 
 @Linked
+@MinVersion(20)
 public class PistonCalculatorCommand extends SWCommand {
 
     public PistonCalculatorCommand() {
