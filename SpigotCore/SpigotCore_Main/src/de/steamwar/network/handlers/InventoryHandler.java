@@ -20,11 +20,15 @@
 package de.steamwar.network.handlers;
 
 import com.google.gson.JsonParser;
+import de.steamwar.inventory.SWAnvilInv;
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.network.NetworkSender;
+import de.steamwar.network.packets.NetworkPacket;
 import de.steamwar.network.packets.PacketHandler;
+import de.steamwar.network.packets.client.AnvilAnswerPacket;
 import de.steamwar.network.packets.client.InventoryCallbackPacket;
+import de.steamwar.network.packets.server.AnvilInventoryPacket;
 import de.steamwar.network.packets.server.InventoryPacket;
 import de.steamwar.sql.SteamwarUser;
 import org.bukkit.Bukkit;
@@ -52,5 +56,21 @@ public class InventoryHandler extends PacketHandler {
                 NetworkSender.send(InventoryCallbackPacket.builder().owner(packet.getPlayer()).type(InventoryCallbackPacket.CallbackType.CLOSE).build(), player);
         });
         inventory.open();
+    }
+
+    @Handler
+    public static void handleAnvilInventoryPacket(AnvilInventoryPacket packet) {
+        Player player = Bukkit.getPlayer(SteamwarUser.get(packet.getPlayerId()).getUUID());
+
+        SWAnvilInv inv = new SWAnvilInv(player, packet.getTitle(), packet.getDefaultText());
+        if (packet.getMaterial() != null && !packet.getMaterial().isEmpty()) {
+            inv.setItem(SWItem.getMaterial(packet.getMaterial()));
+        }
+
+        inv.setCallback(s -> NetworkSender.send(AnvilAnswerPacket.builder().playerId(packet.getPlayerId()).action(AnvilAnswerPacket.Action.ANSWER).text(s).build()));
+        inv.addLeftCallback(() -> NetworkSender.send(AnvilAnswerPacket.builder().playerId(packet.getPlayerId()).action(AnvilAnswerPacket.Action.LEFT_CLICK).build()));
+        inv.addCloseCallback(() -> NetworkSender.send(AnvilAnswerPacket.builder().playerId(packet.getPlayerId()).action(AnvilAnswerPacket.Action.CLOSE).build()));
+
+        inv.open();
     }
 }

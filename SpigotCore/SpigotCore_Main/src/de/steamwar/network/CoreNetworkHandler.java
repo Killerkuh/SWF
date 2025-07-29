@@ -60,6 +60,11 @@ public class CoreNetworkHandler extends PacketHandler {
     }
 
     @Handler
+    public void handleAnvilPacket(AnvilInventoryPacket packet) {
+        InventoryHandler.handleAnvilInventoryPacket(packet);
+    }
+
+    @Handler
     public void handlePingPacket(PingPacket packet) {
         UUID uuid = SteamwarUser.get(packet.getId()).getUUID();
         if(Bukkit.getPlayer(uuid) != null) {
