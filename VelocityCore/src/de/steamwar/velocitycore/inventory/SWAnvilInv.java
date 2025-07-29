@@ -41,7 +41,7 @@ public class SWAnvilInv {
                 openInv.get(packet.getPlayerId()).leftClickCallback.run();
                 break;
             case CLOSE:
-                openInv.get(packet.getPlayerId()).closeCallback.run();
+                openInv.remove(packet.getPlayerId()).closeCallback.run();
                 break;
             case ANSWER:
                 openInv.get(packet.getPlayerId()).callback.accept(packet.getText());
