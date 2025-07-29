@@ -282,6 +282,7 @@ public class PistonCalculator implements Listener {
                 text.append("§ePush\n");
             }
             text.append("§f").append(movedBlocks.size()).append("§eB");
+            textDisplay.setText(text.toString());
             textDisplay.setBillboard(Display.Billboard.CENTER);
             textDisplay.setAlignment(TextDisplay.TextAlignment.CENTER);
             textDisplay.setSeeThrough(true);
