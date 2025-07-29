@@ -19,6 +19,7 @@
 
 package de.steamwar.entity;
 
+import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Display;
@@ -31,6 +32,10 @@ import org.joml.Vector3f;
 
 import java.util.Objects;
 
+/**
+ * Can be used for Axis Aligned Lines of near infinite length.
+ */
+@Getter
 public class CLine extends CEntity {
 
     public static final float DEFAULT_WIDTH = 1 / 16f;
