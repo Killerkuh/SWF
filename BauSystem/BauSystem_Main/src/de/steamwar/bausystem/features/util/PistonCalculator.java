@@ -153,8 +153,17 @@ public class PistonCalculator implements Listener {
             brokenBlocks.clear();
             immovableBlocks.clear();
 
+            if (piston.isEmpty()) {
+                Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
+                    server.close();
+                    pistOrders.remove(piston.getLocation());
+                }, 0);
+                return;
+            }
+
             Piston pistonData = (Piston) piston.getBlockData();
             if (piston.getType() == Material.PISTON && pistonData.isExtended()) {
+                visualize();
                 return;
             }
 
