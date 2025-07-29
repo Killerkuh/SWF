@@ -86,6 +86,10 @@ public class SWInventory implements Listener {
         }
     }
 
+    public boolean hasItem(int pos) {
+        return inventory.getItem(pos) != null;
+    }
+
     public void setItem(int pos, SWItem item) {
         setItem(pos, item.getItemStack(), item.getCallback());
     }

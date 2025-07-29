@@ -220,4 +220,9 @@ public class SWItem {
         itemStack.setItemMeta(itemMeta);
         return this;
     }
+
+    public SWItem setAmount(int count) {
+        itemStack.setAmount(count);
+        return this;
+    }
 }
