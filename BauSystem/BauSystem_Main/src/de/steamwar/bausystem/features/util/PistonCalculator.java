@@ -21,10 +21,7 @@ package de.steamwar.bausystem.features.util;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.Permission;
-import de.steamwar.entity.CWireframe;
-import de.steamwar.entity.REntity;
-import de.steamwar.entity.REntityServer;
-import de.steamwar.entity.RTextDisplay;
+import de.steamwar.entity.*;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.MinVersion;
 import org.bukkit.Bukkit;
@@ -46,6 +43,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Linked
 @MinVersion(20)
@@ -255,14 +253,15 @@ public class PistonCalculator implements Listener {
                 Location location = movedBlocks.get(i);
                 int order = i + 1;
 
-                RTextDisplay textDisplay = new RTextDisplay(server, location.clone().add(0.5, 0.4, 0.5));
-                textDisplay.setText("§e" + order);
-                textDisplay.setBillboard(Display.Billboard.CENTER);
-                textDisplay.setAlignment(TextDisplay.TextAlignment.CENTER);
-                textDisplay.setSeeThrough(true);
-                textDisplay.setBackgroundColor(0);
-                textDisplay.setShadowed(false);
-                textDisplay.setBrightness(new Display.Brightness(15, 15));
+                CCubedTextDisplay display = new CCubedTextDisplay(server, location);
+                display.setText("§e" + order);
+                display.setBackgroundColor(0);
+                display.setShadowed(false);
+
+                Set<BlockFace> toHide = Arrays.stream(FACES).filter(blockFace -> {
+                    return movedBlocks.contains(location.clone().add(blockFace.getModX(), blockFace.getModY(), blockFace.getModZ()));
+                }).collect(Collectors.toSet());
+                display.hide(toHide);
             }
 
             for (int i = 0; i < brokenBlocks.size(); i++) {
