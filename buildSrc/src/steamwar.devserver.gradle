@@ -77,7 +77,6 @@ class DevServer extends DefaultTask {
             }
         }
         doLast {
-            dParams.put("checkpoint", checkpointFolder);
             checkHasTemplate()
             uploadDependencies()
             startDevServer()
