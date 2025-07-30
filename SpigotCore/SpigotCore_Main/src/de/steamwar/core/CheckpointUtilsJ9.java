@@ -19,8 +19,8 @@
 
 package de.steamwar.core;
 
-import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
+import de.steamwar.Reflection;
 import de.steamwar.sql.internal.Statement;
 import io.netty.channel.ChannelFuture;
 import org.bukkit.Bukkit;
@@ -143,7 +143,6 @@ class CheckpointUtilsJ9 {
         }
 
         Bukkit.getPluginManager().callEvent(new CRIUWakeupEvent());
-        Thread.sleep(300);
         Core.getInstance().getLogger().log(Level.INFO, "Checkpoint restored");
     }
 }
