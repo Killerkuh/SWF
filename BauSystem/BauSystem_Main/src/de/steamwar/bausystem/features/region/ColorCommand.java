@@ -52,7 +52,9 @@ public class ColorCommand extends SWCommand {
     @Register(description = "REGION_COLOR_HELP_COLOR_TYPE")
     public void genericColorSet(@Validator Player p, ColorMode color, ColorizationType colorizationType) {
         if (colorizationType == ColorizationType.GLOBAL) {
-            Region.setGlobal(Flag.COLOR, color);
+            Region.getRegions().forEach(region -> {
+                region.getFlags().set(Flag.COLOR, color);
+            });
             BauSystem.MESSAGE.send("REGION_COLOR_GLOBAL", p, BauSystem.MESSAGE.parse(color.getChatValue(), p));
             return;
         }
@@ -61,13 +63,13 @@ public class ColorCommand extends SWCommand {
             BauSystem.MESSAGE.send("REGION_COLOR_NO_REGION", p);
             return;
         }
-        region.setFlag(Flag.COLOR, color);
+        region.getFlags().set(Flag.COLOR, color);
         try {
             PasteBuilder pasteBuilder = new PasteBuilder(new PasteBuilder.FileProvider(region.getResetFile(RegionType.NORMAL)))
                     .ignoreAir(true)
                     .onlyColors(true)
-                    .color(color.getColor());
-            region.reset(pasteBuilder, RegionType.NORMAL, RegionExtensionType.NORMAL);
+                    .color(color);
+            region.getArea().reset(pasteBuilder, false);
             RegionUtils.message(region, "REGION_REGION_COLORED");
             RegionUtils.message(region, "REGION_REGION_COLORED_FAILED");
         } catch (SecurityException e) {

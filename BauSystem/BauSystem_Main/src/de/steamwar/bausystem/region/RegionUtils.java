@@ -41,7 +41,7 @@ public class RegionUtils {
     public void forEachInRegion(Region region, Consumer<Player> consumer) {
         Bukkit.getOnlinePlayers()
                 .stream()
-                .filter(player -> region.inRegion(player.getLocation()))
+                .filter(player -> region.getArea().inRegion(player.getLocation(), false))
                 .filter(player -> !region.getType().isGlobal() || Region.getRegion(player.getLocation()).getType().isGlobal())
                 .forEach(consumer);
     }

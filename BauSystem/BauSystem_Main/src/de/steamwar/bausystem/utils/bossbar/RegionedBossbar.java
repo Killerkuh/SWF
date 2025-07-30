@@ -118,7 +118,7 @@ public class RegionedBossbar implements BauSystemBossbar, Listener {
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         if (event.getPlayer() != player) return;
-        if (region.inRegion(event.getTo())) {
+        if (region.getArea().inRegion(event.getTo(), false)) {
             bossBar.addPlayer(player);
         } else {
             bossBar.removePlayer(player);

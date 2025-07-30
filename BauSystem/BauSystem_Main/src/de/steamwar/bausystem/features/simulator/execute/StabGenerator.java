@@ -22,8 +22,6 @@ package de.steamwar.bausystem.features.simulator.execute;
 import de.steamwar.bausystem.features.simulator.data.tnt.TNTPhase;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.flags.Flag;
-import de.steamwar.bausystem.region.utils.RegionExtensionType;
-import de.steamwar.bausystem.region.utils.RegionType;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.bausystem.utils.bossbar.BauSystemBossbar;
 import org.bukkit.Bukkit;
@@ -55,7 +53,7 @@ public class StabGenerator extends StabStep implements Listener {
     public void onEntityExplode(EntityExplodeEvent event) {
         if (Region.getRegion(event.getEntity().getLocation()) == data.region) {
             event.blockList().forEach(block -> {
-                if (!data.region.inRegion(block.getLocation(), RegionType.TESTBLOCK, RegionExtensionType.EXTENSION))
+                if (!data.region.getTestblockArea().inRegion(block.getLocation(), true))
                     return;
                 int component = data.direction.component.apply(block.getLocation().toVector());
                 destroyedBlocksPerSlice.computeIfAbsent(component, __ -> new HashSet<>())
@@ -73,10 +71,10 @@ public class StabGenerator extends StabStep implements Listener {
         try {
             PasteBuilder.ClipboardProvider clipboardProvider = new PasteBuilder.ClipboardProviderImpl(data.clipboard);
             PasteBuilder pasteBuilder = new PasteBuilder(clipboardProvider);
-            if (data.region.hasFlag(Flag.COLOR).isReadable()) {
-                pasteBuilder.color(data.region.getFlag(Flag.COLOR).get().getColor());
+            if (data.region.getFlags().has(Flag.COLOR).isReadable()) {
+                pasteBuilder.color(data.region.getFlags().get(Flag.COLOR).getWithDefault());
             }
-            data.region.reset(pasteBuilder, RegionType.TESTBLOCK, RegionExtensionType.EXTENSION);
+            data.region.getTestblockArea().reset(pasteBuilder, true);
         } catch (SecurityException e) {
             stop();
             throw e;

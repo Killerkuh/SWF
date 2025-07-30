@@ -22,6 +22,7 @@ package de.steamwar.bausystem.features.backup;
 import com.sk89q.worldedit.EditSession;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.flags.ChangedMode;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.command.SWCommand;
@@ -62,7 +63,7 @@ public class BackupCommand extends SWCommand {
         if (checkGlobalRegion(region, p)) {
             return;
         }
-        if (region.getFlag(Flag.CHANGED).isPresent()) {
+        if (region.getFlags().get(Flag.CHANGED).isWithDefault(ChangedMode.NO_CHANGE)) {
             BauSystem.MESSAGE.send("BACKUP_CREATE_NO_CHANGE", p);
             return;
         }
@@ -86,12 +87,12 @@ public class BackupCommand extends SWCommand {
             return;
         }
         EditSession editSession = new PasteBuilder(new PasteBuilder.FileProvider(backupFile))
-                .pastePoint(region.getMinPoint().add(region.getPrototype().getSizeX() / 2, 0, region.getPrototype().getSizeZ() / 2))
-                .minPoint(region.getMinPoint())
-                .maxPoint(region.getMaxPoint())
+                .pastePoint(region.getArea().getMinPoint(false).add(region.getPrototype().getSizeX() / 2, 0, region.getPrototype().getSizeZ() / 2))
+                .minPoint(region.getArea().getMinPoint(false))
+                .maxPoint(region.getArea().getMaxPoint(false))
                 .waterLevel(region.getWaterLevel())
                 .run();
-        region.remember(editSession);
+        region.getHistory().remember(editSession);
         BauSystem.MESSAGE.send("BACKUP_LOAD", p);
     }
 

@@ -89,9 +89,9 @@ public class SkinCommand extends SWCommand {
             return;
         }
 
-        Region.copy(region.getMinPoint(), region.getMaxPoint(), arenaFile);
+        Region.copy(region.getArea().getMinPoint(false), region.getArea().getMaxPoint(false), arenaFile);
         if (testblockFile != null) {
-            Region.copy(region.getMinPointTestblock(), region.getMaxPointTestblock(), testblockFile);
+            Region.copy(region.getTestblockArea().getMinPoint(false), region.getTestblockArea().getMaxPoint(false), testblockFile);
         }
 
         YAPIONObject yapionObject = new YAPIONObject();

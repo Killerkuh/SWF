@@ -28,9 +28,13 @@ import java.io.File;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.stream.Stream;
 
 public interface Region {
 
+    static Stream<Region> getRegions() {
+        return RegionSystem.INSTANCE.getRegions();
+    }
     static Region getRegion(Location location) {
         return RegionSystem.INSTANCE.get(location);
     }

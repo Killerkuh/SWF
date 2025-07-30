@@ -55,11 +55,11 @@ public class ItemsCommand extends SWCommand {
     }
 
     private boolean toggle(Region region) {
-        if (region.isFlag(Flag.ITEMS, ItemMode.ACTIVE)) {
-            region.setFlag(Flag.ITEMS, ItemMode.INACTIVE);
+        if (region.getFlags().get(Flag.ITEMS).isWithDefault(ItemMode.ACTIVE)) {
+            region.getFlags().set(Flag.ITEMS, ItemMode.INACTIVE);
             return false;
         } else {
-            region.setFlag(Flag.ITEMS, ItemMode.ACTIVE);
+            region.getFlags().set(Flag.ITEMS, ItemMode.ACTIVE);
             return true;
         }
     }
