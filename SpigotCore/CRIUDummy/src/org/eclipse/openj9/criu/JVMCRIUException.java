@@ -19,5 +19,8 @@
 
 package org.eclipse.openj9.criu;
 
+import lombok.experimental.StandardException;
+
+@StandardException
 public class JVMCRIUException extends Exception {
 }
