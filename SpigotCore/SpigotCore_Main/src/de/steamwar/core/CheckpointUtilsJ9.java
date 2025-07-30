@@ -143,7 +143,7 @@ class CheckpointUtilsJ9 {
         }
 
         Bukkit.getPluginManager().callEvent(new CRIUWakeupEvent());
-        Thread.sleep(200);
+        Thread.sleep(300);
         Core.getInstance().getLogger().log(Level.INFO, "Checkpoint restored");
     }
 }
