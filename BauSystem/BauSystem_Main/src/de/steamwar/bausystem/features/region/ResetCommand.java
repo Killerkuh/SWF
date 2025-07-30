@@ -57,7 +57,7 @@ public class ResetCommand extends SWCommand {
             PasteBuilder pasteBuilder = new PasteBuilder(new PasteBuilder.FileProvider(region.getResetFile(RegionType.NORMAL)))
                     .color(region.getFlags().get(Flag.COLOR).getWithDefault());
             region.getArea().reset(pasteBuilder, false);
-            for (Flag value : Flag.getResetFlags()) {
+            for (Flag value : Flag.getFlags()) {
                 region.getFlags().set(value, value.getDefaultValue());
             }
             RegionUtils.message(region, "REGION_RESET_RESETED");

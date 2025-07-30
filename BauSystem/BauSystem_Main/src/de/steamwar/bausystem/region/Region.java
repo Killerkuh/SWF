@@ -35,9 +35,11 @@ public interface Region {
     static Stream<Region> getRegions() {
         return RegionSystem.INSTANCE.getRegions();
     }
+
     static Region getRegion(Location location) {
         return RegionSystem.INSTANCE.get(location);
     }
+
     static Region getGlobalRegion() {
         return RegionSystem.INSTANCE.getGlobalRegion();
     }
@@ -57,6 +59,8 @@ public interface Region {
     Optional<File> getGameModeConfig();
 
     RegionHistory getHistory();
+
+    RegionBackups getBackups();
 
     interface Area {
 
