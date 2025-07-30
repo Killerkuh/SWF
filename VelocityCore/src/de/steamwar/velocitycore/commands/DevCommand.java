@@ -73,6 +73,14 @@ public class DevCommand extends SWCommand {
         sender.getPlayer().createConnectionRequest(server).fireAndForget();
     }
 
+    @Register(value = "reloadmodes")
+    public void reloadModes(Chatter sender) {
+        if(!sender.user().hasPerm(UserPerm.ADMINISTRATION))
+            return;
+
+        ArenaMode.init();
+    }
+
     @Register
     public void selectedCommand(@Validator PlayerChatter sender, @Mapper("dev") String name) {
         updateDevServers();
@@ -83,14 +91,6 @@ public class DevCommand extends SWCommand {
         }
 
         sender.getPlayer().createConnectionRequest(server).fireAndForget();
-    }
-
-    @Register(value = "reloadmodes")
-    public void reloadModes(Chatter sender) {
-        if(!sender.user().hasPerm(UserPerm.ADMINISTRATION))
-            return;
-
-        ArenaMode.init();
     }
 
     @ClassValidator(value = PlayerChatter.class, local = true)
