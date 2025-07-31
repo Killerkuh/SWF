@@ -112,12 +112,12 @@ public class SelectAdjacent implements Listener {
                 FlatteningWrapper.impl.setSelection(player, minPoint, maxPoint);
                 WorldEditRenderer.renderPlayer(player);
 
-                boolean finished = toCalc.stream().allMatch(location -> {
-                    return location.getBlockX() >= minX && location.getBlockY() >= minY && location.getBlockZ() >= minZ &&
-                            location.getBlockX() <= maxX && location.getBlockY() <= maxY && location.getBlockZ() <= maxZ;
-                });
+                // boolean finished = toCalc.stream().allMatch(location -> {
+                //     return location.getBlockX() >= minX && location.getBlockY() >= minY && location.getBlockZ() >= minZ &&
+                //             location.getBlockX() <= maxX && location.getBlockY() <= maxY && location.getBlockZ() <= maxZ;
+                // });
 
-                if (finished || seen.size() > MAX_BLOCKS) {
+                if (toCalc.isEmpty() || seen.size() > MAX_BLOCKS) {
                     bukkitTask.cancel();
                     player.sendTitle("§aDone", "§e" + volume + " §7Blocks", 0, 20, 5);
                 }
