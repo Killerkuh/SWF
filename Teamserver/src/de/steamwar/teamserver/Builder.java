@@ -19,12 +19,14 @@
 
 package de.steamwar.teamserver;
 
+import de.steamwar.core.Core;
 import de.steamwar.core.WorldEditRendererCUIEditor;
 import de.steamwar.message.Message;
 import de.steamwar.teamserver.command.*;
 import de.steamwar.teamserver.listener.AxiomHandshakeListener;
 import de.steamwar.teamserver.listener.FreezeListener;
 import de.steamwar.teamserver.listener.PlayerChange;
+import de.steamwar.teamserver.listener.SelectAdjacent;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -60,6 +62,10 @@ public final class Builder extends JavaPlugin {
 
         Bukkit.getWorlds().get(0).setGameRule(GameRule.REDUCED_DEBUG_INFO, false);
         new WorldEditRendererCUIEditor();
+
+        if (Core.getVersion() >= 20) {
+            Bukkit.getPluginManager().registerEvents(new SelectAdjacent(), this);
+        }
     }
 
     @Override
