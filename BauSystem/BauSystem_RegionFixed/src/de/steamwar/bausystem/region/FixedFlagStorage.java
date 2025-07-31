@@ -20,6 +20,7 @@
 package de.steamwar.bausystem.region;
 
 import de.steamwar.bausystem.region.flags.Flag;
+import lombok.NonNull;
 
 import java.io.File;
 import java.util.HashMap;
@@ -29,27 +30,28 @@ public class FixedFlagStorage implements FlagStorage {
 
     private Map<Flag<?>, Flag.Value<?>> flagMap = new HashMap<>();
 
-    public static FlagStorage createFromRegion(Region region) {
-        FlagStorage flagStorage = new FixedFlagStorage();
-        Flag.getFlags().forEach(flag -> {
-            if (region.hasFlag(flag).isReadable()) {
-                flagStorage.set(flag, flag.getDefaultValue());
-            }
-        });
-        return flagStorage;
-    }
-
     public static FlagStorage createFromFile(File file) {
-        throw new IllegalStateException("Not implemented yet");
+        // throw new IllegalStateException("Not implemented yet");
+        return new FixedFlagStorage();
     }
 
     @Override
-    public <T extends Enum<T> & Flag.Value<T>> boolean set(Flag<T> flag, T value) {
-        return flagMap.put(flag, value) != value;
+    public @NonNull <T extends Enum<T> & Flag.Value<T>> RegionFlagPolicy has(@NonNull Flag<T> flag) {
+        return RegionFlagPolicy.NOT_APPLICABLE;
     }
 
     @Override
-    public <T extends Enum<T> & Flag.Value<T>> T get(Flag<T> flag) {
-        return (T) flagMap.get(flag);
+    public <T extends Enum<T> & Flag.Value<T>> boolean set(@NonNull Flag<T> flag, @NonNull T value) {
+        return false;
+    }
+
+    @Override
+    public @NonNull <T extends Enum<T> & Flag.Value<T>> FlagOptional<T> get(@NonNull Flag<T> flag) {
+        return FlagOptional.of(flag);
+    }
+
+    @Override
+    public void clear() {
+        flagMap.clear();
     }
 }

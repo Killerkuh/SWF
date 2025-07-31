@@ -65,4 +65,22 @@ public interface RegionBackups {
 
     @Nullable
     Backup get(String name);
+
+    RegionBackups EMPTY = new RegionBackups() {
+        @Override
+        public Optional<Backup> create(BackupType backupType) {
+            return Optional.empty();
+        }
+
+        @Override
+        public @NonNull List<Backup> list() {
+            return List.of();
+        }
+
+        @Nullable
+        @Override
+        public Backup get(String name) {
+            return null;
+        }
+    };
 }

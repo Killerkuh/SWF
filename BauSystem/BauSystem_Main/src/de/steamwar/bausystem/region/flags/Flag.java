@@ -29,6 +29,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public final class Flag<T extends Enum<T> & Flag.Value<T>> implements EnumDisplay {
 
+    @Getter
+    private static final Set<Flag> flags = new HashSet<>();
+
+    private static AtomicInteger counter = new AtomicInteger(0);
+
     public static final Flag<ColorMode> COLOR = new Flag<>("COLOR", "FLAG_COLOR", ColorMode.class, ColorMode.YELLOW);
     public static final Flag<TNTMode> TNT = new Flag<>("TNT", "FLAG_TNT", TNTMode.class, TNTMode.ONLY_TB);
     public static final Flag<FireMode> FIRE = new Flag<>("FIRE", "FLAG_FIRE", FireMode.class, FireMode.ALLOW);
@@ -38,11 +43,6 @@ public final class Flag<T extends Enum<T> & Flag.Value<T>> implements EnumDispla
     public static final Flag<NoGravityMode> NO_GRAVITY = new Flag<>("NO_GRAVITY", "FLAG_NO_GRAVITY", NoGravityMode.class, NoGravityMode.INACTIVE);
     public static final Flag<TestblockMode> TESTBLOCK = new Flag<>("TESTBLOCK", "FLAG_TESTBLOCK", TestblockMode.class, TestblockMode.NO_VALUE);
     public static final Flag<ChangedMode> CHANGED = new Flag<>("CHANGED", "FLAG_CHANGED", ChangedMode.class, ChangedMode.NO_CHANGE);
-
-    @Getter
-    private static final Set<Flag> flags = new HashSet<>();
-
-    private static AtomicInteger counter = new AtomicInteger(0);
 
     private String name;
     private int ordinal;

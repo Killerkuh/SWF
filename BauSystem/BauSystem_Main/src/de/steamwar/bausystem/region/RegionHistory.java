@@ -29,4 +29,20 @@ public interface RegionHistory {
     boolean undo();
 
     boolean redo();
+
+    RegionHistory EMPTY = new RegionHistory() {
+        @Override
+        public void remember(@NonNull EditSession editSession) {
+        }
+
+        @Override
+        public boolean undo() {
+            return false;
+        }
+
+        @Override
+        public boolean redo() {
+            return false;
+        }
+    };
 }

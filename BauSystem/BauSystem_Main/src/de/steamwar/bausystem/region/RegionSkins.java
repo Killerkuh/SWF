@@ -40,6 +40,13 @@ public interface RegionSkins {
 
         @CheckReturnValue
         public abstract boolean apply();
+
+        public static final Skin GLOBAL = new Skin("Global", "§eSteam§8War") {
+            @Override
+            public boolean apply() {
+                return false;
+            }
+        };
     }
 
     @NonNull
@@ -52,4 +59,32 @@ public interface RegionSkins {
 
     @Nullable
     Skin get(@NonNull String name);
+
+    RegionSkins GLOBAL = new RegionSkins() {
+
+        @Override
+        public @NonNull Skin getCurrentSkin() {
+            return Skin.GLOBAL;
+        }
+
+        @Override
+        public @NonNull List<Skin> list() {
+            return List.of(Skin.GLOBAL);
+        }
+
+        @Override
+        public boolean has(@NonNull String name) {
+            return Skin.GLOBAL.name.equals(name);
+        }
+
+        @Nullable
+        @Override
+        public Skin get(@NonNull String name) {
+            if (Skin.GLOBAL.name.equals(name)) {
+                return Skin.GLOBAL;
+            } else {
+                return null;
+            }
+        }
+    };
 }
