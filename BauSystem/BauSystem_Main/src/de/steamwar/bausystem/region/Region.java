@@ -95,6 +95,11 @@ public interface Region {
             }
 
             @Override
+            public File getResetFile() {
+                return null;
+            }
+
+            @Override
             public void reset(PasteBuilder pasteBuilder, boolean extension) {
             }
 
@@ -121,6 +126,8 @@ public interface Region {
         boolean inRegion(Location location, boolean extension);
 
         EditSession copy(boolean extension);
+
+        File getResetFile();
 
         void reset(PasteBuilder pasteBuilder, boolean extension);
 
