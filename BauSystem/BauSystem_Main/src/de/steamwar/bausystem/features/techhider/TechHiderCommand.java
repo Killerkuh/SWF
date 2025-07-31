@@ -34,6 +34,7 @@ import de.steamwar.linkage.LinkedInstance;
 import de.steamwar.techhider.TechHider;
 import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -86,8 +87,8 @@ public class TechHiderCommand extends SWCommand implements Listener, ScoreboardE
             Set<String> hiddenBlockEntities = Collections.unmodifiableSet(new HashSet<>(config.getStringList("Techhider.HiddenBlockEntities")));
 
             TechHider current = new TechHider((TechHider.LocationEvaluator) (p, cX, cY) -> {
-                if (rg.buildChunkOutside(cX, cY)) return true;
-                return !hidden.get(rg).contains(p);
+                Chunk playerChunk = p.getLocation().getChunk();
+                return playerChunk.getX() == cX && playerChunk.getZ() == cY;
             }, Material.valueOf(obfuscateWith.toUpperCase()), hiddenBlocks.stream().map(String::toUpperCase).map(Material::valueOf).collect(Collectors.toSet()), hiddenBlockEntities);
             current.enable();
 

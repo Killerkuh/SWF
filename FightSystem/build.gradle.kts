@@ -50,6 +50,17 @@ tasks.register<FightServer>("WarGear20") {
     config = "WarGear20.yml"
 }
 
+tasks.register<FightServer>("WarGear21") {
+    group = "run"
+    description = "Run a WarGear 1.21 Fight Server"
+    dependsOn(":SpigotCore:shadowJar")
+    dependsOn(":FightSystem:shadowJar")
+    template = "WarGear21"
+    worldName = "arenas/Pentraki"
+    config = "WarGear20.yml"
+    jar = "/jars/paper-1.21.6.jar"
+}
+
 tasks.register<FightServer>("SpaceCraftDev20") {
     group = "run"
     description = "Run a SpaceCraftDev 1.20 Fight Server"

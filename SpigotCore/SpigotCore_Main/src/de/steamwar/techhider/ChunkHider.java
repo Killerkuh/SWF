@@ -53,6 +53,7 @@ public interface ChunkHider {
 
         private boolean paletted;
         private int bitsPerBlock;
+        private int blockCount;
         private int air;
         private int target;
         private Set<Integer> obfuscate;
@@ -86,7 +87,8 @@ public interface ChunkHider {
         }
 
         public void copyBlockCount() {
-            out.writeShort(in.readShort());
+            this.blockCount = in.readShort();
+            out.writeShort(blockCount);
         }
 
         public void copyBitsPerBlock() {
@@ -140,9 +142,31 @@ public interface ChunkHider {
             out.writeBytes(in, dataArrayLength*8);
         }
 
+        public void skipNewDataArray(int entries) {
+            if (bitsPerBlock == 0) {
+                return;
+            }
+
+            int longs = (int) (((long) entries * bitsPerBlock + 63) >> 6);
+            out.writeBytes(in, longs * Long.BYTES);
+        }
+
         public long[] readDataArray() {
             long[] array = new long[copyVarInt()];
             for(int i = 0; i < array.length; i++)
+                array[i] = in.readLong();
+
+            return array;
+        }
+
+        public long[] readNewDataArray(int entries) {
+            if (bitsPerBlock == 0) {
+                return new long[entries];
+            }
+
+            int longs = (int) (((long) entries * bitsPerBlock + 63) >> 6);
+            long[] array = new long[longs];
+            for(int i = 0; i < longs; i++)
                 array[i] = in.readLong();
 
             return array;
