@@ -20,6 +20,7 @@
 package de.steamwar.bausystem.region;
 
 import de.steamwar.bausystem.region.flags.Flag;
+import de.steamwar.core.Core;
 import lombok.NonNull;
 
 import java.io.File;
@@ -37,17 +38,20 @@ public class FixedFlagStorage implements FlagStorage {
 
     @Override
     public @NonNull <T extends Enum<T> & Flag.Value<T>> RegionFlagPolicy has(@NonNull Flag<T> flag) {
-        return RegionFlagPolicy.NOT_APPLICABLE;
+        if (flag.oneOf(Flag.ITEMS) && Core.getVersion() < 20) {
+            return RegionFlagPolicy.NOT_APPLICABLE;
+        }
+        return RegionFlagPolicy.WRITABLE;
     }
 
     @Override
     public <T extends Enum<T> & Flag.Value<T>> boolean set(@NonNull Flag<T> flag, @NonNull T value) {
-        return false;
+        return flagMap.put(flag, value) != value;
     }
 
     @Override
     public @NonNull <T extends Enum<T> & Flag.Value<T>> FlagOptional<T> get(@NonNull Flag<T> flag) {
-        return FlagOptional.of(flag);
+        return FlagOptional.of(flag, (T) flagMap.get(flag));
     }
 
     @Override
