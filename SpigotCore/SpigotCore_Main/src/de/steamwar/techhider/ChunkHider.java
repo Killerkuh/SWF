@@ -147,8 +147,9 @@ public interface ChunkHider {
                 return;
             }
 
-            int longs = (int) (((long) entries * bitsPerBlock + 63) >> 6);
-            out.writeBytes(in, longs * Long.BYTES);
+            char valuesPerLong = (char)(64 / bitsPerBlock);
+            int i1 = (entries + valuesPerLong - 1) / valuesPerLong;
+            out.writeBytes(in, i1 * Long.BYTES);
         }
 
         public long[] readDataArray() {
@@ -164,9 +165,10 @@ public interface ChunkHider {
                 return new long[entries];
             }
 
-            int longs = (int) (((long) entries * bitsPerBlock + 63) >> 6);
-            long[] array = new long[longs];
-            for(int i = 0; i < longs; i++)
+            char valuesPerLong = (char) (64 / bitsPerBlock);
+            int i1 = (entries + valuesPerLong - 1) / valuesPerLong;
+            long[] array = new long[i1];
+            for(int i = 0; i < i1; i++)
                 array[i] = in.readLong();
 
             return array;

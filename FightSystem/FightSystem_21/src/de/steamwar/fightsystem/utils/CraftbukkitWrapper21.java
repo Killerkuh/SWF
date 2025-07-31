@@ -19,6 +19,8 @@
 
 package de.steamwar.fightsystem.utils;
 
+import de.steamwar.fightsystem.Config;
+import org.bukkit.GameRule;
 import org.bukkit.entity.Entity;
 
 public class CraftbukkitWrapper21 extends CraftbukkitWrapper18 {
@@ -26,5 +28,10 @@ public class CraftbukkitWrapper21 extends CraftbukkitWrapper18 {
     @Override
     public float headRotation(Entity e) {
         return getEntity(e).getYHeadRot();
+    }
+
+    @Override
+    public void setupGamerule() {
+        Config.world.setGameRule(GameRule.LOCATOR_BAR, false);
     }
 }

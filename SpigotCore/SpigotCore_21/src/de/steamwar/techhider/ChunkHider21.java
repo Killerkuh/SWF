@@ -123,7 +123,9 @@ public class ChunkHider21 implements ChunkHider {
                 for (int x = 0; x < 16; x++) {
                     int pos = (((y * 16) + z) * 16) + x;
 
-                    switch (section.test(x, y, z)) {
+                    TechHider.State test = section.test(x, y, z);
+
+                    switch (test) {
                         case SKIP:
                             break;
                         case CHECK:
