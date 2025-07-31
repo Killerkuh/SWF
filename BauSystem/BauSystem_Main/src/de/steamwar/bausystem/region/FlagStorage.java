@@ -28,4 +28,6 @@ public interface FlagStorage {
     <T extends Enum<T> & Flag.Value<T>> boolean set(Flag<T> flag, T value);
 
     <T extends Enum<T> & Flag.Value<T>> FlagOptional<T> get(Flag<T> flag);
+
+    void clear();
 }
