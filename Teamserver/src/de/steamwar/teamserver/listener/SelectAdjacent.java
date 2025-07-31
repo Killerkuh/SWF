@@ -38,18 +38,32 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Vector;
 
 import java.util.*;
 
 public class SelectAdjacent implements Listener {
 
-    private BlockFace[] FACES = {
-            BlockFace.NORTH,
-            BlockFace.EAST,
-            BlockFace.SOUTH,
-            BlockFace.WEST,
-            BlockFace.UP,
-            BlockFace.DOWN
+    private Vector[] FACES = {
+            new Vector(1, 0, 0),
+            new Vector(-1, 0, 0),
+            new Vector(0, 1, 0),
+            new Vector(0, -1, 0),
+            new Vector(0, 0, 1),
+            new Vector(0, 0, -1),
+
+            new Vector(1, 1, 0),
+            new Vector(1, -1, 0),
+            new Vector(1, 0, 1),
+            new Vector(1, 0, -1),
+            new Vector(-1, 1, 0),
+            new Vector(-1, -1, 0),
+            new Vector(-1, 0, 1),
+            new Vector(-1, 0, -1),
+            new Vector(0, 1, 1),
+            new Vector(0, 1, -1),
+            new Vector(0, -1, 1),
+            new Vector(0, -1, -1),
     };
 
     private Map<Player, Selector> selectors = new HashMap<>();
@@ -140,8 +154,8 @@ public class SelectAdjacent implements Listener {
                 minZ = Math.min(minZ, location.getBlockZ());
                 maxZ = Math.max(maxZ, location.getBlockZ());
 
-                for (BlockFace face : FACES) {
-                    Block next = block.getRelative(face);
+                for (Vector face : FACES) {
+                    Block next = block.getRelative(face.getBlockX(), face.getBlockY(), face.getBlockZ());
                     if (next.isEmpty() || next.isLiquid()) continue;
                     Location loc = next.getLocation();
                     if (seen.contains(loc)) continue;
