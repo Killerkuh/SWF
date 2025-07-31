@@ -52,6 +52,10 @@ public class DesignEndStoneCommand extends SWCommand implements Listener {
             BauSystem.MESSAGE.send("DESIGN_ENDSTONE_REGION_ERROR", player);
             return;
         }
+        if (region.getGameModeConfig().isEmpty()) {
+            BauSystem.MESSAGE.send("DESIGN_ENDSTONE_REGION_ERROR", player);
+            return;
+        }
         designEndStoneMap.computeIfAbsent(region, DesignEndStone::new).toggle(player);
     }
 
