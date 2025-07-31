@@ -33,6 +33,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class DesignEndStone {
 
@@ -42,7 +43,7 @@ public class DesignEndStone {
     private REntityServer entityServer = new REntityServer();
     private List<REntity> entities = new ArrayList<>();
     private Set<Location> locations = new HashSet<>();
-    private Set<Material> limited  = new HashSet<>();
+    private Set<Material> limited;
     private boolean calculateFromBottom;
 
     public DesignEndStone(Region region) {
@@ -53,17 +54,15 @@ public class DesignEndStone {
         this.maxY = region.getBuildArea().getMaxPoint(false).getY();
         this.maxZ = region.getBuildArea().getMaxPoint(false).getZ();
 
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(region.getGameModeConfig().get());
-        for(Map<?, ?> entry : config.getMapList("Schematic.Limited")) {
-            int amount = (Integer) entry.get("Amount");
-            Set<String> materials = new HashSet<>((List<String>) entry.get("Materials"));
-            if(amount == 0) {
-                materials.forEach(s -> {
-                    limited.add(Material.getMaterial(s));
-                });
-            }
-        }
-        calculateFromBottom = config.getBoolean("Arena.NoFloor", false);
+        limited = region.getGameModeConfig()
+                .getSchematic()
+                .getLimited()
+                .entrySet()
+                .stream()
+                .filter(entry -> entry.getValue() == 0)
+                .flatMap(entry -> entry.getKey().stream())
+                .collect(Collectors.toSet());
+        calculateFromBottom = region.getGameModeConfig().getArena().isNoFloor();
 
         entityServer.setCallback((player, rEntity, entityAction) -> {
             if (entityAction != REntityServer.EntityAction.ATTACK) return;

@@ -24,7 +24,6 @@ import de.steamwar.bausystem.utils.PasteBuilder;
 import org.bukkit.Location;
 
 import java.io.File;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
@@ -55,7 +54,7 @@ public interface Region {
 
     Area getTestblockArea();
 
-    Optional<File> getGameModeConfig();
+    RegionConfig getGameModeConfig();
 
     RegionHistory getHistory();
 
