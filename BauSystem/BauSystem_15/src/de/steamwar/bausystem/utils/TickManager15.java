@@ -19,7 +19,7 @@
 
 package de.steamwar.bausystem.utils;
 
-import de.steamwar.bausystem.region.GlobalRegion;
+import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.utils.bossbar.BossBarService;
 import de.steamwar.bausystem.utils.tps.TPSFreezeUtils;
 import de.steamwar.bausystem.utils.tps.TPSLimitUtils;
@@ -46,7 +46,7 @@ public class TickManager15 implements TickManager, Listener {
         if (currentlyStepping) {
             currentlyStepping = false;
             Bukkit.getOnlinePlayers().forEach(player -> {
-                BossBarService.instance.remove(player, GlobalRegion.getInstance(), "TickStep");
+                BossBarService.instance.remove(player, Region.getGlobalRegion(), "TickStep");
             });
         }
         TPSWarpUtils.warp(tickRate);
