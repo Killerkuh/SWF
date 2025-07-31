@@ -46,6 +46,7 @@ public class RegionScoreboardElement implements ScoreboardElement {
     @Override
     public String get(Region region, Player p) {
         if (region.getType().isGlobal()) return null;
+        // TODO: Improve this!
         Optional<File> gameModeConfig = region.getGameModeConfig();
         if (gameModeConfig.isEmpty()) return null;
         YamlConfiguration config = YamlConfiguration.loadConfiguration(region.getGameModeConfig().get());
