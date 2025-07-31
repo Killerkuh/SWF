@@ -20,14 +20,17 @@
 package de.steamwar.bausystem.region;
 
 import de.steamwar.bausystem.region.flags.Flag;
+import lombok.NonNull;
 
 public interface FlagStorage {
 
-    <T extends Enum<T> & Flag.Value<T>> RegionFlagPolicy has(Flag<T> flag);
+    @NonNull
+    <T extends Enum<T> & Flag.Value<T>> RegionFlagPolicy has(@NonNull Flag<T> flag);
 
-    <T extends Enum<T> & Flag.Value<T>> boolean set(Flag<T> flag, T value);
+    <T extends Enum<T> & Flag.Value<T>> boolean set(@NonNull Flag<T> flag, @NonNull T value);
 
-    <T extends Enum<T> & Flag.Value<T>> FlagOptional<T> get(Flag<T> flag);
+    @NonNull
+    <T extends Enum<T> & Flag.Value<T>> FlagOptional<T> get(@NonNull Flag<T> flag);
 
     void clear();
 }

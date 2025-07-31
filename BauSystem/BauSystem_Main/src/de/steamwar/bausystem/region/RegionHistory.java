@@ -20,10 +20,11 @@
 package de.steamwar.bausystem.region;
 
 import com.sk89q.worldedit.EditSession;
+import lombok.NonNull;
 
 public interface RegionHistory {
 
-    void remember(EditSession editSession);
+    void remember(@NonNull EditSession editSession);
 
     boolean undo();
 
