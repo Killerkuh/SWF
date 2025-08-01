@@ -54,8 +54,8 @@ import net.dv8tion.jda.api.utils.MemberCachePolicy;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 
 import java.awt.*;
-import java.util.List;
 import java.util.*;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
@@ -193,14 +193,20 @@ public class DiscordBot {
 
         VelocityCore.schedule(CouncilChannel::updateAll).repeat(1, TimeUnit.HOURS).schedule();
 
+        VacationCommand vacationCommand = new VacationCommand();
         jda.addEventListener(
                 new DiscordTicketHandler(),
                 new DiscordTeamEvent(),
                 new ChannelListener(),
-                new DiscordSchemUpload()
+                new DiscordSchemUpload(),
+                vacationCommand
         );
 
         commandSetup(jda.retrieveCommands().complete(), jda.updateCommands());
+
+        jda.getGuildById(1241489896909180998L)
+                .upsertCommand(vacationCommand.COMMAND)
+                .queue();
     }
 
     private final OptionData commandArgument = new OptionData(OptionType.STRING, ARGUMENT_NAME, "Command arguments", false);
