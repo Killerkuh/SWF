@@ -19,6 +19,7 @@
 
 package de.steamwar.bausystem.region;
 
+import de.steamwar.bausystem.region.fixed.FixedGlobalRegion;
 import lombok.NonNull;
 import org.bukkit.Location;
 

@@ -19,7 +19,7 @@
 
 package de.steamwar.bausystem.region.loader;
 
-import de.steamwar.bausystem.region.Prototype;
+import de.steamwar.bausystem.region.fixed.Prototype;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import yapion.hierarchy.diff.DiffDelete;
