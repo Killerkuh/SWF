@@ -97,7 +97,7 @@ public class SelectAdjacent implements Listener {
 
     private class Selector {
 
-        private static final int MAX_BLOCKS = 1_000_000;
+        private static final int MAX_BLOCKS = 100_000;
 
         private int minX;
         private int minY;
