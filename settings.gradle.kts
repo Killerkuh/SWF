@@ -175,6 +175,7 @@ include(
 include(
     "BauSystem",
     "BauSystem:BauSystem_Main",
+    "BauSystem:BauSystem_RegionDynamic",
     "BauSystem:BauSystem_RegionFixed"
 )
 
