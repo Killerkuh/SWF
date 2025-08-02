@@ -41,13 +41,16 @@ public class FixedFlagStorage implements FlagStorage {
 
     @Override
     public @NonNull <T extends Enum<T> & Flag.Value<T>> RegionFlagPolicy has(@NonNull Flag<T> flag) {
-        if (flag.oneOf(Flag.ITEMS) && Core.getVersion() < 20) {
-            return RegionFlagPolicy.NOT_APPLICABLE;
+        if (flag.oneOf(Flag.COLOR, Flag.TNT, Flag.FIRE, Flag.FREEZE, Flag.PROTECT, Flag.NO_GRAVITY, Flag.CHANGED)) {
+            return RegionFlagPolicy.WRITABLE;
+        }
+        if (flag.oneOf(Flag.ITEMS) && Core.getVersion() >= 20) {
+            return RegionFlagPolicy.WRITABLE;
         }
         if (flag.oneOf(Flag.TESTBLOCK)) {
             return RegionFlagPolicy.READ_ONLY;
         }
-        return RegionFlagPolicy.WRITABLE;
+        return RegionFlagPolicy.NOT_APPLICABLE;
     }
 
     @Override
