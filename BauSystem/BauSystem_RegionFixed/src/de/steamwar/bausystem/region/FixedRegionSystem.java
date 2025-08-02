@@ -23,6 +23,7 @@ import de.steamwar.bausystem.region.fixed.FixedGlobalRegion;
 import de.steamwar.bausystem.region.fixed.loader.PrototypeLoader;
 import de.steamwar.bausystem.region.fixed.loader.RegionLoader;
 import lombok.NonNull;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 
 import java.util.HashMap;
@@ -43,6 +44,13 @@ public class FixedRegionSystem implements RegionSystem {
 
     @Override
     public void save() {
+    }
+
+    @Override
+    public @NonNull Location getWorldSpawn() {
+        Location spawnLocation = Bukkit.getWorlds().get(0).getSpawnLocation();
+        Location spawnPoint = Bukkit.getWorlds().get(0).getHighestBlockAt(spawnLocation).getLocation();
+        return spawnPoint.add(0.5, 1, 0.5);
     }
 
     @Override
