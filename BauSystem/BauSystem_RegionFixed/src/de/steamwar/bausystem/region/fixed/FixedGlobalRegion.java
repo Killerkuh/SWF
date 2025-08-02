@@ -23,6 +23,7 @@ import com.sk89q.worldedit.EditSession;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
+import lombok.Setter;
 import org.bukkit.Location;
 
 import javax.annotation.Nullable;
@@ -37,7 +38,8 @@ public final class FixedGlobalRegion implements Region {
     private static final Point MIN_POINT = new Point(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
     private static final Point MAX_POINT = new Point(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE);
 
-    private static final FlagStorage FLAG_STORAGE = new FixedGlobalFlagStorage();
+    @Setter
+    private static FlagStorage FLAG_STORAGE;
 
     private static final UUID GLOBAL_REGION_ID = new UUID(0, 0);
 

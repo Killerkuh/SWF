@@ -20,6 +20,8 @@
 package de.steamwar.bausystem.region;
 
 import de.steamwar.bausystem.region.fixed.FixedGlobalRegion;
+import de.steamwar.bausystem.region.fixed.loader.PrototypeLoader;
+import de.steamwar.bausystem.region.fixed.loader.RegionLoader;
 import lombok.NonNull;
 import org.bukkit.Location;
 
@@ -35,12 +37,12 @@ public class FixedRegionSystem implements RegionSystem {
 
     @Override
     public void load() {
-        // TODO: Implement
+        PrototypeLoader.load();
+        RegionLoader.load();
     }
 
     @Override
     public void save() {
-        // TODO: Implement
     }
 
     @Override

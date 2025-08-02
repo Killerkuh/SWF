@@ -21,6 +21,7 @@ package de.steamwar.bausystem.region.flags;
 
 import de.steamwar.bausystem.shared.EnumDisplay;
 import lombok.Getter;
+import lombok.NonNull;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -68,6 +69,24 @@ public final class Flag<T extends Enum<T> & Flag.Value<T>> implements EnumDispla
         this.valueType = valueType;
         this.defaultValue = defaultValue;
         this.values = defaultValue.getValues();
+    }
+
+    public static Flag<?> valueOf(@NonNull String name) {
+        for (Flag<?> flag : flags) {
+            if (flag.name.equalsIgnoreCase(name)) {
+                return flag;
+            }
+        }
+        throw new IllegalArgumentException("No enum constant Flag." + name);
+    }
+
+    public Flag.Value<?> valueOfValue(@NonNull String name) {
+        for (Flag.Value<?> value : values) {
+            if (value.name().equalsIgnoreCase(name)) {
+                return value;
+            }
+        }
+        throw new IllegalArgumentException("No enum constant Flag." + this.name + "." + name);
     }
 
     public String name() {
