@@ -177,6 +177,7 @@ include(
     "BauSystem:BauSystem_20",
     "BauSystem:BauSystem_21",
     "BauSystem:BauSystem_Main",
+    "BauSystem:BauSystem_RegionDynamic",
     "BauSystem:BauSystem_RegionFixed"
 )
 
