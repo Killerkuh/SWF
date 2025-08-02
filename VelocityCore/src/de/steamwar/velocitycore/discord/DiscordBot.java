@@ -131,6 +131,7 @@ public class DiscordBot {
                 reply.system("DC_ROLE_ADDED", role.getAsMention());
             }
         }));
+
         new StaticMessageChannel(config.channel("rules"), () -> new MessageCreateBuilder()
                 .setEmbeds(new EmbedBuilder()
                         .setDescription(String.join("\n", config.getRules()))
@@ -145,6 +146,7 @@ public class DiscordBot {
             if (event.getComponentId().equals("auth"))
                 event.reply("Gebe innerhalb der nächsten 10 Minuten ``/verify " + AuthManager.createDiscordAuthToken(event.getUser()) + "`` auf dem Minecraft Server ein").setEphemeral(true).queue();
         });
+
         List<ActionRow> actionRows = new ArrayList<>();
         List<Button> list = new ArrayList<>();
         for (DiscordTicketType type : DiscordTicketType.values()) {
@@ -164,6 +166,7 @@ public class DiscordBot {
                         .setColor(Color.RED)
                         .build())
                 .setComponents(actionRows), DiscordTicketHandler::openTicket);
+
         eventChannel = new StaticMessageChannel(config.channel("events"), EventChannel::get);
         checklistChannel = new ChecklistChannel(config.channel("checklist"));
         config.getCouncilThread().forEach((roleId, threadId) -> new CouncilChannel(DiscordBot.getGuild().getRoleById(roleId), DiscordBot.getGuild().getThreadChannelById(threadId)));
