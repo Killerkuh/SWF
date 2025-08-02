@@ -19,7 +19,7 @@
 
 package de.steamwar.bausystem.region.fixed;
 
-import com.sk89q.worldedit.EditSession;
+import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
@@ -66,7 +66,7 @@ public final class FixedGlobalRegion implements Region {
 
         @Nullable
         @Override
-        public EditSession copy(boolean extension) {
+        public Clipboard copy(boolean extension) {
             return null;
         }
 
