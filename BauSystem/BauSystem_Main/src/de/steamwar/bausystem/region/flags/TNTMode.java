@@ -28,8 +28,7 @@ public enum TNTMode implements Flag.Value<TNTMode> {
 
 	ALLOW("FLAG_TNT_ALLOW"),
 	DENY("FLAG_TNT_DENY"),
-	ONLY_TB("FLAG_TNT_ONLY_TB"),
-	ONLY_BUILD("FLAG_TNT_ONLY_BUILD");
+	ONLY_TB("FLAG_TNT_ONLY_TB");
 
 	private static TNTMode[] values;
 	private final String chatValue;

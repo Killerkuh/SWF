@@ -23,20 +23,20 @@ import de.steamwar.bausystem.region.FlagOptional;
 import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.RegionFlagPolicy;
 import de.steamwar.bausystem.region.flags.Flag;
+import de.steamwar.bausystem.region.flags.TestblockMode;
 import de.steamwar.core.Core;
 import lombok.NonNull;
 
-import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
 public class FixedFlagStorage implements FlagStorage {
 
+    private TestblockMode testBlockMode;
     private Map<Flag<?>, Flag.Value<?>> flagMap = new HashMap<>();
 
-    public static FlagStorage createFromFile(File file) {
-        // throw new IllegalStateException("Not implemented yet");
-        return new FixedFlagStorage();
+    public FixedFlagStorage(TestblockMode testblockMode) {
+        this.testBlockMode = testblockMode;
     }
 
     @Override
@@ -44,16 +44,26 @@ public class FixedFlagStorage implements FlagStorage {
         if (flag.oneOf(Flag.ITEMS) && Core.getVersion() < 20) {
             return RegionFlagPolicy.NOT_APPLICABLE;
         }
+        if (flag.oneOf(Flag.TESTBLOCK)) {
+            return RegionFlagPolicy.READ_ONLY;
+        }
         return RegionFlagPolicy.WRITABLE;
     }
 
     @Override
     public <T extends Enum<T> & Flag.Value<T>> boolean set(@NonNull Flag<T> flag, @NonNull T value) {
-        return flagMap.put(flag, value) != value;
+        if (has(flag).isWritable()) {
+            return flagMap.put(flag, value) != value;
+        } else {
+            return false;
+        }
     }
 
     @Override
     public @NonNull <T extends Enum<T> & Flag.Value<T>> FlagOptional<T> get(@NonNull Flag<T> flag) {
+        if (flag.oneOf(Flag.TESTBLOCK)) {
+            return FlagOptional.of((Flag) flag, testBlockMode);
+        }
         return FlagOptional.of(flag, (T) flagMap.get(flag));
     }
 

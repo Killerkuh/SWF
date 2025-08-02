@@ -50,11 +50,6 @@ public class TNTListener implements Listener, ScoreboardElement {
                     RegionUtils.actionBar(region, "REGION_TNT_BUILD_DESTROY");
                     return true;
                 }
-            } else if (value == TNTMode.ONLY_BUILD) {
-                if (region.getTestblockArea().inRegion(block.getLocation(), true)) {
-                    RegionUtils.actionBar(region, "REGION_TNT_TB_DESTROY");
-                    return true;
-                }
             }
             return value == TNTMode.DENY;
         });
