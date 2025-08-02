@@ -78,4 +78,9 @@ public class FixedGlobalFlagStorage implements FlagStorage {
     public void clear() {
         flagMap.clear();
     }
+
+    @Override
+    public Map<Flag<?>, Flag.Value<?>> getBackedMap() {
+        return flagMap;
+    }
 }

@@ -28,9 +28,13 @@ import java.util.UUID;
 public class FixedRegion implements Region {
 
     private UUID uuid;
+    private FixedFlagStorage flagStorage;
+    private Prototype prototype;
 
-    public FixedRegion(String name) {
+    public FixedRegion(String name, FixedFlagStorage flagStorage, Prototype prototype) {
         uuid = UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8));
+        this.flagStorage = flagStorage;
+        this.prototype = prototype;
     }
 
     @Override
@@ -45,7 +49,7 @@ public class FixedRegion implements Region {
 
     @Override
     public @NonNull FlagStorage getFlags() {
-        return null;
+        return flagStorage;
     }
 
     @Override

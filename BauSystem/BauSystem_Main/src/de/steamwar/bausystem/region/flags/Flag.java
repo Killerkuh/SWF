@@ -89,6 +89,10 @@ public final class Flag<T extends Enum<T> & Flag.Value<T>> implements EnumDispla
 
     public interface Value<T extends Enum<T> & Value<T>> extends EnumDisplay {
 
+        String name();
+
+        int ordinal();
+
         T getValue();
 
         T getValueOf(final String name);

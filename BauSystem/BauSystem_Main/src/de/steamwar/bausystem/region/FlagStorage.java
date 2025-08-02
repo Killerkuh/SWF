@@ -22,6 +22,8 @@ package de.steamwar.bausystem.region;
 import de.steamwar.bausystem.region.flags.Flag;
 import lombok.NonNull;
 
+import java.util.Map;
+
 public interface FlagStorage {
 
     @NonNull
@@ -33,4 +35,6 @@ public interface FlagStorage {
     <T extends Enum<T> & Flag.Value<T>> FlagOptional<T> get(@NonNull Flag<T> flag);
 
     void clear();
+
+    Map<Flag<?>, Flag.Value<?>> getBackedMap();
 }
