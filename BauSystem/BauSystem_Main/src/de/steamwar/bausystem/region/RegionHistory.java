@@ -20,7 +20,11 @@
 package de.steamwar.bausystem.region;
 
 import com.sk89q.worldedit.EditSession;
+import com.sk89q.worldedit.WorldEdit;
+import com.sk89q.worldedit.bukkit.BukkitWorld;
+import de.steamwar.bausystem.shared.SizedStack;
 import lombok.NonNull;
+import org.bukkit.Bukkit;
 
 public interface RegionHistory {
 
@@ -45,4 +49,44 @@ public interface RegionHistory {
             return false;
         }
     };
+
+    class Impl implements RegionHistory {
+
+        private SizedStack<EditSession> undoSessions;
+        private SizedStack<EditSession> redoSessions;
+
+        public Impl(int size) {
+            this.undoSessions = new SizedStack<>(size);
+            this.redoSessions = new SizedStack<>(size);
+        }
+
+        @Override
+        public void remember(@NonNull EditSession editSession) {
+            undoSessions.push(editSession);
+            if (redoSessions.empty()) return;
+            redoSessions.clear();
+        }
+
+        @Override
+        public boolean undo() {
+            EditSession session = undoSessions.pop();
+            if (session == null) return false;
+            try (EditSession e = WorldEdit.getInstance().getEditSessionFactory().getEditSession(new BukkitWorld(Bukkit.getWorlds().get(0)), -1)) {
+                session.undo(e);
+                redoSessions.push(e);
+            }
+            return true;
+        }
+
+        @Override
+        public boolean redo() {
+            EditSession session = redoSessions.pop();
+            if (session == null) return false;
+            try (EditSession e = WorldEdit.getInstance().getEditSessionFactory().getEditSession(new BukkitWorld(Bukkit.getWorlds().get(0)), -1)) {
+                session.redo(e);
+                undoSessions.push(e);
+            }
+            return true;
+        }
+    }
 }

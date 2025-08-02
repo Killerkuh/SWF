@@ -36,6 +36,10 @@ public class FixedRegionSystem implements RegionSystem {
 
     private static final Map<UUID, Region> REGION_MAP = new HashMap<>();
 
+    public static void addRegion(Region region) {
+        REGION_MAP.put(region.getID(), region);
+    }
+
     @Override
     public void load() {
         PrototypeLoader.load();

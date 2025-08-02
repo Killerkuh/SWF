@@ -19,9 +19,18 @@
 
 package de.steamwar.bausystem.region.fixed;
 
+import com.sk89q.worldedit.EditSession;
+import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.*;
+import de.steamwar.bausystem.region.flags.Flag;
+import de.steamwar.bausystem.region.flags.TestblockMode;
+import de.steamwar.bausystem.utils.PasteBuilder;
+import de.steamwar.core.Core;
 import lombok.NonNull;
+import yapion.hierarchy.types.YAPIONObject;
 
+import javax.annotation.Nullable;
+import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
@@ -31,10 +40,191 @@ public class FixedRegion implements Region {
     private FixedFlagStorage flagStorage;
     private Prototype prototype;
 
-    public FixedRegion(String name, FixedFlagStorage flagStorage, Prototype prototype) {
+    private final Area area;
+    private final Area build;
+    private final Area testblock;
+    private final int floorLevel;
+    private final int waterLevel;
+    private final RegionConfig regionConfig;
+    private final RegionHistory regionHistory = new RegionHistory.Impl(20);
+
+    public FixedRegion(String name, FixedFlagStorage flagStorage, Prototype prototype, YAPIONObject regionConfig, YAPIONObject regionData) {
         uuid = UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8));
         this.flagStorage = flagStorage;
         this.prototype = prototype;
+        System.out.println(name + " " + prototype + " " + flagStorage);
+
+        Point minPoint;
+        if (regionConfig.containsKey("minX", Integer.class) && regionConfig.containsKey("minY", Integer.class) && regionConfig.containsKey("minZ", Integer.class)) {
+            minPoint = new Point(regionConfig.getInt("minX"), regionConfig.getInt("minY"), regionConfig.getInt("minZ"));
+        } else {
+            throw new IllegalArgumentException("minX and minY and minZ are required");
+        }
+        Point maxPoint = minPoint.add(prototype.getSizeX() - 1, prototype.getSizeY() - 1, prototype.getSizeZ() - 1);
+
+        area = new Area() {
+            @Override
+            public @NonNull Point getMinPoint(boolean extension) {
+                return minPoint;
+            }
+
+            @Override
+            public @NonNull Point getMaxPoint(boolean extension) {
+                return maxPoint;
+            }
+
+            @Override
+            public @NonNull Point getCopyPoint() {
+                return minPoint;
+            }
+
+            @Nullable
+            @Override
+            public EditSession copy(boolean extension) {
+                return null; // TODO: Implement
+            }
+
+            @Nullable
+            @Override
+            public File getResetFile() {
+                return null; // TODO: Implement
+            }
+
+            @Override
+            public void reset(PasteBuilder pasteBuilder, boolean extension) {
+                // TODO: Implement
+            }
+        };
+
+        if (prototype.getBuild() != null) {
+            Point minPointBuild = minPoint.add(prototype.getBuild().getOffsetX(), prototype.getBuild().getOffsetY(), prototype.getBuild().getOffsetZ());
+            Point maxPointBuild = minPointBuild.add(prototype.getBuild().getSizeX() - 1, prototype.getBuild().getSizeY() - 1, prototype.getBuild().getSizeZ() - 1);
+
+            Point minPointBuildExtension = minPointBuild.subtract(prototype.getBuild().getExtensionNegativeX(), prototype.getBuild().getExtensionNegativeY(), prototype.getBuild().getExtensionNegativeZ());
+            Point maxPointBuildExtension = maxPointBuild.add(prototype.getBuild().getExtensionPositiveX(), prototype.getBuild().getExtensionPositiveY(), prototype.getBuild().getExtensionPositiveZ());
+
+            Point copyPoint;
+            if (!prototype.getBuild().isHasCopyPoint() && (prototype.getCopyPointOffsetX() != 0 || prototype.getCopyPointOffsetY() != 0 || prototype.getCopyPointOffsetZ() != 0)) {
+                copyPoint = minPoint.add(prototype.getCopyPointOffsetX(), prototype.getCopyPointOffsetY(), prototype.getCopyPointOffsetZ());
+            } else if (prototype.getBuild().getCopyOffsetX() != 0 || prototype.getBuild().getCopyOffsetY() != 0 || prototype.getBuild().getCopyOffsetZ() != 0) {
+                copyPoint = minPointBuild.add(prototype.getBuild().getCopyOffsetX(), prototype.getBuild().getCopyOffsetY(), prototype.getBuild().getCopyOffsetZ());
+            } else {
+                copyPoint = minPointBuild.add(prototype.getBuild().getSizeX() / 2, 0, prototype.getBuild().getSizeZ());
+            }
+
+            build = new Area() {
+                @Override
+                public @NonNull Point getMinPoint(boolean extension) {
+                    return extension ? minPointBuildExtension : minPointBuild;
+                }
+
+                @Override
+                public @NonNull Point getMaxPoint(boolean extension) {
+                    return extension ? maxPointBuildExtension : maxPointBuild;
+                }
+
+                @Override
+                public @NonNull Point getCopyPoint() {
+                    return copyPoint;
+                }
+
+                @Nullable
+                @Override
+                public EditSession copy(boolean extension) {
+                    return null; // TODO: Implement
+                }
+
+                @Nullable
+                @Override
+                public File getResetFile() {
+                    return null; // TODO: Implement
+                }
+
+                @Override
+                public void reset(PasteBuilder pasteBuilder, boolean extension) {
+                    // TODO: Implement
+                }
+            };
+        } else {
+            build = Area.EMPTY;
+        }
+
+        if (prototype.getTestblock() != null) {
+            Point minPointTestblock = minPoint.add(prototype.getTestblock().getOffsetX(), prototype.getTestblock().getOffsetY(), prototype.getTestblock().getOffsetZ());
+            Point maxPointTestblock = minPointTestblock.add(prototype.getTestblock().getSizeX() - 1, prototype.getTestblock().getSizeY() - 1, prototype.getTestblock().getSizeZ() - 1);
+
+            Point minPointTestblockExtension = minPointTestblock.subtract(prototype.getTestblock().getExtensionNegativeX(), prototype.getTestblock().getExtensionNegativeY(), prototype.getTestblock().getExtensionNegativeZ());
+            Point maxPointTestblockExtension = maxPointTestblock.add(prototype.getTestblock().getExtensionPositiveX(), prototype.getTestblock().getExtensionPositiveY(), prototype.getTestblock().getExtensionPositiveZ());
+
+            Point copyPoint;
+            if (!prototype.getTestblock().isHasCopyPoint() && (prototype.getCopyPointOffsetX() != 0 || prototype.getCopyPointOffsetY() != 0 || prototype.getCopyPointOffsetZ() != 0)) {
+                copyPoint = minPoint.add(prototype.getCopyPointOffsetX(), prototype.getCopyPointOffsetY(), prototype.getCopyPointOffsetZ());
+            } else if (prototype.getTestblock().getCopyOffsetX() != 0 || prototype.getTestblock().getCopyOffsetY() != 0 || prototype.getTestblock().getCopyOffsetZ() != 0) {
+                copyPoint = minPointTestblock.add(prototype.getTestblock().getCopyOffsetX(), prototype.getTestblock().getCopyOffsetY(), prototype.getTestblock().getCopyOffsetZ());
+            } else {
+                copyPoint = minPointTestblock.add(prototype.getTestblock().getSizeX() / 2, 0, prototype.getTestblock().getSizeZ());
+            }
+
+            testblock = new Area() {
+                @Override
+                public @NonNull Point getMinPoint(boolean extension) {
+                    return extension ? minPointTestblockExtension : minPointTestblock;
+                }
+
+                @Override
+                public @NonNull Point getMaxPoint(boolean extension) {
+                    return extension ? maxPointTestblockExtension : maxPointTestblock;
+                }
+
+                @Override
+                public @NonNull Point getCopyPoint() {
+                    return copyPoint;
+                }
+
+                @Nullable
+                @Override
+                public EditSession copy(boolean extension) {
+                    return null; // TODO: Implement
+                }
+
+                @Nullable
+                @Override
+                public File getResetFile() {
+                    return null; // TODO: Implement
+                }
+
+                @Override
+                public void reset(PasteBuilder pasteBuilder, boolean extension) {
+                    // TODO: Implement
+                }
+            };
+        } else {
+            testblock = Area.EMPTY;
+        }
+
+        if (!testblock.isEmpty() && !build.isEmpty()) {
+            if (testblock.getMinPoint(false).getZ() > build.getMinPoint(false).getZ()) {
+                flagStorage.getBackedMap().put(Flag.TESTBLOCK, TestblockMode.SOUTH);
+            } else {
+                flagStorage.getBackedMap().put(Flag.TESTBLOCK, TestblockMode.NORTH);
+            }
+        } else {
+            flagStorage.getBackedMap().put(Flag.TESTBLOCK, TestblockMode.NO_VALUE);
+        }
+
+        floorLevel = prototype.getFloorOffset() != 0 ? minPoint.getY() + prototype.getFloorOffset() : 0;
+        waterLevel = prototype.getWaterOffset() != 0 ? minPoint.getX() + prototype.getWaterOffset() : 0;
+
+        File found = null;
+        File baseFile = new File(BauSystem.getInstance().getDataFolder().getParentFile(), "FightSystem");
+        for (int version = Core.getVersion(); version >= 15; version--) {
+            File specific = new File(baseFile, prototype.getDisplayName() + version + ".yml");
+            if (specific.exists()) {
+                found = specific;
+                break;
+            }
+        }
+        this.regionConfig = new RegionConfig(found);
     }
 
     @Override
@@ -54,31 +244,31 @@ public class FixedRegion implements Region {
 
     @Override
     public @NonNull Area getArea() {
-        return null;
+        return area;
     }
 
     @Override
     public @NonNull Area getBuildArea() {
-        return null;
+        return build;
     }
 
     @Override
     public @NonNull Area getTestblockArea() {
-        return null;
+        return testblock;
     }
 
     @Override
     public @NonNull RegionConfig getGameModeConfig() {
-        return null;
+        return regionConfig;
     }
 
     @Override
     public @NonNull RegionHistory getHistory() {
-        return null;
+        return regionHistory;
     }
 
     @Override
     public @NonNull RegionBackups getBackups() {
-        return null;
+        return RegionBackups.EMPTY;
     }
 }

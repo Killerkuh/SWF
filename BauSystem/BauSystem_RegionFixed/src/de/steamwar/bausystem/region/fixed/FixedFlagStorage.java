@@ -23,7 +23,6 @@ import de.steamwar.bausystem.region.FlagOptional;
 import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.RegionFlagPolicy;
 import de.steamwar.bausystem.region.flags.Flag;
-import de.steamwar.bausystem.region.flags.TestblockMode;
 import de.steamwar.bausystem.worlddata.WorldData;
 import de.steamwar.core.Core;
 import lombok.NonNull;
@@ -34,12 +33,10 @@ import java.util.Map;
 
 public class FixedFlagStorage implements FlagStorage {
 
-    private TestblockMode testBlockMode;
     private Map<Flag<?>, Flag.Value<?>> flagMap = new HashMap<>();
     private YAPIONObject data;
 
-    public FixedFlagStorage(TestblockMode testblockMode, YAPIONObject data) {
-        this.testBlockMode = testblockMode;
+    public FixedFlagStorage(YAPIONObject data) {
         this.data = data;
         for (final Flag flag : Flag.getFlags()) {
             if (!has(flag).isWritable()) continue;
@@ -79,9 +76,6 @@ public class FixedFlagStorage implements FlagStorage {
 
     @Override
     public @NonNull <T extends Enum<T> & Flag.Value<T>> FlagOptional<T> get(@NonNull Flag<T> flag) {
-        if (flag.oneOf(Flag.TESTBLOCK)) {
-            return FlagOptional.of((Flag) flag, testBlockMode);
-        }
         return FlagOptional.of(flag, (T) flagMap.get(flag));
     }
 
