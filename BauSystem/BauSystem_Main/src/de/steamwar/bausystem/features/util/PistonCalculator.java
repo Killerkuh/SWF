@@ -57,6 +57,10 @@ public class PistonCalculator implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (event.getItem() == null) {}
         else if (event.getItem() != null && event.getItem().getType() == Material.SLIME_BALL) {}
+        else if (!event.getItem().getType().isBlock()) {
+            DEBOUNCE.put(event.getPlayer(), System.currentTimeMillis());
+            return;
+        }
         else return;
         if (event.getClickedBlock() == null) return;
         Block clickedBlock = event.getClickedBlock();
