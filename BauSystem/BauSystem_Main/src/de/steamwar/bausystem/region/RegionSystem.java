@@ -93,6 +93,11 @@ public interface RegionSystem {
                 }
 
                 @Override
+                public @NonNull Location getWorldSpawn() {
+                    throw new UnsupportedOperationException();
+                }
+
+                @Override
                 public Region getGlobalRegion() {
                     throw new UnsupportedOperationException();
                 }

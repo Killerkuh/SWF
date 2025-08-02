@@ -20,7 +20,7 @@
 package de.steamwar.bausystem.region.fixed;
 
 import de.steamwar.bausystem.region.FlagStorage;
-import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.flags.TestblockMode;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import yapion.hierarchy.types.YAPIONObject;
@@ -217,13 +217,8 @@ public class Prototype {
         } else {
             prototype = PROTOTYPE_MAP.get(regionConfig.getPlainValue("prototype"));
         }
-        System.out.println(name + " " + prototype);
-        // FlagStorage flagStorage;
-        // if (regionData.containsKey("flagStorage", YAPIONType.OBJECT)) {
-        //     flagStorage = FlagStorage.createStorage(regionData.getObject("flagStorage"));
-        // } else {
-        //     flagStorage = new FlagStorage();
-        // }
+        FlagStorage flagStorage = new FixedFlagStorage(TestblockMode.NO_VALUE, regionData.getObjectOrSetDefault("flagStorage", new YAPIONObject()));
+        System.out.println(name + " " + prototype + " " + flagStorage);
         // return new Region(name, prototype, regionConfig, flagStorage, regionData);
     }
 }

@@ -106,6 +106,11 @@ public final class Flag<T extends Enum<T> & Flag.Value<T>> implements EnumDispla
         return false;
     }
 
+    @Override
+    public String toString() {
+        return name;
+    }
+
     public interface Value<T extends Enum<T> & Value<T>> extends EnumDisplay {
 
         String name();

@@ -94,4 +94,11 @@ public class FixedFlagStorage implements FlagStorage {
     public Map<Flag<?>, Flag.Value<?>> getBackedMap() {
         return flagMap;
     }
+
+    @Override
+    public String toString() {
+        return "FixedFlagStorage{" +
+                "flagMap=" + flagMap +
+                '}';
+    }
 }
