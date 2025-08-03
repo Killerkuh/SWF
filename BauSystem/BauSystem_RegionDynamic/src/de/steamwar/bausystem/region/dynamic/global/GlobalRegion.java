@@ -22,6 +22,7 @@ package de.steamwar.bausystem.region.dynamic.global;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.DynamicRegion;
+import de.steamwar.bausystem.region.dynamic.NonNormalFlagStorage;
 import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
@@ -32,7 +33,7 @@ import java.io.File;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 
-public class GlobalRegion implements DynamicRegion {
+public class GlobalRegion implements Region {
 
     public static final GlobalRegion INSTANCE = new GlobalRegion();
 
@@ -90,7 +91,7 @@ public class GlobalRegion implements DynamicRegion {
 
     private static final RegionConfig GLOBAL_CONFIG = new RegionConfig(null);
 
-    private static FlagStorage FLAG_STORAGE = new GlobalFlagStorage();
+    private static FlagStorage FLAG_STORAGE = new NonNormalFlagStorage();
     static {
         RegionDataRepository.loadFlagStorage(INSTANCE, FLAG_STORAGE);
     }
@@ -111,11 +112,6 @@ public class GlobalRegion implements DynamicRegion {
     @Override
     public @NonNull FlagStorage getFlags() {
         return FLAG_STORAGE;
-    }
-
-    @Override
-    public void setFlags(FlagStorage flags) {
-        throw new UnsupportedOperationException();
     }
 
     @Override

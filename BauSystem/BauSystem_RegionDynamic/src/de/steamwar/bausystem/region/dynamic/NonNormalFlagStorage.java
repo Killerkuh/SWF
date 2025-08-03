@@ -17,11 +17,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.region.dynamic.global;
+package de.steamwar.bausystem.region.dynamic;
 
 import de.steamwar.bausystem.region.FlagOptional;
 import de.steamwar.bausystem.region.RegionFlagPolicy;
-import de.steamwar.bausystem.region.dynamic.DefaultFlagStorage;
 import de.steamwar.bausystem.region.flags.ColorMode;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.ProtectMode;
@@ -31,9 +30,9 @@ import lombok.NonNull;
 import lombok.ToString;
 
 @ToString
-public class GlobalFlagStorage extends DefaultFlagStorage {
+public class NonNormalFlagStorage extends DefaultFlagStorage {
 
-    public GlobalFlagStorage() {
+    public NonNormalFlagStorage() {
         flagMap.put(Flag.TNT, TNTMode.DENY);
     }
 
