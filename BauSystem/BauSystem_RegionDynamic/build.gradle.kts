@@ -43,5 +43,4 @@ dependencies {
     compileOnly(libs.fawe18)
 
     implementation(libs.luaj)
-    implementation(files("$projectDir/../libs/YAPION-SNAPSHOT.jar"))
 }
