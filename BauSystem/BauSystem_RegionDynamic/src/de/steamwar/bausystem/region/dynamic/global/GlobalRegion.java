@@ -22,24 +22,22 @@ package de.steamwar.bausystem.region.dynamic.global;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.DynamicRegion;
+import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 import org.bukkit.Location;
-import yapion.hierarchy.types.YAPIONObject;
 
 import javax.annotation.Nullable;
 import java.io.File;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 
-public class DynamicGlobalRegion implements DynamicRegion {
+public class GlobalRegion implements DynamicRegion {
 
-    public static final DynamicGlobalRegion INSTANCE = new DynamicGlobalRegion();
+    public static final GlobalRegion INSTANCE = new GlobalRegion();
 
     private static final Point MIN_POINT = new Point(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
     private static final Point MAX_POINT = new Point(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE);
-
-    private static FlagStorage FLAG_STORAGE = new DynamicGlobalFlagStorage(new YAPIONObject());
 
     private static final UUID GLOBAL_REGION_ID = new UUID(0, 0);
 
@@ -92,7 +90,12 @@ public class DynamicGlobalRegion implements DynamicRegion {
 
     private static final RegionConfig GLOBAL_CONFIG = new RegionConfig(null);
 
-    private DynamicGlobalRegion() {
+    private static FlagStorage FLAG_STORAGE = new GlobalFlagStorage();
+    static {
+        RegionDataRepository.loadFlagStorage(INSTANCE, FLAG_STORAGE);
+    }
+
+    private GlobalRegion() {
     }
 
     @Override
@@ -108,6 +111,11 @@ public class DynamicGlobalRegion implements DynamicRegion {
     @Override
     public @NonNull FlagStorage getFlags() {
         return FLAG_STORAGE;
+    }
+
+    @Override
+    public void setFlags(FlagStorage flags) {
+        throw new UnsupportedOperationException();
     }
 
     @Override
