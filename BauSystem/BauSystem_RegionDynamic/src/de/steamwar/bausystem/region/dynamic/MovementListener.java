@@ -20,8 +20,10 @@
 package de.steamwar.bausystem.region.dynamic;
 
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.shared.Pair;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -30,14 +32,28 @@ import java.util.Optional;
 
 public class MovementListener implements Listener {
 
+    private static final int tileSize = 19;
+    private static final int minTile = -1023;
+    private static final int maxTile = 1023;
+
+    public static Pair<Integer, Integer> fromLocation(Location location) {
+        int x = (location.getBlockX() + 9) / tileSize;
+        int z = (location.getBlockZ() + 9) / tileSize;
+        if (location.getX() < -9) x--;
+        if (location.getZ() < -9) z--;
+        if (x < minTile || z < minTile) return null;
+        if (x > maxTile || z > maxTile) return null;
+        return new Pair<>(x, z);
+    }
+
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
-        Optional<Tile> tile = Tile.fromLocation(event.getTo());
+        Pair<Integer, Integer> tile = fromLocation(event.getTo());
         Region region = Region.getRegion(event.getTo());
-        if (tile.isPresent()) {
-            event.getPlayer().spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(region.getType() + "   " + tile.get() + "   " + region.getType()));
+        if (tile != null) {
+            event.getPlayer().spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(tile.getKey() + " : " + tile.getValue() + "   " + region.getType()));
         } else {
-            event.getPlayer().spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(region.getType() + "   NONE   " + region.getType()));
+            event.getPlayer().spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText("NONE   " + region.getType()));
         }
     }
 }

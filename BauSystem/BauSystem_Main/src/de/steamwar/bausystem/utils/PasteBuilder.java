@@ -57,6 +57,19 @@ public class PasteBuilder {
         this.clipboardProvider = clipboardProvider;
     }
 
+    public PasteBuilder with(ClipboardProvider clipboardProvider) {
+        return new PasteBuilder(clipboardProvider)
+                .pastePoint(pastPoint)
+                .rotate(rotate)
+                .ignoreAir(ignoreAir)
+                .reset(reset)
+                .minPoint(minPoint)
+                .maxPoint(maxPoint)
+                .waterLevel(waterLevel)
+                .predicates(predicates)
+                .mappers(mappers);
+    }
+
     public PasteBuilder pastePoint(Point point) {
         this.pastPoint = point;
         return this;
@@ -89,6 +102,16 @@ public class PasteBuilder {
 
     public PasteBuilder waterLevel(int waterLevel) {
         this.waterLevel = waterLevel;
+        return this;
+    }
+
+    private PasteBuilder predicates(List<BiPredicate<BaseBlock, String>> predicates) {
+        this.predicates = predicates;
+        return this;
+    }
+
+    public PasteBuilder mappers(List<BiConsumer<Clipboard, BlockVector3>> mappers) {
+        this.mappers = mappers;
         return this;
     }
 

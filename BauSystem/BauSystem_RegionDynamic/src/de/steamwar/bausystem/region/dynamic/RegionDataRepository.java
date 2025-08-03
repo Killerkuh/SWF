@@ -25,8 +25,11 @@ import com.google.gson.stream.JsonWriter;
 import com.sk89q.worldedit.EditSession;
 import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.Point;
+import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionBackups;
 import de.steamwar.bausystem.region.dynamic.normal.NormalFlagStorage;
+import de.steamwar.bausystem.region.dynamic.spawn.SpawnPathRegion;
+import de.steamwar.bausystem.region.dynamic.spawn.SpawnRegion;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.utils.FlatteningWrapper;
 import de.steamwar.bausystem.utils.PasteBuilder;
@@ -48,29 +51,61 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
 
 @UtilityClass
 public class RegionDataRepository {
 
+    public static final String META_FILE_NAME = "meta.json";
     public static final String FLAGS_FILE_NAME = "flags.json";
     public static final String REGION_SCHEM_FILE_NAME = "region.schem";
+    public static final String BACKUP_DIRECTORY = "backup";
     private static File regionDataFolder = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "regions");
+    private static Map<String, Function<RegionConstructorData, DynamicRegion>> regionCreators = new HashMap<>();
+    static {
+        regionCreators.put(SpawnRegion.class.getSimpleName(), SpawnRegion::new);
+        regionCreators.put(SpawnPathRegion.class.getSimpleName(), SpawnPathRegion::new);
+    }
 
     static {
         regionDataFolder.mkdirs();
     }
 
-    private File getRegionDirectory(DynamicRegion region) {
+    private File getRegionDirectory(Region region) {
         File file = new File(regionDataFolder, region.getID().toString());
         file.mkdirs();
         return file;
     }
 
-    public void loadFlagStorage(DynamicRegion region, FlagStorage storage) {
+    @SneakyThrows
+    public List<DynamicRegion> loadRegions() {
+        File[] files = regionDataFolder.listFiles();
+        List<DynamicRegion> regions = new ArrayList<>();
+        for (File file : files) {
+            File metaFile = new File(file, META_FILE_NAME);
+            if (!metaFile.exists()) continue;
+            JsonObject jsonObject = JsonParser.parseReader(new FileReader(metaFile)).getAsJsonObject();
+            RegionConstructorData regionConstructorData = new RegionConstructorData(jsonObject);
+            Function<RegionConstructorData, DynamicRegion> constructor = regionCreators.get(regionConstructorData.regionClass);
+            if (constructor == null) continue;
+            regions.add(constructor.apply(regionConstructorData));
+        }
+        return regions;
+    }
+
+    public void saveRegion(DynamicRegion region) {
+        File file = getRegionDirectory(region);
+        file = new File(file, META_FILE_NAME);
+        region.getRegionConstructorData()
+                .write(file);
+    }
+
+    public void deleteRegion(DynamicRegion region) {
+        deleteDir(getRegionDirectory(region));
+    }
+
+    public void loadFlagStorage(Region region, FlagStorage storage) {
         File file = getRegionDirectory(region);
         file = new File(file, FLAGS_FILE_NAME);
         loadFlagStorage(file, storage);
@@ -84,6 +119,7 @@ public class RegionDataRepository {
         if (file == null || !file.exists()) return;
         JsonObject jsonObject = JsonParser.parseReader(new FileReader(file)).getAsJsonObject();
         for (Flag flag : Flag.getFlags()) {
+            if (!jsonObject.has(flag.name())) continue;
             Flag.Value<?> value;
             try {
                 value = flag.valueOfValue(jsonObject.get(flag.name()).getAsString());
@@ -94,7 +130,7 @@ public class RegionDataRepository {
         }
     }
 
-    private void saveFlagStorage(DynamicRegion region, FlagStorage storage) {
+    private void saveFlagStorage(Region region, FlagStorage storage) {
         File file = getRegionDirectory(region);
         file = new File(file, FLAGS_FILE_NAME);
         saveFlagStorage(file, storage);
@@ -121,7 +157,7 @@ public class RegionDataRepository {
             return RegionBackups.EMPTY;
         }
 
-        File directory = new File(getRegionDirectory(region), "backup");
+        File directory = new File(getRegionDirectory(region), BACKUP_DIRECTORY);
         directory.mkdirs();
         return new RegionBackups() {
             private List<Backup> backups = new ArrayList<>();
