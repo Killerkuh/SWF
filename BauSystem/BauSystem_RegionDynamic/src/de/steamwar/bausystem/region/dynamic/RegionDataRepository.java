@@ -21,9 +21,16 @@ package de.steamwar.bausystem.region.dynamic;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.stream.JsonWriter;
+import com.sk89q.worldedit.EditSession;
 import de.steamwar.bausystem.region.FlagStorage;
+import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.RegionBackups;
+import de.steamwar.bausystem.region.dynamic.normal.NormalFlagStorage;
 import de.steamwar.bausystem.region.flags.Flag;
+import de.steamwar.bausystem.utils.FlatteningWrapper;
+import de.steamwar.bausystem.utils.PasteBuilder;
+import lombok.Cleanup;
 import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.experimental.UtilityClass;
@@ -32,20 +39,32 @@ import org.bukkit.Bukkit;
 import javax.annotation.Nullable;
 import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @UtilityClass
 public class RegionDataRepository {
 
+    public static final String FLAGS_FILE_NAME = "flags.json";
+    public static final String REGION_SCHEM_FILE_NAME = "region.schem";
     private static File regionDataFolder = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "regions");
 
     static {
         regionDataFolder.mkdirs();
     }
 
-    public File getRegionDirectory(DynamicRegion region) {
+    private File getRegionDirectory(DynamicRegion region) {
         File file = new File(regionDataFolder, region.getID().toString());
         file.mkdirs();
         return file;
@@ -53,12 +72,16 @@ public class RegionDataRepository {
 
     public void loadFlagStorage(DynamicRegion region, FlagStorage storage) {
         File file = getRegionDirectory(region);
-        file = new File(file, "flags.json");
+        file = new File(file, FLAGS_FILE_NAME);
         loadFlagStorage(file, storage);
+        storage.setSaveOperation(currentStorage -> {
+            saveFlagStorage(region, currentStorage);
+        });
     }
 
     @SneakyThrows
     private void loadFlagStorage(File file, FlagStorage storage) {
+        if (file == null || !file.exists()) return;
         JsonObject jsonObject = JsonParser.parseReader(new FileReader(file)).getAsJsonObject();
         for (Flag flag : Flag.getFlags()) {
             Flag.Value<?> value;
@@ -71,30 +94,164 @@ public class RegionDataRepository {
         }
     }
 
+    private void saveFlagStorage(DynamicRegion region, FlagStorage storage) {
+        File file = getRegionDirectory(region);
+        file = new File(file, FLAGS_FILE_NAME);
+        saveFlagStorage(file, storage);
+    }
+
+    @SneakyThrows
+    public void saveFlagStorage(File file, FlagStorage storage) {
+        file.getParentFile().mkdirs();
+
+        @Cleanup
+        JsonWriter jsonWriter = new JsonWriter(new FileWriter(file));
+        jsonWriter.setIndent("  ");
+        jsonWriter.beginObject();
+        for (Map.Entry<Flag<?>, Flag.Value<?>> entry : storage.getBackedMap().entrySet()) {
+            jsonWriter.name(entry.getKey().name());
+            jsonWriter.value(entry.getValue().name());
+        }
+        jsonWriter.endObject();
+    }
+
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd'_'HH:mm:ss");
     public RegionBackups getBackups(DynamicRegion region) {
-        if (region.getType().isGlobal()) {
+        if (!region.getType().isCreateBackup()) {
             return RegionBackups.EMPTY;
         }
 
         File directory = new File(getRegionDirectory(region), "backup");
         directory.mkdirs();
         return new RegionBackups() {
+            private List<Backup> backups = new ArrayList<>();
+
+            {
+                File[] files = directory.listFiles();
+                if (files != null) {
+                    for (File file : files) {
+                        backups.add(new BackupImpl(file, region));
+                    }
+                }
+                backups.sort(null);
+            }
+
             @Override
+            @SneakyThrows
             public Optional<Backup> create(BackupType backupType) {
-                return Optional.empty();
+                String name = LocalDateTime.now().format(formatter);
+                File backupDirectory = new File(directory, name);
+                backupDirectory.mkdirs();
+
+                Point minPoint = region.getArea().getMinPoint(false);
+                Point maxPoint = region.getArea().getMaxPoint(false);
+                boolean success = FlatteningWrapper.impl.backup(minPoint, maxPoint, new File(backupDirectory, REGION_SCHEM_FILE_NAME));
+                if (!success) {
+                    deleteDir(backupDirectory);
+                    return Optional.empty();
+                }
+
+                int count = 0;
+                for (int i = backups.size() - 1; i >= 0; i--) {
+                    Backup backup = backups.get(i);
+                    if (backup.getType() == backupType) {
+                        if (count >= backupType.maxBackups - 1) {
+                            backup.delete();
+                            backups.remove(i);
+                            continue;
+                        }
+                        count++;
+                    }
+                }
+
+                new File(backupDirectory, backupType.name()).createNewFile();
+                saveFlagStorage(new File(backupDirectory, FLAGS_FILE_NAME), region.getFlags());
+                Backup backup = new BackupImpl(backupDirectory, region);
+                backups.add(backup);
+                return Optional.of(backup);
             }
 
             @Override
             public @NonNull List<Backup> list() {
-                return List.of();
+                return backups;
             }
 
             @Nullable
             @Override
             public Backup get(String name) {
+                for (Backup backup : backups) {
+                    if (backup.getName().equals(name)) {
+                        return backup;
+                    }
+                }
                 return null;
             }
         };
+    }
+
+    private static class BackupImpl extends RegionBackups.Backup {
+        private final File file;
+        private final DynamicRegion region;
+
+        public BackupImpl(File file, DynamicRegion region) {
+            super(getType(file), file.getName(), getFlags(file));
+            this.file = file;
+            this.region = region;
+        }
+
+        private static RegionBackups.BackupType getType(File file) {
+            for (RegionBackups.BackupType type : RegionBackups.BackupType.values()) {
+                if (new File(file, type.name()).exists()) return type;
+            }
+            throw new IllegalArgumentException("Unknown backup type");
+        }
+
+        private static FlagStorage getFlags(File file) {
+            NormalFlagStorage storage = new NormalFlagStorage();
+            loadFlagStorage(new File(file, FLAGS_FILE_NAME), storage);
+            return storage;
+        }
+
+        @Override
+        public boolean load() {
+            if (!file.exists()) return false;
+            EditSession editSession = new PasteBuilder(new PasteBuilder.FileProvider(new File(file, REGION_SCHEM_FILE_NAME)))
+                    .pastePoint(region.getArea().getMinPoint(false))
+                    .minPoint(region.getArea().getMinPoint(false))
+                    .maxPoint(region.getArea().getMaxPoint(false))
+                    .run();
+            region.getHistory().remember(editSession);
+            region.getFlags().setSaveOperation(null);
+            region.setFlags(getFlags());
+            region.getFlags().setSaveOperation(storage -> saveFlagStorage(region, storage));
+            return true;
+        }
+
+        @Override
+        public void delete() {
+            deleteDir(file);
+        }
+
+        @Override
+        public long getCreationTime() {
+            return file.lastModified();
+        }
+    }
+
+    @SneakyThrows
+    private static void deleteDir(File file) {
+        Files.walkFileTree(file.toPath(), new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                Files.delete(file);
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+                Files.delete(dir);
+                return FileVisitResult.CONTINUE;
+            }
+        });
     }
 }

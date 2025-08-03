@@ -26,14 +26,15 @@ import lombok.RequiredArgsConstructor;
 @Getter
 public enum RegionType {
 
-    GLOBAL(true),
-    NORMAL(false),
+    GLOBAL(true, false),
+    NORMAL(false, true),
 
-    SPAWN(false),
-    SPAWN_PATH(false),
-    SPAWN_EXTENSION(false),
-    PATH(false),
+    SPAWN(false, false),
+    SPAWN_PATH(false, false),
+    SPAWN_EXTENSION(false, false),
+    PATH(false, false),
     ;
 
     private final boolean global;
+    private final boolean createBackup;
 }

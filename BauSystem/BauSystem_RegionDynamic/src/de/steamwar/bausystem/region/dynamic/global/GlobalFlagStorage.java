@@ -20,37 +20,21 @@
 package de.steamwar.bausystem.region.dynamic.global;
 
 import de.steamwar.bausystem.region.FlagOptional;
-import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.RegionFlagPolicy;
+import de.steamwar.bausystem.region.dynamic.DefaultFlagStorage;
 import de.steamwar.bausystem.region.flags.ColorMode;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.ProtectMode;
 import de.steamwar.bausystem.region.flags.TNTMode;
-import de.steamwar.bausystem.worlddata.WorldData;
 import de.steamwar.core.Core;
 import lombok.NonNull;
-import yapion.hierarchy.types.YAPIONObject;
+import lombok.ToString;
 
-import java.util.HashMap;
-import java.util.Map;
+@ToString
+public class GlobalFlagStorage extends DefaultFlagStorage {
 
-public class DynamicGlobalFlagStorage implements FlagStorage {
-
-    private Map<Flag<?>, Flag.Value<?>> flagMap = new HashMap<>();
-    private YAPIONObject data;
-
-    public DynamicGlobalFlagStorage(YAPIONObject data) {
+    public GlobalFlagStorage() {
         flagMap.put(Flag.TNT, TNTMode.DENY);
-        this.data = data;
-        for (final Flag flag : Flag.getFlags()) {
-            if (!has(flag).isWritable()) continue;
-            try {
-                String s = data.getPlainValue(flag.name());
-                flagMap.put(flag, flag.valueOfValue(s));
-            } catch (Exception e) {
-                flagMap.put(flag, (Flag.Value<?>) flag.getDefaultValue());
-            }
-        }
     }
 
     @Override
@@ -68,17 +52,6 @@ public class DynamicGlobalFlagStorage implements FlagStorage {
     }
 
     @Override
-    public <T extends Enum<T> & Flag.Value<T>> boolean set(@NonNull Flag<T> flag, @NonNull T value) {
-        if (has(flag).isWritable()) {
-            data.put(flag.name(), value.name());
-            WorldData.write();
-            return flagMap.put(flag, value) != value;
-        } else {
-            return false;
-        }
-    }
-
-    @Override
     public @NonNull <T extends Enum<T> & Flag.Value<T>> FlagOptional<T> get(@NonNull Flag<T> flag) {
         if (flag.oneOf(Flag.COLOR)) {
             return FlagOptional.of((Flag) flag, ColorMode.YELLOW);
@@ -86,23 +59,6 @@ public class DynamicGlobalFlagStorage implements FlagStorage {
         if (flag.oneOf(Flag.PROTECT)) {
             return FlagOptional.of((Flag) flag, ProtectMode.INACTIVE);
         }
-        return FlagOptional.of(flag, (T) flagMap.get(flag));
-    }
-
-    @Override
-    public void clear() {
-        flagMap.clear();
-    }
-
-    @Override
-    public Map<Flag<?>, Flag.Value<?>> getBackedMap() {
-        return flagMap;
-    }
-
-    @Override
-    public String toString() {
-        return "FixedGlobalFlagStorage{" +
-                "flagMap=" + flagMap +
-                '}';
+        return super.get(flag);
     }
 }

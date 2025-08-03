@@ -19,6 +19,7 @@
 
 package de.steamwar.bausystem.region.dynamic;
 
+import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.Region;
 
 public interface DynamicRegion extends Region {
@@ -26,4 +27,6 @@ public interface DynamicRegion extends Region {
     default void update(Tile updateFrom) {
         System.out.println("Updating from " + updateFrom);
     }
+
+    void setFlags(FlagStorage flags);
 }
