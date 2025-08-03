@@ -114,6 +114,9 @@ public class FlatteningWrapper15 implements FlatteningWrapper {
 
     @Override
     public Clipboard loadSchematic(File file) {
+        if (file == null) {
+            return null;
+        }
         Clipboard clipboard;
         try (ClipboardReader reader = Objects.requireNonNull(ClipboardFormats.findByFile(file)).getReader(new FileInputStream(file))) {
             clipboard = reader.read();
@@ -167,13 +170,19 @@ public class FlatteningWrapper15 implements FlatteningWrapper {
 
             ClipboardHolder ch = new ClipboardHolder(clipboard);
             BlockVector3 dimensions = clipboard.getDimensions();
-            BlockVector3 v = BlockVector3.at(pasteBuilder.getPastPoint().getX(), pasteBuilder.getPastPoint().getY(), pasteBuilder.getPastPoint().getZ());
-            BlockVector3 offset = clipboard.getRegion().getMinimumPoint().subtract(clipboard.getOrigin());
-            if (pasteBuilder.isRotate()) {
-                ch.setTransform(new AffineTransform().rotateY(180));
-                v = v.add(dimensions.getX() / 2, 0, dimensions.getZ() / 2).subtract(offset.multiply(-1, 1, -1)).subtract(0, 0, 1);
+            BlockVector3 v;
+            if (pasteBuilder.getPastPoint() != null) {
+                v = pasteBuilder.getPastPoint().toBlockVector3();
+                BlockVector3 offset = clipboard.getRegion().getMinimumPoint().subtract(clipboard.getOrigin());
+                if (pasteBuilder.isRotate()) {
+                    ch.setTransform(new AffineTransform().rotateY(180));
+                    v = v.add(dimensions.getX() / 2, 0, dimensions.getZ() / 2).subtract(offset.multiply(-1, 1, -1)).subtract(0, 0, 1);
+                } else {
+                    v = v.subtract(dimensions.getX() / 2, 0, dimensions.getZ() / 2).subtract(offset);
+                }
             } else {
-                v = v.subtract(dimensions.getX() / 2, 0, dimensions.getZ() / 2).subtract(offset);
+                v = pasteBuilder.getMinPoint().toBlockVector3();
+                clipboard.setOrigin(v);
             }
             pastePoint.set(v);
 

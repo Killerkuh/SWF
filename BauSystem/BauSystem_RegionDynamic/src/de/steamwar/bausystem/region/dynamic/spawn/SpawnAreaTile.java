@@ -17,19 +17,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.region.dynamic;
+package de.steamwar.bausystem.region.dynamic.spawn;
 
-import com.sk89q.worldedit.EditSession;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 
 import javax.annotation.Nullable;
 import java.io.File;
 
-public class TileArea implements Region.Area {
+public class SpawnAreaTile implements Region.Area {
 
     private final int minX;
     private final int minZ;
@@ -37,9 +35,9 @@ public class TileArea implements Region.Area {
     private final Point minPoint;
     private final Point maxPoint;
     private final Point copyPoint;
-    private final RegionHistory regionHistory;
+    private final Region region;
 
-    public TileArea(int minX, int minZ, File resetFile, RegionHistory regionHistory) {
+    public SpawnAreaTile(int minX, int minZ, File resetFile, Region region) {
         this.minX = minX;
         this.minZ = minZ;
         this.resetFile = resetFile;
@@ -48,7 +46,7 @@ public class TileArea implements Region.Area {
         maxPoint = new Point(minX + 18, 255, minZ + 18);
         copyPoint = new Point(minX + 9, 0, minZ + 9);
 
-        this.regionHistory = regionHistory;
+        this.region = region;
     }
 
     @Override
@@ -74,11 +72,6 @@ public class TileArea implements Region.Area {
 
     @Override
     public void reset(PasteBuilder pasteBuilder, boolean extension) {
-        EditSession editSession = pasteBuilder.with(new PasteBuilder.FileProvider(resetFile))
-                .minPoint(minPoint)
-                .maxPoint(maxPoint)
-                .pastePoint(minPoint)
-                .run();
-        regionHistory.remember(editSession);
+        SpawnResetter.reset(region);
     }
 }
