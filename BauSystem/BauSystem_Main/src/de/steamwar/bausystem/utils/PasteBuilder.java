@@ -205,10 +205,10 @@ public class PasteBuilder {
     }
 
     public EditSession run() {
-        if (pastPoint == null) {
-            throw new IllegalStateException("pastePoint is null");
+        if (pastPoint != null || minPoint != null) {
+            return FlatteningWrapper.impl.paste(this);
         }
-        return FlatteningWrapper.impl.paste(this);
+        throw new IllegalStateException("pastePoint is null");
     }
 
     public interface ClipboardProvider {

@@ -21,11 +21,21 @@ package de.steamwar.bausystem.region.dynamic.spawn;
 
 import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.RegionConfig;
+import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
-import de.steamwar.bausystem.region.dynamic.*;
+import de.steamwar.bausystem.region.dynamic.DynamicRegion;
+import de.steamwar.bausystem.region.dynamic.NonNormalFlagStorage;
+import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
+import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
 import lombok.NonNull;
+import org.bukkit.Bukkit;
+
+import java.io.File;
 
 public class SpawnRegion extends DynamicRegion {
+
+    private static final File SECTIONS_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections");
+    private static final File RESET_FILE = new File(SECTIONS_DIR, "spawn/SpawnMiddle.schem");
 
     private FlagStorage flagStorage = new NonNormalFlagStorage();
     private final Area area;
@@ -34,18 +44,18 @@ public class SpawnRegion extends DynamicRegion {
     public SpawnRegion(int minX, int minZ) {
         super(minX, minZ);
         RegionDataRepository.loadFlagStorage(this, flagStorage);
-        area = new TileArea(minX, minZ, null, history);
+        area = new SpawnAreaTile(minX, minZ, RESET_FILE, this);
     }
 
     public SpawnRegion(RegionConstructorData regionConstructorData) {
         super(regionConstructorData);
         RegionDataRepository.loadFlagStorage(this, flagStorage);
-        area = new TileArea(minX, minZ, null, history);
+        area = new SpawnAreaTile(minX, minZ, RESET_FILE, this);
     }
 
     @Override
     public void update(DynamicRegion updateFrom) {
-        // TODO: Implement
+        SpawnResetter.reset(null);
     }
 
     @Override
@@ -80,5 +90,10 @@ public class SpawnRegion extends DynamicRegion {
     @Override
     public @NonNull RegionConfig getGameModeConfig() {
         return config;
+    }
+
+    @Override
+    public @NonNull RegionHistory getHistory() {
+        return RegionHistory.EMPTY;
     }
 }

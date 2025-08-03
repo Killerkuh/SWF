@@ -28,6 +28,7 @@ import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionBackups;
 import de.steamwar.bausystem.region.dynamic.normal.NormalFlagStorage;
+import de.steamwar.bausystem.region.dynamic.path.PathRegion;
 import de.steamwar.bausystem.region.dynamic.spawn.SpawnPathRegion;
 import de.steamwar.bausystem.region.dynamic.spawn.SpawnRegion;
 import de.steamwar.bausystem.region.flags.Flag;
@@ -66,6 +67,7 @@ public class RegionDataRepository {
     static {
         regionCreators.put(SpawnRegion.class.getSimpleName(), SpawnRegion::new);
         regionCreators.put(SpawnPathRegion.class.getSimpleName(), SpawnPathRegion::new);
+        regionCreators.put(PathRegion.class.getSimpleName(), PathRegion::new);
     }
 
     static {
@@ -109,6 +111,7 @@ public class RegionDataRepository {
         File file = getRegionDirectory(region);
         file = new File(file, FLAGS_FILE_NAME);
         loadFlagStorage(file, storage);
+        if (!file.exists()) saveFlagStorage(region, storage);
         storage.setSaveOperation(currentStorage -> {
             saveFlagStorage(region, currentStorage);
         });

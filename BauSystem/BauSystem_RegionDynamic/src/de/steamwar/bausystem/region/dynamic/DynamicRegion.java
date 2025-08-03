@@ -19,10 +19,17 @@
 
 package de.steamwar.bausystem.region.dynamic;
 
+import com.sk89q.worldedit.EditSession;
+import com.sk89q.worldedit.WorldEdit;
+import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import com.sk89q.worldedit.regions.CuboidRegion;
+import com.sk89q.worldedit.world.block.BlockTypes;
 import de.steamwar.bausystem.region.*;
 import lombok.NonNull;
+import org.bukkit.Bukkit;
 
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public abstract class DynamicRegion implements Region {
 
@@ -30,7 +37,6 @@ public abstract class DynamicRegion implements Region {
     protected final int minX;
     protected final int minZ;
 
-    protected final RegionHistory history = new RegionHistory.Impl(20);
     protected final RegionBackups backups;
 
     protected DynamicRegion(int minX, int minZ) {
@@ -69,13 +75,26 @@ public abstract class DynamicRegion implements Region {
     public abstract void setFlags(FlagStorage flags);
 
     public void delete() {
+        if (getType().isCannotDelete()) return;
         DynamicRegionSystem.INSTANCE.delete(this);
         RegionDataRepository.deleteRegion(this);
-    }
 
-    @Override
-    public @NonNull RegionHistory getHistory() {
-        return history;
+        Point minPoint = getArea().getMinPoint(false);
+        Point maxPoint = getArea().getMaxPoint(false);
+
+        EditSession editSession = WorldEdit.getInstance()
+                .newEditSessionBuilder()
+                .world(BukkitAdapter.adapt(Bukkit.getWorlds().get(0)))
+                .checkMemory(false)
+                .allowedRegionsEverywhere()
+                .limitUnlimited()
+                .changeSetNull()
+                .build();
+        editSession.setBlocks((com.sk89q.worldedit.regions.Region) new CuboidRegion(minPoint.toBlockVector3(), maxPoint.toBlockVector3()), BlockTypes.AIR.getDefaultState());
+        editSession.close();
+
+        DynamicRegionSystem.INSTANCE.getNeighbours(this).collect(Collectors.toList())
+                .forEach(region -> region.update(this));
     }
 
     @Override
