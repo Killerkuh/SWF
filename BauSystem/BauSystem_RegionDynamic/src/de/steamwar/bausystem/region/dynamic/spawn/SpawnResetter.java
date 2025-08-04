@@ -84,7 +84,6 @@ public class SpawnResetter {
     private void internalReset(Region region, boolean message) {
         Region.Area area = region.getArea();
         Point minPoint = area.getMinPoint(false);
-        System.out.println(area.getClass() + " " + area.getResetFile());
         Clipboard clipboard = FlatteningWrapper.impl.loadSchematic(area.getResetFile());
         BlockVector3 offset = clipboard.getRegion().getMinimumPoint().subtract(clipboard.getOrigin());
         BlockVector3 to = minPoint.toBlockVector3().subtract(offset);
