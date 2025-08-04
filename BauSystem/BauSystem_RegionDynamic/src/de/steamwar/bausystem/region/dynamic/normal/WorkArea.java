@@ -20,8 +20,10 @@
 package de.steamwar.bausystem.region.dynamic.normal;
 
 import com.sk89q.worldedit.EditSession;
+import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 import lombok.Setter;
@@ -92,6 +94,7 @@ public class WorkArea extends NormalArea {
         EditSession editSession = pasteBuilder.minPoint(minPoint)
                 .maxPoint(maxPoint)
                 .rotate(rotate)
+                .color(region.getFlags().get(Flag.COLOR).getWithDefault())
                 .run();
         region.getHistory().remember(editSession);
     }

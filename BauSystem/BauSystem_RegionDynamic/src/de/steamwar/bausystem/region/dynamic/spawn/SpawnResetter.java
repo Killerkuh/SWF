@@ -38,6 +38,9 @@ public class SpawnResetter {
     private static final File SECTIONS_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections");
     private static final File RESET_FILE = new File(SECTIONS_DIR, "spawn/SpawnBig.schem");
 
+    public static final Location BIG_WORLD_SPAWN = new Location(Bukkit.getWorlds().get(0), 0.5, 26, 0.5);
+    public static final Location SMALL_WORLD_SPAWN = new Location(Bukkit.getWorlds().get(0), 0.5, 32, 0.5);
+
     private static final Location LOCATION = new Location(null, 0, 0, 0);
 
     public boolean isBigSpawn() {
@@ -81,6 +84,7 @@ public class SpawnResetter {
     private void internalReset(Region region, boolean message) {
         Region.Area area = region.getArea();
         Point minPoint = area.getMinPoint(false);
+        System.out.println(area.getClass() + " " + area.getResetFile());
         Clipboard clipboard = FlatteningWrapper.impl.loadSchematic(area.getResetFile());
         BlockVector3 offset = clipboard.getRegion().getMinimumPoint().subtract(clipboard.getOrigin());
         BlockVector3 to = minPoint.toBlockVector3().subtract(offset);
