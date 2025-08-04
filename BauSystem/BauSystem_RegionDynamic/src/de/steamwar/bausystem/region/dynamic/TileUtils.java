@@ -26,9 +26,9 @@ import org.bukkit.Location;
 @UtilityClass
 public class TileUtils {
 
-    private static final int tileSize = 19;
-    private static final int minTile = -1023;
-    private static final int maxTile = 1023;
+    public static final int tileSize = 19;
+    public static final int minTile = -1023;
+    public static final int maxTile = 1023;
 
     public Pair<Integer, Integer> fromLocation(Location location) {
         int x = (int) Math.floor((location.getBlockX() + 9) / (double) tileSize);
@@ -40,5 +40,9 @@ public class TileUtils {
 
     public Pair<Integer, Integer> toMinLocation(Pair<Integer, Integer> tile) {
         return new Pair<>(tile.getKey() * tileSize - 9, tile.getValue() * tileSize - 9);
+    }
+
+    public Location toMinLocation(int tileX, int tileZ) {
+        return new Location(null, tileX * tileSize - 9, 0, tileZ * tileSize - 9);
     }
 }

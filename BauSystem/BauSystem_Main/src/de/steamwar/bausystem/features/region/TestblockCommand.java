@@ -21,9 +21,11 @@ package de.steamwar.bausystem.features.region;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.config.BauServer;
+import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
+import de.steamwar.bausystem.region.flags.TestblockMode;
 import de.steamwar.bausystem.region.utils.RegionExtensionType;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.command.PreviousArguments;
@@ -173,6 +175,17 @@ public class TestblockCommand extends SWCommand {
 
     private Region regionCheck(Player player) {
         Region region = Region.getRegion(player.getLocation());
+        if (region.getFlags().has(Flag.TESTBLOCK).isWritable() && region.getFlags().get(Flag.TESTBLOCK).isWithDefault(TestblockMode.NO_VALUE)) {
+            Point minPoint = region.getArea().getMinPoint(false);
+            Point maxPoint = region.getArea().getMaxPoint(false);
+            // TODO: Check if empty!
+            int half = minPoint.getZ() + (maxPoint.getZ() - minPoint.getZ()) / 2;
+            if (player.getLocation().getBlockZ() <= half) {
+                region.getFlags().set(Flag.TESTBLOCK, TestblockMode.SOUTH);
+            } else {
+                region.getFlags().set(Flag.TESTBLOCK, TestblockMode.NORTH);
+            }
+        }
         if (region.getTestblockArea().isEmpty()) {
             BauSystem.MESSAGE.send("REGION_TB_NO_REGION", player);
             return null;
