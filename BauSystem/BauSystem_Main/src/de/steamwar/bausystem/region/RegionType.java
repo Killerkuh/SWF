@@ -27,12 +27,19 @@ import lombok.RequiredArgsConstructor;
 public enum RegionType {
 
     GLOBAL(true, false, true, ConnectionType.Global),
+    /**
+     * This should not be used by the DynamicRegionSystem
+     */
     NORMAL(false, true, false, ConnectionType.Closed),
 
     SPAWN(false, false, true, ConnectionType.Closed),
     SPAWN_PATH(false, false, true, ConnectionType.Path),
     SPAWN_EXTENSION(false, false, false, ConnectionType.Closed),
     PATH(false, false, false, ConnectionType.Path),
+    DRY(false, true, false, ConnectionType.Closed),
+    DRY_SPECIAL(false, false, false, ConnectionType.Closed),
+    WET(false, true, false, ConnectionType.Water),
+    WET_SPECIAL(false, false, false, ConnectionType.Water),
     ;
 
     private final boolean global;

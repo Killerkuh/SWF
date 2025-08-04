@@ -25,7 +25,7 @@ import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.world.block.BlockTypes;
 import de.steamwar.bausystem.region.*;
-import lombok.NonNull;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 
 import java.util.UUID;
@@ -33,14 +33,16 @@ import java.util.stream.Collectors;
 
 public abstract class DynamicRegion implements Region {
 
-    protected final UUID id;
+    @Getter
+    protected final UUID ID;
     protected final int minX;
     protected final int minZ;
 
+    @Getter
     protected final RegionBackups backups;
 
     protected DynamicRegion(int minX, int minZ) {
-        this.id = UUID.randomUUID();
+        this.ID = UUID.randomUUID();
         this.minX = minX;
         this.minZ = minZ;
         backups = RegionDataRepository.getBackups(this);
@@ -49,7 +51,7 @@ public abstract class DynamicRegion implements Region {
     }
 
     protected DynamicRegion(RegionConstructorData regionConstructorData) {
-        this.id = regionConstructorData.uuid;
+        this.ID = regionConstructorData.uuid;
         this.minX = regionConstructorData.minX;
         this.minZ = regionConstructorData.minZ;
         backups = RegionDataRepository.getBackups(this);
@@ -59,15 +61,10 @@ public abstract class DynamicRegion implements Region {
     public RegionConstructorData getRegionConstructorData() {
         return new RegionConstructorData.RegionConstructorDataBuilder()
                 .regionClass(this.getClass().getSimpleName())
-                .uuid(id)
+                .uuid(ID)
                 .minX(minX)
                 .minZ(minZ)
                 .build();
-    }
-
-    @Override
-    public @NonNull UUID getID() {
-        return id;
     }
 
     public abstract void update(DynamicRegion updateFrom);
@@ -95,10 +92,5 @@ public abstract class DynamicRegion implements Region {
 
         DynamicRegionSystem.INSTANCE.getNeighbours(this).collect(Collectors.toList())
                 .forEach(region -> region.update(this));
-    }
-
-    @Override
-    public @NonNull RegionBackups getBackups() {
-        return backups;
     }
 }

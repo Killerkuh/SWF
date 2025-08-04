@@ -40,7 +40,7 @@ import java.util.function.Function;
 
 public class PathAreaTile implements Region.Area {
 
-    private static final File PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/path_actual");
+    private static final File PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/path");
     private static final File PATH_CENTER = new File(PATH_DIR, "PathCenter.schem");
 
     @RequiredArgsConstructor

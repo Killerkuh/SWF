@@ -28,7 +28,6 @@ import de.steamwar.bausystem.region.dynamic.NonNormalFlagStorage;
 import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
 import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
 import de.steamwar.bausystem.region.dynamic.spawn.SpawnAreaTile;
-import de.steamwar.bausystem.region.dynamic.spawn.SpawnResetter;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
 
