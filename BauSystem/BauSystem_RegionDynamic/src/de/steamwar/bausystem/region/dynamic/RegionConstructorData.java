@@ -39,9 +39,9 @@ public class RegionConstructorData {
     public final int minX;
     public final int minZ;
 
-    public RegionConstructorData(JsonObject jsonObject) {
+    public RegionConstructorData(JsonObject jsonObject, UUID uuid) {
         regionClass = jsonObject.get("regionClass").getAsString();
-        uuid = UUID.fromString(jsonObject.get("uuid").getAsString());
+        this.uuid = uuid;
         minX = jsonObject.get("minX").getAsInt();
         minZ = jsonObject.get("minZ").getAsInt();
     }
@@ -53,7 +53,6 @@ public class RegionConstructorData {
         writer.setIndent("  ");
         writer.beginObject();
         writer.name("regionClass").value(regionClass);
-        writer.name("uuid").value(uuid.toString());
         writer.name("minX").value(minX);
         writer.name("minZ").value(minZ);
         writer.endObject();
