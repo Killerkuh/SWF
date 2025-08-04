@@ -58,6 +58,8 @@ public class SpawnResetter {
                 .collect(Collectors.toList());
 
         if (neighbours.size() == 8) {
+            Bukkit.getWorlds().get(0).setSpawnLocation(BIG_WORLD_SPAWN);
+
             Region.Area area = spawnRegion.getArea();
             Point minPoint = area.getMinPoint(false).subtract(19, 0, 19);
             Clipboard clipboard = FlatteningWrapper.impl.loadSchematic(RESET_FILE);
@@ -74,6 +76,8 @@ public class SpawnResetter {
                 }
             });
             return;
+        } else {
+            Bukkit.getWorlds().get(0).setSpawnLocation(SMALL_WORLD_SPAWN);
         }
 
         internalReset(spawnRegion, spawnRegion != region);

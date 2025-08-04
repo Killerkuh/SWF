@@ -55,6 +55,7 @@ public abstract class DynamicRegion implements Region {
         this.minX = regionConstructorData.minX;
         this.minZ = regionConstructorData.minZ;
         backups = RegionDataRepository.getBackups(this);
+        RegionDataRepository.saveRegion(this);
         DynamicRegionSystem.INSTANCE.add(this);
     }
 

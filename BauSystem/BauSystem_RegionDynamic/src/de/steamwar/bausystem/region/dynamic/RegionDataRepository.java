@@ -96,7 +96,7 @@ public class RegionDataRepository {
             File metaFile = new File(file, META_FILE_NAME);
             if (!metaFile.exists()) continue;
             JsonObject jsonObject = JsonParser.parseReader(new FileReader(metaFile)).getAsJsonObject();
-            RegionConstructorData regionConstructorData = new RegionConstructorData(jsonObject);
+            RegionConstructorData regionConstructorData = new RegionConstructorData(jsonObject, UUID.fromString(file.getName()));
             Function<RegionConstructorData, DynamicRegion> constructor = regionCreators.get(regionConstructorData.regionClass);
             if (constructor == null) continue;
             regions.add(constructor.apply(regionConstructorData));
