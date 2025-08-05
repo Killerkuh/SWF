@@ -20,7 +20,7 @@
 package de.steamwar.bausystem.region.dynamic.spawn;
 
 import de.steamwar.bausystem.region.FlagStorage;
-import de.steamwar.bausystem.region.RegionConfig;
+import de.steamwar.bausystem.region.GameModeConfig;
 import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.DynamicRegion;
@@ -39,7 +39,7 @@ public class SpawnRegion extends DynamicRegion {
 
     private FlagStorage flagStorage = new NonNormalFlagStorage();
     private final Area area;
-    private final RegionConfig config = new RegionConfig(null);
+    private final GameModeConfig config = new GameModeConfig(null);
 
     public SpawnRegion(int minX, int minZ) {
         super(minX, minZ);
@@ -88,7 +88,7 @@ public class SpawnRegion extends DynamicRegion {
     }
 
     @Override
-    public @NonNull RegionConfig getGameModeConfig() {
+    public @NonNull GameModeConfig getGameModeConfig() {
         return config;
     }
 
