@@ -13,12 +13,9 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.Action;
 import org.bukkit.util.Vector;
-import yapion.hierarchy.types.YAPIONType;
 
-import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 
 @Getter
