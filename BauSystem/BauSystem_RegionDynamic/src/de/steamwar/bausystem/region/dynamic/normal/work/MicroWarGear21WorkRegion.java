@@ -30,7 +30,7 @@ import org.bukkit.Bukkit;
 
 import java.io.File;
 
-public class MicroWarGear21Region extends WorkRegion {
+public class MicroWarGear21WorkRegion extends WorkRegion {
 
     public static final int widthX = 57;
     public static final int widthZ = 114;
@@ -43,7 +43,7 @@ public class MicroWarGear21Region extends WorkRegion {
     @Getter
     private final RegionConfig gameModeConfig = new RegionConfig(null); // TODO: Implement
 
-    public MicroWarGear21Region(int minX, int minZ) {
+    public MicroWarGear21WorkRegion(int minX, int minZ) {
         super(minX, minZ);
         area = new WorkArea(minX, 0, minZ, widthX, 255, widthZ, REGION_FILE, false, this);
         northArea = new WorkArea(minX + 25, 32, minZ + 25, 7, 7, 7, null, false, this);
@@ -52,7 +52,7 @@ public class MicroWarGear21Region extends WorkRegion {
         testblock = TESTBLOCK_FILE;
     }
 
-    public MicroWarGear21Region(RegionConstructorData regionConstructorData) {
+    public MicroWarGear21WorkRegion(RegionConstructorData regionConstructorData) {
         super(regionConstructorData);
         area = new WorkArea(minX, 0, minZ, widthX, 255, widthZ, REGION_FILE, false, this);
         northArea = new WorkArea(minX + 25, 32, minZ + 25, 7, 7, 7, null, false, this);
