@@ -39,11 +39,14 @@ import org.bukkit.util.Vector;
 
 public class WorldEditRenderer implements Listener {
 
+    private static WorldEditRenderer INSTANCE;
+
     private static final Material WAND = FlatteningWrapper.impl.getMaterial("WOOD_AXE");
 
     private final WorldEditPlugin we;
 
     public WorldEditRenderer() {
+        INSTANCE = this;
         we = WorldEditWrapper.getWorldEditPlugin();
         Bukkit.getPluginManager().registerEvents(this, Core.getInstance());
 
@@ -52,6 +55,10 @@ public class WorldEditRenderer implements Listener {
                 renderPlayer(player, true);
             }
         }, 20, 20);
+    }
+
+    public static void renderPlayer(Player player) {
+        WorldEditRenderer.INSTANCE.renderPlayer(player, false);
     }
 
     private void renderPlayer(Player player, boolean scheduled) {

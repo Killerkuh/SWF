@@ -70,6 +70,7 @@ public class ChannelListener extends ListenerAdapter {
 
     @Override
     public void onSlashCommandInteraction(@NotNull SlashCommandInteractionEvent event) {
+        if (event.getGuild().getIdLong() == 1241489896909180998L) return;
         InteractionReply.reply(event, sender -> {
             if(sender.user().getDiscordId() == null)
                 return;
