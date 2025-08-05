@@ -90,7 +90,7 @@ public final class FixedGlobalRegion implements Region {
         }
     };
 
-    private static final RegionConfig GLOBAL_CONFIG = new RegionConfig(null);
+    private static final GameModeConfig GLOBAL_CONFIG = new GameModeConfig(null);
 
     private FixedGlobalRegion() {
     }
@@ -126,7 +126,7 @@ public final class FixedGlobalRegion implements Region {
     }
 
     @Override
-    public @NonNull RegionConfig getGameModeConfig() {
+    public @NonNull GameModeConfig getGameModeConfig() {
         return GLOBAL_CONFIG;
     }
 

@@ -22,6 +22,9 @@ package de.steamwar.bausystem.region.flags;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * TNTMode defines what TNT Explosions should destroy in a Region
+ */
 @Getter
 @AllArgsConstructor
 public enum TNTMode implements Flag.Value<TNTMode> {
@@ -36,7 +39,7 @@ public enum TNTMode implements Flag.Value<TNTMode> {
 	@Override
 	public TNTMode[] getValues() {
 		if (TNTMode.values == null) {
-			TNTMode.values = TNTMode.values(); //NOSONAR
+			TNTMode.values = TNTMode.values();
 		}
 		return TNTMode.values;
 	}

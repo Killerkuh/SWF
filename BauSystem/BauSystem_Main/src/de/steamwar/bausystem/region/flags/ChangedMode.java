@@ -22,6 +22,9 @@ package de.steamwar.bausystem.region.flags;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * ChangedMode defines that a Region has changed or not
+ */
 @Getter
 @AllArgsConstructor
 public enum ChangedMode implements Flag.Value<ChangedMode> {
@@ -36,7 +39,7 @@ public enum ChangedMode implements Flag.Value<ChangedMode> {
 	@Override
 	public ChangedMode[] getValues() {
 		if (ChangedMode.values == null) {
-			ChangedMode.values = ChangedMode.values(); //NOSONAR
+			ChangedMode.values = ChangedMode.values();
 		}
 		return ChangedMode.values;
 	}

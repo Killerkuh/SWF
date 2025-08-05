@@ -22,6 +22,9 @@ package de.steamwar.bausystem.region.flags;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * ProtectMode defines if the floor should be protected inside a Region
+ */
 @Getter
 @AllArgsConstructor
 public enum ProtectMode implements Flag.Value<ProtectMode> {
@@ -35,7 +38,7 @@ public enum ProtectMode implements Flag.Value<ProtectMode> {
     @Override
     public ProtectMode[] getValues() {
         if (ProtectMode.values == null) {
-            ProtectMode.values = ProtectMode.values(); //NOSONAR
+            ProtectMode.values = ProtectMode.values();
         }
         return ProtectMode.values;
     }

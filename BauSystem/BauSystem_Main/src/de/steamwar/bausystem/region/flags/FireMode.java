@@ -22,6 +22,9 @@ package de.steamwar.bausystem.region.flags;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * FireMode defines if fire should be enabled or disabled in a Region
+ */
 @Getter
 @AllArgsConstructor
 public enum FireMode implements Flag.Value<FireMode> {
@@ -35,7 +38,7 @@ public enum FireMode implements Flag.Value<FireMode> {
 	@Override
 	public FireMode[] getValues() {
 		if (FireMode.values == null) {
-			FireMode.values = FireMode.values(); //NOSONAR
+			FireMode.values = FireMode.values();
 		}
 		return FireMode.values;
 	}

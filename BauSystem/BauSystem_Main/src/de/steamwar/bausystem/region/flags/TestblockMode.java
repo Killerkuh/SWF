@@ -22,6 +22,9 @@ package de.steamwar.bausystem.region.flags;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * TestblockMode defines where the Testblock should be inside a Region
+ */
 @Getter
 @AllArgsConstructor
 public enum TestblockMode implements Flag.Value<TestblockMode> {
@@ -37,7 +40,7 @@ public enum TestblockMode implements Flag.Value<TestblockMode> {
 	@Override
 	public TestblockMode[] getValues() {
 		if (TestblockMode.values == null) {
-			TestblockMode.values = TestblockMode.values(); //NOSONAR
+			TestblockMode.values = TestblockMode.values();
 		}
 		return TestblockMode.values;
 	}

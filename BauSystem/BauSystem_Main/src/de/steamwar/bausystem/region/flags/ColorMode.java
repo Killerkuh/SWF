@@ -22,6 +22,9 @@ package de.steamwar.bausystem.region.flags;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * ColorMode defines the colors a Region can have
+ */
 @Getter
 @AllArgsConstructor
 public enum ColorMode implements Flag.Value<ColorMode> {
@@ -49,7 +52,7 @@ public enum ColorMode implements Flag.Value<ColorMode> {
     @Override
     public ColorMode[] getValues() {
         if (ColorMode.values == null) {
-            ColorMode.values = ColorMode.values(); //NOSONAR
+            ColorMode.values = ColorMode.values();
         }
         return ColorMode.values;
     }

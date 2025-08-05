@@ -74,8 +74,6 @@ public interface RegionSystem {
     @NonNull
     Stream<Region> getRegions();
 
-    boolean isModular();
-
     private static RegionSystem init() {
         try {
             return (RegionSystem) Class.forName("de.steamwar.bausystem.region.FixedRegionSystem").getConstructor().newInstance();
@@ -114,11 +112,6 @@ public interface RegionSystem {
 
                 @Override
                 public Stream<Region> getRegions() {
-                    throw new UnsupportedOperationException();
-                }
-
-                @Override
-                public boolean isModular() {
                     throw new UnsupportedOperationException();
                 }
             };

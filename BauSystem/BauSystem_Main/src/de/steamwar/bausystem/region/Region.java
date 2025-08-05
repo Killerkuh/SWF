@@ -64,7 +64,7 @@ public interface Region {
     Area getTestblockArea();
 
     @NonNull
-    RegionConfig getGameModeConfig();
+    GameModeConfig getGameModeConfig();
 
     @NonNull
     RegionHistory getHistory();

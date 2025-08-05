@@ -79,9 +79,4 @@ public class FixedRegionSystem implements RegionSystem {
     public Stream<Region> getRegions() {
         return REGION_MAP.values().stream();
     }
-
-    @Override
-    public boolean isModular() {
-        return false;
-    }
 }

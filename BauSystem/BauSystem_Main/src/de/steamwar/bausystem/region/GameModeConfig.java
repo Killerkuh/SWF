@@ -33,17 +33,20 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Getter
-public class RegionConfig {
+public class GameModeConfig {
 
     private final boolean loaded;
 
+    /**
+     * See gamemode config Times key
+     */
     private Times Times = new Times();
     private Schematic Schematic = new Schematic();
     private Arena Arena = new Arena();
     private Server Server = new Server();
     private Techhider Techhider = new Techhider();
 
-    public RegionConfig(File file) {
+    public GameModeConfig(File file) {
         if (file == null || !file.exists()) {
             loaded = false;
             return;

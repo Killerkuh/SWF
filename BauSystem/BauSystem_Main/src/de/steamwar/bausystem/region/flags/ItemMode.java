@@ -22,6 +22,9 @@ package de.steamwar.bausystem.region.flags;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * ItemMode defines if items should be droppable or deleted in a Region
+ */
 @Getter
 @AllArgsConstructor
 public enum ItemMode implements Flag.Value<ItemMode> {
@@ -35,7 +38,7 @@ public enum ItemMode implements Flag.Value<ItemMode> {
     @Override
     public ItemMode[] getValues() {
         if (ItemMode.values == null) {
-            ItemMode.values = ItemMode.values(); //NOSONAR
+            ItemMode.values = ItemMode.values();
         }
         return ItemMode.values;
     }

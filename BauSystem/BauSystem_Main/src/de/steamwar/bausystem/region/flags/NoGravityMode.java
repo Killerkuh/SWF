@@ -22,6 +22,9 @@ package de.steamwar.bausystem.region.flags;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * NoGravityMode defines if entities and items should have gravity or not in a Region
+ */
 @Getter
 @AllArgsConstructor
 public enum NoGravityMode implements Flag.Value<NoGravityMode> {
@@ -35,7 +38,7 @@ public enum NoGravityMode implements Flag.Value<NoGravityMode> {
     @Override
     public NoGravityMode[] getValues() {
         if (NoGravityMode.values == null) {
-            NoGravityMode.values = NoGravityMode.values(); //NOSONAR
+            NoGravityMode.values = NoGravityMode.values();
         }
         return NoGravityMode.values;
     }

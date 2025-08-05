@@ -56,7 +56,7 @@ public class FixedRegion implements Region {
     private final Area testblock;
     private final int floorLevel;
     private final int waterLevel;
-    private final RegionConfig regionConfig;
+    private final GameModeConfig gameModeConfig;
     private final RegionHistory regionHistory = new RegionHistory.Impl(20);
 
     private final RegionBackups regionBackups = new RegionBackups() {
@@ -336,7 +336,7 @@ public class FixedRegion implements Region {
                 break;
             }
         }
-        this.regionConfig = new RegionConfig(found);
+        this.gameModeConfig = new GameModeConfig(found);
     }
 
     @Override
@@ -370,8 +370,8 @@ public class FixedRegion implements Region {
     }
 
     @Override
-    public @NonNull RegionConfig getGameModeConfig() {
-        return regionConfig;
+    public @NonNull GameModeConfig getGameModeConfig() {
+        return gameModeConfig;
     }
 
     @Override

@@ -23,6 +23,9 @@ package de.steamwar.bausystem.region.flags;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * FreezeMode defines if freeze should be enabled or disabled in a Region
+ */
 @Getter
 @AllArgsConstructor
 public enum FreezeMode implements Flag.Value<FreezeMode> {
@@ -36,7 +39,7 @@ public enum FreezeMode implements Flag.Value<FreezeMode> {
 	@Override
 	public FreezeMode[] getValues() {
 		if (FreezeMode.values == null) {
-			FreezeMode.values = FreezeMode.values(); //NOSONAR
+			FreezeMode.values = FreezeMode.values();
 		}
 		return FreezeMode.values;
 	}
