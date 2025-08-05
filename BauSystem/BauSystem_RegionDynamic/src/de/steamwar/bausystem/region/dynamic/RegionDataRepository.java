@@ -21,7 +21,6 @@ package de.steamwar.bausystem.region.dynamic;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.google.gson.JsonSyntaxException;
 import com.google.gson.stream.JsonWriter;
 import com.sk89q.worldedit.EditSession;
 import de.steamwar.bausystem.region.FlagStorage;
@@ -29,10 +28,10 @@ import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionBackups;
 import de.steamwar.bausystem.region.dynamic.normal.NormalFlagStorage;
-import de.steamwar.bausystem.region.dynamic.normal.work.MicroWarGear21Region;
-import de.steamwar.bausystem.region.dynamic.normal.work.MiniWarGear21Region;
-import de.steamwar.bausystem.region.dynamic.normal.work.WarGear21Region;
-import de.steamwar.bausystem.region.dynamic.normal.work.WarShip21Region;
+import de.steamwar.bausystem.region.dynamic.normal.work.MicroWarGear21WorkRegion;
+import de.steamwar.bausystem.region.dynamic.normal.work.MiniWarGear21WorkRegion;
+import de.steamwar.bausystem.region.dynamic.normal.work.WarGear21WorkRegion;
+import de.steamwar.bausystem.region.dynamic.normal.work.WarShip21WorkRegion;
 import de.steamwar.bausystem.region.dynamic.path.PathRegion;
 import de.steamwar.bausystem.region.dynamic.spawn.SpawnPathRegion;
 import de.steamwar.bausystem.region.dynamic.spawn.SpawnRegion;
@@ -73,10 +72,14 @@ public class RegionDataRepository {
         regionCreators.put(SpawnRegion.class.getSimpleName(), SpawnRegion::new);
         regionCreators.put(SpawnPathRegion.class.getSimpleName(), SpawnPathRegion::new);
         regionCreators.put(PathRegion.class.getSimpleName(), PathRegion::new);
-        regionCreators.put(WarGear21Region.class.getSimpleName(), WarGear21Region::new);
-        regionCreators.put(MiniWarGear21Region.class.getSimpleName(), MiniWarGear21Region::new);
-        regionCreators.put(WarShip21Region.class.getSimpleName(), WarShip21Region::new);
-        regionCreators.put(MicroWarGear21Region.class.getSimpleName(), MicroWarGear21Region::new);
+        regionCreators.put(WarGear21WorkRegion.class.getSimpleName(), WarGear21WorkRegion::new);
+        regionCreators.put("WarGear21Region", WarGear21WorkRegion::new); // TODO: Legacy because of rename
+        regionCreators.put(MiniWarGear21WorkRegion.class.getSimpleName(), MiniWarGear21WorkRegion::new);
+        regionCreators.put("MiniWarGear21Region", MiniWarGear21WorkRegion::new); // TODO: Legacy because of rename
+        regionCreators.put(WarShip21WorkRegion.class.getSimpleName(), WarShip21WorkRegion::new);
+        regionCreators.put("WarShip21Region", WarShip21WorkRegion::new); // TODO: Legacy because of rename
+        regionCreators.put(MicroWarGear21WorkRegion.class.getSimpleName(), MicroWarGear21WorkRegion::new);
+        regionCreators.put("MicroWarGear21Region", MicroWarGear21WorkRegion::new); // TODO: Legacy because of rename
     }
 
     static {

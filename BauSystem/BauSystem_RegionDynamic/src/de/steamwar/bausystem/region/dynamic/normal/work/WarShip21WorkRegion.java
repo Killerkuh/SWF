@@ -30,12 +30,12 @@ import org.bukkit.Bukkit;
 
 import java.io.File;
 
-public class WarGear21Region extends WorkRegion {
+public class WarShip21WorkRegion extends WorkRegion {
 
-    public static final int widthX = 133;
+    public static final int widthX = 285;
     public static final int widthZ = 228;
 
-    private static final File MODE_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/regions/wargear21/");
+    private static final File MODE_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/regions/warship21/");
     private static final File REGION_FILE = new File(MODE_DIR, "Region.schem");
     private static final File FRAME_FILE = new File(MODE_DIR, "Frame.schem");
     private static final File TESTBLOCK_FILE = new File(MODE_DIR, "Testblock.schem");
@@ -43,26 +43,26 @@ public class WarGear21Region extends WorkRegion {
     @Getter
     private final RegionConfig gameModeConfig = new RegionConfig(null); // TODO: Implement
 
-    public WarGear21Region(int minX, int minZ) {
+    public WarShip21WorkRegion(int minX, int minZ) {
         super(minX, minZ);
         area = new WorkArea(minX, 0, minZ, widthX, 255, widthZ, REGION_FILE, false, this);
-        northArea = new WorkArea(minX + 33, 32, minZ + 42, 67, 41, 47, null, false, this);
-        southArea = new WorkArea(minX + 33, 32, minZ + 139, 67, 41, 47, null, true, this);
+        // northArea = new WorkArea(minX + 33, 32, minZ + 42, 67, 41, 47, null, false, this);
+        // southArea = new WorkArea(minX + 33, 32, minZ + 139, 67, 41, 47, null, true, this);
         frame = FRAME_FILE;
         testblock = TESTBLOCK_FILE;
     }
 
-    public WarGear21Region(RegionConstructorData regionConstructorData) {
+    public WarShip21WorkRegion(RegionConstructorData regionConstructorData) {
         super(regionConstructorData);
         area = new WorkArea(minX, 0, minZ, widthX, 255, widthZ, REGION_FILE, false, this);
-        northArea = new WorkArea(minX + 33, 32, minZ + 42, 67, 41, 47, null, false, this);
-        southArea = new WorkArea(minX + 33, 32, minZ + 139, 67, 41, 47, null, true, this);
+        // northArea = new WorkArea(minX + 33, 32, minZ + 42, 67, 41, 47, null, false, this);
+        // southArea = new WorkArea(minX + 33, 32, minZ + 139, 67, 41, 47, null, true, this);
         frame = FRAME_FILE;
         testblock = TESTBLOCK_FILE;
     }
 
     @Override
     public @NonNull RegionType getType() {
-        return RegionType.DRY;
+        return RegionType.WET;
     }
 }
