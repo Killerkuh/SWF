@@ -19,7 +19,7 @@
 
 package de.steamwar.bausystem.region.dynamic.normal.work;
 
-import de.steamwar.bausystem.region.RegionConfig;
+import de.steamwar.bausystem.region.GameModeConfig;
 import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
 import de.steamwar.bausystem.region.dynamic.normal.WorkArea;
@@ -41,7 +41,7 @@ public class WarShip21WorkRegion extends WorkRegion {
     private static final File TESTBLOCK_FILE = new File(MODE_DIR, "Testblock.schem");
 
     @Getter
-    private final RegionConfig gameModeConfig = new RegionConfig(null); // TODO: Implement
+    private final GameModeConfig gameModeConfig = new GameModeConfig(null); // TODO: Implement
 
     public WarShip21WorkRegion(int minX, int minZ) {
         super(minX, minZ);

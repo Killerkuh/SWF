@@ -21,7 +21,6 @@ package de.steamwar.bausystem.region.dynamic.global;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.bausystem.region.*;
-import de.steamwar.bausystem.region.dynamic.DynamicRegion;
 import de.steamwar.bausystem.region.dynamic.NonNormalFlagStorage;
 import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
 import de.steamwar.bausystem.utils.PasteBuilder;
@@ -89,7 +88,7 @@ public class GlobalRegion implements Region {
         }
     };
 
-    private static final RegionConfig GLOBAL_CONFIG = new RegionConfig(null);
+    private static final GameModeConfig GLOBAL_CONFIG = new GameModeConfig(null);
 
     private static FlagStorage FLAG_STORAGE = new NonNormalFlagStorage();
     static {
@@ -130,7 +129,7 @@ public class GlobalRegion implements Region {
     }
 
     @Override
-    public @NonNull RegionConfig getGameModeConfig() {
+    public @NonNull GameModeConfig getGameModeConfig() {
         return GLOBAL_CONFIG;
     }
 
