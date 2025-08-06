@@ -36,7 +36,6 @@ public class PathRegion extends DynamicRegion {
 
     private DefaultFlagStorage flagStorage = new NonNormalFlagStorage();
     private final Area area;
-    private final GameModeConfig config = new GameModeConfig(null);
 
     public PathRegion(int minX, int minZ) {
         super(minX, minZ);
@@ -100,7 +99,7 @@ public class PathRegion extends DynamicRegion {
 
     @Override
     public @NonNull GameModeConfig getGameModeConfig() {
-        return config;
+        return GameModeConfig.EMPTY;
     }
 
     @Override

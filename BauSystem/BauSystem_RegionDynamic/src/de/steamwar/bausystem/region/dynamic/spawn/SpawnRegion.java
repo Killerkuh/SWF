@@ -35,7 +35,6 @@ public class SpawnRegion extends DynamicRegion {
 
     private DefaultFlagStorage flagStorage = new NonNormalFlagStorage();
     private final Area area;
-    private final GameModeConfig config = new GameModeConfig(null);
 
     public SpawnRegion(int minX, int minZ) {
         super(minX, minZ);
@@ -85,7 +84,7 @@ public class SpawnRegion extends DynamicRegion {
 
     @Override
     public @NonNull GameModeConfig getGameModeConfig() {
-        return config;
+        return GameModeConfig.EMPTY;
     }
 
     @Override

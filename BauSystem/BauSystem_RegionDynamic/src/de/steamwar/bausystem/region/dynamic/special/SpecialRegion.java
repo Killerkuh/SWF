@@ -36,8 +36,6 @@ public abstract class SpecialRegion extends DynamicRegion {
     @Getter
     protected SpecialAreaTile area;
 
-    private final GameModeConfig config = new GameModeConfig(null);
-
     protected SpecialRegion(int minX, int minZ) {
         super(minX, minZ);
         RegionDataRepository.loadFlagStorage(this, flags);
@@ -69,7 +67,7 @@ public abstract class SpecialRegion extends DynamicRegion {
 
     @Override
     public @NonNull GameModeConfig getGameModeConfig() {
-        return config;
+        return GameModeConfig.EMPTY;
     }
 
     @Override

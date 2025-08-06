@@ -38,7 +38,6 @@ public class SpawnPathRegion extends DynamicRegion {
 
     private DefaultFlagStorage flagStorage = new NonNormalFlagStorage();
     private final Area area;
-    private final GameModeConfig config = new GameModeConfig(null);
 
     public SpawnPathRegion(int minX, int minZ) {
         super(minX, minZ);
@@ -101,7 +100,7 @@ public class SpawnPathRegion extends DynamicRegion {
 
     @Override
     public @NonNull GameModeConfig getGameModeConfig() {
-        return config;
+        return GameModeConfig.EMPTY;
     }
 
     @Override
