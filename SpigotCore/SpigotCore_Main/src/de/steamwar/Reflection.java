@@ -157,23 +157,7 @@ public final class Reflection {
 			} else if(MAJOR_VERSION < 21 || MINOR_VERSION < 4) {
 				return Class.forName(spigotClassnames.getOrDefault(name, name));
 			} else {
-				Class<?> clazz = null;
-				try {
-					clazz = Class.forName(name);
-				} catch (ClassNotFoundException e) {}
-				if (clazz != null && clazz.getName().equals(name)) {
-					return clazz;
-				}
-
-				try {
-					return Core.class.getClassLoader().getParent().loadClass(name);
-				} catch (ClassNotFoundException e) {
-					if (clazz == null) {
-						throw e;
-					}
-
-					return clazz;
-				}
+				return Class.forName(name);
 			}
 		} catch (ClassNotFoundException e) {
 			throw new IllegalArgumentException("Cannot find " + name, e);
