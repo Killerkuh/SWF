@@ -19,7 +19,6 @@
 
 package de.steamwar.bausystem.region.dynamic.path;
 
-import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.GameModeConfig;
 import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
@@ -35,7 +34,7 @@ public class PathRegion extends DynamicRegion {
     private static final File SECTIONS_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections");
     private static final File RESET_FILE = new File(SECTIONS_DIR, "path/Path.schem"); // Temp
 
-    private FlagStorage flagStorage = new NonNormalFlagStorage();
+    private DefaultFlagStorage flagStorage = new NonNormalFlagStorage();
     private final Area area;
     private final GameModeConfig config = new GameModeConfig(null);
 
@@ -67,7 +66,7 @@ public class PathRegion extends DynamicRegion {
     }
 
     @Override
-    public void setFlags(FlagStorage flags) {
+    public void setFlags(DefaultFlagStorage flags) {
     }
 
     @Override
@@ -80,7 +79,7 @@ public class PathRegion extends DynamicRegion {
     }
 
     @Override
-    public @NonNull FlagStorage getFlags() {
+    public @NonNull DefaultFlagStorage getFlags() {
         return flagStorage;
     }
 

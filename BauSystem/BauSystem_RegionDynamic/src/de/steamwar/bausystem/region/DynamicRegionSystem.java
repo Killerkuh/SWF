@@ -34,6 +34,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class DynamicRegionSystem implements RegionSystem {
@@ -90,12 +91,16 @@ public class DynamicRegionSystem implements RegionSystem {
         return GlobalRegion.INSTANCE;
     }
 
-    @Override
-    public @NonNull Region get(@NonNull Location location) {
-        return regionMap.values().stream()
+    private Region get(Location location, Collection<Region> regions) {
+        return regions.stream()
                 .filter(region -> region.getArea().inRegion(location, false))
                 .findFirst()
                 .orElse(GlobalRegion.INSTANCE);
+    }
+
+    @Override
+    public @NonNull Region get(@NonNull Location location) {
+        return get(location, regionMap.values());
     }
 
     @Override
@@ -108,24 +113,44 @@ public class DynamicRegionSystem implements RegionSystem {
         return regionMap.values().stream();
     }
 
-    public Stream<DynamicRegion> getNeighbours(Region region) {
+    private Stream<DynamicRegion> getNeighbours(Region region, boolean noCorners, Collection<Region> regions) {
         Point minPoint = region.getArea().getMinPoint(false).subtract(18, 0, 18);
         Point maxPoint = region.getArea().getMaxPoint(false).add(19, 0, 19);
-        // TODO: Optimize Set away!
         Set<Region> neighbours = new HashSet<>();
-        for (int x = minPoint.getX(); x <= maxPoint.getX(); x += 19) {
+        for (int x = minPoint.getX() + (noCorners ? 18 : 0); x <= maxPoint.getX() - (noCorners ? 19 : 0); x += 19) {
             int minZ = minPoint.getZ();
             int maxZ = maxPoint.getZ();
-            neighbours.add(get(new Location(WORLD, x, 0, minZ)));
-            neighbours.add(get(new Location(WORLD, x, 0, maxZ)));
+            neighbours.add(get(new Location(WORLD, x, 0, minZ), regions));
+            neighbours.add(get(new Location(WORLD, x, 0, maxZ), regions));
         }
         for (int z = minPoint.getZ() + 18; z <= maxPoint.getZ() - 19; z += 19) {
             int minX = minPoint.getX();
             int maxX = maxPoint.getX();
-            neighbours.add(get(new Location(WORLD, minX, 0, z)));
-            neighbours.add(get(new Location(WORLD, maxX, 0, z)));
+            neighbours.add(get(new Location(WORLD, minX, 0, z), regions));
+            neighbours.add(get(new Location(WORLD, maxX, 0, z), regions));
         }
         neighbours.remove(GlobalRegion.INSTANCE);
         return ((Set<DynamicRegion>)(Set) neighbours).stream();
+    }
+
+    public Stream<DynamicRegion> getNeighbours(Region region) {
+        return getNeighbours(region, false, regionMap.values());
+    }
+
+    public Stream<DynamicRegion> getConnectedRegions(DynamicRegion region) {
+        Set<Region> regions = regionMap.values()
+                .stream()
+                .filter(r -> r.getType() == region.getType())
+                .collect(Collectors.toSet());
+
+        Set<DynamicRegion> connectedRegions = new HashSet<>();
+        LinkedHashSet<DynamicRegion> current = new LinkedHashSet<>();
+        current.add(region);
+        while (!current.isEmpty()) {
+            DynamicRegion r = current.removeFirst();
+            if (!connectedRegions.add(r)) continue;
+            getNeighbours(r, true, regions).forEach(current::add);
+        }
+        return connectedRegions.stream();
     }
 }

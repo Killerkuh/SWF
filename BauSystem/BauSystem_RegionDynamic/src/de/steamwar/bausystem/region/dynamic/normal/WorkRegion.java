@@ -20,12 +20,8 @@
 package de.steamwar.bausystem.region.dynamic.normal;
 
 import de.steamwar.bausystem.region.FlagOptional;
-import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.RegionHistory;
-import de.steamwar.bausystem.region.dynamic.DynamicRegion;
-import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
-import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
-import de.steamwar.bausystem.region.dynamic.VariantSelector;
+import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.TestblockMode;
 import lombok.Getter;
@@ -34,7 +30,7 @@ import lombok.NonNull;
 public abstract class WorkRegion extends DynamicRegion {
 
     @Getter
-    private FlagStorage flags = new NormalFlagStorage();
+    private DefaultFlagStorage flags = new NormalFlagStorage();
 
     @Getter
     protected NormalArea area = NormalArea.EMPTY;
@@ -62,7 +58,7 @@ public abstract class WorkRegion extends DynamicRegion {
     }
 
     @Override
-    public void setFlags(FlagStorage flags) {
+    public void setFlags(DefaultFlagStorage flags) {
         this.flags = flags;
     }
 

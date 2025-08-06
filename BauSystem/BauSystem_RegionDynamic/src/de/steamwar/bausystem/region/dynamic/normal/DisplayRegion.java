@@ -19,5 +19,51 @@
 
 package de.steamwar.bausystem.region.dynamic.normal;
 
-public class DisplayRegion {
+import de.steamwar.bausystem.region.RegionHistory;
+import de.steamwar.bausystem.region.dynamic.DefaultFlagStorage;
+import de.steamwar.bausystem.region.dynamic.DynamicRegion;
+import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
+import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
+import lombok.Getter;
+import lombok.NonNull;
+
+public abstract class DisplayRegion extends DynamicRegion {
+
+    @Getter
+    private DefaultFlagStorage flags = new NormalFlagStorage();
+
+    @Getter
+    protected NormalArea area = NormalArea.EMPTY;
+
+    @Getter
+    private final RegionHistory history = new RegionHistory.Impl(20);
+
+    protected DisplayRegion(int minX, int minZ) {
+        super(minX, minZ);
+        RegionDataRepository.loadFlagStorage(this, flags);
+    }
+
+    protected DisplayRegion(RegionConstructorData regionConstructorData) {
+        super(regionConstructorData);
+        RegionDataRepository.loadFlagStorage(this, flags);
+    }
+
+    @Override
+    public void update(DynamicRegion updateFrom) {
+    }
+
+    @Override
+    public void setFlags(DefaultFlagStorage flags) {
+        this.flags = flags;
+    }
+
+    @Override
+    public @NonNull Area getBuildArea() {
+        return Area.EMPTY;
+    }
+
+    @Override
+    public @NonNull Area getTestblockArea() {
+        return Area.EMPTY;
+    }
 }

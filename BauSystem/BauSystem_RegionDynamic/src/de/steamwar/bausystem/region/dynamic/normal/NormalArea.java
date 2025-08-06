@@ -19,39 +19,29 @@
 
 package de.steamwar.bausystem.region.dynamic.normal;
 
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.EditSession;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
+import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.utils.PasteBuilder;
+import lombok.NonNull;
 import org.bukkit.Location;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.util.function.BiConsumer;
 
-public abstract class NormalArea implements Region.Area {
+public class NormalArea implements Region.Area {
 
-    public abstract NormalArea setResetFile(VariantSelector variantSelector);
+    public static final NormalArea EMPTY = new NormalArea(0, 0, 0, 0, 0, 0, null, false, null) {
+        @Override
+        public void reset(PasteBuilder pasteBuilder, boolean extension) {
+        }
 
-    public static final NormalArea EMPTY = new NormalArea() {
         @Override
         public boolean isEmpty() {
             return true;
-        }
-
-        @Override
-        public Point getMinPoint(boolean extension) {
-            return Point.ZERO;
-        }
-
-        @Override
-        public Point getMaxPoint(boolean extension) {
-            return Point.ZERO;
-        }
-
-        @Override
-        public Point getCopyPoint() {
-            return Point.ZERO;
         }
 
         @Override
@@ -60,31 +50,77 @@ public abstract class NormalArea implements Region.Area {
         }
 
         @Override
-        public Clipboard copy(boolean extension) {
-            return null;
-        }
-
-        @Override
-        public NormalArea setResetFile(VariantSelector variantSelector) {
-            return this;
-        }
-
-        @Override
-        public File getResetFile() {
-            return null;
-        }
-
-        @Override
-        public void reset(PasteBuilder pasteBuilder, boolean extension) {
-        }
-
-        @Override
         public void forEachChunk(BiConsumer<Integer, Integer> executor) {
         }
 
         @Override
         public boolean isChunkOutside(int chunkX, int chunkZ) {
-            return false;
+            return true;
         }
     };
+
+    private final int minX;
+    private final int minY;
+    private final int minZ;
+    private final int widthX;
+    private final int widthY;
+    private final int widthZ;
+    private VariantSelector variantSelector;
+    private final Point minPoint;
+    private final Point maxPoint;
+    private final Point copyPoint;
+    private final boolean rotate;
+    private final Region region;
+
+    public NormalArea(int minX, int minY, int minZ, int widthX, int widthY, int widthZ, VariantSelector variantSelector, boolean rotate, Region region) {
+        this.minX = minX;
+        this.minY = minY;
+        this.minZ = minZ;
+        this.widthX = widthX;
+        this.widthY = widthY;
+        this.widthZ = widthZ;
+        this.variantSelector = variantSelector;
+        this.rotate = rotate;
+        this.region = region;
+
+        minPoint = new Point(minX, minY, minZ);
+        maxPoint = new Point(minX + widthX - 1, minY + widthY - 1, minZ + widthZ - 1);
+        copyPoint = minPoint.add(widthX / 2, widthY, widthZ / 2);
+    }
+
+    @Override
+    public @NonNull Point getMinPoint(boolean extension) {
+        return minPoint;
+    }
+
+    @Override
+    public @NonNull Point getMaxPoint(boolean extension) {
+        return maxPoint;
+    }
+
+    @Override
+    public @NonNull Point getCopyPoint() {
+        return copyPoint;
+    }
+
+    public NormalArea setResetFile(VariantSelector variantSelector) {
+        this.variantSelector = variantSelector;
+        return this;
+    }
+
+    @Nullable
+    @Override
+    public File getResetFile() {
+        return variantSelector.selectVariant(minX, minZ).orElseThrow();
+    }
+
+    @Override
+    public void reset(PasteBuilder pasteBuilder, boolean extension) {
+        EditSession editSession = pasteBuilder.minPoint(minPoint)
+                .maxPoint(maxPoint)
+                .rotate(rotate)
+                .color(region.getFlags().get(Flag.COLOR).getWithDefault())
+                .run();
+        region.getHistory().remember(editSession);
+    }
 }

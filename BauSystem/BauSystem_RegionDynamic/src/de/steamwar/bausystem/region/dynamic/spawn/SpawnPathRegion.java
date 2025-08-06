@@ -19,7 +19,6 @@
 
 package de.steamwar.bausystem.region.dynamic.spawn;
 
-import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.GameModeConfig;
 import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
@@ -37,7 +36,7 @@ public class SpawnPathRegion extends DynamicRegion {
     private static final File RESET_FILE_WEST = new File(SECTIONS_DIR, "spawn/SpawnWest.schem");
     private static final File RESET_FILE_EAST = new File(SECTIONS_DIR, "spawn/SpawnEast.schem");
 
-    private FlagStorage flagStorage = new NonNormalFlagStorage();
+    private DefaultFlagStorage flagStorage = new NonNormalFlagStorage();
     private final Area area;
     private final GameModeConfig config = new GameModeConfig(null);
 
@@ -72,7 +71,7 @@ public class SpawnPathRegion extends DynamicRegion {
     }
 
     @Override
-    public void setFlags(FlagStorage flags) {
+    public void setFlags(DefaultFlagStorage flags) {
     }
 
     @Override
@@ -81,7 +80,7 @@ public class SpawnPathRegion extends DynamicRegion {
     }
 
     @Override
-    public @NonNull FlagStorage getFlags() {
+    public @NonNull DefaultFlagStorage getFlags() {
         return flagStorage;
     }
 

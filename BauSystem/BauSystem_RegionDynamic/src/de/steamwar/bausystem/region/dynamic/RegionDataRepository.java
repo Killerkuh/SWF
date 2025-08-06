@@ -28,6 +28,10 @@ import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionBackups;
 import de.steamwar.bausystem.region.dynamic.normal.NormalFlagStorage;
+import de.steamwar.bausystem.region.dynamic.normal.display.MicroWarGear21DisplayRegion;
+import de.steamwar.bausystem.region.dynamic.normal.display.MiniWarGear21DisplayRegion;
+import de.steamwar.bausystem.region.dynamic.normal.display.WarGear21DisplayRegion;
+import de.steamwar.bausystem.region.dynamic.normal.display.WarShip21DisplayRegion;
 import de.steamwar.bausystem.region.dynamic.normal.work.MicroWarGear21WorkRegion;
 import de.steamwar.bausystem.region.dynamic.normal.work.MiniWarGear21WorkRegion;
 import de.steamwar.bausystem.region.dynamic.normal.work.WarGear21WorkRegion;
@@ -35,6 +39,8 @@ import de.steamwar.bausystem.region.dynamic.normal.work.WarShip21WorkRegion;
 import de.steamwar.bausystem.region.dynamic.path.PathRegion;
 import de.steamwar.bausystem.region.dynamic.spawn.SpawnPathRegion;
 import de.steamwar.bausystem.region.dynamic.spawn.SpawnRegion;
+import de.steamwar.bausystem.region.dynamic.special.DrySpecialRegion;
+import de.steamwar.bausystem.region.dynamic.special.WetSpecialRegion;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.utils.FlatteningWrapper;
 import de.steamwar.bausystem.utils.PasteBuilder;
@@ -72,13 +78,19 @@ public class RegionDataRepository {
         regionCreators.put(SpawnRegion.class.getSimpleName(), SpawnRegion::new);
         regionCreators.put(SpawnPathRegion.class.getSimpleName(), SpawnPathRegion::new);
         regionCreators.put(PathRegion.class.getSimpleName(), PathRegion::new);
+        regionCreators.put(DrySpecialRegion.class.getSimpleName(), DrySpecialRegion::new);
+        regionCreators.put(WetSpecialRegion.class.getSimpleName(), WetSpecialRegion::new);
         regionCreators.put(WarGear21WorkRegion.class.getSimpleName(), WarGear21WorkRegion::new);
+        regionCreators.put(WarGear21DisplayRegion.class.getSimpleName(), WarGear21DisplayRegion::new);
         regionCreators.put("WarGear21Region", WarGear21WorkRegion::new); // TODO: Legacy because of rename
         regionCreators.put(MiniWarGear21WorkRegion.class.getSimpleName(), MiniWarGear21WorkRegion::new);
+        regionCreators.put(MiniWarGear21DisplayRegion.class.getSimpleName(), MiniWarGear21DisplayRegion::new);
         regionCreators.put("MiniWarGear21Region", MiniWarGear21WorkRegion::new); // TODO: Legacy because of rename
         regionCreators.put(WarShip21WorkRegion.class.getSimpleName(), WarShip21WorkRegion::new);
+        regionCreators.put(WarShip21DisplayRegion.class.getSimpleName(), WarShip21WorkRegion::new);
         regionCreators.put("WarShip21Region", WarShip21WorkRegion::new); // TODO: Legacy because of rename
         regionCreators.put(MicroWarGear21WorkRegion.class.getSimpleName(), MicroWarGear21WorkRegion::new);
+        regionCreators.put(MicroWarGear21DisplayRegion.class.getSimpleName(), MicroWarGear21DisplayRegion::new);
         regionCreators.put("MicroWarGear21Region", MicroWarGear21WorkRegion::new); // TODO: Legacy because of rename
     }
 
@@ -119,7 +131,7 @@ public class RegionDataRepository {
         deleteDir(getRegionDirectory(region));
     }
 
-    public void loadFlagStorage(Region region, FlagStorage storage) {
+    public void loadFlagStorage(Region region, DefaultFlagStorage storage) {
         File file = getRegionDirectory(region);
         file = new File(file, FLAGS_FILE_NAME);
         loadFlagStorage(file, storage);
@@ -274,7 +286,7 @@ public class RegionDataRepository {
                     .run();
             region.getHistory().remember(editSession);
             region.getFlags().setSaveOperation(null);
-            region.setFlags(getFlags());
+            region.setFlags((DefaultFlagStorage) getFlags());
             region.getFlags().setSaveOperation(storage -> saveFlagStorage(region, storage));
             return true;
         }
