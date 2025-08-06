@@ -19,11 +19,11 @@
 
 package de.steamwar.bausystem.region.dynamic.spawn;
 
-import de.steamwar.bausystem.region.*;
-import de.steamwar.bausystem.region.dynamic.DynamicRegion;
-import de.steamwar.bausystem.region.dynamic.NonNormalFlagStorage;
-import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
-import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
+import de.steamwar.bausystem.region.FlagStorage;
+import de.steamwar.bausystem.region.GameModeConfig;
+import de.steamwar.bausystem.region.RegionHistory;
+import de.steamwar.bausystem.region.RegionType;
+import de.steamwar.bausystem.region.dynamic.*;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
 
@@ -53,15 +53,15 @@ public class SpawnPathRegion extends DynamicRegion {
         area = new SpawnAreaTile(minX, minZ, getResetFile(minX, minZ), this);
     }
 
-    private static File getResetFile(int minX, int minZ) {
+    private static VariantSelector getResetFile(int minX, int minZ) {
         if (minX == -28) {
-            return RESET_FILE_WEST;
+            return VariantSelector.File(RESET_FILE_WEST);
         } else if (minX == 10) {
-            return RESET_FILE_EAST;
+            return VariantSelector.File(RESET_FILE_EAST);
         } else if (minZ == -28) {
-            return RESET_FILE_NORTH;
+            return VariantSelector.File(RESET_FILE_NORTH);
         } else if (minZ == 10) {
-            return RESET_FILE_SOUTH;
+            return VariantSelector.File(RESET_FILE_SOUTH);
         }
         throw new IllegalArgumentException("Invalid minX: " + minX + ", minZ: " + minZ);
     }

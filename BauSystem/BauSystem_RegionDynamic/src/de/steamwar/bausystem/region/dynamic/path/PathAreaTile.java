@@ -38,7 +38,7 @@ import javax.annotation.Nullable;
 import java.io.File;
 import java.util.function.Function;
 
-public class PathAreaTile implements Region.Area {
+public class PathAreaTile implements Region.Area { // TODO: Change to VariantSelector
 
     private static final File PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/path");
     private static final File PATH_CENTER = new File(PATH_DIR, "PathCenter.schem");

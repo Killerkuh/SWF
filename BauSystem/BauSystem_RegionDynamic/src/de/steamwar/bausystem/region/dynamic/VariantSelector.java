@@ -17,7 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.region.dynamic.variants;
+package de.steamwar.bausystem.region.dynamic;
 
 import lombok.NonNull;
 
@@ -52,8 +52,9 @@ public interface VariantSelector {
 
     static VariantSelector StableVariants(@NonNull File directory) {
         File[] files = directory.listFiles();
+        Random rand = new Random();
         return (minX, minZ) -> {
-            Random rand = new Random(Objects.hash(minX, minZ));
+            rand.setSeed(Objects.hash(minX, minZ));
             return Optional.of(files[rand.nextInt(files.length)]);
         };
     }

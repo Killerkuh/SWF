@@ -22,6 +22,7 @@ package de.steamwar.bausystem.region.dynamic.normal.work;
 import de.steamwar.bausystem.region.GameModeConfig;
 import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
+import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.region.dynamic.normal.WorkArea;
 import de.steamwar.bausystem.region.dynamic.normal.WorkRegion;
 import lombok.Getter;
@@ -45,20 +46,20 @@ public class MicroWarGear21WorkRegion extends WorkRegion {
 
     public MicroWarGear21WorkRegion(int minX, int minZ) {
         super(minX, minZ);
-        area = new WorkArea(minX, 0, minZ, widthX, 255, widthZ, REGION_FILE, false, this);
+        area = new WorkArea(minX, 0, minZ, widthX, 255, widthZ, VariantSelector.File(REGION_FILE), false, this);
         northArea = new WorkArea(minX + 25, 32, minZ + 25, 7, 7, 7, null, false, this);
         southArea = new WorkArea(minX + 25, 32, minZ + 82, 7, 7, 7, null, true, this);
-        frame = FRAME_FILE;
-        testblock = TESTBLOCK_FILE;
+        frame = VariantSelector.File(FRAME_FILE);
+        testblock = VariantSelector.File(TESTBLOCK_FILE);
     }
 
     public MicroWarGear21WorkRegion(RegionConstructorData regionConstructorData) {
         super(regionConstructorData);
-        area = new WorkArea(minX, 0, minZ, widthX, 255, widthZ, REGION_FILE, false, this);
+        area = new WorkArea(minX, 0, minZ, widthX, 255, widthZ, VariantSelector.File(REGION_FILE), false, this);
         northArea = new WorkArea(minX + 25, 32, minZ + 25, 7, 7, 7, null, false, this);
         southArea = new WorkArea(minX + 25, 32, minZ + 82, 7, 7, 7, null, true, this);
-        frame = FRAME_FILE;
-        testblock = TESTBLOCK_FILE;
+        frame = VariantSelector.File(FRAME_FILE);
+        testblock = VariantSelector.File(TESTBLOCK_FILE);
     }
 
     @Override

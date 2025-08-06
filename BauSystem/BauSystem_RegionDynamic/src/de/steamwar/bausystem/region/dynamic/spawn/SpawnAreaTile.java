@@ -21,6 +21,7 @@ package de.steamwar.bausystem.region.dynamic.spawn;
 
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 
@@ -31,16 +32,16 @@ public class SpawnAreaTile implements Region.Area {
 
     private final int minX;
     private final int minZ;
-    private final File resetFile;
+    private final VariantSelector variantSelector;
     private final Point minPoint;
     private final Point maxPoint;
     private final Point copyPoint;
     private final Region region;
 
-    public SpawnAreaTile(int minX, int minZ, File resetFile, Region region) {
+    public SpawnAreaTile(int minX, int minZ, VariantSelector variantSelector, Region region) {
         this.minX = minX;
         this.minZ = minZ;
-        this.resetFile = resetFile;
+        this.variantSelector = variantSelector;
 
         minPoint = new Point(minX, 0, minZ);
         maxPoint = new Point(minX + 18, 255, minZ + 18);
@@ -67,7 +68,7 @@ public class SpawnAreaTile implements Region.Area {
     @Nullable
     @Override
     public File getResetFile() {
-        return resetFile;
+        return variantSelector.selectVariant(minX, minZ).orElseThrow();
     }
 
     @Override

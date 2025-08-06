@@ -23,6 +23,7 @@ import com.sk89q.worldedit.EditSession;
 import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
@@ -39,21 +40,21 @@ public class WorkArea extends NormalArea {
     private final int widthX;
     private final int widthY;
     private final int widthZ;
-    private File resetFile;
+    private VariantSelector variantSelector;
     private final Point minPoint;
     private final Point maxPoint;
     private final Point copyPoint;
     private final boolean rotate;
     private final Region region;
 
-    public WorkArea(int minX, int minY, int minZ, int widthX, int widthY, int widthZ, File resetFile, boolean rotate, Region region) {
+    public WorkArea(int minX, int minY, int minZ, int widthX, int widthY, int widthZ, VariantSelector variantSelector, boolean rotate, Region region) {
         this.minX = minX;
         this.minY = minY;
         this.minZ = minZ;
         this.widthX = widthX;
         this.widthY = widthY;
         this.widthZ = widthZ;
-        this.resetFile = resetFile;
+        this.variantSelector = variantSelector;
         this.rotate = rotate;
         this.region = region;
 
@@ -78,15 +79,15 @@ public class WorkArea extends NormalArea {
     }
 
     @Override
-    public NormalArea setResetFile(File resetFile) {
-        this.resetFile = resetFile;
+    public NormalArea setResetFile(VariantSelector variantSelector) {
+        this.variantSelector = variantSelector;
         return this;
     }
 
     @Nullable
     @Override
     public File getResetFile() {
-        return resetFile;
+        return variantSelector.selectVariant(minX, minZ).orElseThrow();
     }
 
     @Override

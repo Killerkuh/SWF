@@ -23,10 +23,7 @@ import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.GameModeConfig;
 import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
-import de.steamwar.bausystem.region.dynamic.DynamicRegion;
-import de.steamwar.bausystem.region.dynamic.NonNormalFlagStorage;
-import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
-import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
+import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.bausystem.region.dynamic.spawn.SpawnAreaTile;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
@@ -46,7 +43,7 @@ public class PathRegion extends DynamicRegion {
         super(minX, minZ);
         RegionDataRepository.loadFlagStorage(this, flagStorage);
         if (minX >= -28 && minX <= 10 && minZ >= -28 && minZ <= 10) {
-            area = new SpawnAreaTile(minX, minZ, RESET_FILE, this);
+            area = new SpawnAreaTile(minX, minZ, VariantSelector.File(RESET_FILE), this);
         } else {
             area = new PathAreaTile(minX, minZ, this);
         }
@@ -56,7 +53,7 @@ public class PathRegion extends DynamicRegion {
         super(regionConstructorData);
         RegionDataRepository.loadFlagStorage(this, flagStorage);
         if (minX >= -28 && minX <= 10 && minZ >= -28 && minZ <= 10) {
-            area = new SpawnAreaTile(minX, minZ, RESET_FILE, this);
+            area = new SpawnAreaTile(minX, minZ, VariantSelector.File(RESET_FILE), this);
         } else {
             area = new PathAreaTile(minX, minZ, this);
         }
