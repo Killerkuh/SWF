@@ -89,8 +89,6 @@ public class GlobalRegion implements Region {
         }
     };
 
-    private static final GameModeConfig GLOBAL_CONFIG = new GameModeConfig(null);
-
     private static DefaultFlagStorage FLAG_STORAGE = new NonNormalFlagStorage();
     static {
         RegionDataRepository.loadFlagStorage(INSTANCE, FLAG_STORAGE);
@@ -131,7 +129,7 @@ public class GlobalRegion implements Region {
 
     @Override
     public @NonNull GameModeConfig getGameModeConfig() {
-        return GLOBAL_CONFIG;
+        return GameModeConfig.EMPTY;
     }
 
     @Override
