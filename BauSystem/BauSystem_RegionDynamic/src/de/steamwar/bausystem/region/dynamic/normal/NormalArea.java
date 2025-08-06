@@ -22,6 +22,7 @@ package de.steamwar.bausystem.region.dynamic.normal;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import org.bukkit.Location;
 
@@ -30,7 +31,7 @@ import java.util.function.BiConsumer;
 
 public abstract class NormalArea implements Region.Area {
 
-    public abstract NormalArea setResetFile(File resetFile);
+    public abstract NormalArea setResetFile(VariantSelector variantSelector);
 
     public static final NormalArea EMPTY = new NormalArea() {
         @Override
@@ -64,7 +65,7 @@ public abstract class NormalArea implements Region.Area {
         }
 
         @Override
-        public NormalArea setResetFile(File resetFile) {
+        public NormalArea setResetFile(VariantSelector variantSelector) {
             return this;
         }
 

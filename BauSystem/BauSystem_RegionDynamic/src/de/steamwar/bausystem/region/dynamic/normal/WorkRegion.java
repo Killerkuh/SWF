@@ -25,12 +25,11 @@ import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.dynamic.DynamicRegion;
 import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
 import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
+import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.TestblockMode;
 import lombok.Getter;
 import lombok.NonNull;
-
-import java.io.File;
 
 public abstract class WorkRegion extends DynamicRegion {
 
@@ -42,8 +41,8 @@ public abstract class WorkRegion extends DynamicRegion {
     protected NormalArea northArea = NormalArea.EMPTY;
     protected NormalArea southArea = NormalArea.EMPTY;
 
-    protected File frame;
-    protected File testblock;
+    protected VariantSelector frame;
+    protected VariantSelector testblock;
 
     @Getter
     private final RegionHistory history = new RegionHistory.Impl(20);

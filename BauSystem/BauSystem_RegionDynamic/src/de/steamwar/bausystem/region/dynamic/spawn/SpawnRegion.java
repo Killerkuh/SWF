@@ -23,10 +23,7 @@ import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.GameModeConfig;
 import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
-import de.steamwar.bausystem.region.dynamic.DynamicRegion;
-import de.steamwar.bausystem.region.dynamic.NonNormalFlagStorage;
-import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
-import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
+import de.steamwar.bausystem.region.dynamic.*;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
 
@@ -44,13 +41,13 @@ public class SpawnRegion extends DynamicRegion {
     public SpawnRegion(int minX, int minZ) {
         super(minX, minZ);
         RegionDataRepository.loadFlagStorage(this, flagStorage);
-        area = new SpawnAreaTile(minX, minZ, RESET_FILE, this);
+        area = new SpawnAreaTile(minX, minZ, VariantSelector.File(RESET_FILE), this);
     }
 
     public SpawnRegion(RegionConstructorData regionConstructorData) {
         super(regionConstructorData);
         RegionDataRepository.loadFlagStorage(this, flagStorage);
-        area = new SpawnAreaTile(minX, minZ, RESET_FILE, this);
+        area = new SpawnAreaTile(minX, minZ, VariantSelector.File(RESET_FILE), this);
     }
 
     @Override
