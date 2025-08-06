@@ -65,6 +65,7 @@ public class DynamicRegionSystem implements RegionSystem {
     @Override
     public void load() {
         INSTANCE = this;
+        // TODO: Extract into own PR
         String identifier = BauServerInfo.getOwnerUser().getUUID().toString().replace("-", "");
         Object resourceKey = resourceKeyConstructor.invoke(minecraftKeyConstructor.invoke("minecraft", "dimension"), minecraftKeyConstructor.invoke("steamwar", "bau/" + Core.getVersion() + "/" + identifier));
         TinyProtocol.instance.addFilter(loginPacket, (player, o) -> {
