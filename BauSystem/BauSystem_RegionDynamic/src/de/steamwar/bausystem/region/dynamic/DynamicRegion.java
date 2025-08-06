@@ -24,8 +24,12 @@ import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.world.block.BlockTypes;
-import de.steamwar.bausystem.region.*;
+import de.steamwar.bausystem.region.DynamicRegionSystem;
+import de.steamwar.bausystem.region.Point;
+import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.RegionBackups;
 import lombok.Getter;
+import lombok.NonNull;
 import org.bukkit.Bukkit;
 
 import java.util.UUID;
@@ -70,7 +74,10 @@ public abstract class DynamicRegion implements Region {
 
     public abstract void update(DynamicRegion updateFrom);
 
-    public abstract void setFlags(FlagStorage flags);
+    public abstract void setFlags(DefaultFlagStorage flags);
+
+    @Override
+    public abstract @NonNull DefaultFlagStorage getFlags();
 
     public void delete() {
         if (getType().isCannotDelete()) return;

@@ -56,8 +56,11 @@ public abstract class DefaultFlagStorage implements FlagStorage {
         return flagMap;
     }
 
-    @Override
     public void setSaveOperation(Consumer<FlagStorage> operation) {
         this.operation = operation;
+    }
+
+    public void save() {
+        operation.accept(this);
     }
 }

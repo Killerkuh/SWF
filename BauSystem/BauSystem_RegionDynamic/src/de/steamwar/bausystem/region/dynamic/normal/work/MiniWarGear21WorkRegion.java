@@ -23,7 +23,7 @@ import de.steamwar.bausystem.region.GameModeConfig;
 import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
-import de.steamwar.bausystem.region.dynamic.normal.WorkArea;
+import de.steamwar.bausystem.region.dynamic.normal.NormalArea;
 import de.steamwar.bausystem.region.dynamic.normal.WorkRegion;
 import lombok.Getter;
 import lombok.NonNull;
@@ -37,7 +37,7 @@ public class MiniWarGear21WorkRegion extends WorkRegion {
     public static final int widthZ = 152;
 
     private static final File MODE_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/regions/miniwargear21/");
-    private static final File REGION_FILE = new File(MODE_DIR, "Region.schem");
+    private static final File REGION_FILE = new File(MODE_DIR, "Work.schem");
     private static final File FRAME_FILE = new File(MODE_DIR, "Frame.schem");
     private static final File TESTBLOCK_FILE = new File(MODE_DIR, "Testblock.schem");
 
@@ -46,18 +46,18 @@ public class MiniWarGear21WorkRegion extends WorkRegion {
 
     public MiniWarGear21WorkRegion(int minX, int minZ) {
         super(minX, minZ);
-        area = new WorkArea(minX, 0, minZ, widthX, 255, widthZ, VariantSelector.File(REGION_FILE), false, this);
-        northArea = new WorkArea(minX + 29, 32, minZ + 29, 37, 26, 22, null, false, this);
-        southArea = new WorkArea(minX + 29, 32, minZ + 101, 37, 26, 22, null, true, this);
+        area = new NormalArea(minX, 0, minZ, widthX, 255, widthZ, VariantSelector.File(REGION_FILE), false, this);
+        northArea = new NormalArea(minX + 29, 32, minZ + 29, 37, 26, 22, null, false, this);
+        southArea = new NormalArea(minX + 29, 32, minZ + 101, 37, 26, 22, null, true, this);
         frame = VariantSelector.File(FRAME_FILE);
         testblock = VariantSelector.File(TESTBLOCK_FILE);
     }
 
     public MiniWarGear21WorkRegion(RegionConstructorData regionConstructorData) {
         super(regionConstructorData);
-        area = new WorkArea(minX, 0, minZ, widthX, 255, widthZ, VariantSelector.File(REGION_FILE), false, this);
-        northArea = new WorkArea(minX + 29, 32, minZ + 29, 37, 26, 22, null, false, this);
-        southArea = new WorkArea(minX + 29, 32, minZ + 101, 37, 26, 22, null, true, this);
+        area = new NormalArea(minX, 0, minZ, widthX, 255, widthZ, VariantSelector.File(REGION_FILE), false, this);
+        northArea = new NormalArea(minX + 29, 32, minZ + 29, 37, 26, 22, null, false, this);
+        southArea = new NormalArea(minX + 29, 32, minZ + 101, 37, 26, 22, null, true, this);
         frame = VariantSelector.File(FRAME_FILE);
         testblock = VariantSelector.File(TESTBLOCK_FILE);
     }

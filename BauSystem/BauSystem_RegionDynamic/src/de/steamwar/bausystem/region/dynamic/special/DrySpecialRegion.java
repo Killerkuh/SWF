@@ -19,5 +19,36 @@
 
 package de.steamwar.bausystem.region.dynamic.special;
 
-public class DrySpecialRegion {
+import de.steamwar.bausystem.region.RegionType;
+import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
+import de.steamwar.bausystem.region.dynamic.VariantSelector;
+import lombok.NonNull;
+import org.bukkit.Bukkit;
+
+import java.io.File;
+
+public class DrySpecialRegion extends SpecialRegion {
+
+    private static final File SECTIONS_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections");
+    private static final File RESET_FILE = new File(SECTIONS_DIR, "special/DryRegion.schem");
+
+    public DrySpecialRegion(int minX, int minZ) {
+        super(minX, minZ);
+        area = new SpecialAreaTile(minX, minZ, VariantSelector.File(RESET_FILE));
+    }
+
+    public DrySpecialRegion(RegionConstructorData regionConstructorData) {
+        super(regionConstructorData);
+        area = new SpecialAreaTile(minX, minZ, VariantSelector.File(RESET_FILE));
+    }
+
+    @Override
+    public @NonNull RegionType getType() {
+        return RegionType.DRY_SPECIAL;
+    }
+
+    @Override
+    public int getFloorLevel() {
+        return 32;
+    }
 }

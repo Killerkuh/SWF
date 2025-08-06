@@ -19,7 +19,6 @@
 
 package de.steamwar.bausystem.region.dynamic.spawn;
 
-import de.steamwar.bausystem.region.FlagStorage;
 import de.steamwar.bausystem.region.GameModeConfig;
 import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
@@ -34,7 +33,7 @@ public class SpawnRegion extends DynamicRegion {
     private static final File SECTIONS_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections");
     private static final File RESET_FILE = new File(SECTIONS_DIR, "spawn/SpawnMiddle.schem");
 
-    private FlagStorage flagStorage = new NonNormalFlagStorage();
+    private DefaultFlagStorage flagStorage = new NonNormalFlagStorage();
     private final Area area;
     private final GameModeConfig config = new GameModeConfig(null);
 
@@ -56,7 +55,7 @@ public class SpawnRegion extends DynamicRegion {
     }
 
     @Override
-    public void setFlags(FlagStorage flags) {
+    public void setFlags(DefaultFlagStorage flags) {
     }
 
     @Override
@@ -65,7 +64,7 @@ public class SpawnRegion extends DynamicRegion {
     }
 
     @Override
-    public @NonNull FlagStorage getFlags() {
+    public @NonNull DefaultFlagStorage getFlags() {
         return flagStorage;
     }
 

@@ -19,5 +19,61 @@
 
 package de.steamwar.bausystem.region.dynamic.special;
 
-public class SpecialRegion {
+import de.steamwar.bausystem.region.GameModeConfig;
+import de.steamwar.bausystem.region.RegionHistory;
+import de.steamwar.bausystem.region.dynamic.DefaultFlagStorage;
+import de.steamwar.bausystem.region.dynamic.DynamicRegion;
+import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
+import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
+import lombok.Getter;
+import lombok.NonNull;
+
+public abstract class SpecialRegion extends DynamicRegion {
+
+    @Getter
+    private DefaultFlagStorage flags = new SpecialFlagStorage(this);
+
+    @Getter
+    protected SpecialAreaTile area;
+
+    private final GameModeConfig config = new GameModeConfig(null);
+
+    protected SpecialRegion(int minX, int minZ) {
+        super(minX, minZ);
+        RegionDataRepository.loadFlagStorage(this, flags);
+    }
+
+    protected SpecialRegion(RegionConstructorData regionConstructorData) {
+        super(regionConstructorData);
+        RegionDataRepository.loadFlagStorage(this, flags);
+    }
+
+    @Override
+    public void update(DynamicRegion updateFrom) {
+    }
+
+    @Override
+    public void setFlags(DefaultFlagStorage flags) {
+        this.flags = flags;
+    }
+
+    @Override
+    public @NonNull Area getBuildArea() {
+        return Area.EMPTY;
+    }
+
+    @Override
+    public @NonNull Area getTestblockArea() {
+        return Area.EMPTY;
+    }
+
+    @Override
+    public @NonNull GameModeConfig getGameModeConfig() {
+        return config;
+    }
+
+    @Override
+    public @NonNull RegionHistory getHistory() {
+        return RegionHistory.EMPTY;
+    }
 }
