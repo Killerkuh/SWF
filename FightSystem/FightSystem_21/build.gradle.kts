@@ -24,6 +24,7 @@ plugins {
 dependencies {
     compileOnly(project(":FightSystem:FightSystem_Core", "default"))
     compileOnly(project(":FightSystem:FightSystem_18", "default"))
+    compileOnly(project(":SpigotCore", "default"))
 
     compileOnly(libs.paperapi21) {
         attributes {
@@ -40,4 +41,5 @@ dependencies {
     }
 
     compileOnly(libs.fastutil)
+    compileOnly(libs.authlib)
 }

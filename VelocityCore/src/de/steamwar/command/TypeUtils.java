@@ -46,7 +46,9 @@ public class TypeUtils {
                 Player player = sender.getPlayer();
                 if (player != null && s.isEmpty()) {
                     ProtocolVersion version = player.getProtocolVersion();
-                    if (version.greaterThan(ProtocolVersion.MINECRAFT_1_19_4)) {
+                    if (version.greaterThan(ProtocolVersion.MINECRAFT_1_20_5)) {
+                        return ServerVersion.PAPER_21;
+                    } else if (version.greaterThan(ProtocolVersion.MINECRAFT_1_19_4)) {
                         return ServerVersion.PAPER_20;
                     } else if (version.greaterThan(ProtocolVersion.MINECRAFT_1_15_2)) {
                         return ServerVersion.PAPER_19;

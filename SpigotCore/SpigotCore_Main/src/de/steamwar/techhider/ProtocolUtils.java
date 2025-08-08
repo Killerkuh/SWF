@@ -58,6 +58,16 @@ public class ProtocolUtils {
         };
     }
 
+    public static <T> UnaryOperator<T> shallowTypedCloneGenerator(Class<T> clazz) {
+        BiConsumer<Object, Object> filler = shallowFill(clazz);
+
+        return source -> {
+            Object clone = Reflection.newInstance(clazz);
+            filler.accept(source, clone);
+            return (T) clone;
+        };
+    }
+
     private static BiConsumer<Object, Object> shallowFill(Class<?> clazz) {
         if(clazz == null)
             return (source, clone) -> {};
