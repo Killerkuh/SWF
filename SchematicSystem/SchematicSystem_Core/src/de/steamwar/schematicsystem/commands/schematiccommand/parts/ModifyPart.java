@@ -26,8 +26,8 @@ import de.steamwar.schematicsystem.CheckSchemType;
 import de.steamwar.schematicsystem.SafeSchematicNode;
 import de.steamwar.schematicsystem.SchematicSystem;
 import de.steamwar.schematicsystem.autocheck.AutoChecker;
-import de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommandUtils;
 import de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommand;
+import de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommandUtils;
 import de.steamwar.sql.*;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -172,12 +172,6 @@ public class ModifyPart extends SWCommand {
             SchematicSystem.MESSAGE.send("COMMAND_DELETE_SCHEM", player, node.generateBreadcrumbs());
             node.delete();
         }
-    }
-
-    @Register("lockreplay")
-    public void lockreplay(Player player, @Validator("isOwnerSchematicValidator") SchematicNode node) {
-        node.setAllowReplay(false);
-        SchematicSystem.MESSAGE.send("COMMAND_LOCKREPLAY", player, node.getName());
     }
 
     @Register("replacecolor")
