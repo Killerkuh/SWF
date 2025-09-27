@@ -181,8 +181,8 @@ public class EventRelation {
     }
 
     public static enum FightTeam {
-        RED,
-        BLUE
+        BLUE,
+        RED
     }
 
     public static enum FromType {
