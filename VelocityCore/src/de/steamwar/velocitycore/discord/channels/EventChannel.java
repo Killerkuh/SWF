@@ -33,6 +33,7 @@ import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import java.awt.*;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -97,6 +98,10 @@ public class EventChannel {
         EventFight.getEvent(event.getEventID()).forEach(eventFight -> {
             Team teamBlue = Team.get(eventFight.getTeamBlue());
             Team teamRed = Team.get(eventFight.getTeamRed());
+
+            if (eventFight.getStartTime().toLocalDateTime().getDayOfYear() != LocalDate.now().getDayOfYear()) {
+                return;
+            }
 
             StringBuilder st = new StringBuilder();
             st.append("Fightbeginn: <t:").append(eventFight.getStartTime().getTime() / 1000).append(":R>");
