@@ -162,8 +162,8 @@ public class EventRelation {
                     fight.getStartTime(),
                     fight.getSpielmodus(),
                     fight.getMap(),
-                    team.get(),
                     fight.getTeamBlue(),
+                    team.get(),
                     fight.getSpectatePort()
             );
         } else {
@@ -171,8 +171,8 @@ public class EventRelation {
                     fight.getStartTime(),
                     fight.getSpielmodus(),
                     fight.getMap(),
-                    fight.getTeamRed(),
                     team.get(),
+                    fight.getTeamRed(),
                     fight.getSpectatePort()
             );
         }
