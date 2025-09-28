@@ -95,6 +95,9 @@ public class EventModeListener extends BasicListener {
         }
 
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
+        Event event = Event.get();
+        if (event != null && Referee.get(event.getEventID()).contains(user.getId()))
+            return;
 
         List<EventFight> activeFights = EventFight.getActiveFights();
 
