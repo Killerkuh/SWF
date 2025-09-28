@@ -312,7 +312,19 @@ public class TeamCommand extends SWCommand {
     private String getMemberList(List<SteamwarUser> users, boolean leaders) {
         return users.stream()
                 .filter(user -> user.isLeader() == leaders)
-                .map(user -> (VelocityCore.getProxy().getPlayer(user.getUUID()).isPresent() ? "§a" : "§e") + user.getUserName())
+                .map(user -> {
+                    StringBuilder st = new StringBuilder();
+                    if (VelocityCore.getProxy().getPlayer(user.getUUID()).isPresent()) {
+                        if (!StreamingCommand.isNotStreaming(user)) {
+                            st.append("§5● ");
+                        }
+                        st.append("§a");
+                    } else {
+                        st.append("§e");
+                    }
+                    st.append(user.getUserName());
+                    return st.toString();
+                })
                 .collect(Collectors.joining(" "));
     }
 
