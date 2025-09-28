@@ -103,6 +103,7 @@ public class EventModeListener extends BasicListener {
 
         if (activeFights.stream()
                 .noneMatch(fight -> fight.getTeamRed() == user.getTeam() || fight.getTeamBlue() == user.getTeam())) {
+            player.storeCookie(EVENT_TO_SPECTATE_KEY, "TRUE".getBytes());
             player.transferToHost(new InetSocketAddress("steamwar.de", 25565));
         }
     }
