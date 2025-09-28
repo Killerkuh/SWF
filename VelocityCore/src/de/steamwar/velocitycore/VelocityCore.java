@@ -218,6 +218,7 @@ public class VelocityCore implements ReloadablePlugin {
 
             new Broadcaster();
             new CookieEvents();
+            new StreamingCommand();
         }else{
             new EventModeListener();
         }
