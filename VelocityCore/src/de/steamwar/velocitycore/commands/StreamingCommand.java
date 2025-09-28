@@ -1,0 +1,57 @@
+/*
+ * This file is a part of the SteamWar software.
+ *
+ * Copyright (C) 2020  SteamWar.de-Serverteam
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package de.steamwar.velocitycore.commands;
+
+import de.steamwar.command.SWCommand;
+import de.steamwar.messages.Chatter;
+import de.steamwar.sql.SteamwarUser;
+import de.steamwar.sql.UserPerm;
+
+import java.util.HashSet;
+import java.util.Set;
+
+public class StreamingCommand extends SWCommand {
+
+    private static final Set<Integer> streaming = new HashSet<>();
+
+    public static boolean isNotStreaming(Chatter sender) {
+        return isNotStreaming(sender.user());
+    }
+
+    public static boolean isNotStreaming(SteamwarUser user) {
+        return !streaming.contains(user.getId());
+    }
+
+    public StreamingCommand() {
+        super("streaming", UserPerm.TEAM);
+    }
+
+    @Register
+    public void toggleStreamingMode(Chatter sender) {
+        int userId = sender.user().getId();
+        if (streaming.contains(userId)) {
+            streaming.remove(userId);
+            sender.system("STREAMING_DISABLE");
+        } else {
+            streaming.add(userId);
+            sender.system("STREAMING_ENABLE");
+        }
+    }
+}
