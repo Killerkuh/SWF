@@ -55,7 +55,9 @@ public class EventStarter {
     }
 
     private void run() {
-        eventServer.entrySet().removeIf(entry -> Subserver.getSubserver(entry.getValue().getServer()) == null);
+        if (eventServer.entrySet().removeIf(entry -> Subserver.getSubserver(entry.getValue().getServer()) == null)) {
+            EventFight.loadAllComingFights();
+        }
         Queue<EventFight> fights = EventFight.getFights();
 
         EventFight next;
