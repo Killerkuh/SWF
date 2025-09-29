@@ -117,7 +117,7 @@ public class BackupCommand extends SWCommand {
 
     @Mapper(value = "backup", local = true)
     public TypeMapper<RegionBackups.Backup> backupMapper() {
-        return new TypeMapper<RegionBackups.Backup>() {
+        return new TypeMapper<>() {
             @Override
             public RegionBackups.Backup map(CommandSender commandSender, String[] previousArguments, String s) {
                 return Region.getRegion(((Player) commandSender).getLocation()).getBackups().get(s);
