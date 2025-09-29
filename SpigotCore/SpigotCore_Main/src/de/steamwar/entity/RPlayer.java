@@ -87,7 +87,7 @@ public class RPlayer extends REntity {
             gameProfile.getProperties().put("textures", skinData);
             return gameProfile;
         } else {
-            return new GameProfile(actualUUID, name);
+            return new GameProfile(uuid, name);
         }
     }
 
