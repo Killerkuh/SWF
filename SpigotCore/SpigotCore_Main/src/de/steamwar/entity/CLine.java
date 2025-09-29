@@ -59,6 +59,14 @@ public class CLine extends CEntity {
         return this;
     }
 
+    public CLine setFromAndTo(Location from, Location to) {
+        if (Objects.equals(from, this.from) && Objects.equals(to, this.to)) return this;
+        this.from = from;
+        this.to = to;
+        tick();
+        return this;
+    }
+
     public CLine setFrom(Location from) {
         return checkAndSet(this.from, from, location -> this.from = location);
     }
@@ -99,7 +107,16 @@ public class CLine extends CEntity {
 
     @Override
     void tick() {
-        if (from == null || to == null) return;
+        if (from == null || to == null) {
+            if (startLine != null) startLine.hide(true);
+            if (middleLine != null) middleLine.hide(true);
+            if (endLine != null) endLine.hide(true);
+            return;
+        } else {
+            if (startLine != null) startLine.hide(false);
+            if (middleLine != null) middleLine.hide(false);
+            if (endLine != null) endLine.hide(false);
+        }
         if (hide) return;
         updateStart();
         updateMiddle();

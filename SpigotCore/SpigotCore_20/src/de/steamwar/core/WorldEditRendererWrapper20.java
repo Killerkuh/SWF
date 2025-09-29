@@ -87,9 +87,7 @@ public class WorldEditRendererWrapper20 implements WorldEditRendererWrapper {
             box = new CWireframe(server);
             boxPair.set(clipboard, box);
         }
-        box.setPos1(null).setPos2(null);
-        box.setPos1(pos1.toLocation(player.getWorld()));
-        box.setPos2(pos2.toLocation(player.getWorld()));
+        box.setPos1And2(pos1.toLocation(player.getWorld()), pos2.toLocation(player.getWorld()));
         box.setWidth(width);
         box.setBlock(block);
     }
