@@ -21,6 +21,7 @@ package de.steamwar.velocitycore.commands;
 
 import com.velocitypowered.api.proxy.Player;
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
@@ -44,6 +45,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Level;
 
+@Linked
 public class CheckCommand extends SWCommand {
     private static final Map<SchematicType, SchematicType> fightTypes = new HashMap<>();
     private static final Map<SchematicType, List<String>> checkQuestions = new HashMap<>();

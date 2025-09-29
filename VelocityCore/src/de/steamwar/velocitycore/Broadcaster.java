@@ -19,17 +19,21 @@
 
 package de.steamwar.velocitycore;
 
+import de.steamwar.linkage.EventMode;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+@Linked
+@EventMode(false)
 class Broadcaster {
 
     private final List<String> broadcasts = VelocityCore.get().getConfig().getBroadcasts();
     private int lastBroadCast = 0;
 
-    Broadcaster() {
+    public Broadcaster() {
         if(!broadcasts.isEmpty())
             VelocityCore.schedule(this::broadcast).repeat(10, TimeUnit.MINUTES).schedule();
     }

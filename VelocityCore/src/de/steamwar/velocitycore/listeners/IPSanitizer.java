@@ -26,6 +26,7 @@ import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.proxy.connection.MinecraftConnection;
 import com.velocitypowered.proxy.connection.client.ConnectedPlayer;
 import com.velocitypowered.proxy.connection.client.LoginInboundConnection;
+import de.steamwar.linkage.Linked;
 import de.steamwar.persistent.Reflection;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.mods.Hostname;
@@ -38,6 +39,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Level;
 
+@Linked
 public class IPSanitizer extends BasicListener {
 
     private static final Map<UUID, InetAddress> trueAddress = new HashMap<>(); // Will likely slightly leak over time

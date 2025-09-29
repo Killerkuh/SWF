@@ -20,10 +20,12 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.EventFight;
 import de.steamwar.sql.UserPerm;
 
+@Linked
 public class EventreloadCommand extends SWCommand {
     public EventreloadCommand() {
         super("eventreload", UserPerm.MODERATION);

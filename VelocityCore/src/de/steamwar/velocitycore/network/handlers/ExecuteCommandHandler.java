@@ -19,11 +19,13 @@
 
 package de.steamwar.velocitycore.network.handlers;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.client.ExecuteCommandPacket;
 import de.steamwar.sql.SteamwarUser;
 
+@Linked
 public class ExecuteCommandHandler extends PacketHandler {
 
     @Handler

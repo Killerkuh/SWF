@@ -19,6 +19,7 @@
 
 package de.steamwar.velocitycore.commands;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.velocitycore.ArenaMode;
 import de.steamwar.velocitycore.ServerStarter;
 import de.steamwar.velocitycore.ServerVersion;
@@ -37,6 +38,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 
+@Linked
 public class BuilderCloudCommand extends SWCommand {
 
     public BuilderCloudCommand() {

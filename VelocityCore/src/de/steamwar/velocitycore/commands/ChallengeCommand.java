@@ -22,6 +22,8 @@ package de.steamwar.velocitycore.commands;
 import com.velocitypowered.api.proxy.Player;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeValidator;
+import de.steamwar.linkage.EventMode;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
@@ -35,6 +37,8 @@ import java.util.LinkedList;
 
 import static de.steamwar.persistent.Storage.challenges;
 
+@Linked
+@EventMode(false)
 public class ChallengeCommand extends SWCommand {
 
     public ChallengeCommand() {

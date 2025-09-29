@@ -19,6 +19,9 @@
 
 package de.steamwar.velocitycore.commands;
 
+import de.steamwar.linkage.EventMode;
+import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.LinkedInstance;
 import de.steamwar.velocitycore.*;
 import de.steamwar.velocitycore.inventory.SWInventory;
 import de.steamwar.velocitycore.inventory.SWItem;
@@ -40,9 +43,12 @@ import de.steamwar.sql.SteamwarUser;
 import java.util.Collection;
 import java.util.function.Consumer;
 
+@Linked
+@EventMode(false)
 public class BauCommand extends SWCommand {
 
-    private final HelpCommand command;
+    @LinkedInstance
+    private HelpCommand command;
 
     public BauCommand(HelpCommand command) {
         super("bau", "b", "build", "gs");

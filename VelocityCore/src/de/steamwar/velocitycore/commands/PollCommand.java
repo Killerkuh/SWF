@@ -19,12 +19,14 @@
 
 package de.steamwar.velocitycore.commands;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.velocitycore.listeners.PollSystem;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeValidator;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.PollAnswer;
 
+@Linked
 public class PollCommand extends SWCommand {
 
     public PollCommand() {

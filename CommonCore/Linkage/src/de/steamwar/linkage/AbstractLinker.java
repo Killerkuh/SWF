@@ -71,6 +71,8 @@ public abstract class AbstractLinker<T> {
                 MinVersion minVersion = clazz.getAnnotation(MinVersion.class);
                 MaxVersion maxVersion = clazz.getAnnotation(MaxVersion.class);
                 if (!versionCheck(clazz, minVersion, maxVersion)) return;
+                EventMode eventMode = clazz.getAnnotation(EventMode.class);
+                if (!eventModeCheck(clazz, eventMode)) return;
                 PluginCheck[] pluginChecks = clazz.getAnnotationsByType(PluginCheck.class);
                 for (PluginCheck pluginCheck : pluginChecks) {
                     if (!pluginCheck(clazz, pluginCheck)) return;
@@ -141,12 +143,21 @@ public abstract class AbstractLinker<T> {
     }
 
     /**
+     * @return {@code true} if the clazz passes the checks {@code false} otherwise
+     */
+    protected boolean eventModeCheck(@NonNull Class<?> clazz, EventMode eventMode) {
+        return true;
+    }
+
+    /**
      * There is no need in calling {@link Enable#enable()} by this method.
      */
-    protected abstract void linkObject(Object any);
+    protected void linkObject(Object any) {
+    }
 
     /**
      * There is no need in calling {@link Disable#disable()} ()} by this method.
      */
-    protected abstract void unlinkObject(Object any);
+    protected void unlinkObject(Object any) {
+    }
 }

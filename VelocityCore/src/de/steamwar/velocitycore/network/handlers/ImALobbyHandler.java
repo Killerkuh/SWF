@@ -19,10 +19,12 @@
 
 package de.steamwar.velocitycore.network.handlers;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.velocitycore.network.ServerMetaInfo;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.client.ImALobbyPacket;
 
+@Linked
 public class ImALobbyHandler extends PacketHandler {
 
     @Handler

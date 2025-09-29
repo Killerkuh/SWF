@@ -23,6 +23,7 @@ import com.velocitypowered.api.proxy.Player;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.persistent.Storage;
@@ -41,7 +42,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-
+@Linked
 public class WhoisCommand extends SWCommand {
     public WhoisCommand() {
         super("whois");

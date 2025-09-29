@@ -19,6 +19,7 @@
 
 package de.steamwar.velocitycore.commands;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.util.AuthManager;
 import de.steamwar.command.SWCommand;
@@ -28,6 +29,7 @@ import net.dv8tion.jda.api.entities.User;
 import java.util.Base64;
 import java.util.logging.Level;
 
+@Linked
 public class VerifyCommand extends SWCommand {
 
     public VerifyCommand() {

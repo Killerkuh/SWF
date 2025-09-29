@@ -19,6 +19,7 @@
 
 package de.steamwar.velocitycore.network.handlers;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.common.FightEndsPacket;
 import de.steamwar.sql.SchemElo;
@@ -26,6 +27,7 @@ import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SchematicType;
 import de.steamwar.velocitycore.ArenaMode;
 
+@Linked
 public class EloSchemHandler extends PacketHandler {
 
     private static final int K = 20;

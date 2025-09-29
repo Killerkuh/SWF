@@ -20,12 +20,14 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.sql.UserPerm;
 import net.kyori.adventure.text.event.ClickEvent;
 
+@Linked
 public class JoinmeCommand extends SWCommand {
 
     public JoinmeCommand() {
