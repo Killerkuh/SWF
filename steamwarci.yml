@@ -1,6 +1,7 @@
 build:
   - "./gradlew build --no-daemon"
 
+
 artifacts:
   "/jars/BauSystem.jar": "BauSystem/build/libs/BauSystem-all.jar"
   "/jars/BauSystem-1.12.jar": "LegacyBauSystem/build/libs/LegacyBauSystem.jar"
