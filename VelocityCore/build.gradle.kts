@@ -32,6 +32,9 @@ java {
 }
 
 dependencies {
+    compileOnly(libs.classindex)
+    annotationProcessor(libs.classindex)
+
     annotationProcessor(libs.velocityapi)
     compileOnly(libs.velocity)
     compileOnly(libs.viaapi)

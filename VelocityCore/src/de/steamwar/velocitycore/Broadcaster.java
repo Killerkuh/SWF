@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 
 @Linked
 @EventMode(false)
-class Broadcaster {
+public class Broadcaster {
 
     private final List<String> broadcasts = VelocityCore.get().getConfig().getBroadcasts();
     private int lastBroadCast = 0;

@@ -167,7 +167,8 @@ public class VelocityCore implements ReloadablePlugin {
         try {
             linker.link();
         } catch (AbstractLinker.LinkException e) {
-            VelocityCore.getProxy().shutdown();
+            logger.log(Level.SEVERE, e.getMessage(), e);
+            getProxy().shutdown();
             return;
         }
 
