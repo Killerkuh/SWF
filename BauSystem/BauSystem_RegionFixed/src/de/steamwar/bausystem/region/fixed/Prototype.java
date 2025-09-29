@@ -1,7 +1,7 @@
 /*
  * This file is a part of the SteamWar software.
  *
- * Copyright (C) 2021  SteamWar.de-Serverteam
+ * Copyright (C) 2020  SteamWar.de-Serverteam
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -17,8 +17,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.region;
+package de.steamwar.bausystem.region.fixed;
 
+import de.steamwar.bausystem.region.FixedRegionSystem;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import yapion.hierarchy.types.YAPIONObject;
@@ -125,11 +126,11 @@ public class Prototype {
             skinMap.put(displayName, new Skin(defaultSkin, null, schematicFile, testblockSchematicFile, buildSchematicFile));
         }
 
-        if (PROTOTYPE_MAP.containsKey(name)) {
-            Region.getRegion(PROTOTYPE_MAP.remove(name)).forEach(region -> {
-                region._setPrototype(this);
-            });
-        }
+        // if (PROTOTYPE_MAP.containsKey(name)) {
+        //     Region.getRegion(PROTOTYPE_MAP.remove(name)).forEach(region -> {
+        //         region._setPrototype(this);
+        //     });
+        // }
         PROTOTYPE_MAP.put(name, this);
     }
 
@@ -208,19 +209,14 @@ public class Prototype {
         }
     }
 
-    public static Region generateRegion(String name, YAPIONObject regionConfig, YAPIONObject regionData) {
+    public static void generateRegion(String name, YAPIONObject regionConfig, YAPIONObject regionData) {
         Prototype prototype;
         if (regionData.containsKey("prototype", String.class)) {
             prototype = PROTOTYPE_MAP.get(regionData.getPlainValue("prototype"));
         } else {
             prototype = PROTOTYPE_MAP.get(regionConfig.getPlainValue("prototype"));
         }
-        FlagStorage flagStorage;
-        if (regionData.containsKey("flagStorage", YAPIONType.OBJECT)) {
-            flagStorage = FlagStorage.createStorage(regionData.getObject("flagStorage"));
-        } else {
-            flagStorage = new FlagStorage();
-        }
-        return new Region(name, prototype, regionConfig, flagStorage, regionData);
+        FixedFlagStorage flagStorage = new FixedFlagStorage(regionData.getObjectOrSetDefault("flagStorage", new YAPIONObject()));
+        FixedRegionSystem.addRegion(new FixedRegion(name, flagStorage, prototype, regionConfig, regionData));
     }
 }

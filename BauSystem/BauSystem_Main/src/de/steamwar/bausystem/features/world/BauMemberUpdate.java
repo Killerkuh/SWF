@@ -21,7 +21,7 @@ package de.steamwar.bausystem.features.world;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.Permission;
-import de.steamwar.bausystem.region.GlobalRegion;
+import de.steamwar.bausystem.region.RegionSystem;
 import de.steamwar.bausystem.utils.BauMemberUpdateEvent;
 import de.steamwar.bausystem.utils.bossbar.BauSystemBossbar;
 import de.steamwar.bausystem.utils.bossbar.BossBarService;
@@ -75,7 +75,7 @@ public class BauMemberUpdate extends PacketHandler implements Listener {
                     SPECTATORS.remove(player);
                     newBuilder.add(player);
                     player.removePotionEffect(PotionEffectType.GLOWING);
-                    BossBarService.instance.remove(player, GlobalRegion.getInstance(), "spectator");
+                    BossBarService.instance.remove(player, RegionSystem.INSTANCE.getGlobalRegion(), "spectator");
                 }
             }
         });
@@ -94,7 +94,7 @@ public class BauMemberUpdate extends PacketHandler implements Listener {
     }
 
     private static void showSpectatorNotice(Player player) {
-        BauSystemBossbar bossbar = BossBarService.instance.get(player, GlobalRegion.getInstance(), "spectator");
+        BauSystemBossbar bossbar = BossBarService.instance.get(player, RegionSystem.INSTANCE.getGlobalRegion(), "spectator");
         bossbar.setTitle(BauSystem.MESSAGE.parse("SPECTATOR", player));
         bossbar.setColor(BarColor.WHITE);
         bossbar.setStyle(BarStyle.SOLID);

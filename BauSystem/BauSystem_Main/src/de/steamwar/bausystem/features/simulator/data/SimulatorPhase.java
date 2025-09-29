@@ -25,8 +25,6 @@ import lombok.Setter;
 import org.bukkit.util.Vector;
 import yapion.hierarchy.types.YAPIONObject;
 
-import java.util.List;
-import java.util.Map;
 import java.util.function.BiConsumer;
 
 @Getter

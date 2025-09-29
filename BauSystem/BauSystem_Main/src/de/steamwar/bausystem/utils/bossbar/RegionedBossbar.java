@@ -21,8 +21,6 @@ package de.steamwar.bausystem.utils.bossbar;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.region.utils.RegionExtensionType;
-import de.steamwar.bausystem.region.utils.RegionType;
 import org.bukkit.Bukkit;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarFlag;
@@ -120,7 +118,7 @@ public class RegionedBossbar implements BauSystemBossbar, Listener {
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         if (event.getPlayer() != player) return;
-        if (region.inRegion(event.getTo(), RegionType.NORMAL, RegionExtensionType.NORMAL)) {
+        if (region.getArea().inRegion(event.getTo(), false)) {
             bossBar.addPlayer(player);
         } else {
             bossBar.removePlayer(player);

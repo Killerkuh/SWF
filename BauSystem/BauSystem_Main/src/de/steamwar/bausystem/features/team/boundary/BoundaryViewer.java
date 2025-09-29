@@ -22,9 +22,7 @@ package de.steamwar.bausystem.features.team.boundary;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.region.utils.RegionType;
 import de.steamwar.core.TrickyParticleWrapper;
-import de.steamwar.core.TrickyTrialsWrapper;
 import de.steamwar.linkage.Linked;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
@@ -48,22 +46,19 @@ public class BoundaryViewer implements Listener {
             }
             viewers.forEach(player -> {
                 Region region = Region.getRegion(player.getLocation());
-                if (region.isGlobal()) return;
+                if (region.getType().isGlobal()) return;
                 showRegion(region, player);
-                if (region.getLinkedRegion() != null) {
-                    showRegion(region.getLinkedRegion(), player);
-                }
             });
         }, 20, 20);
     }
 
     private void showRegion(Region region, Player player) {
-        drawCuboid(player, TrickyParticleWrapper.impl.getVillagerHappy(), region.getMinPoint(), region.getMaxPoint());
-        if (region.hasType(RegionType.TESTBLOCK)) {
-            drawCuboid(player, Particle.END_ROD, region.getMinPointTestblockExtension(), region.getMaxPointTestblockExtension());
+        drawCuboid(player, TrickyParticleWrapper.impl.getVillagerHappy(), region.getArea().getMinPoint(false), region.getArea().getMaxPoint(false));
+        if (!region.getTestblockArea().isEmpty()) {
+            drawCuboid(player, Particle.END_ROD, region.getTestblockArea().getMinPoint(true), region.getTestblockArea().getMaxPoint(true));
         }
-        if (region.hasType(RegionType.BUILD)) {
-            drawCuboid(player, Particle.END_ROD, region.getMinPointBuildExtension(), region.getMaxPointBuildExtension());
+        if (!region.getBuildArea().isEmpty()) {
+            drawCuboid(player, Particle.END_ROD, region.getBuildArea().getMinPoint(true), region.getBuildArea().getMaxPoint(true));
         }
     }
 

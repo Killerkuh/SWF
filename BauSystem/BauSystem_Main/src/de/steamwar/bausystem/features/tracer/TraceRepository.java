@@ -1,6 +1,7 @@
 package de.steamwar.bausystem.features.tracer;
 
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.RegionSystem;
 import lombok.Cleanup;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
@@ -17,7 +18,7 @@ public class TraceRepository {
     /**
      * Increment this when changing serialisation format
      */
-    public static final int SERIALISATION_VERSION = 2;
+    public static final int SERIALISATION_VERSION = 3;
     public static final int WRITE_TICK_DATA = 0b00000001;
     public static final int EXPLOSION = 0b00000010;
     public static final int IN_WATER = 0b00000100;
@@ -31,7 +32,8 @@ public class TraceRepository {
         @Cleanup
         ObjectInputStream reader = new ObjectInputStream(new GZIPInputStream(new FileInputStream(recordsFile)));
         UUID uuid = UUID.fromString(reader.readUTF());
-        Region region = Region.getREGION_MAP().get(reader.readUTF());
+        Region region = RegionSystem.INSTANCE.getRegion(UUID.fromString(reader.readUTF())).orElse(null);
+        if (region == null) return null;
         Date date = (Date) reader.readObject();
         int serialisationVersion = reader.readInt();
         if (serialisationVersion != SERIALISATION_VERSION) {
@@ -46,7 +48,7 @@ public class TraceRepository {
     protected static void writeTrace(Trace trace, List<TNTPoint> records) {
         ObjectOutputStream outputStream = new ObjectOutputStream(new GZIPOutputStream(new FileOutputStream(trace.getRecordsSaveFile())));
         outputStream.writeUTF(trace.getUuid().toString());
-        outputStream.writeUTF(trace.getRegion().getName());
+        outputStream.writeUTF(trace.getRegion().getID().toString());
         outputStream.writeObject(trace.getDate());
         outputStream.writeInt(SERIALISATION_VERSION);
 

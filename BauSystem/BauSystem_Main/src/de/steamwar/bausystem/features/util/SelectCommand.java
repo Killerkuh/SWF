@@ -1,14 +1,12 @@
 package de.steamwar.bausystem.features.util;
 
 import de.steamwar.bausystem.BauSystem;
-import de.steamwar.bausystem.Permission;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.utils.RegionExtensionType;
 import de.steamwar.bausystem.region.utils.RegionType;
 import de.steamwar.bausystem.utils.FlatteningWrapper;
 import de.steamwar.command.SWCommand;
-import de.steamwar.command.TypeValidator;
 import de.steamwar.linkage.Linked;
 import org.bukkit.entity.Player;
 
@@ -23,17 +21,13 @@ public class SelectCommand extends SWCommand {
     public void baurahmenCommand(@Validator Player p, RegionType regionType, @OptionalValue("NORMAL") RegionExtensionType regionExtensionType) {
         Region region = Region.getRegion(p.getLocation());
 
-        if (region.isGlobal()) {
+        if (region.getType().isGlobal()) {
             BauSystem.MESSAGE.send("SELECT_GLOBAL_REGION", p);
             return;
         }
 
-        if (!region.hasType(regionType)) {
+        if (!regionType.getHasType().test(region)) {
             BauSystem.MESSAGE.send("SELECT_NO_TYPE", p, BauSystem.MESSAGE.parse(regionType.getChatValue(), p));
-            return;
-        }
-        if (regionExtensionType == RegionExtensionType.EXTENSION && !region.hasExtensionType(regionType)) {
-            BauSystem.MESSAGE.send("SELECT_NO_EXTENSION", p);
             return;
         }
 
@@ -46,8 +40,8 @@ public class SelectCommand extends SWCommand {
     }
 
     private void setSelection(RegionType regionType, RegionExtensionType regionExtensionType, Region region, Player p) {
-        Point minPoint = region.getMinPoint(regionType, regionExtensionType);
-        Point maxPoint = region.getMaxPoint(regionType, regionExtensionType);
+        Point minPoint = regionType.getToMinPoint().apply(region, regionExtensionType.isExtension());
+        Point maxPoint = regionType.getToMaxPoint().apply(region, regionExtensionType.isExtension());
 
         FlatteningWrapper.impl.setSelection(p, minPoint, maxPoint);
         BauSystem.MESSAGE.send("SELECT_MESSAGE", p, minPoint.getX(), minPoint.getY(), minPoint.getZ(), maxPoint.getX(), maxPoint.getY(), maxPoint.getZ());

@@ -20,13 +20,11 @@
 package de.steamwar.bausystem.features.region;
 
 import de.steamwar.bausystem.BauSystem;
-import de.steamwar.bausystem.Permission;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
-import de.steamwar.bausystem.region.flags.flagvalues.ProtectMode;
+import de.steamwar.bausystem.region.flags.ProtectMode;
 import de.steamwar.command.SWCommand;
-import de.steamwar.command.TypeValidator;
 import de.steamwar.linkage.Linked;
 import org.bukkit.entity.Player;
 
@@ -41,22 +39,18 @@ public class ProtectCommand extends SWCommand {
     public void genericProtectCommand(@Validator Player p) {
         Region region = regionCheck(p);
         if (region == null) return;
-        switch (region.getPlain(Flag.PROTECT, ProtectMode.class)) {
-            case ACTIVE:
-                region.set(Flag.PROTECT, ProtectMode.INACTIVE);
-                RegionUtils.actionBar(region, "REGION_PROTECT_DISABLE");
-                break;
-            default:
-            case INACTIVE:
-                region.set(Flag.PROTECT, ProtectMode.ACTIVE);
-                RegionUtils.actionBar(region, "REGION_PROTECT_ENABLE");
-                break;
+        if (region.getFlags().get(Flag.PROTECT).isWithDefault(ProtectMode.ACTIVE)) {
+            region.getFlags().set(Flag.PROTECT, ProtectMode.INACTIVE);
+            RegionUtils.actionBar(region, "REGION_PROTECT_DISABLE");
+        } else {
+            region.getFlags().set(Flag.PROTECT, ProtectMode.ACTIVE);
+            RegionUtils.actionBar(region, "REGION_PROTECT_ENABLE");
         }
     }
 
     private Region regionCheck(Player player) {
         Region region = Region.getRegion(player.getLocation());
-        if (region.getFloorLevel() == 0) {
+        if (!region.getFlags().has(Flag.PROTECT).isApplicable()) {
             BauSystem.MESSAGE.send("REGION_PROTECT_FALSE_REGION", player);
             return null;
         }

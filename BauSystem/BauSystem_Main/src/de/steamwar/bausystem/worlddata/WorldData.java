@@ -19,7 +19,6 @@
 
 package de.steamwar.bausystem.worlddata;
 
-import de.steamwar.sql.SteamwarUser;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import yapion.hierarchy.output.FileOutput;
@@ -59,25 +58,11 @@ public class WorldData {
         if (optionsFile.length() != 0) {
             try (BufferedInputStream bufferedInputStream = new BufferedInputStream(new FileInputStream(optionsFile))) {
                 worldData = YAPIONParser.parse(bufferedInputStream, new StreamOptions().charset(InputStreamCharsets.UTF_8));
-                if (!worldData.containsKey("regions")) {
-                    YAPIONObject yapionObject = new YAPIONObject();
-                    yapionObject.add("regions", worldData);
-                    worldData = yapionObject;
-                    write();
-                }
             } catch (IOException e) {
                 // Ignored
             }
-        }
-
-        // Conversion from old simulator saving to new one
-        if (worldData.containsKey("simulators")) {
-            YAPIONObject yapionObject = worldData.getObject("simulators");
-            worldData.remove("simulators");
-            yapionObject.forEach((s, yapionAnyType) -> {
-                SteamwarUser steamwarUser = SteamwarUser.get(Integer.parseInt(s));
-                SimulatorData.saveSimulator(steamwarUser, new YAPIONObject().add("", yapionAnyType));
-            });
+        } else {
+            write();
         }
     }
 

@@ -21,7 +21,8 @@ package de.steamwar.bausystem.features.region;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.region.tags.Tag;
+import de.steamwar.bausystem.region.flags.ChangedMode;
+import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.linkage.Linked;
 import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
@@ -185,7 +186,7 @@ public class RegionListener implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
-                Region.getRegion(location).set(Tag.CHANGED);
+                Region.getRegion(location).getFlags().set(Flag.CHANGED, ChangedMode.HAS_CHANGE);
             }
         }.runTaskAsynchronously(BauSystem.getInstance());
     }

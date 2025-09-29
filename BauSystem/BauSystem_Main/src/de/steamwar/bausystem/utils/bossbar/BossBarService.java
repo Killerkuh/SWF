@@ -51,7 +51,7 @@ public class BossBarService implements Listener {
                 .computeIfAbsent(key, k -> {
                     BossBar bossBar = Bukkit.createBossBar("", BarColor.WHITE, BarStyle.SOLID);
                     bossBar.addPlayer(player);
-                    if (region.isGlobal()) {
+                    if (region.getType().isGlobal()) {
                         return new GlobalBossbar(bossBar);
                     } else {
                         return new RegionedBossbar(bossBar, region, player);

@@ -19,13 +19,11 @@
 
 package de.steamwar.bausystem.features.region;
 
-import de.steamwar.bausystem.Permission;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
-import de.steamwar.bausystem.region.flags.flagvalues.FreezeMode;
+import de.steamwar.bausystem.region.flags.FreezeMode;
 import de.steamwar.command.SWCommand;
-import de.steamwar.command.TypeValidator;
 import de.steamwar.linkage.Linked;
 import org.bukkit.entity.Player;
 
@@ -55,14 +53,12 @@ public class FreezeCommand extends SWCommand {
     }
 
     private boolean toggle(Region region) {
-        switch (region.getPlain(Flag.FREEZE, FreezeMode.class)) {
-            case ACTIVE:
-                region.set(Flag.FREEZE, FreezeMode.INACTIVE);
-                return false;
-            default:
-            case INACTIVE:
-                region.set(Flag.FREEZE, FreezeMode.ACTIVE);
-                return true;
+        if (region.getFlags().get(Flag.FREEZE).isWithDefault(FreezeMode.ACTIVE)) {
+            region.getFlags().set(Flag.FREEZE, FreezeMode.INACTIVE);
+            return false;
+        } else {
+            region.getFlags().set(Flag.FREEZE, FreezeMode.ACTIVE);
+            return true;
         }
     }
 }

@@ -19,11 +19,10 @@
 
 package de.steamwar.bausystem.features.team;
 
+import com.sk89q.worldedit.EditSession;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.features.team.boundary.BoundaryViewer;
-import de.steamwar.bausystem.region.Prototype;
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.region.utils.RegionType;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
@@ -69,14 +68,14 @@ public class SkinCommand extends SWCommand {
             return;
         }
         Region region = Region.getRegion(p.getLocation());
-        if (region.isGlobal()) {
+        if (region.getType().isGlobal()) {
             BauSystem.MESSAGE.send("SKIN_NO_REGION", p);
             return;
         }
 
         String name = String.join(" ", names);
         File arenaFile = new File("sections19/" + name + "/" + typeKuerzel + "Arena.schem");
-        File testblockFile = region.hasType(RegionType.TESTBLOCK) ? new File("sections19/" + name + "/" + typeKuerzel + "Testblock.schem") : null;
+        File testblockFile = !region.getTestblockArea().isEmpty() ? new File("sections19/" + name + "/" + typeKuerzel + "Testblock.schem") : null;
 
         arenaFile.getParentFile().mkdirs();
         if (testblockFile != null) {
@@ -91,9 +90,11 @@ public class SkinCommand extends SWCommand {
             return;
         }
 
-        Region.copy(region.getMinPoint(), region.getMaxPoint(), arenaFile);
+        EditSession editSession = region.getArea().copy(false);
+        // TODO: Save editSession to file
         if (testblockFile != null) {
-            Region.copy(region.getMinPointTestblock(), region.getMaxPointTestblock(), testblockFile);
+            editSession = region.getTestblockArea().copy(false);
+            // TODO: Save editSession to file
         }
 
         YAPIONObject yapionObject = new YAPIONObject();

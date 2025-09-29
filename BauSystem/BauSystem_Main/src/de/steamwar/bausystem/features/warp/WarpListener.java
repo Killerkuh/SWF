@@ -91,11 +91,11 @@ public class WarpListener implements Listener {
                 locations.put(warp.getName(), warp.getLocation());
             });
             Region region = Region.getRegion(p.getLocation());
-            if (region.getCopyPoint() != null) {
-                locations.put("Copy", region.getCopyPoint().toLocation(p).add(0.5, 0, 0.5));
+            if (!region.getBuildArea().isEmpty()) {
+                locations.put("Copy", region.getBuildArea().getCopyPoint().toLocation(p).add(0.5, 0, 0.5));
             }
-            if (region.getTestBlockPoint() != null) {
-                locations.put("TestBlock", region.getTestBlockPoint().toLocation(p).add(0.5, 0, 0.5));
+            if (!region.getTestblockArea().isEmpty()) {
+                locations.put("TestBlock", region.getTestblockArea().getCopyPoint().toLocation(p).add(0.5, 0, 0.5));
             }
         }
 
