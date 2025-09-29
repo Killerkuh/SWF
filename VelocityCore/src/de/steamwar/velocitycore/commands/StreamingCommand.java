@@ -21,22 +21,18 @@ package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
 import de.steamwar.messages.Chatter;
+import de.steamwar.persistent.Storage;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
 
-import java.util.HashSet;
-import java.util.Set;
-
 public class StreamingCommand extends SWCommand {
-
-    private static final Set<Integer> streaming = new HashSet<>();
 
     public static boolean isNotStreaming(Chatter sender) {
         return isNotStreaming(sender.user());
     }
 
     public static boolean isNotStreaming(SteamwarUser user) {
-        return !streaming.contains(user.getId());
+        return !Storage.streamingPlayers.contains(user.getId());
     }
 
     public StreamingCommand() {
@@ -46,11 +42,11 @@ public class StreamingCommand extends SWCommand {
     @Register
     public void toggleStreamingMode(Chatter sender) {
         int userId = sender.user().getId();
-        if (streaming.contains(userId)) {
-            streaming.remove(userId);
+        if (Storage.streamingPlayers.contains(userId)) {
+            Storage.streamingPlayers.remove(userId);
             sender.system("STREAMING_DISABLE");
         } else {
-            streaming.add(userId);
+            Storage.streamingPlayers.add(userId);
             sender.system("STREAMING_ENABLE");
         }
     }

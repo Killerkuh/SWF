@@ -316,9 +316,10 @@ public class TeamCommand extends SWCommand {
                     StringBuilder st = new StringBuilder();
                     if (VelocityCore.getProxy().getPlayer(user.getUUID()).isPresent()) {
                         if (!StreamingCommand.isNotStreaming(user)) {
-                            st.append("§5● ");
+                            st.append("§5");
+                        } else {
+                            st.append("§a");
                         }
-                        st.append("§a");
                     } else {
                         st.append("§e");
                     }

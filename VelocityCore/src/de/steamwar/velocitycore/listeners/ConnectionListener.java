@@ -34,7 +34,6 @@ import de.steamwar.sql.CheckedSchematic;
 import de.steamwar.sql.SchematicType;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
-import de.steamwar.velocitycore.EventStarter;
 import de.steamwar.velocitycore.commands.*;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.discord.util.DiscordRanks;
@@ -45,7 +44,6 @@ import net.kyori.adventure.text.event.ClickEvent;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.BiConsumer;
 
 public class ConnectionListener extends BasicListener {
 
@@ -103,6 +101,10 @@ public class ConnectionListener extends BasicListener {
         if(newPlayers.contains(player.getUniqueId())){
             Chatter.broadcast().system("JOIN_FIRST", player);
             newPlayers.remove(player.getUniqueId());
+        }
+
+        if (!StreamingCommand.isNotStreaming(user)) {
+            chatter.system("JOIN_STREAMING");
         }
 
         DiscordBot.withBot(bot -> DiscordRanks.update(user));
