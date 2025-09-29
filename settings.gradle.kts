@@ -187,7 +187,8 @@ include(
     "CommonCore",
     "CommonCore:Data",
     "CommonCore:SQL",
-    "CommonCore:Network"
+    "CommonCore:Network",
+    "CommonCore:Linkage"
 )
 
 include(
