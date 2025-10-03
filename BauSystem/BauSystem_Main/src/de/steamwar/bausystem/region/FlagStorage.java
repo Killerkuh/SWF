@@ -29,6 +29,9 @@ public interface FlagStorage {
     @NonNull
     <T extends Enum<T> & Flag.Value<T>> RegionFlagPolicy has(@NonNull Flag<T> flag);
 
+    /**
+     * Returns true if the flag was changed and did not already contain the provided value
+     */
     <T extends Enum<T> & Flag.Value<T>> boolean set(@NonNull Flag<T> flag, @NonNull T value);
 
     @NonNull

@@ -183,11 +183,6 @@ public class RegionListener implements Listener {
 
 
     private static void tagChangedRegion(final Location location) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                Region.getRegion(location).getFlags().set(Flag.CHANGED, ChangedMode.HAS_CHANGE);
-            }
-        }.runTaskAsynchronously(BauSystem.getInstance());
+        Region.getRegion(location).getFlags().set(Flag.CHANGED, ChangedMode.HAS_CHANGE);
     }
 }
