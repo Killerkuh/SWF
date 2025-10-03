@@ -19,6 +19,7 @@
 
 package de.steamwar.towerrun.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.towerrun.TowerRun;
 import de.steamwar.towerrun.config.Config;
@@ -40,6 +41,7 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import java.util.EnumSet;
 import java.util.HashMap;
 
+@Linked
 public class LobbyListener extends GameStateBukkitListener {
     public LobbyListener() {
         super(EnumSet.of(GameStates.WAITING));

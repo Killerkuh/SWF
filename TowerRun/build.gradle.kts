@@ -29,6 +29,8 @@ java {
 dependencies {
     annotationProcessor(libs.spigotannotations)
     compileOnly(libs.spigotannotations)
+    compileOnly(libs.classindex)
+    annotationProcessor(libs.classindex)
 
     compileOnly(project(":SpigotCore", "default"))
 
