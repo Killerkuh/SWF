@@ -21,6 +21,7 @@ package de.steamwar.schematicsystem.commands.schematiccommand.parts;
 
 import de.steamwar.command.AbstractSWCommand;
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.schematicsystem.SchematicSystem;
 import de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommand;
 import de.steamwar.sql.*;
@@ -36,6 +37,7 @@ import static de.steamwar.schematicsystem.commands.schematiccommand.SchematicCom
 import static de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommandUtils.mkdirs;
 
 @AbstractSWCommand.PartOf(SchematicCommand.class)
+@Linked
 public class MemberPart extends SWCommand {
     public MemberPart() {
         super(null);

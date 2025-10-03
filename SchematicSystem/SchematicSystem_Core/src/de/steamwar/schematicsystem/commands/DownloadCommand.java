@@ -20,6 +20,7 @@
 package de.steamwar.schematicsystem.commands;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.schematicsystem.SchematicSystem;
 import de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommandUtils;
 import de.steamwar.sql.*;
@@ -27,6 +28,7 @@ import org.bukkit.entity.Player;
 
 import java.io.IOException;
 
+@Linked
 public class DownloadCommand extends SWCommand {
     public DownloadCommand() {
         super("download", "/download");
