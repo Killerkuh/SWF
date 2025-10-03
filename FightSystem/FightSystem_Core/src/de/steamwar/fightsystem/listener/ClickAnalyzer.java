@@ -24,10 +24,12 @@ import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.core.Core;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.utils.CraftbukkitWrapper;
+import de.steamwar.linkage.Linked;
 import org.bukkit.entity.Player;
 
 import java.io.*;
 
+@Linked
 public class ClickAnalyzer {
 
     private static final PrintStream output;

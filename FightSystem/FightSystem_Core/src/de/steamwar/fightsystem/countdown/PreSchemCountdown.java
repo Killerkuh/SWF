@@ -25,7 +25,9 @@ import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentCountdown;
 import de.steamwar.fightsystem.utils.Message;
 import de.steamwar.fightsystem.utils.SWSound;
+import de.steamwar.linkage.Linked;
 
+@Linked
 public class PreSchemCountdown extends Countdown {
 
     public PreSchemCountdown() {

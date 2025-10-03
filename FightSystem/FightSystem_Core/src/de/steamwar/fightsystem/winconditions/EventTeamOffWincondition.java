@@ -24,7 +24,9 @@ import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.OneShotStateDependent;
+import de.steamwar.linkage.Linked;
 
+@Linked
 public class EventTeamOffWincondition extends Wincondition{
 
     public EventTeamOffWincondition(){

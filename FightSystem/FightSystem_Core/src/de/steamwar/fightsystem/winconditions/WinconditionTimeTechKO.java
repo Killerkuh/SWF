@@ -30,6 +30,7 @@ import de.steamwar.fightsystem.states.StateDependentListener;
 import de.steamwar.fightsystem.states.StateDependentTask;
 import de.steamwar.fightsystem.utils.Message;
 import de.steamwar.fightsystem.utils.SWSound;
+import de.steamwar.linkage.Linked;
 import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -39,6 +40,7 @@ import org.bukkit.event.entity.EntitySpawnEvent;
 import java.util.HashMap;
 import java.util.Map;
 
+@Linked
 public class WinconditionTimeTechKO extends Wincondition implements Listener {
 
     private static final int TECH_KO_HALF_TIME = Config.TechKoTime/2;

@@ -22,6 +22,7 @@ package de.steamwar.fightsystem.listener;
 import java.util.HashSet;
 import java.util.Set;
 
+import de.steamwar.linkage.Linked;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
@@ -44,7 +45,7 @@ import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentListener;
 import de.steamwar.fightsystem.states.StateDependentTask;
 
-
+@Linked
 public class Spectator implements Listener {
 
     private final Set<Player> pseudoSpectator = new HashSet<>();

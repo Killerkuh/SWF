@@ -22,12 +22,14 @@ package de.steamwar.fightsystem.record;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependent;
+import de.steamwar.linkage.Linked;
 import org.bukkit.Bukkit;
 
 import java.io.*;
 import java.net.Socket;
 import java.util.logging.Level;
 
+@Linked
 public class LiveRecorder extends StateDependent implements Recorder {
 
     private DataOutputStream outputStream;

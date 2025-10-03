@@ -23,6 +23,7 @@ import com.google.common.collect.ImmutableList;
 import de.steamwar.core.CommandRemover;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
+import de.steamwar.linkage.Linked;
 import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.GameMode;
 import org.bukkit.command.CommandSender;
@@ -34,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 
+@Linked
 public class GamemodeCommand extends BukkitCommand {
 
     private static final List<String> GAMEMODE_NAMES = ImmutableList.of("adventure", "creative", "survival",
