@@ -19,6 +19,7 @@
 
 package de.steamwar.misslewars.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.FightState;
 import de.steamwar.misslewars.MWTeam;
 import de.steamwar.misslewars.MissileWars;
@@ -39,6 +40,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 
+@Linked
 public class ItemListener extends BasicListener {
 
 	private Set<Integer> RED_ITEMS = new HashSet<>();

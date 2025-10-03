@@ -19,6 +19,7 @@
 
 package de.steamwar.misslewars;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.scoreboard.SWScoreboard;
 import de.steamwar.scoreboard.ScoreboardCallback;
 import org.bukkit.Bukkit;
@@ -37,6 +38,7 @@ import java.util.Objects;
 /**
  * Modified Version of the Fight-System Scoreboard
  */
+@Linked
 class FightScoreboard implements Listener {
 
     public FightScoreboard() {

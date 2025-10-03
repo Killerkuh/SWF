@@ -21,12 +21,14 @@
 
 package de.steamwar.misslewars.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.FightState;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.BlockBreakEvent;
 
 import java.util.EnumSet;
 
+@Linked
 public class BreakListener extends BasicListener {
 
     public BreakListener() {

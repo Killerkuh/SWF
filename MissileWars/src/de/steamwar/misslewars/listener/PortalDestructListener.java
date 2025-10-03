@@ -19,6 +19,7 @@
 
 package de.steamwar.misslewars.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.Config;
 import de.steamwar.misslewars.FightState;
 import de.steamwar.misslewars.MissileWars;
@@ -31,6 +32,7 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 
 import java.util.EnumSet;
 
+@Linked
 public class PortalDestructListener extends BasicListener {
 
 	public PortalDestructListener(){

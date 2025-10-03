@@ -19,6 +19,7 @@
 
 package de.steamwar.misslewars.countdowns;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.Config;
 import de.steamwar.misslewars.FightState;
 import de.steamwar.misslewars.MissileWars;
@@ -28,6 +29,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.EnumSet;
 
+@Linked
 public class WaitingCountdown extends StateDependent {
 
 	private BukkitTask task;

@@ -19,6 +19,7 @@
 
 package de.steamwar.misslewars.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.FightState;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
@@ -27,6 +28,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.EnumSet;
 
+@Linked
 public class WaitingListener extends BasicListener {
 	public WaitingListener() {
 		super(EnumSet.of(FightState.WAITING));
