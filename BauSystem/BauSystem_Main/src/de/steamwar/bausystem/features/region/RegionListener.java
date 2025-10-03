@@ -181,7 +181,6 @@ public class RegionListener implements Listener {
         }
     }
 
-
     private static void tagChangedRegion(final Location location) {
         Region.getRegion(location).getFlags().set(Flag.CHANGED, ChangedMode.HAS_CHANGE);
     }
