@@ -20,8 +20,10 @@
 package de.steamwar.teamserver.command;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import org.bukkit.entity.Player;
 
+@Linked
 public class SpeedCommand extends SWCommand {
 
     public SpeedCommand() {

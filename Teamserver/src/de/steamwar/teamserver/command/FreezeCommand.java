@@ -20,12 +20,14 @@
 package de.steamwar.teamserver.command;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.teamserver.Builder;
 import de.steamwar.teamserver.listener.FreezeListener;
 import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+@Linked
 public class FreezeCommand extends SWCommand {
 
     public FreezeCommand() {

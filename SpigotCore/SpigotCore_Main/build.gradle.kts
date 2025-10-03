@@ -26,6 +26,8 @@ tasks.compileJava {
 }
 
 dependencies {
+    compileOnly(libs.classindex)
+    annotationProcessor(libs.classindex)
     compileOnly(project(":CommonCore", "default"))
     compileOnly(project(":CommandFramework", "default"))
     compileOnly(project(":SpigotCore:CRIUDummy", "default"))

@@ -20,9 +20,13 @@
 package de.steamwar.teamserver.listener;
 
 import com.moulberry.axiom.event.AxiomHandshakeEvent;
+import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.PluginCheck;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
+@Linked
+@PluginCheck("AxiomPaper")
 public class AxiomHandshakeListener implements Listener {
 
     @EventHandler
