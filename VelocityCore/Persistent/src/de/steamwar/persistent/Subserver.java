@@ -223,6 +223,7 @@ public class Subserver {
                 start(process.getInputStream(), line -> line.contains("Checkpoint restored"));
                 Thread.sleep(100);
             } else {
+                sendProgress(0);
                 start(process.getInputStream(), line -> {
                     if (line.contains("Loading libraries, please wait"))
                         sendProgress(2);

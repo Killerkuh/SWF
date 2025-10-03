@@ -22,11 +22,16 @@ package de.steamwar.core.authlib;
 import de.steamwar.Reflection;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.yggdrasil.YggdrasilGameProfileRepository;
+import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.MaxVersion;
+import de.steamwar.linkage.api.Enable;
 
-public class AuthlibInjector {
-    private AuthlibInjector() {}
+@Linked
+@MaxVersion(18)
+public class AuthlibInjector implements Enable {
 
-    public static void inject() {
+    @Override
+    public void enable() {
         Class<?> minecraftServerClass = Reflection.getClass("net.minecraft.server.MinecraftServer");
         Reflection.Field<GameProfileRepository> gameProfile = Reflection.getField(minecraftServerClass, GameProfileRepository.class, 0);
         Object minecraftServer = Reflection.getTypedMethod(minecraftServerClass, "getServer", minecraftServerClass).invoke(null);
