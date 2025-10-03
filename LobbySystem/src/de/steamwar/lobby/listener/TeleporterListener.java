@@ -21,13 +21,16 @@ package de.steamwar.lobby.listener;
 
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;
+import de.steamwar.linkage.Linked;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 
-public class TeleporterListener extends BasicListener {
+@Linked
+public class TeleporterListener implements Listener {
 
     private static final World world = Bukkit.getWorlds().get(0);
 

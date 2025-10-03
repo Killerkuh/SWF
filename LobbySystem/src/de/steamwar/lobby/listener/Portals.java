@@ -19,10 +19,12 @@
 
 package de.steamwar.lobby.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.portal.Portal;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -32,7 +34,8 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 
-public class Portals extends BasicListener {
+@Linked
+public class Portals implements Listener {
 
     private static final Map<Player, Deque<Portal>> portalStack = new HashMap<>();
 

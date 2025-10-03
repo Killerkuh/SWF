@@ -19,12 +19,15 @@
 
 package de.steamwar.lobby.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.command.ModifyCommand;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 
-public class MapsRotateListener extends BasicListener {
+@Linked
+public class MapsRotateListener implements Listener {
 
     @EventHandler
     public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {

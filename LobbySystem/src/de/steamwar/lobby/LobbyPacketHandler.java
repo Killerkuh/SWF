@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.jumpandrun.JumpAndRun;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.common.FightInfoPacket;
@@ -30,6 +31,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 
 import java.util.Objects;
 
+@Linked
 public class LobbyPacketHandler extends PacketHandler {
 
     @Handler

@@ -234,7 +234,7 @@ public class FightserverPortal implements PortalHandler, Comparable<FightserverP
             case "SPECTATE":
                 return "Zuschauerphase";
             default:
-                LobbySystem.getPlugin().getLogger().log(Level.SEVERE, "Unknown FightState " + state + " encountered");
+                LobbySystem.getInstance().getLogger().log(Level.SEVERE, "Unknown FightState " + state + " encountered");
                 return "Programmierfehler";
         }
     }

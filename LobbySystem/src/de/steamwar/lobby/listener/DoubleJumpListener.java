@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.jumpandrun.JumpAndRun;
 import de.steamwar.lobby.util.LobbyPlayer;
 import org.bukkit.GameMode;
@@ -26,12 +27,14 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
 import org.bukkit.util.Vector;
 
-public class DoubleJumpListener extends BasicListener {
+@Linked
+public class DoubleJumpListener implements Listener {
 
     double multiplyer = 1.4;
 

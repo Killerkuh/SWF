@@ -22,7 +22,7 @@ public class EggHunt {
     }
 
     static {
-        File file = new File(LobbySystem.getPlugin().getDataFolder(), "eggs.yml");
+        File file = new File(LobbySystem.getInstance().getDataFolder(), "eggs.yml");
         FileConfiguration fileConfiguration = YamlConfiguration.loadConfiguration(file);
         fileConfiguration.getList("eggs")
                 .forEach(o -> {

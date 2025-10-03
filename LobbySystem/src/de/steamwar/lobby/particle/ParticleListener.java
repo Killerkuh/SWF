@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby.particle;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.LobbySystem;
 import de.steamwar.lobby.jumpandrun.JumpAndRun;
 import de.steamwar.lobby.listener.BasicListener;
@@ -38,6 +39,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.util.HashMap;
 import java.util.Map;
 
+@Linked
 public class ParticleListener extends BasicListener {
 
     private static final int PLAYER_MAX_SIZE = 20;
@@ -48,7 +50,7 @@ public class ParticleListener extends BasicListener {
     private static Map<Player, Integer> movingPlayers = new HashMap<>();
 
     public ParticleListener() {
-        Bukkit.getScheduler().runTaskTimer(LobbySystem.getPlugin(), () -> {
+        Bukkit.getScheduler().runTaskTimer(LobbySystem.getInstance(), () -> {
             movingPlayers.replaceAll((player, integer) -> integer - 1);
             movingPlayers.entrySet().removeIf(entry -> entry.getValue() <= 0);
             deg += 0.1;

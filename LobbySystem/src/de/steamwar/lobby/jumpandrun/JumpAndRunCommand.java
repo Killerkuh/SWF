@@ -1,6 +1,7 @@
 package de.steamwar.lobby.jumpandrun;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.LobbySystem;
 import de.steamwar.sql.UserConfig;
 import org.bukkit.entity.Player;
@@ -9,6 +10,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
+@Linked
 public class JumpAndRunCommand extends SWCommand {
 
     public JumpAndRunCommand() {

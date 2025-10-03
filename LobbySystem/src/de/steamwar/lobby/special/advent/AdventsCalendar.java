@@ -35,14 +35,8 @@ public class AdventsCalendar {
 
     private static List<Present> presentList = new ArrayList<>();
 
-    private static File file = new File(LobbySystem.getPlugin().getDataFolder(), "presents.yml");
+    private static File file = new File(LobbySystem.getInstance().getDataFolder(), "presents.yml");
     private static FileConfiguration fileConfiguration = YamlConfiguration.loadConfiguration(file);
-
-    public static void init() {
-        new AdventCommand();
-        new AdventListener();
-        new PresentClickListener();
-    }
 
     static {
         for (int i = 1; i <= 31; i++) {

@@ -70,7 +70,7 @@ public class TeleportPortal implements PortalHandler {
 
     private void teleport(Player player, Location from, Location to, Portal target) {
         if(target == null) {
-            LobbySystem.getPlugin().getLogger().log(Level.WARNING, "Portal with unknown target: " + portal.getId());
+            LobbySystem.getInstance().getLogger().log(Level.WARNING, "Portal with unknown target: " + portal.getId());
             player.sendMessage("§cAus unbekannten Gründen führt dieses Portal zurzeit in den Limbus");
             return;
         }

@@ -19,16 +19,19 @@
 
 package de.steamwar.lobby.listener;
 
+import de.steamwar.lobby.LobbySystem;
 import de.steamwar.lobby.command.ModifyCommand;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
 import java.util.function.Function;
 
-public class AlphaWall extends BasicListener {
+public class AlphaWall implements Listener {
 
     public static float REFLECT_X = 360f;
     public static float REFLECT_Z = 180f;
@@ -39,6 +42,7 @@ public class AlphaWall extends BasicListener {
     public AlphaWall(Function<Location, Boolean> allowed, float reflect) {
         this.allowed = allowed;
         this.reflect = reflect;
+        Bukkit.getPluginManager().registerEvents(this, LobbySystem.getInstance());
     }
 
     @EventHandler
