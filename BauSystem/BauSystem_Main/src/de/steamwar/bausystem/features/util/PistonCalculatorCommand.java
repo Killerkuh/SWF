@@ -59,4 +59,9 @@ public class PistonCalculatorCommand extends SWCommand {
             BauSystem.MESSAGE.send("PISTON_DISABLED", player);
         }
     }
+
+    @Register("clear")
+    public void clearCommand(@Validator Player player) {
+        pistonCalculator.clear(player);
+    }
 }

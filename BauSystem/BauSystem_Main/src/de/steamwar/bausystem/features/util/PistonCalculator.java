@@ -147,10 +147,12 @@ public class PistonCalculator implements Listener {
     public void onPlayerQuit(PlayerQuitEvent event) {
         debounce.remove(event.getPlayer());
         disablePistonCalculator.remove(event.getPlayer());
+    }
 
+    public void clear(Player player) {
         Set<Location> toRemove = new HashSet<>();
         pistOrders.forEach((location, pistOrder) -> {
-            pistOrder.server.removePlayer(event.getPlayer());
+            pistOrder.server.removePlayer(player);
             if (pistOrder.server.getPlayers().isEmpty()) {
                 toRemove.add(location);
                 pistOrder.server.close();
