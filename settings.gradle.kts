@@ -191,6 +191,17 @@ include(
 )
 
 include(
+    "HiderCore",
+    "HiderCore:HiderCore_TechHider",
+    "HiderCore:HiderCore_TechHider_8",
+    "HiderCore:HiderCore_TechHider_9",
+    "HiderCore:HiderCore_TechHider_14",
+    "HiderCore:HiderCore_TechHider_18",
+    "HiderCore:HiderCore_TechHider_19",
+    "HiderCore:HiderCore_TechHider_21"
+)
+
+include(
     "FightSystem",
     "FightSystem:FightSystem_8",
     "FightSystem:FightSystem_9",

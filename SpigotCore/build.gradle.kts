@@ -30,6 +30,7 @@ dependencies {
     api(project(":CommonCore"))
     api(project(":CommandFramework"))
     api(project(":SpigotCore:SpigotCore_Main"))
+    api(project(":HiderCore"))
 
     implementation(project(":SpigotCore:SpigotCore_8"))
     implementation(project(":SpigotCore:SpigotCore_9"))

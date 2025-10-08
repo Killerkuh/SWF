@@ -23,7 +23,6 @@ import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.Reflection;
 import de.steamwar.command.*;
 import de.steamwar.core.authlib.AuthlibInjector;
-import de.steamwar.core.events.AntiNocom;
 import de.steamwar.core.events.ChattingEvent;
 import de.steamwar.core.events.PlayerJoinedEvent;
 import de.steamwar.core.events.WorldLoadEvent;
@@ -110,7 +109,16 @@ public class Core extends JavaPlugin {
 
 		TinyProtocol.init();
 		CheckpointUtils.signalHandler();
-		new AntiNocom();
+
+		// AntiNocom moved to HiderCore - will be initialized if HiderCore is present
+		try {
+			Class<?> antiNocomClass = Class.forName("de.steamwar.core.events.AntiNocom");
+			antiNocomClass.getDeclaredConstructor().newInstance();
+		} catch (ClassNotFoundException ignored) {
+			// HiderCore not present, skip AntiNocom
+		} catch (Exception e) {
+			getLogger().log(Level.WARNING, "Failed to initialize AntiNocom", e);
+		}
 
 		if(Core.getVersion() >= 19)
 			new ServerDataHandler();
