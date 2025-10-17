@@ -101,6 +101,7 @@ public class TestblockCommand extends SWCommand {
             case 4603:
             case 6032:
             case 11888:
+            case 12258:
                 if (node == null) {
                     node = region.getRegionData().getTestblockSchematic();
                 } else {
