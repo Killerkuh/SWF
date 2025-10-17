@@ -72,6 +72,9 @@ public interface Region {
     @NonNull
     RegionBackups getBackups();
 
+    @NonNull
+    RegionData getRegionData();
+
     interface Area {
 
         Area EMPTY = new Area() {

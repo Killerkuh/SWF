@@ -139,4 +139,9 @@ public final class FixedGlobalRegion implements Region {
     public @NonNull RegionBackups getBackups() {
         return RegionBackups.EMPTY;
     }
+
+    @Override
+    public @NonNull RegionData getRegionData() {
+        return RegionData.EMPTY;
+    }
 }
