@@ -100,6 +100,7 @@ public class TestblockCommand extends SWCommand {
             case 1898:
             case 3320:
             case 4603:
+            case 5262:
             case 6032:
             case 11077:
             case 11888:
