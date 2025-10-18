@@ -49,7 +49,8 @@ import java.util.stream.Collectors;
 @MinVersion(20)
 public class PistonCalculator implements Listener {
 
-    private final Map<Player, Long> DEBOUNCE = new HashMap<>();
+    private final Map<Player, Long> debounce = new HashMap<>();
+    protected final Set<Player> disablePistonCalculator = new HashSet<>();
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
@@ -58,15 +59,16 @@ public class PistonCalculator implements Listener {
         if (event.getItem() == null) {
         } else if (event.getItem() != null && event.getItem().getType() == Material.SLIME_BALL) {
         } else if (!event.getItem().getType().isBlock()) {
-            DEBOUNCE.put(event.getPlayer(), System.currentTimeMillis());
+            debounce.put(event.getPlayer(), System.currentTimeMillis());
             return;
         } else return;
         if (event.getClickedBlock() == null) return;
         Block clickedBlock = event.getClickedBlock();
         Material blockType = clickedBlock.getType();
         if (!(blockType == Material.PISTON || blockType == Material.STICKY_PISTON)) return;
-        if (System.currentTimeMillis() - DEBOUNCE.getOrDefault(event.getPlayer(), 0L) <= 200) return;
-        DEBOUNCE.put(event.getPlayer(), System.currentTimeMillis());
+        if (disablePistonCalculator.contains(event.getPlayer())) return;
+        if (System.currentTimeMillis() - debounce.getOrDefault(event.getPlayer(), 0L) <= 200) return;
+        debounce.put(event.getPlayer(), System.currentTimeMillis());
 
         Location location = event.getClickedBlock().getLocation();
         if (pistOrders.containsKey(location)) {
@@ -143,11 +145,14 @@ public class PistonCalculator implements Listener {
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        DEBOUNCE.remove(event.getPlayer());
+        debounce.remove(event.getPlayer());
+        disablePistonCalculator.remove(event.getPlayer());
+    }
 
+    public void clear(Player player) {
         Set<Location> toRemove = new HashSet<>();
         pistOrders.forEach((location, pistOrder) -> {
-            pistOrder.server.removePlayer(event.getPlayer());
+            pistOrder.server.removePlayer(player);
             if (pistOrder.server.getPlayers().isEmpty()) {
                 toRemove.add(location);
                 pistOrder.server.close();

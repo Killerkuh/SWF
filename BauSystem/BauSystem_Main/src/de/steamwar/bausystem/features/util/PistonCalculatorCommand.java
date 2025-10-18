@@ -22,21 +22,46 @@ package de.steamwar.bausystem.features.util;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.LinkedInstance;
 import de.steamwar.linkage.MinVersion;
 import org.bukkit.entity.Player;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 @Linked
 @MinVersion(20)
 public class PistonCalculatorCommand extends SWCommand {
+
+    @LinkedInstance
+    public PistonCalculator pistonCalculator;
+
+    private final Set<UUID> helpMessageShowed = new HashSet<>();
 
     public PistonCalculatorCommand() {
         super("piston", "pistoncalculator", "pistoncalc");
     }
 
     @Register
-    public void help(@Validator Player player) {
-        BauSystem.MESSAGE.send("PISTON_HELP_1", player);
-        BauSystem.MESSAGE.send("PISTON_HELP_2", player);
-        BauSystem.MESSAGE.send("PISTON_HELP_3", player);
+    public void genericCommand(@Validator Player player) {
+        if (pistonCalculator.disablePistonCalculator.contains(player)) {
+            pistonCalculator.disablePistonCalculator.remove(player);
+            if (!helpMessageShowed.contains(player.getUniqueId())) {
+                BauSystem.MESSAGE.send("PISTON_HELP_1", player);
+                BauSystem.MESSAGE.send("PISTON_HELP_2", player);
+                BauSystem.MESSAGE.send("PISTON_HELP_3", player);
+                helpMessageShowed.add(player.getUniqueId());
+            }
+            BauSystem.MESSAGE.send("PISTON_ENABLED", player);
+        } else {
+            pistonCalculator.disablePistonCalculator.add(player);
+            BauSystem.MESSAGE.send("PISTON_DISABLED", player);
+        }
+    }
+
+    @Register("clear")
+    public void clearCommand(@Validator Player player) {
+        pistonCalculator.clear(player);
     }
 }
