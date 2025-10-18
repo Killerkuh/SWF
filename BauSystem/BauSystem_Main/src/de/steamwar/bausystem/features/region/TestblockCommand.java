@@ -114,15 +114,6 @@ public class TestblockCommand extends SWCommand {
                 break;
         }
 
-        if (node != null && !node.accessibleByUser(SteamwarUser.get(bauServer.getOwner()))) {
-            node = null;
-            region.getRegionData().setTestblockSchematic(null);
-        }
-        if (node != null && BauweltMember.getBauMember(bauServer.getOwnerID(), node.getOwner()) == null) {
-            node = null;
-            region.getRegionData().setTestblockSchematic(null);
-        }
-
         PasteBuilder.ClipboardProvider clipboardProvider;
         if (node == null) {
             clipboardProvider = new PasteBuilder.FileProvider(region.getTestblockArea().getResetFile());
