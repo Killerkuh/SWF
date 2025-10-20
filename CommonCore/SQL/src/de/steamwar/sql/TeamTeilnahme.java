@@ -46,6 +46,7 @@ public class TeamTeilnahme {
     private final int teamId;
     @Field(keys = {Table.PRIMARY})
     private final int eventId;
+    @Field
     private int place;
 
     public void setPlace(int place) {
