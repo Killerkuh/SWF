@@ -39,7 +39,7 @@ import java.util.Objects;
  * Modified Version of the Fight-System Scoreboard
  */
 @Linked
-class FightScoreboard implements Listener {
+public class FightScoreboard implements Listener {
 
     public FightScoreboard() {
         Bukkit.getPluginManager().registerEvents(this, MissileWars.getPlugin());
