@@ -1,15 +1,21 @@
 package de.steamwar.lobby.special.easter;
 
-import de.steamwar.lobby.listener.BasicListener;
+import de.steamwar.lobby.LobbySystem;
 import de.steamwar.lobby.util.ItemBuilder;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 
-public class EggHuntListener extends BasicListener {
+public class EggHuntListener implements Listener {
+
+    public EggHuntListener() {
+        Bukkit.getPluginManager().registerEvents(this, LobbySystem.getInstance());
+    }
 
     public static final int EASTER_EGG_SLOT = 8;
     public static final ItemStack EASTER_HUNT = new ItemBuilder(Material.DRAGON_EGG, 1).setDisplayName("§fEaster Hunt").build();

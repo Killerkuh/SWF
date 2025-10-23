@@ -22,7 +22,6 @@ package de.steamwar.lobby.particle;
 import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.LobbySystem;
 import de.steamwar.lobby.jumpandrun.JumpAndRun;
-import de.steamwar.lobby.listener.BasicListener;
 import de.steamwar.lobby.listener.PlayerSpawn;
 import de.steamwar.lobby.util.LobbyPlayer;
 import de.steamwar.sql.SteamwarUser;
@@ -31,6 +30,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -40,7 +40,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Linked
-public class ParticleListener extends BasicListener {
+public class ParticleListener implements Listener {
 
     private static final int PLAYER_MAX_SIZE = 20;
     private static final int SERVER_TEAM_MAX_SIZE = 40;
