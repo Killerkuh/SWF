@@ -19,6 +19,7 @@
 
 package de.steamwar.misslewars.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.Config;
 import de.steamwar.misslewars.FightState;
 import de.steamwar.misslewars.MWTeam;
@@ -40,6 +41,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Objects;
 
+@Linked
 public class ArenaListener extends BasicListener {
 
 	public ArenaListener() {

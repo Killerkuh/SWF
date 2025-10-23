@@ -19,11 +19,9 @@
 
 package de.steamwar.schematicsystem;
 
+import de.steamwar.linkage.AbstractLinker;
+import de.steamwar.linkage.SpigotLinker;
 import de.steamwar.message.Message;
-import de.steamwar.schematicsystem.commands.DownloadCommand;
-import de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommand;
-import de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommandInitializer;
-import de.steamwar.schematicsystem.listener.PlayerEventListener;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -36,10 +34,13 @@ public class SchematicSystem extends JavaPlugin {
     public void onEnable() {
         instance = this;
 
-        SchematicCommandInitializer.init();
-        new DownloadCommand();
-
-        Bukkit.getPluginManager().registerEvents(new PlayerEventListener(), this);
+        SpigotLinker spigotLinker = new SpigotLinker(this, MESSAGE);
+        try {
+            spigotLinker.link();
+        } catch (AbstractLinker.LinkException e) {
+            e.printStackTrace();
+            Bukkit.shutdown();
+        }
     }
 
     public static SchematicSystem getInstance() {

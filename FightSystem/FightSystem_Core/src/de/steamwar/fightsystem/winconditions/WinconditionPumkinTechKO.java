@@ -1,7 +1,7 @@
 /*
  * This file is a part of the SteamWar software.
  *
- * Copyright (C) 2021  SteamWar.de-Serverteam
+ * Copyright (C) 2020  SteamWar.de-Serverteam
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -17,15 +17,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.lobby.listener;
+package de.steamwar.fightsystem.winconditions;
 
-import de.steamwar.lobby.LobbySystem;
-import org.bukkit.Bukkit;
-import org.bukkit.event.Listener;
+import de.steamwar.linkage.Linked;
 
-public class BasicListener implements Listener {
+@Linked
+public class WinconditionPumkinTechKO extends WinconditionBlocks {
 
-    public BasicListener () {
-        Bukkit.getPluginManager().registerEvents(this, LobbySystem.getPlugin());
+    public WinconditionPumkinTechKO() {
+        super(Winconditions.PUMPKIN_TECH_KO, "PumpkinTechKO", "BAR_CANNONS", block -> block.getType() == WinconditionBlocks.PUMPKIN_LANTERN);
     }
 }

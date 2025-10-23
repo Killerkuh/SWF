@@ -20,12 +20,14 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import net.kyori.adventure.text.event.ClickEvent;
 
 import java.util.function.Function;
 
+@Linked
 public class HelpCommand extends SWCommand {
 
     public HelpCommand() {

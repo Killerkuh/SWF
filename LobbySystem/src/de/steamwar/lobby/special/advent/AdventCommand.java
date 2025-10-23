@@ -23,6 +23,7 @@ import de.steamwar.command.SWCommand;
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.inventory.SWListInv;
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.LobbySystem;
 import de.steamwar.sql.NodeMember;
 import de.steamwar.sql.SchematicNode;
@@ -34,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+@Linked
 public class AdventCommand extends SWCommand {
 
     public AdventCommand() {

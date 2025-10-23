@@ -25,6 +25,8 @@ import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.selector.CuboidRegionSelector;
 import com.sk89q.worldedit.world.World;
 import de.steamwar.core.WorldEditRenderer;
+import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.MinVersion;
 import de.steamwar.teamserver.Builder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -43,6 +45,8 @@ import org.bukkit.util.Vector;
 import java.util.*;
 import java.util.function.Predicate;
 
+@Linked
+@MinVersion(20)
 public class SelectAdjacent implements Listener {
 
     private Vector[] FACES = {

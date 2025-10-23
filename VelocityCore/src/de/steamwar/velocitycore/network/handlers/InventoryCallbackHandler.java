@@ -20,6 +20,7 @@
 package de.steamwar.velocitycore.network.handlers;
 
 import com.velocitypowered.api.proxy.Player;
+import de.steamwar.linkage.Linked;
 import de.steamwar.velocitycore.inventory.InvCallback;
 import de.steamwar.velocitycore.inventory.SWInventory;
 import de.steamwar.velocitycore.network.NetworkSender;
@@ -33,6 +34,7 @@ import de.steamwar.sql.SteamwarUser;
 import java.util.HashMap;
 import java.util.Map;
 
+@Linked
 public class InventoryCallbackHandler extends PacketHandler {
 
     public static final Map<Integer, SWInventory> inventoryHashMap = new HashMap<>();

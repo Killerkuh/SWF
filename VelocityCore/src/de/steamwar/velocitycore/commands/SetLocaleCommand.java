@@ -20,10 +20,12 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.network.packets.server.LocaleInvalidationPacket;
 import de.steamwar.velocitycore.network.NetworkSender;
 
+@Linked
 public class SetLocaleCommand extends SWCommand {
 
     public SetLocaleCommand() {

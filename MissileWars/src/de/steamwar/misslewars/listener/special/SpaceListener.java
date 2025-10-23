@@ -21,6 +21,7 @@
 
 package de.steamwar.misslewars.listener.special;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.Config;
 import de.steamwar.misslewars.FightState;
 import de.steamwar.misslewars.MissileWars;
@@ -38,6 +39,7 @@ import org.bukkit.util.Vector;
 
 import java.util.EnumSet;
 
+@Linked
 public class SpaceListener extends BasicListener {
 
     public SpaceListener() {

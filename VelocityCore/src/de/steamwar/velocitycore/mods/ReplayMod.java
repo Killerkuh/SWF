@@ -22,6 +22,7 @@ package de.steamwar.velocitycore.mods;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.player.ServerPostConnectEvent;
 import com.velocitypowered.api.proxy.Player;
+import de.steamwar.linkage.Linked;
 import de.steamwar.persistent.Bauserver;
 import de.steamwar.persistent.Builderserver;
 import de.steamwar.velocitycore.VelocityCore;
@@ -32,6 +33,7 @@ import de.steamwar.velocitycore.listeners.PluginMessage;
 
 import java.util.Arrays;
 
+@Linked
 public class ReplayMod extends BasicListener {
     // https://gist.github.com/Johni0702/2547c463e51f65f312cb
     // https://github.com/ReplayMod/replay-restrictions/blob/master/bungeecord/src/main/java/de/johni0702/replay/restrictions/BungeeCordPlugin.java

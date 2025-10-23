@@ -20,9 +20,13 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.EventMode;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.SteamwarUser;
 
+@Linked
+@EventMode(false)
 public class WebpasswordCommand extends SWCommand {
 
     public WebpasswordCommand() {

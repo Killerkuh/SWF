@@ -20,10 +20,12 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.IgnoreSystem;
 import de.steamwar.sql.SteamwarUser;
 
+@Linked
 public class UnIgnoreCommand extends SWCommand {
 
     public UnIgnoreCommand() {

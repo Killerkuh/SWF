@@ -20,8 +20,10 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.PlayerChatter;
 
+@Linked
 public class PingCommand extends SWCommand {
 
     public PingCommand() {

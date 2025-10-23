@@ -23,7 +23,9 @@ import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.countdown.TimeOverCountdown;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentCountdown;
+import de.steamwar.linkage.Linked;
 
+@Linked
 public class WinconditionTimeout extends Wincondition {
 
     public WinconditionTimeout() {

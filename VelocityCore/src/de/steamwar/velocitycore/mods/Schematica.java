@@ -22,8 +22,10 @@ package de.steamwar.velocitycore.mods;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.proxy.messages.LegacyChannelIdentifier;
+import de.steamwar.linkage.Linked;
 import de.steamwar.velocitycore.listeners.BasicListener;
 
+@Linked
 public class Schematica extends BasicListener {
     // https://github.com/Lunatrius/SchematicaPlugin/blob/master/src/main/java/com/github/lunatrius/schematica/plugin/SchematicaPlugin.java
 

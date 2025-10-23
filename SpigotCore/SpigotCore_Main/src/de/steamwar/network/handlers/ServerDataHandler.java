@@ -21,7 +21,11 @@ package de.steamwar.network.handlers;
 
 import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
+import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.MinVersion;
 
+@Linked
+@MinVersion(19)
 public class ServerDataHandler {
 
     public ServerDataHandler() {

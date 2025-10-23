@@ -19,12 +19,13 @@
 
 package de.steamwar.velocitycore.commands;
 
+import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
+import de.steamwar.messages.Chatter;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.SWException;
-import de.steamwar.command.SWCommand;
-import de.steamwar.messages.Chatter;
-import de.steamwar.velocitycore.SubserverSystem;
 
+@Linked
 public class BugCommand extends SWCommand {
     public BugCommand() {
         super("bug");

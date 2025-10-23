@@ -22,11 +22,13 @@ package de.steamwar.fightsystem.record;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependent;
+import de.steamwar.linkage.Linked;
 import lombok.Getter;
 
 import java.io.*;
 import java.util.zip.GZIPOutputStream;
 
+@Linked
 public class FileRecorder extends StateDependent implements Recorder {
 
     @Getter

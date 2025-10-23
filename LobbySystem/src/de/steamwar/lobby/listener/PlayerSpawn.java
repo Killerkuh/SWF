@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.LobbySystem;
 import de.steamwar.lobby.boatrace.BoatRace;
 import de.steamwar.lobby.special.advent.AdventsCalendar;
@@ -31,13 +32,15 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
-public class PlayerSpawn extends BasicListener {
+@Linked
+public class PlayerSpawn implements Listener {
 
     public static final int FIREWORK_SLOT = 2;
     public static final ItemStack FIREWORK = new ItemBuilder(Material.FIREWORK_ROCKET, 1).setDisplayName("§5Rakete").build();
@@ -62,7 +65,7 @@ public class PlayerSpawn extends BasicListener {
         LobbySystem.getEntityServer(false).addPlayer(player);
         BoatRace.boatNpcServer.addPlayer(player);
 
-        Bukkit.getScheduler().runTaskLater(LobbySystem.getPlugin(), () -> NetworkSender.send(new ImALobbyPacket(), player), 20);
+        Bukkit.getScheduler().runTaskLater(LobbySystem.getInstance(), () -> NetworkSender.send(new ImALobbyPacket(), player), 20);
     }
 
     public static void giveItems(Player player) {

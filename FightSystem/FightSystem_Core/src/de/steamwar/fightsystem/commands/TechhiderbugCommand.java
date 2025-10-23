@@ -26,6 +26,7 @@ import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.sql.SWException;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -36,6 +37,7 @@ import java.io.StringWriter;
 import java.util.Arrays;
 import java.util.logging.Level;
 
+@Linked
 public class TechhiderbugCommand implements CommandExecutor {
 
     public TechhiderbugCommand() {

@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
-public class WinconditionBlocks extends Wincondition implements PrintableWincondition {
+public abstract class WinconditionBlocks extends Wincondition implements PrintableWincondition {
 
     public static final Material PUMPKIN_LANTERN = SWItem.getMaterial("JACK_O_LANTERN");
 

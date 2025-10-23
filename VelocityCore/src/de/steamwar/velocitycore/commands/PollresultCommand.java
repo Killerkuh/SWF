@@ -19,6 +19,7 @@
 
 package de.steamwar.velocitycore.commands;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.velocitycore.listeners.PollSystem;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeValidator;
@@ -28,6 +29,7 @@ import de.steamwar.sql.UserPerm;
 
 import java.util.Map;
 
+@Linked
 public class PollresultCommand extends SWCommand {
 
     public PollresultCommand() {

@@ -19,10 +19,12 @@
 
 package de.steamwar.core.events;
 
+import de.steamwar.linkage.Linked;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldInitEvent;
 
+@Linked
 public class WorldLoadEvent implements Listener {
 
     @EventHandler

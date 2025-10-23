@@ -20,11 +20,13 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.SteamwarUser;
 
 import java.text.NumberFormat;
 
+@Linked
 public class PlaytimeCommand extends SWCommand {
 
     public PlaytimeCommand() {

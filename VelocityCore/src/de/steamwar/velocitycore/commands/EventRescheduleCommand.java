@@ -21,6 +21,7 @@ package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.Event;
 import de.steamwar.sql.EventFight;
@@ -32,6 +33,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.ListIterator;
 
+@Linked
 public class EventRescheduleCommand extends SWCommand {
 
     public EventRescheduleCommand() {

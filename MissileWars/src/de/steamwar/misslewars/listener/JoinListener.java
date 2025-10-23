@@ -19,6 +19,7 @@
 
 package de.steamwar.misslewars.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.Config;
 import de.steamwar.misslewars.FightState;
 import de.steamwar.misslewars.MissileWars;
@@ -30,6 +31,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.util.EnumSet;
 
+@Linked
 public class JoinListener extends BasicListener {
 
 	public JoinListener(){

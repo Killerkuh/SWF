@@ -19,18 +19,20 @@
 
 package de.steamwar.lobby.special.advent;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.LobbySystem;
-import de.steamwar.lobby.listener.BasicListener;
 import de.steamwar.sql.NodeMember;
 import de.steamwar.sql.SteamwarUser;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.time.LocalDate;
 
-public class PresentClickListener extends BasicListener {
+@Linked
+public class PresentClickListener implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {

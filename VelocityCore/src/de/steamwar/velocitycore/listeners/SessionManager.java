@@ -22,6 +22,7 @@ package de.steamwar.velocitycore.listeners;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
+import de.steamwar.linkage.Linked;
 import de.steamwar.sql.AuditLog;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.sql.Session;
@@ -32,6 +33,7 @@ import java.time.Instant;
 
 import static de.steamwar.persistent.Storage.sessions;
 
+@Linked
 public class SessionManager extends BasicListener {
 
     @Subscribe

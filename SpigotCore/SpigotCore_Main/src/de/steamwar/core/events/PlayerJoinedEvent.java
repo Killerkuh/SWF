@@ -20,6 +20,7 @@
 package de.steamwar.core.events;
 
 import de.steamwar.core.Core;
+import de.steamwar.linkage.Linked;
 import de.steamwar.providers.BauServerInfo;
 import de.steamwar.sql.AuditLog;
 import de.steamwar.sql.SteamwarUser;
@@ -32,7 +33,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-
+@Linked
 public class PlayerJoinedEvent implements Listener{
 
 	@EventHandler(priority = EventPriority.LOWEST)

@@ -22,6 +22,7 @@ package de.steamwar.velocitycore.commands;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
+import de.steamwar.linkage.Linked;
 import de.steamwar.velocitycore.*;
 import de.steamwar.velocitycore.util.BauLock;
 import de.steamwar.command.PreviousArguments;
@@ -39,6 +40,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+@Linked
 public class TpCommand extends SWCommand {
 
     public TpCommand(){

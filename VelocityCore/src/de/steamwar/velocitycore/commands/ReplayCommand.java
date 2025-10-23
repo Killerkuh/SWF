@@ -19,6 +19,8 @@
 
 package de.steamwar.velocitycore.commands;
 
+import de.steamwar.linkage.EventMode;
+import de.steamwar.linkage.Linked;
 import de.steamwar.velocitycore.ArenaMode;
 import de.steamwar.messages.Message;
 import de.steamwar.velocitycore.ServerStarter;
@@ -32,6 +34,8 @@ import de.steamwar.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@Linked
+@EventMode(false)
 public class ReplayCommand extends SWCommand {
 
     public ReplayCommand() {

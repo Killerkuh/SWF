@@ -22,11 +22,15 @@ package de.steamwar.velocitycore.listeners;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.player.CookieReceiveEvent;
 import com.velocitypowered.api.proxy.Player;
+import de.steamwar.linkage.EventMode;
+import de.steamwar.linkage.Linked;
 import de.steamwar.sql.EventFight;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.velocitycore.EventStarter;
 import de.steamwar.velocitycore.VelocityCore;
 
+@Linked
+@EventMode(false)
 public class CookieEvents extends BasicListener {
 
     @Subscribe

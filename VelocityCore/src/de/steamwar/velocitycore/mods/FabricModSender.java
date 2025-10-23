@@ -28,6 +28,7 @@ import com.velocitypowered.api.event.connection.PluginMessageEvent;
 import com.velocitypowered.api.event.player.ServerConnectedEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.proxy.protocol.ProtocolUtils;
+import de.steamwar.linkage.Linked;
 import de.steamwar.persistent.Storage;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.listeners.BasicListener;
@@ -40,6 +41,7 @@ import io.netty.buffer.Unpooled;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
+@Linked
 public class FabricModSender extends BasicListener {
 
     private final Set<String> neededFabricMods = new HashSet<>();

@@ -1,18 +1,23 @@
 package de.steamwar.lobby.special.easter;
 
 import de.steamwar.lobby.LobbySystem;
-import de.steamwar.lobby.listener.BasicListener;
 import de.steamwar.sql.UserConfig;
+import org.bukkit.Bukkit;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.util.Vector;
 
-public class EggClickListener extends BasicListener {
+public class EggClickListener implements Listener {
+
+    public EggClickListener() {
+        Bukkit.getPluginManager().registerEvents(this, LobbySystem.getInstance());
+    }
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {

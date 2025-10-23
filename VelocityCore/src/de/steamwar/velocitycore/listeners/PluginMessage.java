@@ -31,6 +31,7 @@ import com.velocitypowered.api.proxy.messages.ChannelMessageSource;
 import com.velocitypowered.api.proxy.messages.LegacyChannelIdentifier;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
 import com.velocitypowered.proxy.protocol.ProtocolUtils;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.network.packets.NetworkPacket;
 import de.steamwar.sql.SteamwarUser;
@@ -50,6 +51,7 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 
+@Linked
 public class PluginMessage extends BasicListener {
 
     public static void send(Player player, String legacyChannel, String channel, byte[] data) {

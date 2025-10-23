@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
 public abstract class Wincondition {
 
     @Getter
-    protected static WinconditionPercent percentWincondition = null;
+    protected static WinconditionBasePercent percentWincondition = null;
     protected static StateDependentCountdown timeOverCountdown = null;
     @Getter
     protected static final List<PrintableWincondition> printableWinconditions = new ArrayList<>();

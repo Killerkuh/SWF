@@ -22,6 +22,8 @@ plugins {
 }
 
 dependencies {
+    compileOnly(libs.classindex)
+    annotationProcessor(libs.classindex)
     compileOnly(project(":SpigotCore", "default"))
 
     compileOnly(libs.spigotapi)

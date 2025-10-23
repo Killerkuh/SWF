@@ -60,7 +60,7 @@ public class CommandPortal implements PortalHandler {
         String[] pieces = new String[stackIds.length];
         while (maxId > 0) {
             if(!stack.hasNext()) {
-                LobbySystem.getPlugin().getLogger().log(Level.WARNING, "Stackportal with missing elements: " + player.getName() + " /" + command);
+                LobbySystem.getInstance().getLogger().log(Level.WARNING, "Stackportal with missing elements: " + player.getName() + " /" + command);
                 player.sendMessage("§cEigentlich solltest du gerade gar nicht durch dieses Portal durchgehen können...");
                 return;
             }

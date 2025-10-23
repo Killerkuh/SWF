@@ -67,6 +67,6 @@ public class Config {
         yml.set("waitingHallSpawn", waitingHallSpawn);
         yml.set("jumpPoints", JumpAndRun.actualPoints);
 
-        LobbySystem.getPlugin().saveConfig();
+        LobbySystem.getInstance().saveConfig();
     }
 }

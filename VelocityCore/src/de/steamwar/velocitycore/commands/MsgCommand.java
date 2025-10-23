@@ -20,17 +20,18 @@
 package de.steamwar.velocitycore.commands;
 
 import com.velocitypowered.api.proxy.Player;
-import com.velocitypowered.proxy.Velocity;
-import de.steamwar.velocitycore.VelocityCore;
-import de.steamwar.velocitycore.listeners.ChatListener;
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.ChatterGroup;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.sql.IgnoreSystem;
+import de.steamwar.velocitycore.VelocityCore;
+import de.steamwar.velocitycore.listeners.ChatListener;
 
 import static de.steamwar.persistent.Storage.lastChats;
 
+@Linked
 public class MsgCommand extends SWCommand {
 
     public MsgCommand() {

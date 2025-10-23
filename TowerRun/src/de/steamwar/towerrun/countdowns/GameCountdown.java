@@ -19,6 +19,7 @@
 
 package de.steamwar.towerrun.countdowns;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.towerrun.TowerRun;
 import de.steamwar.towerrun.config.Config;
 import de.steamwar.towerrun.game.TowerRunGame;
@@ -26,6 +27,7 @@ import de.steamwar.towerrun.state.GameStates;
 
 import java.util.EnumSet;
 
+@Linked
 public class GameCountdown extends Countdown {
 
     private long startTime = 0;

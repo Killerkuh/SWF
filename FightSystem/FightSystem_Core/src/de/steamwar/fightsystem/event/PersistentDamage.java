@@ -28,10 +28,12 @@ import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.OneShotStateDependent;
 import de.steamwar.fightsystem.utils.WorldeditWrapper;
 import de.steamwar.fightsystem.winconditions.Winconditions;
+import de.steamwar.linkage.Linked;
 import de.steamwar.sql.SchematicNode;
 
 import java.util.logging.Level;
 
+@Linked
 public class PersistentDamage {
 
     public PersistentDamage() {

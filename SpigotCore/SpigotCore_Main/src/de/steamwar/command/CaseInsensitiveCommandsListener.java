@@ -20,6 +20,7 @@
 package de.steamwar.command;
 
 import de.steamwar.core.Core;
+import de.steamwar.linkage.Linked;
 import de.steamwar.providers.BauServerInfo;
 import de.steamwar.sql.AuditLog;
 import de.steamwar.sql.SteamwarUser;
@@ -28,6 +29,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
+@Linked
 public class CaseInsensitiveCommandsListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)

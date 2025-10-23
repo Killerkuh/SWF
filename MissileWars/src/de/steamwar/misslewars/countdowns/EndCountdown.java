@@ -19,6 +19,7 @@
 
 package de.steamwar.misslewars.countdowns;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.*;
 import de.steamwar.misslewars.listener.JoinListener;
 import org.bukkit.Bukkit;
@@ -26,6 +27,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.EnumSet;
 
+@Linked
 public class EndCountdown extends StateDependent {
 
     private BukkitTask task;

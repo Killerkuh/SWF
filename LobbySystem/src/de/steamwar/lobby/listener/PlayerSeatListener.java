@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.LobbySystem;
 import org.bukkit.*;
 import org.bukkit.block.data.Bisected;
@@ -28,6 +29,7 @@ import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -37,7 +39,8 @@ import org.spigotmc.event.entity.EntityDismountEvent;
 import java.util.HashSet;
 import java.util.Set;
 
-public class PlayerSeatListener extends BasicListener{
+@Linked
+public class PlayerSeatListener implements Listener {
 
     public static final World world = Bukkit.getWorlds().get(0);
 
@@ -51,7 +54,7 @@ public class PlayerSeatListener extends BasicListener{
                     arrow.setTicksLived(1);
                 }
             }
-        }.runTaskTimer(LobbySystem.getPlugin(), 20*60,20*60);
+        }.runTaskTimer(LobbySystem.getInstance(), 20*60,20*60);
     }
 
     @EventHandler

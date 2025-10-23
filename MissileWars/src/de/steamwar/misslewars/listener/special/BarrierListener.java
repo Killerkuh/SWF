@@ -21,6 +21,7 @@
 
 package de.steamwar.misslewars.listener.special;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.Config;
 import de.steamwar.misslewars.FightState;
 import de.steamwar.misslewars.listener.BasicListener;
@@ -31,6 +32,7 @@ import org.bukkit.event.block.BlockPhysicsEvent;
 
 import java.util.EnumSet;
 
+@Linked
 public class BarrierListener extends BasicListener {
 
     public BarrierListener() {

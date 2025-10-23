@@ -22,7 +22,9 @@ package de.steamwar.velocitycore.mods;
 import com.google.gson.JsonObject;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
+import de.steamwar.linkage.Linked;
 
+@Linked
 public class Badlion {
     // https://github.com/BadlionClient/BadlionClientModAPI
 

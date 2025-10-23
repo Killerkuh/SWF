@@ -19,6 +19,7 @@
 
 package de.steamwar.velocitycore;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.persistent.Subserver;
@@ -36,6 +37,7 @@ import java.util.concurrent.TimeUnit;
 
 import static de.steamwar.persistent.Storage.eventServer;
 
+@Linked
 public class EventStarter {
 
     @Getter

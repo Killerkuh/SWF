@@ -19,6 +19,7 @@
 
 package de.steamwar.towerrun.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.towerrun.TowerRun;
 import de.steamwar.towerrun.config.WorldConfig;
 import de.steamwar.towerrun.state.GameStateBukkitListener;
@@ -29,6 +30,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.util.EnumSet;
 
+@Linked
 public class NotLobbyListener extends GameStateBukkitListener {
     public NotLobbyListener() {
         super(EnumSet.complementOf(EnumSet.of(GameStates.WAITING)));

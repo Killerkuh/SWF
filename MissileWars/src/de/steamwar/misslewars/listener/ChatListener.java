@@ -19,6 +19,7 @@
 
 package de.steamwar.misslewars.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.FightState;
 import de.steamwar.misslewars.MWTeam;
 import de.steamwar.misslewars.MissileWars;
@@ -29,6 +30,7 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 
 import java.util.EnumSet;
 
+@Linked
 public class ChatListener extends BasicListener {
 
 	public ChatListener() {

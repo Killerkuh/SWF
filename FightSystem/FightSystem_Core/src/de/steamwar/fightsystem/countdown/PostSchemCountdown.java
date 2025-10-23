@@ -24,7 +24,9 @@ import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentCountdown;
 import de.steamwar.fightsystem.utils.Message;
+import de.steamwar.linkage.Linked;
 
+@Linked
 public class PostSchemCountdown extends Countdown {
 
     public PostSchemCountdown() {

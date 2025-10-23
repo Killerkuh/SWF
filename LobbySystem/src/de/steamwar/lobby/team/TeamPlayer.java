@@ -19,9 +19,9 @@
 
 package de.steamwar.lobby.team;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.LobbySystem;
 import de.steamwar.lobby.display.NPC;
-import de.steamwar.lobby.listener.BasicListener;
 import de.steamwar.sql.SteamwarUser;
 import lombok.AllArgsConstructor;
 import org.bukkit.Bukkit;
@@ -32,6 +32,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -44,7 +45,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
-public class TeamPlayer extends BasicListener {
+@Linked
+public class TeamPlayer implements Listener {
 
     private static final List<Cuboid> cuboids = new ArrayList<>();
 
@@ -80,8 +82,8 @@ public class TeamPlayer extends BasicListener {
         });
 
         AtomicInteger count = new AtomicInteger();
-        LobbySystem.getPlugin().getLogger().log(Level.INFO, "Loaded " + entities.size() + " team players");
-        Bukkit.getScheduler().runTaskTimer(LobbySystem.getPlugin(), () -> {
+        LobbySystem.getInstance().getLogger().log(Level.INFO, "Loaded " + entities.size() + " team players");
+        Bukkit.getScheduler().runTaskTimer(LobbySystem.getInstance(), () -> {
             Collection<Villager> active = world.getEntitiesByClass(Villager.class);
             if (active.size() > entities.size()) {
                 Set<String> duplicates = new HashSet<>();
@@ -109,7 +111,7 @@ public class TeamPlayer extends BasicListener {
                     removed.incrementAndGet();
                 });
                 if (added.get() > 0 || removed.get() > 0) {
-                    LobbySystem.getPlugin().getLogger().log(Level.INFO, "Loaded " + added.get() + " team players, removed " + removed.get() + " team players");
+                    LobbySystem.getInstance().getLogger().log(Level.INFO, "Loaded " + added.get() + " team players, removed " + removed.get() + " team players");
                 }
             }
             world.getEntitiesByClasses(Villager.class).forEach(entity -> {

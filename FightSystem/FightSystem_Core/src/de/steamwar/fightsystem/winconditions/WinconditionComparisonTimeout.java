@@ -27,7 +27,7 @@ import de.steamwar.fightsystem.states.StateDependentCountdown;
 
 import java.util.function.ToDoubleFunction;
 
-public class WinconditionComparisonTimeout extends Wincondition {
+public abstract class WinconditionComparisonTimeout extends Wincondition {
 
     public WinconditionComparisonTimeout(Winconditions wincondition, String windescription, String winMessage, ToDoubleFunction<FightTeam> evaluate) {
         super(windescription);

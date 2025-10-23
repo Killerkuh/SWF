@@ -25,6 +25,7 @@ import de.steamwar.inventory.SWAnvilInv;
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.inventory.SWListInv;
+import de.steamwar.linkage.Linked;
 import de.steamwar.teamserver.Builder;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
@@ -41,6 +42,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+@Linked
 public class MaterialCommand extends SWCommand implements Listener {
 
     public MaterialCommand() {

@@ -24,9 +24,11 @@ import de.steamwar.fightsystem.fight.FightPlayer;
 import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.IStateDependent;
+import de.steamwar.linkage.Linked;
 
 import java.util.Set;
 
+@Linked
 public class EnterHandler implements IStateDependent {
     private static final Set<FightState> enabled = FightState.Running;
 

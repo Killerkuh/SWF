@@ -29,22 +29,24 @@ import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.scheduler.Scheduler;
 import de.steamwar.command.*;
+import de.steamwar.linkage.AbstractLinker;
+import de.steamwar.linkage.EventMode;
+import de.steamwar.linkage.LinkedInstance;
 import de.steamwar.messages.Chatter;
-import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.persistent.ReloadablePlugin;
 import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.Team;
 import de.steamwar.sql.UserElo;
 import de.steamwar.sql.internal.Statement;
-import de.steamwar.velocitycore.commands.*;
+import de.steamwar.velocitycore.commands.PunishmentCommand;
+import de.steamwar.velocitycore.commands.ServerSwitchCommand;
+import de.steamwar.velocitycore.commands.TeamCommand;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.discord.DiscordConfig;
-import de.steamwar.velocitycore.listeners.*;
-import de.steamwar.velocitycore.mods.*;
-import de.steamwar.velocitycore.network.handlers.*;
-import de.steamwar.velocitycore.tablist.TablistManager;
+import de.steamwar.velocitycore.listeners.PollSystem;
 import lombok.Getter;
+import lombok.NonNull;
 
 import java.nio.file.Path;
 import java.sql.Driver;
@@ -94,9 +96,9 @@ public class VelocityCore implements ReloadablePlugin {
     @Getter
     private Config config;
     private ErrorLogger errorLogger;
-    private TablistManager tablistManager;
 
     @Getter
+    @LinkedInstance
     private TeamCommand teamCommand;
 
     @Inject
@@ -104,8 +106,9 @@ public class VelocityCore implements ReloadablePlugin {
         this.proxyServer = proxyServer;
         this.logger = logger;
         this.dataDirectory = dataDirectory;
-
     }
+
+    private AbstractLinker<ReloadablePlugin> linker;
 
     @Subscribe
     @Override
@@ -139,63 +142,10 @@ public class VelocityCore implements ReloadablePlugin {
         initStaticServers();
         PollSystem.init();
 
-        new Hostname();
-        new PluginMessage();
-        new Schematica();
-        new Badlion();
-        new FabricModSender();
-        new ReplayMod();
-        new FML2();
-
-        new ConnectionListener();
-        new ChatListener();
-        new BanListener();
-        new CheckListener();
-        new IPSanitizer();
-        new VersionAnnouncer();
-        new TexturePackSystem();
-
         local = new Node.LocalNode();
         if(MAIN_SERVER) {
             //new Node.RemoteNode("lx");
         }
-
-        new TeamchatCommand();
-        new MsgCommand();
-        new RCommand();
-        new PingCommand();
-        new AlertCommand();
-        new KickCommand();
-        new JoinmeCommand();
-        new TpCommand();
-        HelpCommand helpCommand = new HelpCommand();
-        teamCommand = new TeamCommand();
-        new ServerTeamchatCommand();
-        new DevCommand();
-        new SendCommand();
-        new EventCommand();
-        new EventreloadCommand();
-        new EventRescheduleCommand();
-        new PollCommand();
-        new BugCommand();
-        new WhoisCommand();
-        new RulesCommand();
-        new IgnoreCommand();
-        new UnIgnoreCommand();
-        new PollresultCommand();
-        new ListCommand();
-        new StatCommand();
-        new VerifyCommand();
-        new GDPRQuery();
-        new PlaytimeCommand();
-        new ArenaCommand();
-        new RankCommand();
-        new LocalCommand();
-        new SetLocaleCommand();
-        new BuilderCloudCommand();
-        new CheckCommand();
-
-        new ModCommand();
 
         // Punishment Commands:
         new PunishmentCommand("ban", Punishment.PunishmentType.Ban);
@@ -208,31 +158,19 @@ public class VelocityCore implements ReloadablePlugin {
         new PunishmentCommand("noteamserver", Punishment.PunishmentType.NoTeamServer);
         new PunishmentCommand("note", Punishment.PunishmentType.Note);
 
-        if(!config.isEventmode()){
-            new BauCommand(helpCommand);
-            new WebpasswordCommand();
-            new FightCommand();
-            new ChallengeCommand();
-            new HistoricCommand();
-            new ReplayCommand();
-
-            new Broadcaster();
-            new CookieEvents();
-            new StreamingCommand();
-        }else{
-            new EventModeListener();
+        linker = new AbstractLinker<>(this) {
+            @Override
+            protected boolean eventModeCheck(@NonNull Class<?> clazz, EventMode eventMode) {
+                return eventMode == null || eventMode.value() == config.isEventmode();
+            }
+        };
+        try {
+            linker.link();
+        } catch (AbstractLinker.LinkException e) {
+            logger.log(Level.SEVERE, e.getMessage(), e);
+            getProxy().shutdown();
+            return;
         }
-
-        for(PacketHandler handler : new PacketHandler[] {
-                new EloPlayerHandler(), new EloSchemHandler(), new ExecuteCommandHandler(), new FightInfoHandler(),
-                new ImALobbyHandler(), new InventoryCallbackHandler(), new PrepareSchemHandler(), new PlayerSkinHandler(), new AnvilAnswerHandler()
-        })
-            handler.register();
-
-        new EventStarter();
-        new SessionManager();
-        tablistManager = new TablistManager();
-        new SettingsChangedListener();
 
         schedule(() -> {
             SteamwarUser.clear();
@@ -269,8 +207,7 @@ public class VelocityCore implements ReloadablePlugin {
             logger.log(Level.SEVERE, "Could not shutdown discord bot", e);
         }
 
-        if(tablistManager != null)
-            tablistManager.disable();
+        linker.unlink();
         errorLogger.unregister();
         Statement.closeAll();
 

@@ -21,18 +21,19 @@ package de.steamwar.towerrun.commands;
 
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeValidator;
+import de.steamwar.linkage.Linked;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
 import de.steamwar.towerrun.TowerRun;
 import de.steamwar.towerrun.countdowns.LobbyCountdown;
 import org.bukkit.entity.Player;
 
+@Linked
 public class StartCommand extends SWCommand {
-    private final LobbyCountdown countdown;
+    private LobbyCountdown countdown;
 
-    public StartCommand(LobbyCountdown countdown) {
+    public StartCommand() {
         super("start", "skip");
-        this.countdown = countdown;
     }
 
     @Register

@@ -23,9 +23,11 @@ import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentTask;
 import de.steamwar.fightsystem.winconditions.Winconditions;
+import de.steamwar.linkage.Linked;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
+@Linked
 public class TNTDistributor {
 
     public TNTDistributor() {

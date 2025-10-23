@@ -19,12 +19,14 @@
 
 package de.steamwar.teamserver.listener;
 
+import de.steamwar.linkage.Linked;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+@Linked
 public class PlayerChange implements Listener {
 
     @EventHandler

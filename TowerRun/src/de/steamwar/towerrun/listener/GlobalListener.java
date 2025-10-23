@@ -19,6 +19,7 @@
 
 package de.steamwar.towerrun.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.towerrun.TowerRun;
 import de.steamwar.towerrun.config.WorldConfig;
 import de.steamwar.towerrun.game.TowerRunGame;
@@ -36,6 +37,7 @@ import org.bukkit.event.player.*;
 
 import java.util.EnumSet;
 
+@Linked
 public class GlobalListener extends GameStateBukkitListener implements Listener {
     public GlobalListener() {
         super(EnumSet.allOf(GameStates.class));

@@ -1,7 +1,7 @@
 /*
  * This file is a part of the SteamWar software.
  *
- * Copyright (C) 2021  SteamWar.de-Serverteam
+ * Copyright (C) 2020  SteamWar.de-Serverteam
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -17,21 +17,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.linkage.specific;
+package de.steamwar.fightsystem.winconditions;
 
-import de.steamwar.bausystem.region.Region;
-import org.bukkit.entity.Player;
+import de.steamwar.fightsystem.utils.FlatteningWrapper;
+import de.steamwar.linkage.Linked;
 
-public interface ScoreboardItem {
+@Linked
+public class WinconditionWaterTechKO extends WinconditionBlocks {
 
-    /**
-     * Returns one Scoreboard line. If {@code null} result will be ignored.
-     * If return value contains {@code '?'} it will be replaced to the color
-     * code of the current {@link Region}.
-     *
-     * @param player the player to create the scoreboard line for
-     * @param region the region the player is in
-     * @return the String to send, can be {@code null}
-     */
-    String getString(Player player, Region region);
+    public WinconditionWaterTechKO() {
+        super(Winconditions.WATER_TECH_KO, "WaterTechKO", "BAR_WATER", FlatteningWrapper.impl::isWater);
+    }
 }

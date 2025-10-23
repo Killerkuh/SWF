@@ -19,11 +19,13 @@
 
 package de.steamwar.schematicsystem.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommandUtils;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+@Linked
 public class PlayerEventListener implements Listener {
 
     @EventHandler
