@@ -60,11 +60,13 @@ public class RCursor {
     }
 
     public void render() {
-        if (!visible) return;
+        if (!visible)
+            return;
 
         RayTraceUtils.RRayTraceResult rayTraceResult = RayTraceUtils.traceREntity(owner, owner.getLocation(), targetServer.getEntities());
         if (rayTraceResult == null) {
-            if(cursorEntity != null) cursorEntity.die();
+            if (cursorEntity != null)
+                cursorEntity.die();
             cursorEntity = null;
             return;
         }
@@ -84,13 +86,13 @@ public class RCursor {
         if (cursorEntity == null) {
             cursorEntity = new RFallingBlockEntity(cursorServer, activeCursorLocation, activeCursorMaterial);
             cursorEntity.setNoGravity(true);
-        } if (cursorEntity.getMaterial() == activeCursorMaterial) {
+        } else if (cursorEntity.getMaterial() == activeCursorMaterial) {
             cursorEntity.move(activeCursorLocation);
         } else {
             cursorEntity.die();
             cursorEntity = new RFallingBlockEntity(cursorServer, activeCursorLocation, activeCursorMaterial);
             cursorEntity.setNoGravity(true);
-            if(activeCursorMaterial == highlightMaterial) {
+            if (activeCursorMaterial == highlightMaterial) {
                 cursorEntity.setGlowing(true);
             }
         }
@@ -109,7 +111,8 @@ public class RCursor {
     }
 
     void handleClick(Action action) {
-        if(!visible || cursorLocation == null) return;
+        if (!visible || cursorLocation == null)
+            return;
 
         onClickHandler.handle(cursorLocation, isHittingEntity, action);
     }
@@ -121,7 +124,7 @@ public class RCursor {
 
     @AllArgsConstructor
     public enum CursorMode {
-        FREE(1,(player, rayTraceResult) -> {
+        FREE(1, (player, rayTraceResult) -> {
             Vector pos = rayTraceResult.getHitPosition();
 
             BlockFace face = rayTraceResult.getHitBlockFace();
@@ -152,8 +155,7 @@ public class RCursor {
             }
 
             return pos;
-        }, (player) -> player.isSneaking()),
-        BLOCK_ALIGNED(0, (player, rayTraceResult) -> {
+        }, (player) -> player.isSneaking()), BLOCK_ALIGNED(0, (player, rayTraceResult) -> {
             Vector pos = rayTraceResult.getHitPosition();
 
             BlockFace face = rayTraceResult.getHitBlockFace();
@@ -195,7 +197,7 @@ public class RCursor {
         private final Predicate<Player> isActive;
     }
 
-    public interface ClickHandler{
+    public interface ClickHandler {
         void handle(Location cursorLocation, boolean didHitEntity, Action action);
     }
 }
