@@ -21,7 +21,7 @@ package de.steamwar.bausystem.features.loadtimer;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.Permission;
-import de.steamwar.bausystem.linkage.specific.BauGuiItem;
+import de.steamwar.bausystem.linkage.BauGuiItem;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;

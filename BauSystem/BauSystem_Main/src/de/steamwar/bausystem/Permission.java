@@ -21,6 +21,7 @@ package de.steamwar.bausystem;
 
 import de.steamwar.bausystem.config.BauServer;
 import de.steamwar.bausystem.features.world.BauMemberUpdate;
+import de.steamwar.bausystem.linkage.GuiItem;
 import de.steamwar.sql.BauweltMember;
 import de.steamwar.sql.SteamwarUser;
 import lombok.AllArgsConstructor;
@@ -48,7 +49,7 @@ public enum Permission {
         return !bauweltMember.isBuild() && !bauweltMember.isSupervisor();
     }),
     /**
-     * Primarily used for {@link de.steamwar.bausystem.linkage.specific.GuiItem}
+     * Primarily used for {@link GuiItem}
      */
     MEMBER(bauweltMember -> {
         return true;

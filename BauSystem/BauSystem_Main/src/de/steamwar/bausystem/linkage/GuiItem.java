@@ -17,22 +17,15 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.linkage.specific;
+package de.steamwar.bausystem.linkage;
 
-import de.steamwar.bausystem.Permission;
-import de.steamwar.bausystem.features.gui.BauGUI;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
 
-@AllArgsConstructor
-public abstract class BauGuiItem extends GuiItem {
+public abstract class GuiItem {
 
-    @Getter
-    private final int id;
+    public abstract ItemStack getItem(Player player);
 
-    public void update() {
-        BauGUI.update();
-    }
-
-    public abstract Permission permission();
+    public abstract boolean click(ClickType click, Player p);
 }
