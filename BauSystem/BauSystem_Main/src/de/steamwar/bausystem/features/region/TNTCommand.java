@@ -20,13 +20,13 @@
 package de.steamwar.bausystem.features.region;
 
 import de.steamwar.bausystem.BauSystem;
+import de.steamwar.bausystem.linkage.specific.RegionedCommand;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.TNTMode;
 import de.steamwar.bausystem.region.flags.TestblockMode;
 import de.steamwar.command.PreviousArguments;
-import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
 import de.steamwar.linkage.Linked;
 import org.bukkit.command.CommandSender;
@@ -38,10 +38,15 @@ import java.util.List;
 import java.util.Map;
 
 @Linked
-public class TNTCommand extends SWCommand {
+public class TNTCommand extends RegionedCommand {
 
     public TNTCommand() {
         super("tnt");
+    }
+
+    @Override
+    public boolean check(Player player, Region region) {
+        return region.getFlags().has(Flag.TNT).isApplicable();
     }
 
     @Register(help = true)

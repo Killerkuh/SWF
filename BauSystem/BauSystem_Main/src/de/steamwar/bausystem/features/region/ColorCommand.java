@@ -21,25 +21,30 @@ package de.steamwar.bausystem.features.region;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.config.BauServer;
+import de.steamwar.bausystem.linkage.specific.RegionedCommand;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.ColorMode;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.utils.PasteBuilder;
-import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeValidator;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.LinkedInstance;
 import org.bukkit.entity.Player;
 
 @Linked
-public class ColorCommand extends SWCommand {
+public class ColorCommand extends RegionedCommand {
 
     @LinkedInstance
     public BauServer bauServer;
 
     public ColorCommand() {
         super("color");
+    }
+
+    @Override
+    public boolean check(Player player, Region region) {
+        return region.getFlags().has(Flag.COLOR).isApplicable();
     }
 
     @Register(description = "REGION_COLOR_HELP_COLOR")

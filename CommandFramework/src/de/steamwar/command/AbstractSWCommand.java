@@ -46,6 +46,8 @@ public abstract class AbstractSWCommand<T> {
     private final Map<String, AbstractTypeMapper<T, ?>> localTypeMapper = new HashMap<>();
     private final Map<String, AbstractValidator<T, ?>> localValidators = new HashMap<>();
 
+    public final Set<String> commandsAndAliases = new HashSet<>();
+
     protected AbstractSWCommand(Class<T> clazz, String command) {
         this(clazz, command, new String[0]);
     }
@@ -57,6 +59,11 @@ public abstract class AbstractSWCommand<T> {
         if (partOf != null) {
             dependencyMap.computeIfAbsent((Class<AbstractSWCommand<?>>) partOf.value(), k -> new ArrayList<>()).add(this);
             return;
+        }
+
+        commandsAndAliases.add(command);
+        for (String alias : aliases) {
+            commandsAndAliases.add(alias);
         }
 
         createAndSafeCommand(command, aliases);

@@ -19,19 +19,24 @@
 
 package de.steamwar.bausystem.features.region;
 
+import de.steamwar.bausystem.linkage.specific.RegionedCommand;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.FireMode;
 import de.steamwar.bausystem.region.flags.Flag;
-import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import org.bukkit.entity.Player;
 
 @Linked
-public class FireCommand extends SWCommand {
+public class FireCommand extends RegionedCommand {
 
     public FireCommand() {
         super("fire");
+    }
+
+    @Override
+    public boolean check(Player player, Region region) {
+        return region.getFlags().has(Flag.FIRE).isApplicable();
     }
 
     @Register(description = "REGION_FIRE_HELP")

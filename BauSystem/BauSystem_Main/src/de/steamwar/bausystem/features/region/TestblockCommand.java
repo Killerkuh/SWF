@@ -21,17 +21,16 @@ package de.steamwar.bausystem.features.region;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.config.BauServer;
+import de.steamwar.bausystem.linkage.specific.RegionedCommand;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.utils.RegionExtensionType;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.command.PreviousArguments;
-import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.LinkedInstance;
-import de.steamwar.sql.BauweltMember;
 import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SteamwarUser;
@@ -47,13 +46,18 @@ import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 @Linked
-public class TestblockCommand extends SWCommand {
+public class TestblockCommand extends RegionedCommand {
 
     @LinkedInstance
     public BauServer bauServer;
 
     public TestblockCommand() {
         super("testblock", "tb", "dummy");
+    }
+
+    @Override
+    public boolean check(Player player, Region region) {
+        return region.getFlags().has(Flag.TESTBLOCK).isApplicable();
     }
 
     @Register

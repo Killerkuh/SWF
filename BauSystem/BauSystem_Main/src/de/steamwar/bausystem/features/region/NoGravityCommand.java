@@ -19,19 +19,24 @@
 
 package de.steamwar.bausystem.features.region;
 
+import de.steamwar.bausystem.linkage.specific.RegionedCommand;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.NoGravityMode;
-import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import org.bukkit.entity.Player;
 
 @Linked
-public class NoGravityCommand extends SWCommand {
+public class NoGravityCommand extends RegionedCommand {
 
     public NoGravityCommand() {
         super("nogravity");
+    }
+
+    @Override
+    public boolean check(Player player, Region region) {
+        return region.getFlags().has(Flag.NO_GRAVITY).isApplicable();
     }
 
     @Register(description = "REGION_NO_GRAVITY_HELP")

@@ -19,21 +19,26 @@
 
 package de.steamwar.bausystem.features.region;
 
+import de.steamwar.bausystem.linkage.specific.RegionedCommand;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.ItemMode;
-import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.MinVersion;
 import org.bukkit.entity.Player;
 
 @Linked
 @MinVersion(19)
-public class ItemsCommand extends SWCommand {
+public class ItemsCommand extends RegionedCommand {
 
     public ItemsCommand() {
         super("items");
+    }
+
+    @Override
+    public boolean check(Player player, Region region) {
+        return region.getFlags().has(Flag.ITEMS).isApplicable();
     }
 
     @Register(description = "REGION_ITEMS_HELP")

@@ -19,19 +19,24 @@
 
 package de.steamwar.bausystem.features.region;
 
+import de.steamwar.bausystem.linkage.specific.RegionedCommand;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.FreezeMode;
-import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import org.bukkit.entity.Player;
 
 @Linked
-public class FreezeCommand extends SWCommand {
+public class FreezeCommand extends RegionedCommand {
 
     public FreezeCommand() {
         super("freeze", "stoplag", "sl");
+    }
+
+    @Override
+    public boolean check(Player player, Region region) {
+        return region.getFlags().has(Flag.FREEZE).isApplicable();
     }
 
     @Register(description = "REGION_FREEZE_HELP")

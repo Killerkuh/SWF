@@ -20,19 +20,24 @@
 package de.steamwar.bausystem.features.region;
 
 import de.steamwar.bausystem.BauSystem;
+import de.steamwar.bausystem.linkage.specific.RegionedCommand;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.ProtectMode;
-import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import org.bukkit.entity.Player;
 
 @Linked
-public class ProtectCommand extends SWCommand {
+public class ProtectCommand extends RegionedCommand {
 
     public ProtectCommand() {
         super("protect");
+    }
+
+    @Override
+    public boolean check(Player player, Region region) {
+        return region.getFlags().has(Flag.PROTECT).isApplicable();
     }
 
     @Register(description = "REGION_PROTECT_HELP")
