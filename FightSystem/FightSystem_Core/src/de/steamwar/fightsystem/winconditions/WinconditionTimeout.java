@@ -30,7 +30,7 @@ public class WinconditionTimeout extends Wincondition {
 
     public WinconditionTimeout() {
         super("Timeout");
-        if(Config.ActiveWinconditions.contains(Winconditions.TIMEOUT)){
+        if(Config.GameModeConfig.WinConditions.contains(Winconditions.TIMEOUT)){
             timeOverCountdown = new StateDependentCountdown(Winconditions.TIMEOUT, FightState.Running, new TimeOverCountdown(this::timeOver));
         }
     }

@@ -20,14 +20,15 @@
 package de.steamwar.velocitycore.network.handlers;
 
 import com.velocitypowered.api.proxy.Player;
+import de.steamwar.data.GameModeConfig;
 import de.steamwar.linkage.Linked;
-import de.steamwar.velocitycore.ArenaMode;
-import de.steamwar.velocitycore.ServerStarter;
-import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.client.PrepareSchemPacket;
 import de.steamwar.sql.SchematicType;
 import de.steamwar.sql.SteamwarUser;
+import de.steamwar.velocitycore.ArenaMode;
+import de.steamwar.velocitycore.ServerStarter;
+import de.steamwar.velocitycore.VelocityCore;
 
 @Linked
 public class PrepareSchemHandler extends PacketHandler {
@@ -36,7 +37,7 @@ public class PrepareSchemHandler extends PacketHandler {
     public void handle(PrepareSchemPacket packet) {
         Player player = VelocityCore.getProxy().getPlayer(SteamwarUser.get(packet.getPlayer()).getUUID()).orElse(null);
         int schematicID = packet.getSchem();
-        ArenaMode mode = ArenaMode.getBySchemType(SchematicType.fromDB(packet.getSchemType()));
+        GameModeConfig<String, SchematicType, String> mode = ArenaMode.getBySchemType(SchematicType.fromDB(packet.getSchemType()));
 
         new ServerStarter().test(mode, mode.getRandomMap(), player).prepare(schematicID).start();
     }

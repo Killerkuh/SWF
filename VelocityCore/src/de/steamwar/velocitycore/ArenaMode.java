@@ -19,21 +19,23 @@
 
 package de.steamwar.velocitycore;
 
+import de.steamwar.data.GameModeConfig;
+import de.steamwar.data.YMLWrapperImpl;
 import de.steamwar.sql.SchematicType;
 import lombok.Getter;
+import lombok.experimental.UtilityClass;
 
-import java.time.LocalDateTime;
+import java.io.File;
 import java.util.*;
 
-public class ArenaMode extends GameModeConfig {
+@UtilityClass
+public class ArenaMode {
 
-    private static final Random random = new Random();
-
-    private static final Map<String, ArenaMode> byChat = new HashMap<>();
-    private static final Map<String, ArenaMode> byInternal = new HashMap<>();
-    private static final Map<SchematicType, ArenaMode> bySchemType = new HashMap<>();
+    private static final Map<String, GameModeConfig<String, SchematicType, String>> byChat = new HashMap<>();
+    private static final Map<String, GameModeConfig<String, SchematicType, String>> byInternal = new HashMap<>();
+    private static final Map<SchematicType, GameModeConfig<String, SchematicType, String>> bySchemType = new HashMap<>();
     @Getter
-    private static final List<ArenaMode> allModes = new LinkedList<>();
+    private static final List<GameModeConfig<String, SchematicType, String>> allModes = new LinkedList<>();
 
     static {
         init();
@@ -45,90 +47,43 @@ public class ArenaMode extends GameModeConfig {
         bySchemType.clear();
         allModes.clear();
 
-        GameModeConfig.loadAll(ArenaMode.class, (file, mode) -> {
-            if(mode.getServer() == null)
-                return;
+        File folder = new File(VelocityCore.get().getDataDirectory().getParent().toFile(), "FightSystem");
+        if(!folder.exists())
+            return;
 
-            mode.config = file.getName();
-            mode.internalName = file.getName().replace(".yml", "");
-            mode.getMaps().forEach(map -> mode.lowerToRealMapNames.put(map.toLowerCase(), map));
-            if(mode.getGameName() == null)
-                mode.setGameName(mode.internalName);
+        for(File file : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))).sorted().toList()) {
+            de.steamwar.data.GameModeConfig<String, SchematicType, String> gameModeConfig = new de.steamwar.data.GameModeConfig<>(YMLWrapperImpl.ofTyped(file));
+            if (!gameModeConfig.Server.loaded) continue;
 
-            allModes.add(mode);
-            byInternal.put(mode.internalName, mode);
-            for(String name : mode.getServer().getChatNames()){
-                byChat.put(name.toLowerCase(), mode);
+            allModes.add(gameModeConfig);
+            byInternal.put(file.getName().replace(".yml", ""), gameModeConfig);
+            for (String name : gameModeConfig.Server.ChatNames) {
+                byChat.put(name.toLowerCase(), gameModeConfig);
             }
-
-            if(mode.getSchematic() != null && mode.getSchemType() != null)
-                bySchemType.put(SchematicType.fromDB(mode.getSchemType()), mode);
-        });
+            if (gameModeConfig.Schematic.loaded && gameModeConfig.Schematic.Type != SchematicType.Normal) {
+                bySchemType.put(gameModeConfig.Schematic.Type, gameModeConfig);
+            }
+        }
     }
 
-    public static ArenaMode getByChat(String name){
+    public static GameModeConfig<String, SchematicType, String> getByChat(String name){
         return byChat.get(name.toLowerCase());
     }
 
-    public static ArenaMode getByInternal(String name){
+    public static GameModeConfig<String, SchematicType, String> getByInternal(String name){
         return byInternal.get(name);
     }
 
     public static List<String> getAllChatNames(boolean historic) {
         List<String> chatNames = new LinkedList<>();
-        for(ArenaMode mode : byInternal.values()){
-            if(mode.isActive() && historic == mode.isHistoric())
-                chatNames.addAll(mode.getServer().getChatNames());
+        for(GameModeConfig<String, SchematicType, String> mode : byInternal.values()){
+            if(mode.isActive() && historic == mode.Server.Historic)
+                chatNames.addAll(mode.Server.ChatNames);
         }
         return chatNames;
     }
 
-    public static ArenaMode getBySchemType(SchematicType schemType){
+    public static GameModeConfig<String, SchematicType, String> getBySchemType(SchematicType schemType){
         return bySchemType.get(schemType);
-    }
-
-
-    private final Map<String, String> lowerToRealMapNames = new HashMap<>();
-
-    @Getter
-    private String internalName;
-    @Getter
-    private String config;
-
-    @Getter
-    private List<Integer> ActiveMonths = Collections.emptyList();
-
-    public String hasMap(String map){
-        for(String m : getMaps()) {
-            if(m.equalsIgnoreCase(map))
-                return m;
-        }
-        return null;
-    }
-
-    public String getRandomMap(){
-        return getMaps().get(random.nextInt(getMaps().size()));
-    }
-
-    public String convertToRealMapName(String map){
-        return lowerToRealMapNames.get(map.toLowerCase());
-    }
-
-    public String getChatName(){
-        return getServer().getChatNames().get(0);
-    }
-
-    public boolean isActive() {
-        if (getServer().getChatNames().isEmpty()) return false;
-        if (ActiveMonths.isEmpty()) return true;
-        return ActiveMonths.contains(LocalDateTime.now().getMonth().getValue());
-    }
-
-    public String getSchemTypeOrInternalName() {
-        Schematic schematic = getSchematic();
-        if (schematic == null) {
-            return internalName;
-        }
-        return schematic.getType();
     }
 }

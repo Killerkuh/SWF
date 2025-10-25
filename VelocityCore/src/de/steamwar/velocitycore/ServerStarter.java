@@ -22,6 +22,7 @@ package de.steamwar.velocitycore;
 import com.velocitypowered.api.proxy.Player;
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.velocity.platform.VelocityViaConfig;
+import de.steamwar.data.GameModeConfig;
 import de.steamwar.messages.Chatter;
 import de.steamwar.persistent.Arenaserver;
 import de.steamwar.persistent.Bauserver;
@@ -79,16 +80,16 @@ public class ServerStarter {
     private final Set<Player> playersToSend = new HashSet<>();
     private final Map<String, String> arguments = new HashMap<>();
 
-    public ServerStarter arena(ArenaMode mode, String map) {
+    public ServerStarter arena(GameModeConfig<String, SchematicType, String> mode, String map) {
         portrange = ARENA_PORTS;
-        serverNameProvider = port -> mode.getGameName() + (port - portrange.start);
-        version = mode.getVersion();
+        serverNameProvider = port -> mode.GameName + (port - portrange.start);
+        version = ServerVersion.from(mode);
         allowMerge = true;
         fightMap = map;
-        gameMode = mode.getInternalName();
-        directory = new File(SERVER_PATH, mode.getFolder());
-        arguments.put("config", mode.getConfig());
-        tempWorld(SERVER_PATH + mode.getFolder() + "/arenas/" + map);
+        gameMode = mode.configFile.getName().replace(".yml", "");
+        directory = new File(SERVER_PATH, mode.Server.Folder);
+        arguments.put("config", mode.configFile.getName());
+        tempWorld(SERVER_PATH + mode.Server.Folder + "/arenas/" + map);
         startCondition = () -> {
             if(playersToSend.stream().anyMatch(player -> Subserver.isArena(Subserver.getSubserver(player)))) {
                 playersToSend.forEach(player -> Chatter.of(player).system("FIGHT_IN_ARENA"));
@@ -115,7 +116,7 @@ public class ServerStarter {
         return this;
     }
 
-    public ServerStarter test(ArenaMode mode, String map, Player owner) {
+    public ServerStarter test(GameModeConfig<String, SchematicType, String> mode, String map, Player owner) {
         arena(mode, map);
         buildWithTemp(owner);
         portrange = BAU_PORTS;

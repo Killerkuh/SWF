@@ -51,7 +51,7 @@ public class RegionLib implements LuaLib {
             if (rg.getType().isGlobal()) {
                 return "global";
             }
-            List<String> chatNames = rg.getGameModeConfig().getServer().getChatNames();
+            List<String> chatNames = rg.getGameModeConfig().Server.ChatNames;
             if (chatNames.isEmpty()) {
                 return "unknown";
             }

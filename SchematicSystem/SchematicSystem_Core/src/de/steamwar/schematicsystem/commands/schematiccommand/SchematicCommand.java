@@ -19,20 +19,25 @@
 
 package de.steamwar.schematicsystem.commands.schematiccommand;
 
-import com.sk89q.worldedit.*;
+import com.sk89q.worldedit.EditSession;
+import com.sk89q.worldedit.WorldEditException;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import de.steamwar.command.*;
+import de.steamwar.command.AbstractSWCommand;
+import de.steamwar.command.SWCommand;
+import de.steamwar.command.TypeMapper;
+import de.steamwar.command.TypeValidator;
 import de.steamwar.core.VersionDependent;
+import de.steamwar.data.GameModeConfig;
 import de.steamwar.linkage.Linked;
-import de.steamwar.schematicsystem.CheckSchemType;
 import de.steamwar.schematicsystem.SchematicSystem;
 import de.steamwar.schematicsystem.autocheck.AutoCheckerResult;
 import de.steamwar.sql.*;
+import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import static de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommandHelp.*;
-import static de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommandUtils.*;
+import static de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommandUtils.togglePublic;
 
 @SuppressWarnings("unused")
 @Linked
@@ -107,9 +112,9 @@ public class SchematicCommand extends SWCommand {
         return SchematicMapper.nodeTypeMapper();
     }
 
-    @ClassMapper(value = CheckSchemType.class, local = true)
-    public static TypeMapper<CheckSchemType> checkSchemTypeTypeMapper() {
-        return SchematicMapper.checkSchemTypeTypeMapper();
+    @ClassMapper(value = GameModeConfig.class, local = true)
+    public static TypeMapper<GameModeConfig<Material, SchematicType, String>> gameModeConfigTypeMapper() {
+        return SchematicMapper.gameModeConfigTypeMapper();
     }
 
     @Override
@@ -145,7 +150,7 @@ public class SchematicCommand extends SWCommand {
     public static final ISchematicCommand impl = VersionDependent.getVersionImpl(SchematicSystem.getInstance());
 
     public interface ISchematicCommand {
-        Clipboard fixClipboard(Clipboard clipboard, AutoCheckerResult result, CheckSchemType type) throws Exception;
+        Clipboard fixClipboard(Clipboard clipboard, AutoCheckerResult result, GameModeConfig<Material, SchematicType, String> type) throws Exception;
         void createCopy(EditSession editSession, Clipboard clipboard) throws WorldEditException;
     }
 }

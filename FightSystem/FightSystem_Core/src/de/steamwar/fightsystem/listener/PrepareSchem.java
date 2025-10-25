@@ -85,7 +85,7 @@ public class PrepareSchem implements Listener {
                     return;
                 }
 
-                schem.setSchemtype(Config.SchematicType.checkType());
+                schem.setSchemtype(Config.GameModeConfig.Schematic.Type.checkType());
                 schem.setPrepared(true);
 
                 try{

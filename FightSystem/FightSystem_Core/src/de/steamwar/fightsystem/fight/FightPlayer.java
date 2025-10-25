@@ -53,9 +53,9 @@ public class FightPlayer {
         this.entity = entity;
         this.team = team;
         this.isOut = false;
-        kit = Kit.getKitByName(Config.MemberDefault);
-        if(Config.PersonalKits){
-            PersonalKit personalKit = PersonalKit.getKitInUse(user.getId(), Config.SchematicType.toDB());
+        kit = Kit.getKitByName(Config.GameModeConfig.Kits.MemberDefault);
+        if(Config.GameModeConfig.Kits.PersonalKits){
+            PersonalKit personalKit = PersonalKit.getKitInUse(user.getId(), Config.GameModeConfig.Schematic.Type.toDB());
             if(personalKit != null){
                 kit = new Kit(personalKit);
             }
@@ -75,7 +75,7 @@ public class FightPlayer {
     }
 
     public void startEnternCountdown(Countdown countdown) {
-        if(Config.EnterStages.size() > kit.getEnterStage() && kit.getEnterStage() >= 0)
+        if(Config.GameModeConfig.EnterStages.size() > kit.getEnterStage() && kit.getEnterStage() >= 0)
             enternCountdown = new EnternCountdown(this, countdown);
     }
 

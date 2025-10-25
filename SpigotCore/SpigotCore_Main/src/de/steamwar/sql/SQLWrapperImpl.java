@@ -20,9 +20,10 @@
 package de.steamwar.sql;
 
 import de.steamwar.core.Core;
+import de.steamwar.data.GameModeConfig;
+import de.steamwar.data.YMLWrapperImpl;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
 import java.io.File;
@@ -36,33 +37,30 @@ public class SQLWrapperImpl implements SQLWrapper {
     @Override
     public void loadSchemTypes(List<SchematicType> tmpTypes, Map<String, SchematicType> tmpFromDB) {
         File folder = new File(Core.getInstance().getDataFolder().getParentFile(), "FightSystem");
-        if(folder.exists()) {
-            for(File configFile : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))).sorted().collect(Collectors.toList())) {
-                YamlConfiguration config = YamlConfiguration.loadConfiguration(configFile);
-                if(!config.isConfigurationSection("Schematic"))
-                    continue;
+        if (!folder.exists()) return;
+        for (File configFile : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))).sorted().collect(Collectors.toList())) {
+            GameModeConfig<String, String, String> gameModeConfig = new GameModeConfig<>(YMLWrapperImpl.ofRaw(configFile));
+            if (!gameModeConfig.Schematic.loaded) continue;
+            String type = gameModeConfig.Schematic.Type;
+            assert type != null;
+            String shortcut = gameModeConfig.Schematic.Shortcut;
+            if (tmpFromDB.containsKey(type.toLowerCase()))
+                continue;
 
-                String type = config.getString("Schematic.Type");
-                assert type != null;
-                String shortcut = config.getString("Schematic.Shortcut");
-                if(tmpFromDB.containsKey(type.toLowerCase()))
-                    continue;
+            SchematicType checktype = null;
+            String material = gameModeConfig.Schematic.Material;
 
-                SchematicType checktype = null;
-                String material = config.getString("Schematic.Material", "STONE_BUTTON");
-
-                if(!config.getStringList("CheckQuestions").isEmpty()) {
-                    checktype = new SchematicType("C" + type, "C" + shortcut, SchematicType.Type.CHECK_TYPE, null, material, true);
-                    tmpTypes.add(checktype);
-                    tmpFromDB.put(checktype.toDB(), checktype);
-                }
-
-                boolean manualCheck = config.getBoolean("Schematic.ManualCheck", true);
-
-                SchematicType current = new SchematicType(type, shortcut, config.isConfigurationSection("Server") ? SchematicType.Type.FIGHT_TYPE : SchematicType.Type.NORMAL, checktype, material, manualCheck);
-                tmpTypes.add(current);
-                tmpFromDB.put(type.toLowerCase(), current);
+            if (!gameModeConfig.CheckQuestions.isEmpty()) {
+                checktype = new SchematicType("C" + type, "C" + shortcut, SchematicType.Type.CHECK_TYPE, null, material, true);
+                tmpTypes.add(checktype);
+                tmpFromDB.put(checktype.toDB(), checktype);
             }
+
+            boolean manualCheck = gameModeConfig.Schematic.ManualCheck;
+
+            SchematicType current = new SchematicType(type, shortcut, gameModeConfig.Server.loaded ? SchematicType.Type.FIGHT_TYPE : SchematicType.Type.NORMAL, checktype, material, manualCheck);
+            tmpTypes.add(current);
+            tmpFromDB.put(type.toLowerCase(), current);
         }
     }
 
@@ -71,10 +69,10 @@ public class SQLWrapperImpl implements SQLWrapper {
     @Override
     public void additionalExceptionMetadata(StringBuilder builder) {
         builder.append("\nPlayers: ");
-        for(Player player : Bukkit.getOnlinePlayers())
+        for (Player player : Bukkit.getOnlinePlayers())
             builder.append(player.getName()).append(" ");
         builder.append("\nWorlds: ");
-        for(World world : Bukkit.getWorlds())
+        for (World world : Bukkit.getWorlds())
             builder.append(world.getName()).append(" ");
         builder.append("\nServer: ").append(SERVER_VERSION);
     }

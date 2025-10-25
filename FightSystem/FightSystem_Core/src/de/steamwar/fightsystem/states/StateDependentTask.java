@@ -37,7 +37,7 @@ public class StateDependentTask extends StateDependent {
     private BukkitTask task = null;
 
     public StateDependentTask(Winconditions wincondition, Set<FightState> states, Runnable runnable, long delay, long period){
-        this(Config.ActiveWinconditions.contains(wincondition), states, runnable, delay, period);
+        this(Config.GameModeConfig.WinConditions.contains(wincondition), states, runnable, delay, period);
     }
 
     public StateDependentTask(boolean enabled, Set<FightState> states, Runnable runnable, long delay, long period){

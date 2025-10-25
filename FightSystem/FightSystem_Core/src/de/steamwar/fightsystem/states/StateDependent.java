@@ -31,7 +31,7 @@ public abstract class StateDependent implements IStateDependent {
     private final boolean register;
 
     protected StateDependent(Winconditions wincondition, Set<FightState> states){
-        this(Config.ActiveWinconditions.contains(wincondition), states);
+        this(Config.GameModeConfig.WinConditions.contains(wincondition), states);
     }
 
     protected StateDependent(Set<ArenaMode> mode, Set<FightState> states){

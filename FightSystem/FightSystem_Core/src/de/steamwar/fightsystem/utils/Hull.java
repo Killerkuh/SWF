@@ -42,7 +42,7 @@ public class Hull {
     private static final IntVector[] NO_BRANCHES = new IntVector[0];
 
     private static boolean isOccluding(Material material) {
-        return material.isOccluding() || Config.HiddenBlocks.contains(material);
+        return material.isOccluding() || Config.GameModeConfig.Techhider.HiddenBlocks.contains(material);
     }
 
     @Getter

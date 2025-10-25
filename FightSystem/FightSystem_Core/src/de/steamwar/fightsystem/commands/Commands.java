@@ -149,8 +149,8 @@ public class Commands {
             return;
 
         Kit k = null;
-        if(Config.PersonalKits){
-            PersonalKit kit = PersonalKit.get(SteamwarUser.get(p.getUniqueId()).getId(), Config.SchematicType.toDB(), kitName);
+        if(Config.GameModeConfig.Kits.PersonalKits){
+            PersonalKit kit = PersonalKit.get(SteamwarUser.get(p.getUniqueId()).getId(), Config.GameModeConfig.Schematic.Type.toDB(), kitName);
             if(kit != null){
                 kit.setInUse();
                 k = new Kit(kit);

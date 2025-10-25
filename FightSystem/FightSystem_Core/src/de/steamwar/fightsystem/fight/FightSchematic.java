@@ -115,9 +115,9 @@ public class FightSchematic extends StateDependent {
             return;
 
         if(clipboard == null){
-            List<SchematicNode> publics = SchematicNode.getAllSchematicsOfType(0, Config.SchematicType.toDB());
+            List<SchematicNode> publics = SchematicNode.getAllSchematicsOfType(0, Config.GameModeConfig.Schematic.Type.toDB());
             if(publics.isEmpty()) {
-                for (SchematicType type : Config.SubTypes) {
+                for (SchematicType type : Config.GameModeConfig.Schematic.SubTypes) {
                     publics = SchematicNode.getAllSchematicsOfType(0, type.toDB());
                     if (!publics.isEmpty()) {
                         break;
@@ -133,7 +133,7 @@ public class FightSchematic extends StateDependent {
 
         if(ArenaMode.AntiReplay.contains(Config.mode)) {
             boolean changeRotation = false;
-            if (Config.ActiveWinconditions.contains(Winconditions.RANDOM_ROTATE)) {
+            if (Config.GameModeConfig.WinConditions.contains(Winconditions.RANDOM_ROTATE)) {
                 changeRotation = new Random().nextBoolean();
                 usedRotate = rotate ^ changeRotation;
             }
@@ -163,9 +163,9 @@ public class FightSchematic extends StateDependent {
                 clipboard,
                 new Location(Config.world, region.centerX(), region.getMinY(), region.centerZ()),
                 new Vector(
-                        Config.PasteAligned && Config.BlueToRedX != 0 ? region.getSizeX()/2.0 - dims.getBlockX() : -dims.getBlockX()/2.0,
-                        Config.WaterDepth != 0 ? Config.WaterDepth - WorldeditWrapper.impl.getWaterDepth(clipboard) : 0,
-                        Config.PasteAligned && Config.BlueToRedZ != 0 ? region.getSizeZ()/2.0 - dims.getBlockZ() : -dims.getBlockZ()/2.0
+                        Config.GameModeConfig.Schematic.PasteAligned && Config.BlueToRedX != 0 ? region.getSizeX()/2.0 - dims.getBlockX() : -dims.getBlockX()/2.0,
+                        Config.GameModeConfig.Arena.WaterDepth != 0 ? Config.GameModeConfig.Arena.WaterDepth - WorldeditWrapper.impl.getWaterDepth(clipboard) : 0,
+                        Config.GameModeConfig.Schematic.PasteAligned && Config.BlueToRedZ != 0 ? region.getSizeZ()/2.0 - dims.getBlockZ() : -dims.getBlockZ()/2.0
                 ).add(new Vector(usedRotate ? 1 : 0, 0, usedRotate ? 1 : 0)),
                 new AffineTransform().rotateY(usedRotate ? 180 : 0)
         );
@@ -179,17 +179,17 @@ public class FightSchematic extends StateDependent {
 
     @Override
     public void disable() {
-        if(!Config.ReplaceObsidianBedrock || Config.mode == ArenaMode.PREPARE)
+        if(!Config.GameModeConfig.Schematic.ReplaceObsidianBedrock || Config.mode == ArenaMode.PREPARE)
             return;
 
         FreezeWorld freezer = null;
-        if(!Config.ReplaceWithBlockupdates)
+        if(!Config.GameModeConfig.Schematic.ReplaceWithBlockupdates)
             freezer = new FreezeWorld();
 
         replaceSync(Material.OBSIDIAN, Material.TNT);
         replaceSync(Material.BEDROCK, Material.SLIME_BLOCK);
 
-        if(!Config.ReplaceWithBlockupdates)
+        if(!Config.GameModeConfig.Schematic.ReplaceWithBlockupdates)
             freezer.disable();
     }
 

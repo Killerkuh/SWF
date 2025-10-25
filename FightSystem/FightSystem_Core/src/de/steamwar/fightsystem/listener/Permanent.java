@@ -99,7 +99,7 @@ public class Permanent implements Listener {
         Player player = event.getPlayer();
         FightPlayer fp = Fight.getFightPlayer(player);
 
-        if (!Config.ArenaLeaveable && fp == null) {
+        if (!Config.GameModeConfig.Arena.Leaveable && fp == null) {
             player.setGameMode(GameMode.SPECTATOR);
             spectatorTeam.addEntry(player.getName());
             player.teleport(Config.SpecSpawn);
@@ -111,13 +111,13 @@ public class Permanent implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void handlePlayerDeath(PlayerDeathEvent event) {
-        if(!Config.ArenaLeaveable || Fight.fighting(event.getEntity()))
+        if(!Config.GameModeConfig.Arena.Leaveable || Fight.fighting(event.getEntity()))
             event.setDeathMessage(null);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void handlePlayerLeave(PlayerQuitEvent event) {
-        if(!Config.ArenaLeaveable)
+        if(!Config.GameModeConfig.Arena.Leaveable)
             event.setQuitMessage(null);
     }
 
@@ -163,8 +163,8 @@ public class Permanent implements Listener {
         Player player = e.getPlayer();
 
         ItemStack stack = e.getItem().getItemStack();
-        if(Config.PersonalKits) {
-            if(Config.ForbiddenItems.contains(stack.getType())) {
+        if(Config.GameModeConfig.Kits.PersonalKits) {
+            if(Config.GameModeConfig.Kits.ForbiddenItems.contains(stack.getType())) {
                 e.setCancelled(true);
             }
         } else {
@@ -192,7 +192,7 @@ public class Permanent implements Listener {
 
     @EventHandler
     public void onWorldLoad(WorldLoadEvent e) {
-        if(!Config.ArenaLeaveable)
+        if(!Config.GameModeConfig.Arena.Leaveable)
             e.getWorld().setAutoSave(false);
     }
 

@@ -22,4 +22,5 @@ plugins {
 }
 
 dependencies {
+    api(project(":CommonCore:SQL"))
 }

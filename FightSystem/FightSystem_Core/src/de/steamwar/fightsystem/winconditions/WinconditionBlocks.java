@@ -57,7 +57,7 @@ public abstract class WinconditionBlocks extends Wincondition implements Printab
             }
         };
 
-        if(Config.ActiveWinconditions.contains(wincondition))
+        if(Config.GameModeConfig.WinConditions.contains(wincondition))
             printableWinconditions.add(this);
     }
 

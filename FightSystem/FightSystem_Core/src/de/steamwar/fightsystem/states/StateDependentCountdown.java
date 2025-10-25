@@ -43,7 +43,7 @@ public class StateDependentCountdown extends StateDependent {
     }
 
     public StateDependentCountdown(Winconditions wincondition, Set<FightState> states, Countdown countdown) {
-        this(Config.ActiveWinconditions.contains(wincondition), states, countdown);
+        this(Config.GameModeConfig.WinConditions.contains(wincondition), states, countdown);
     }
 
     public StateDependentCountdown(boolean active, Set<FightState> states, Countdown countdown) {

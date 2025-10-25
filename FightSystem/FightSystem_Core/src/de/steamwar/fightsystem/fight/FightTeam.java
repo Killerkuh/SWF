@@ -56,7 +56,7 @@ import java.util.function.Consumer;
 public class FightTeam {
 
     private static void setKitButton(HotbarKit kit, boolean leader) {
-        if (Kit.getAvailableKits(leader).size() > 1 || Config.PersonalKits)
+        if (Kit.getAvailableKits(leader).size() > 1 || Config.GameModeConfig.Kits.PersonalKits)
             kit.setItem(1, "CHOOSE_KIT", new ItemBuilder(Material.LEATHER_CHESTPLATE).enchant().build(), player -> GUI.kitSelection(player, ""));
         else
             kit.setItem(1, null, null, null);
@@ -144,7 +144,7 @@ public class FightTeam {
         WorldOfColorWrapper.impl.setTeamColor(team, color);
         BountifulWrapper.impl.setNametagVisibility(team);
         team.setNameTagVisibility(NameTagVisibility.HIDE_FOR_OTHER_TEAMS);
-        if (!Config.ActiveWinconditions.contains(Winconditions.AMONG_US)) {
+        if (!Config.GameModeConfig.WinConditions.contains(Winconditions.AMONG_US)) {
             team.setAllowFriendlyFire(false);
         }
 
@@ -357,10 +357,10 @@ public class FightTeam {
         if(!silent)
             FightUI.addSubtitle("UI_LEADER_JOINS", prefix, leader.getEntity().getName());
 
-        publicsOnly = SchematicNode.getAllAccessibleSchematicsOfType(leader.getUser().getId(), Config.SchematicType.toDB()).isEmpty();
+        publicsOnly = SchematicNode.getAllAccessibleSchematicsOfType(leader.getUser().getId(), Config.GameModeConfig.Schematic.Type.toDB()).isEmpty();
 
-        if(!Config.PersonalKits)
-            leader.setKit(Kit.getKitByName(Config.LeaderDefault));
+        if(!Config.GameModeConfig.Kits.PersonalKits)
+            leader.setKit(Kit.getKitByName(Config.GameModeConfig.Kits.LeaderDefault));
 
         leader.ifPlayer(player -> {
             if(FightState.getFightState() != FightState.POST_SCHEM_SETUP)
@@ -417,7 +417,7 @@ public class FightTeam {
 
     public void setSchem(SchematicNode schematic, int revision){
         this.schematic.setSchematic(schematic, revision);
-        broadcast("SCHEMATIC_CHOSEN", Config.GameName, schematic.getName());
+        broadcast("SCHEMATIC_CHOSEN", Config.GameModeConfig.GameName, schematic.getName());
     }
 
     public void setReady(boolean ready) {

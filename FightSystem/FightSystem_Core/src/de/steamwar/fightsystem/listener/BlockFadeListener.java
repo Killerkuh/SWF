@@ -32,7 +32,7 @@ import org.bukkit.event.block.BlockFadeEvent;
 public class BlockFadeListener implements Listener {
 
     public BlockFadeListener() {
-        new StateDependentListener(Config.DisableSnowMelt, FightState.All, this);
+        new StateDependentListener(Config.GameModeConfig.Arena.DisableSnowMelt, FightState.All, this);
     }
 
     @EventHandler

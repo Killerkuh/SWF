@@ -30,8 +30,8 @@ import de.steamwar.linkage.Linked;
 public class PostSchemCountdown extends Countdown {
 
     public PostSchemCountdown() {
-        super(Config.SetupDuration, new Message("POST_SCHEM_COUNTDOWN"), null, false);
-        if(Config.mode == ArenaMode.PREPARE && Config.UnlimitedPrepare)
+        super(Config.GameModeConfig.Times.SetupDuration, new Message("POST_SCHEM_COUNTDOWN"), null, false);
+        if(Config.mode == ArenaMode.PREPARE && Config.GameModeConfig.Schematic.UnlimitedPrepare)
             return;
 
         new StateDependentCountdown(ArenaMode.SeriousFight, FightState.PostSchemSetup, this);
