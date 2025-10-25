@@ -101,27 +101,13 @@ public class YMLWrapperImpl<M, ST, W> extends YMLWrapper<M, ST, W> {
     }
 
     @Override
-    public String getString(String path, String defaultValue) {
+    public <T> T get(String path, T defaultValue, Function<Object, T> mapper) {
         if (config == null) return defaultValue;
-        return config.getString(pathPrefix + path, defaultValue);
-    }
-
-    @Override
-    public int getInt(String path, int defaultValue) {
-        if (config == null) return defaultValue;
-        return config.getInt(pathPrefix + path, defaultValue);
-    }
-
-    @Override
-    public double getDouble(String path, double defaultValue) {
-        if (config == null) return defaultValue;
-        return config.getDouble(pathPrefix + path, defaultValue);
-    }
-
-    @Override
-    public boolean getBoolean(String path, boolean defaultValue) {
-        if (config == null) return defaultValue;
-        return config.getBoolean(pathPrefix + path, defaultValue);
+        try {
+            return mapper.apply(config.get(path, defaultValue));
+        } catch (ClassCastException e) {
+            return defaultValue;
+        }
     }
 
     @Override
