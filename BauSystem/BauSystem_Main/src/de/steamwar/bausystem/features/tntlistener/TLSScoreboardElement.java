@@ -19,26 +19,35 @@
 
 package de.steamwar.bausystem.features.tntlistener;
 
-import de.steamwar.linkage.Linked;
+import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.Permission;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.utils.ScoreboardElement;
+import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.LinkedInstance;
 import org.bukkit.entity.Player;
 
 @Linked
 public class TLSScoreboardElement implements ScoreboardElement {
 
-    @Override
-    public ScoreboardGroup getGroup() { return ScoreboardGroup.OTHER; }
+    @LinkedInstance
+    private TLSListener listener;
 
     @Override
-    public int order() { return 2; }
+    public ScoreboardGroup getGroup() {
+        return ScoreboardGroup.OTHER;
+    }
+
+    @Override
+    public int order() {
+        return 2;
+    }
 
     @Override
     public String get(Region region, Player p) {
         if (!Permission.BUILD.hasPermission(p)) return null;
-        if (TLSListener.instance.isActiveFor(p)) {
-            return "§e" + "TLS" + "§8: " + "§aon";
+        if (listener.isActiveFor(p)) {
+            return BauSystem.MESSAGE.parse("TLS_SCOREBOARD_ELEMENT", p);
         } else {
             return null;
         }

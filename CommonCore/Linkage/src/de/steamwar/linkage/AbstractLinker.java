@@ -99,7 +99,7 @@ public abstract class AbstractLinker<T> {
 
         try {
             instances.forEach((clazz, o) -> {
-                for (Field field : clazz.getFields()) {
+                for (Field field : clazz.getDeclaredFields()) {
                     if (field.getAnnotation(LinkedInstance.class) != null) {
                         try {
                             field.setAccessible(true);

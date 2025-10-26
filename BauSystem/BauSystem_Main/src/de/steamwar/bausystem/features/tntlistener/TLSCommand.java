@@ -21,19 +21,26 @@ package de.steamwar.bausystem.features.tntlistener;
 
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.LinkedInstance;
 import org.bukkit.entity.Player;
 
 @Linked
 public class TLSCommand extends SWCommand {
-    public TLSCommand() { super("tntlistener", "tls"); }
+
+    @LinkedInstance
+    private TLSListener listener;
+
+    public TLSCommand() {
+        super("tntlistener", "tls");
+    }
 
     @Register(value = "start", description = "TLS_START_HELP")
     public void start(@Validator Player player) {
-        TLSListener.instance.startListening(player);
+        listener.startListening(player);
     }
 
     @Register(value = "stop", description = "TLS_STOP_HELP")
     public void stop(@Validator Player player) {
-        TLSListener.instance.stopListening(player);
+        listener.stopListening(player);
     }
 }
