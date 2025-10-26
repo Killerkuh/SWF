@@ -23,4 +23,6 @@ plugins {
 
 dependencies {
     compileOnly(libs.sqlite)
+
+    implementation("org.yaml:snakeyaml:2.2")
 }
