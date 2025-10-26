@@ -28,6 +28,7 @@ import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @ToString
@@ -94,8 +95,10 @@ public final class GameModeConfig<M, ST, W> {
     public final List<Integer> EnterStages;
     public final Techhider<M> Techhider;
 
-    public GameModeConfig(YMLWrapper<M, ST, W> loader) {
-        configFile = loader.getFile();
+    public GameModeConfig(File file, Function<String, M> materialMapper, Function<String, ST> schematicTypeMapper, Function<String, W> winconditionMapper, Function<File, String> defaultGameName) {
+        YMLWrapper<M, ST, W> loader = new YMLWrapper<>(file, materialMapper, schematicTypeMapper, winconditionMapper);
+
+        configFile = file;
         loaded = loader.canLoad();
         Server = new Server(loader.with("Server"));
 
@@ -116,7 +119,7 @@ public final class GameModeConfig<M, ST, W> {
         Times = new Times(loader.with("Times"));
         // Arena would be here to be in config order but needs Schematic.Size and EnterStages loaded afterwards
         Schematic = new Schematic<>(loader.with("Schematic"));
-        GameName = loader.getString("GameName", loader.getDefaultGameName());
+        GameName = loader.getString("GameName", defaultGameName.apply(file));
         ActiveMonths = loader.getIntList("ActiveMonths");
         TeamChatPrefix = loader.getString("TeamChatPrefix", "+");
         Blue = new Blue(loader.with("Blue"));

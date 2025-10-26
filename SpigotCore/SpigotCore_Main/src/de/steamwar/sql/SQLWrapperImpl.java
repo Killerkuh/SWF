@@ -21,7 +21,7 @@ package de.steamwar.sql;
 
 import de.steamwar.core.Core;
 import de.steamwar.data.GameModeConfig;
-import de.steamwar.data.YMLWrapperImpl;
+import de.steamwar.data.YMLWrapper;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -39,7 +39,7 @@ public class SQLWrapperImpl implements SQLWrapper {
         File folder = new File(Core.getInstance().getDataFolder().getParentFile(), "FightSystem");
         if (!folder.exists()) return;
         for (File configFile : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))).sorted().collect(Collectors.toList())) {
-            GameModeConfig<String, String, String> gameModeConfig = new GameModeConfig<>(YMLWrapperImpl.ofRaw(configFile));
+            GameModeConfig<String, String, String> gameModeConfig = new GameModeConfig<>(configFile, YMLWrapper.ToString, YMLWrapper.ToString, YMLWrapper.ToString, YMLWrapper.ToStaticWarGear);
             if (!gameModeConfig.Schematic.loaded) continue;
             String type = gameModeConfig.Schematic.Type;
             assert type != null;
@@ -56,9 +56,7 @@ public class SQLWrapperImpl implements SQLWrapper {
                 tmpFromDB.put(checktype.toDB(), checktype);
             }
 
-            boolean manualCheck = gameModeConfig.Schematic.ManualCheck;
-
-            SchematicType current = new SchematicType(type, shortcut, gameModeConfig.Server.loaded ? SchematicType.Type.FIGHT_TYPE : SchematicType.Type.NORMAL, checktype, material, manualCheck);
+            SchematicType current = new SchematicType(type, shortcut, gameModeConfig.Server.loaded ? SchematicType.Type.FIGHT_TYPE : SchematicType.Type.NORMAL, checktype, material, gameModeConfig.Deadline, gameModeConfig.Schematic.ManualCheck);
             tmpTypes.add(current);
             tmpFromDB.put(type.toLowerCase(), current);
         }

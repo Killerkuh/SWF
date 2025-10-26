@@ -23,7 +23,8 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.data.GameModeConfig;
-import de.steamwar.data.YMLWrapperImpl;
+import de.steamwar.data.YMLWrapper;
+import de.steamwar.data.YMLWrapperUtils;
 import de.steamwar.sql.SchematicType;
 import lombok.NonNull;
 import lombok.Setter;
@@ -94,7 +95,7 @@ public final class FixedGlobalRegion implements Region {
         }
     };
 
-    private static final GameModeConfig<Material, SchematicType, String> GLOBAL_CONFIG = new GameModeConfig<>(YMLWrapperImpl.ofTyped(null));
+    private static final GameModeConfig<Material, SchematicType, String> GLOBAL_CONFIG = new GameModeConfig<>(null, YMLWrapperUtils.ToMaterial, YMLWrapper.ToSchematicType, YMLWrapper.ToString, YMLWrapper.ToStaticWarGear);
 
     private FixedGlobalRegion() {
     }

@@ -23,4 +23,6 @@ plugins {
 
 dependencies {
     api(project(":CommonCore:SQL"))
+
+    implementation("org.yaml:snakeyaml:2.2")
 }
