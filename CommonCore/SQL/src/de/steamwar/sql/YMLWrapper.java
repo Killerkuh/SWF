@@ -17,7 +17,7 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.data;
+package de.steamwar.sql;
 
 import org.yaml.snakeyaml.Yaml;
 
@@ -31,18 +31,16 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-final class YMLWrapper<M, ST, W> {
+final class YMLWrapper<M, W> {
 
     final Function<String, M> materialMapper;
-    final Function<String, ST> schematicTypeMapper;
     final Function<String, W> winconditionMapper;
 
     private final boolean canLoad;
     private final Map<String, Object> document;
 
-    YMLWrapper(File file, Function<String, M> materialMapper, Function<String, ST> schematicTypeMapper, Function<String, W> winconditionMapper) {
+    YMLWrapper(File file, Function<String, M> materialMapper, Function<String, W> winconditionMapper) {
         this.materialMapper = materialMapper;
-        this.schematicTypeMapper = schematicTypeMapper;
         this.winconditionMapper = winconditionMapper;
 
         Yaml yaml = new Yaml();
@@ -60,9 +58,8 @@ final class YMLWrapper<M, ST, W> {
         this.canLoad = canLoad;
     }
 
-    private YMLWrapper(boolean canLoad, Map<String, Object> document, Function<String, M> materialMapper, Function<String, ST> schematicTypeMapper, Function<String, W> winconditionMapper) {
+    private YMLWrapper(boolean canLoad, Map<String, Object> document, Function<String, M> materialMapper, Function<String, W> winconditionMapper) {
         this.materialMapper = materialMapper;
-        this.schematicTypeMapper = schematicTypeMapper;
         this.winconditionMapper = winconditionMapper;
         this.canLoad = canLoad;
         this.document = document;
@@ -72,24 +69,26 @@ final class YMLWrapper<M, ST, W> {
         return canLoad;
     }
 
-    public YMLWrapper<M, ST, W> with(String path) {
+    public YMLWrapper<M, W> with(String path) {
         if (document.containsKey(path)) {
             Object value = document.get(path);
             if (value instanceof Map) {
-                return new YMLWrapper<>(true, (Map) value, materialMapper, schematicTypeMapper, winconditionMapper);
+                return new YMLWrapper<>(true, (Map) value, materialMapper, winconditionMapper);
             }
         }
-        return new YMLWrapper<>(false, Collections.emptyMap(), materialMapper, schematicTypeMapper, winconditionMapper);
+        return new YMLWrapper<>(false, Collections.emptyMap(), materialMapper, winconditionMapper);
     }
 
     public <T> T get(String path, T defaultValue, Function<Object, T> mapper) {
         Object value = this.document.get(path);
         if (value == null) return defaultValue;
         try {
-            return mapper.apply(value);
+            T mapped = mapper.apply(value);
+            if (mapped != null) return mapped;
         } catch (ClassCastException e) {
-            return defaultValue;
+            // Ignore exception
         }
+        return defaultValue;
     }
 
     public String getString(String path, String defaultValue) {
@@ -108,9 +107,9 @@ final class YMLWrapper<M, ST, W> {
         return get(path, defaultValue, Boolean.class::cast);
     }
 
-    public ST getSchematicType(String path, String defaultValue) {
+    public SchematicType getSchematicType(String path, String defaultValue) {
         String schematicType = getString(path, defaultValue);
-        return schematicTypeMapper.apply(schematicType);
+        return SchematicType.fromDB(schematicType);
     }
 
     public M getMaterial(String path, String defaultValue) {
@@ -135,12 +134,12 @@ final class YMLWrapper<M, ST, W> {
         return get(path, o -> (List<Integer>) o);
     }
 
-    public List<ST> getSchematicTypeList(String path) {
+    public List<SchematicType> getSchematicTypeList(String path) {
         List<String> list = getStringList(path);
         if (list.isEmpty()) {
             return Collections.emptyList();
         } else {
-            return Collections.unmodifiableList(list.stream().map(schematicTypeMapper).collect(Collectors.toList()));
+            return Collections.unmodifiableList(list.stream().map(SchematicType::fromDB).collect(Collectors.toList()));
         }
     }
 

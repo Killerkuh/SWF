@@ -20,7 +20,7 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
@@ -48,7 +48,7 @@ public class RankCommand extends SWCommand {
         if (!sender.user().equals(user))
             sender.prefixless("RANK_PLAYER_FOUND", user);
 
-        for(GameModeConfig<String, SchematicType, String> mode : ArenaMode.getAllModes()) {
+        for(GameModeConfig<String, String> mode : ArenaMode.getAllModes()) {
             if (!mode.Server.Ranked)
                 continue;
 

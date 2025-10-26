@@ -19,7 +19,7 @@
 
 package de.steamwar.fightsystem;
 
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.data.GameModeConfigUtils;
 import de.steamwar.fightsystem.utils.Region;
 import de.steamwar.fightsystem.winconditions.Winconditions;
@@ -45,7 +45,7 @@ public class Config {
 
     public static final World world = Bukkit.getWorlds().get(0);
 
-    public static final GameModeConfig<Material, SchematicType, Winconditions> GameModeConfig;
+    public static final GameModeConfig<Material, Winconditions> GameModeConfig;
 
     //arena parameter
     public static final Region BluePasteRegion;
@@ -109,7 +109,7 @@ public class Config {
             Bukkit.getLogger().log(Level.SEVERE, "Arenaconfig fehlt!");
             Bukkit.shutdown();
         }
-        GameModeConfig = new GameModeConfig<>(new File(FightSystem.getPlugin().getDataFolder(), configFile), GameModeConfigUtils.ToMaterial, de.steamwar.data.GameModeConfig.ToSchematicType, Winconditions::valueOf, de.steamwar.data.GameModeConfig.ToStaticWarGear);
+        GameModeConfig = new GameModeConfig<>(new File(FightSystem.getPlugin().getDataFolder(), configFile), GameModeConfigUtils.ToMaterial, Winconditions::valueOf, de.steamwar.sql.GameModeConfig.ToStaticWarGear);
 
         File worldConfigFile = new File(world.getWorldFolder(), "config.yml");
         if(!worldConfigFile.exists()) {

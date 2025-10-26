@@ -24,7 +24,7 @@ import com.sk89q.worldedit.WorldEditException;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.function.operation.ForwardExtentCopy;
 import com.sk89q.worldedit.function.operation.Operations;
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.schematicsystem.autocheck.AutoCheckerResult;
 import de.steamwar.sql.SchematicType;
 import org.bukkit.Material;
@@ -32,7 +32,7 @@ import org.bukkit.Material;
 public class SchematicCommand8 implements SchematicCommand.ISchematicCommand {
 
     @Override
-    public Clipboard fixClipboard(Clipboard clipboard, AutoCheckerResult result, GameModeConfig<Material, SchematicType, String> type) throws Exception {
+    public Clipboard fixClipboard(Clipboard clipboard, AutoCheckerResult result, GameModeConfig<Material, String> type) throws Exception {
         return null;
     }
 

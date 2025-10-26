@@ -20,7 +20,6 @@
 package de.steamwar.sql;
 
 import de.steamwar.ImplementationProvider;
-import de.steamwar.data.GameModeConfig;
 
 import java.io.File;
 
@@ -29,7 +28,7 @@ public interface SQLWrapper {
 
     File getSchemTypesFolder();
 
-    default void processSchematicType(GameModeConfig<String, String, String> gameModeConfig, SchematicType type) {
+    default void processSchematicType(GameModeConfig<String, String> gameModeConfig) {
     }
 
     void additionalExceptionMetadata(StringBuilder builder);

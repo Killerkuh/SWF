@@ -20,7 +20,7 @@
 package de.steamwar.velocitycore;
 
 import com.velocitypowered.api.network.ProtocolVersion;
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.sql.SchematicType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -115,7 +115,7 @@ public enum ServerVersion {
 
     private static final Pattern terminatingNumber = Pattern.compile("(\\d+)$");
 
-    public static ServerVersion from(GameModeConfig<String, SchematicType, String> type) {
+    public static ServerVersion from(GameModeConfig<String, String> type) {
         Matcher matcher = terminatingNumber.matcher(type.Server.Folder);
         matcher.find();
         return ServerVersion.valueOf((type.Server.Spigot ? "SPIGOT_" : "PAPER_") + matcher.group(1));

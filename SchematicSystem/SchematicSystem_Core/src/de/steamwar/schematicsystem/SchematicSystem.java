@@ -19,7 +19,7 @@
 
 package de.steamwar.schematicsystem;
 
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.data.GameModeConfigUtils;
 import de.steamwar.linkage.AbstractLinker;
 import de.steamwar.linkage.SpigotLinker;
@@ -38,9 +38,9 @@ public class SchematicSystem extends JavaPlugin {
 
     private static SchematicSystem instance;
 
-    private static final Map<SchematicType, GameModeConfig<Material, SchematicType, String>> types = new HashMap<>();
+    private static final Map<SchematicType, GameModeConfig<Material, String>> types = new HashMap<>();
 
-    public static GameModeConfig<Material, SchematicType, String> getGameModeConfig(SchematicType type){
+    public static GameModeConfig<Material, String> getGameModeConfig(SchematicType type){
         return types.get(type);
     }
 
@@ -51,7 +51,7 @@ public class SchematicSystem extends JavaPlugin {
         File folder = new File(this.getDataFolder().getParentFile(), "FightSystem");
         if(folder.exists()) {
             for(File configFile : folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))) {
-                GameModeConfig<Material, SchematicType, String> gameModeConfig = new GameModeConfig<>(configFile, GameModeConfigUtils.ToMaterial, GameModeConfig.ToSchematicType, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear);
+                GameModeConfig<Material, String> gameModeConfig = new GameModeConfig<>(configFile, GameModeConfigUtils.ToMaterial, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear);
                 if (gameModeConfig.CheckQuestions.isEmpty() && gameModeConfig.Schematic.ManualCheck)
                     continue;
                 types.put(gameModeConfig.Schematic.Type, gameModeConfig);

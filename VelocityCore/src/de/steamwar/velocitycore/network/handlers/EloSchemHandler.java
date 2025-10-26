@@ -19,7 +19,7 @@
 
 package de.steamwar.velocitycore.network.handlers;
 
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.linkage.Linked;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.common.FightEndsPacket;
@@ -46,7 +46,7 @@ public class EloSchemHandler extends PacketHandler {
     public void handle(FightEndsPacket fightEndsPacket) {
         SchematicType type = SchematicType.fromDB(fightEndsPacket.getGameMode());
         if (type == null) return;
-        GameModeConfig<String, SchematicType, String> arenaMode = ArenaMode.getBySchemType(type);
+        GameModeConfig<String, String> arenaMode = ArenaMode.getBySchemType(type);
         if (!arenaMode.Server.Ranked) return;
 
         if (publicVsPrivate(fightEndsPacket))

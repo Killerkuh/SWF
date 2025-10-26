@@ -20,7 +20,7 @@
 package de.steamwar.velocitycore.network.handlers;
 
 import com.velocitypowered.api.proxy.Player;
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.network.packets.PacketHandler;
@@ -56,7 +56,7 @@ public class EloPlayerHandler extends PacketHandler {
     @Handler
     public void handle(FightEndsPacket fightEndsPacket) {
         SchematicType schematicType = SchematicType.fromDB(fightEndsPacket.getGameMode());
-        GameModeConfig<String, SchematicType, String> arenaMode;
+        GameModeConfig<String, String> arenaMode;
         if (schematicType == null) {
             arenaMode = ArenaMode.getByInternal(fightEndsPacket.getGameMode());
         } else {

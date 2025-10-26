@@ -20,7 +20,7 @@
 package de.steamwar.schematicsystem.autocheck;
 
 import de.steamwar.core.Core;
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.schematicsystem.SchematicSystem;
 import de.steamwar.sql.SchematicType;
 import lombok.Builder;
@@ -38,7 +38,7 @@ import java.util.Map;
 @Getter
 @ToString
 public class AutoCheckerResult {
-    private final GameModeConfig<Material, SchematicType, String> type;
+    private final GameModeConfig<Material, String> type;
     private final int width;
     private final int height;
     private final int depth;

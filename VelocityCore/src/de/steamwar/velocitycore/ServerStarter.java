@@ -22,7 +22,7 @@ package de.steamwar.velocitycore;
 import com.velocitypowered.api.proxy.Player;
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.velocity.platform.VelocityViaConfig;
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.messages.Chatter;
 import de.steamwar.persistent.Arenaserver;
 import de.steamwar.persistent.Bauserver;
@@ -80,7 +80,7 @@ public class ServerStarter {
     private final Set<Player> playersToSend = new HashSet<>();
     private final Map<String, String> arguments = new HashMap<>();
 
-    public ServerStarter arena(GameModeConfig<String, SchematicType, String> mode, String map) {
+    public ServerStarter arena(GameModeConfig<String, String> mode, String map) {
         portrange = ARENA_PORTS;
         serverNameProvider = port -> mode.GameName + (port - portrange.start);
         version = ServerVersion.from(mode);
@@ -116,7 +116,7 @@ public class ServerStarter {
         return this;
     }
 
-    public ServerStarter test(GameModeConfig<String, SchematicType, String> mode, String map, Player owner) {
+    public ServerStarter test(GameModeConfig<String, String> mode, String map, Player owner) {
         arena(mode, map);
         buildWithTemp(owner);
         portrange = BAU_PORTS;

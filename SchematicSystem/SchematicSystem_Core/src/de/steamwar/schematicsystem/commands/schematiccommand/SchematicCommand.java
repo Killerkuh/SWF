@@ -27,7 +27,7 @@ import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
 import de.steamwar.command.TypeValidator;
 import de.steamwar.core.VersionDependent;
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.linkage.Linked;
 import de.steamwar.schematicsystem.SchematicSystem;
 import de.steamwar.schematicsystem.autocheck.AutoCheckerResult;
@@ -113,7 +113,7 @@ public class SchematicCommand extends SWCommand {
     }
 
     @ClassMapper(value = GameModeConfig.class, local = true)
-    public static TypeMapper<GameModeConfig<Material, SchematicType, String>> gameModeConfigTypeMapper() {
+    public static TypeMapper<GameModeConfig<Material, String>> gameModeConfigTypeMapper() {
         return SchematicMapper.gameModeConfigTypeMapper();
     }
 
@@ -150,7 +150,7 @@ public class SchematicCommand extends SWCommand {
     public static final ISchematicCommand impl = VersionDependent.getVersionImpl(SchematicSystem.getInstance());
 
     public interface ISchematicCommand {
-        Clipboard fixClipboard(Clipboard clipboard, AutoCheckerResult result, GameModeConfig<Material, SchematicType, String> type) throws Exception;
+        Clipboard fixClipboard(Clipboard clipboard, AutoCheckerResult result, GameModeConfig<Material, String> type) throws Exception;
         void createCopy(EditSession editSession, Clipboard clipboard) throws WorldEditException;
     }
 }

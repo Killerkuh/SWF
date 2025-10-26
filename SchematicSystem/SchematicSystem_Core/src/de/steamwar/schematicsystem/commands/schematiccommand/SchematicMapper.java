@@ -20,7 +20,7 @@
 package de.steamwar.schematicsystem.commands.schematiccommand;
 
 import de.steamwar.command.TypeMapper;
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.schematicsystem.SchematicSystem;
 import de.steamwar.sql.NodeMember;
 import de.steamwar.sql.SchematicNode;
@@ -177,15 +177,15 @@ public class SchematicMapper {
         };
     }
 
-    public static TypeMapper<GameModeConfig<Material, SchematicType, String>> gameModeConfigTypeMapper() {
-        return new TypeMapper<GameModeConfig<Material, SchematicType, String>>() {
+    public static TypeMapper<GameModeConfig<Material, String>> gameModeConfigTypeMapper() {
+        return new TypeMapper<GameModeConfig<Material, String>>() {
             @Override
             public Collection<String> tabCompletes(CommandSender commandSender, String[] strings, String s) {
                 return SchematicType.values().stream().filter(type -> SchematicSystem.getGameModeConfig(type) != null).map(SchematicType::name).collect(Collectors.toList());
             }
 
             @Override
-            public GameModeConfig<Material, SchematicType, String> map(CommandSender commandSender, String[] previousArguments, String s) {
+            public GameModeConfig<Material, String> map(CommandSender commandSender, String[] previousArguments, String s) {
                 return SchematicType.values().stream().filter(type -> type.name().equalsIgnoreCase(s)).map(SchematicSystem::getGameModeConfig).findAny().orElse(null);
             }
         };

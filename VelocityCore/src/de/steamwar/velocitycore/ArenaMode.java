@@ -19,7 +19,7 @@
 
 package de.steamwar.velocitycore;
 
-import de.steamwar.data.GameModeConfig;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.sql.SchematicType;
 import lombok.Getter;
 import lombok.experimental.UtilityClass;
@@ -30,11 +30,11 @@ import java.util.*;
 @UtilityClass
 public class ArenaMode {
 
-    private static final Map<String, GameModeConfig<String, SchematicType, String>> byChat = new HashMap<>();
-    private static final Map<String, GameModeConfig<String, SchematicType, String>> byInternal = new HashMap<>();
-    private static final Map<SchematicType, GameModeConfig<String, SchematicType, String>> bySchemType = new HashMap<>();
+    private static final Map<String, GameModeConfig<String, String>> byChat = new HashMap<>();
+    private static final Map<String, GameModeConfig<String, String>> byInternal = new HashMap<>();
+    private static final Map<SchematicType, GameModeConfig<String, String>> bySchemType = new HashMap<>();
     @Getter
-    private static final List<GameModeConfig<String, SchematicType, String>> allModes = new LinkedList<>();
+    private static final List<GameModeConfig<String, String>> allModes = new LinkedList<>();
 
     static {
         init();
@@ -51,7 +51,7 @@ public class ArenaMode {
             return;
 
         for(File file : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))).sorted().toList()) {
-            GameModeConfig<String, SchematicType, String> gameModeConfig = new GameModeConfig<>(file, GameModeConfig.ToString, GameModeConfig.ToSchematicType, GameModeConfig.ToString, GameModeConfig.ToInternalName);
+            GameModeConfig<String, String> gameModeConfig = new GameModeConfig<>(file, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToInternalName);
             if (!gameModeConfig.Server.loaded) continue;
 
             allModes.add(gameModeConfig);
@@ -65,24 +65,24 @@ public class ArenaMode {
         }
     }
 
-    public static GameModeConfig<String, SchematicType, String> getByChat(String name){
+    public static GameModeConfig<String, String> getByChat(String name){
         return byChat.get(name.toLowerCase());
     }
 
-    public static GameModeConfig<String, SchematicType, String> getByInternal(String name){
+    public static GameModeConfig<String, String> getByInternal(String name){
         return byInternal.get(name);
     }
 
     public static List<String> getAllChatNames(boolean historic) {
         List<String> chatNames = new LinkedList<>();
-        for(GameModeConfig<String, SchematicType, String> mode : byInternal.values()){
+        for(GameModeConfig<String, String> mode : byInternal.values()){
             if(mode.isActive() && historic == mode.Server.Historic)
                 chatNames.addAll(mode.Server.ChatNames);
         }
         return chatNames;
     }
 
-    public static GameModeConfig<String, SchematicType, String> getBySchemType(SchematicType schemType){
+    public static GameModeConfig<String, String> getBySchemType(SchematicType schemType){
         return bySchemType.get(schemType);
     }
 }

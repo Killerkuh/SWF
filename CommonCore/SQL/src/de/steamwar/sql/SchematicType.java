@@ -19,7 +19,6 @@
 
 package de.steamwar.sql;
 
-import de.steamwar.data.GameModeConfig;
 import de.steamwar.sql.internal.SqlTypeMapper;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -47,28 +46,18 @@ public class SchematicType {
         File folder = SQLWrapper.impl.getSchemTypesFolder();
         if (folder.exists()) {
             for (File configFile : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))).sorted().collect(Collectors.toList())) {
-                GameModeConfig<String, String, String> gameModeConfig = new GameModeConfig<>(configFile, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear);
-                if (!gameModeConfig.Schematic.loaded) continue;
-                String type = gameModeConfig.Schematic.Type;
-                assert type != null;
-                String shortcut = gameModeConfig.Schematic.Shortcut;
-                if (tmpFromDB.containsKey(type.toLowerCase()))
-                    continue;
-
-                SchematicType checktype = null;
-                String material = gameModeConfig.Schematic.Material;
-
+                GameModeConfig<String, String> gameModeConfig = new GameModeConfig<>(configFile, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear);
+                if (gameModeConfig.Schematic.Type == null) continue;
+                if (tmpFromDB.containsKey(gameModeConfig.Schematic.Type.toDB())) continue;
+                SchematicType current = gameModeConfig.Schematic.Type;
                 if (!gameModeConfig.CheckQuestions.isEmpty()) {
-                    checktype = new SchematicType("C" + type, "C" + shortcut, SchematicType.Type.CHECK_TYPE, null, material, true);
-                    tmpTypes.add(checktype);
-                    tmpFromDB.put(checktype.toDB(), checktype);
+                    SchematicType checkType = current.checkType;
+                    tmpTypes.add(checkType);
+                    tmpFromDB.put(checkType.toDB(), checkType);
                 }
-
-                SchematicType current = new SchematicType(type, shortcut, gameModeConfig.Server.loaded ? SchematicType.Type.FIGHT_TYPE : SchematicType.Type.NORMAL, checktype, material, gameModeConfig.Deadline, gameModeConfig.Schematic.ManualCheck);
                 tmpTypes.add(current);
-                tmpFromDB.put(type.toLowerCase(), current);
-
-                SQLWrapper.impl.processSchematicType(gameModeConfig, current);
+                tmpFromDB.put(current.toDB(), current);
+                SQLWrapper.impl.processSchematicType(gameModeConfig);
             }
         }
         time = System.currentTimeMillis() - time;
@@ -143,6 +132,7 @@ public class SchematicType {
 	}
 
 	public static SchematicType fromDB(String input) {
+        if (fromDB == null) return null;
 		return fromDB.get(input.toLowerCase());
 	}
 
