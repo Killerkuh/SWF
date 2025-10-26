@@ -26,7 +26,6 @@ import de.steamwar.inventory.SWItem;
 import de.steamwar.network.NetworkSender;
 import de.steamwar.network.packets.client.PrepareSchemPacket;
 import de.steamwar.providers.BauServerInfo;
-import de.steamwar.schematicsystem.CheckSchemTypeManager;
 import de.steamwar.schematicsystem.SchematicSystem;
 import de.steamwar.schematicsystem.autocheck.AutoChecker;
 import de.steamwar.schematicsystem.autocheck.AutoCheckerResult;
@@ -456,7 +455,7 @@ public class SchematicCommandUtils {
                 return;
             }
 
-            GameModeConfig<Material, SchematicType, String> checkSchemType = CheckSchemTypeManager.get(type);
+            GameModeConfig<Material, SchematicType, String> checkSchemType = SchematicSystem.getGameModeConfig(type);
             if (checkSchemType.isAfterDeadline()) {
                 SchematicSystem.MESSAGE.send("UTIL_TYPE_AFTER_DEADLINE", player, checkSchemType.Deadline);
                 return;

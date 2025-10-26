@@ -21,7 +21,7 @@ package de.steamwar.schematicsystem.commands.schematiccommand;
 
 import de.steamwar.command.TypeMapper;
 import de.steamwar.data.GameModeConfig;
-import de.steamwar.schematicsystem.CheckSchemTypeManager;
+import de.steamwar.schematicsystem.SchematicSystem;
 import de.steamwar.sql.NodeMember;
 import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SchematicType;
@@ -181,12 +181,12 @@ public class SchematicMapper {
         return new TypeMapper<GameModeConfig<Material, SchematicType, String>>() {
             @Override
             public Collection<String> tabCompletes(CommandSender commandSender, String[] strings, String s) {
-                return SchematicType.values().stream().filter(type -> CheckSchemTypeManager.get(type) != null).map(SchematicType::name).collect(Collectors.toList());
+                return SchematicType.values().stream().filter(type -> SchematicSystem.getGameModeConfig(type) != null).map(SchematicType::name).collect(Collectors.toList());
             }
 
             @Override
             public GameModeConfig<Material, SchematicType, String> map(CommandSender commandSender, String[] previousArguments, String s) {
-                return SchematicType.values().stream().filter(type -> type.name().equalsIgnoreCase(s)).map(CheckSchemTypeManager::get).findAny().orElse(null);
+                return SchematicType.values().stream().filter(type -> type.name().equalsIgnoreCase(s)).map(SchematicSystem::getGameModeConfig).findAny().orElse(null);
             }
         };
     }
