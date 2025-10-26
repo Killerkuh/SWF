@@ -46,7 +46,7 @@ public class SchematicType {
         File folder = SQLWrapper.impl.getSchemTypesFolder();
         if (folder.exists()) {
             for (File configFile : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))).sorted().collect(Collectors.toList())) {
-                GameModeConfig<String, String> gameModeConfig = new GameModeConfig<>(configFile, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear);
+                GameModeConfig<?, String> gameModeConfig = SQLWrapper.impl.loadGameModeConfig(configFile);
                 if (gameModeConfig.Schematic.Type == null) continue;
                 if (tmpFromDB.containsKey(gameModeConfig.Schematic.Type.toDB())) continue;
                 SchematicType current = gameModeConfig.Schematic.Type;

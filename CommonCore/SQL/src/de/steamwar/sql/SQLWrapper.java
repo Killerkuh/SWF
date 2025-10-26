@@ -23,12 +23,14 @@ import de.steamwar.ImplementationProvider;
 
 import java.io.File;
 
-public interface SQLWrapper {
-    SQLWrapper impl = ImplementationProvider.getImpl("de.steamwar.sql.SQLWrapperImpl");
+public interface SQLWrapper<M> {
+    SQLWrapper<?> impl = ImplementationProvider.getImpl("de.steamwar.sql.SQLWrapperImpl");
 
     File getSchemTypesFolder();
 
-    default void processSchematicType(GameModeConfig<String, String> gameModeConfig) {
+    GameModeConfig<M, String> loadGameModeConfig(File file);
+
+    default void processSchematicType(GameModeConfig<?, String> gameModeConfig) {
     }
 
     void additionalExceptionMetadata(StringBuilder builder);
