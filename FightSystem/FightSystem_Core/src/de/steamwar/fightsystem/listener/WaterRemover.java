@@ -42,7 +42,7 @@ import java.util.Map;
 @Linked
 public class WaterRemover implements Listener {
 
-    private static final int MIN_Y = Config.BluePasteRegion.getMinY() + Config.WaterDepth;
+    private static final int MIN_Y = Config.BluePasteRegion.getMinY() + Config.GameModeConfig.Arena.WaterDepth;
 
     private final Map<Integer, FightTeam> tnt = new HashMap<>();
 

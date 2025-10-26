@@ -94,7 +94,7 @@ public class FightStatistics {
     private void disable() {
         FightTeam winner = FightSystem.getLastWinner();
         String windescription = FightSystem.getLastWinreason();
-        String gameMode = Config.SchematicType.toDB();
+        String gameMode = Config.GameModeConfig.Schematic.Type.toDB();
         Instant endTime = Instant.now();
 
         int blueLeader = getLeader(Fight.getBlueTeam());

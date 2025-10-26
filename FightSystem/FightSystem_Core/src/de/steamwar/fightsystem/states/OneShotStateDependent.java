@@ -36,7 +36,7 @@ public class OneShotStateDependent extends StateDependent{
     }
 
     public OneShotStateDependent(Winconditions wincondition, Set<FightState> states, Runnable runnable) {
-        super(Config.ActiveWinconditions.contains(wincondition), states);
+        super(Config.GameModeConfig.WinConditions.contains(wincondition), states);
         this.runnable = runnable;
         register();
     }

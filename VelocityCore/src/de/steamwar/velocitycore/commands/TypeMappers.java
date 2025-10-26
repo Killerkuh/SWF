@@ -19,14 +19,16 @@
 
 package de.steamwar.velocitycore.commands;
 
-import de.steamwar.velocitycore.ArenaMode;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommandUtils;
 import de.steamwar.command.TypeMapper;
 import de.steamwar.command.TypeValidator;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.sql.Punishment;
+import de.steamwar.sql.SchematicType;
+import de.steamwar.velocitycore.ArenaMode;
 import lombok.experimental.UtilityClass;
 
 import java.util.Collection;
@@ -45,13 +47,13 @@ public class TypeMappers {
         return (sender, player, messageSender) -> !PunishmentCommand.isPunishedWithMessage(player, Punishment.PunishmentType.NoFightServer);
     }
 
-    private static TypeMapper<ArenaMode> arenaModeTypeMapper(boolean historic) {
+    private static TypeMapper<GameModeConfig<String, String>> arenaModeTypeMapper(boolean historic) {
         return new TypeMapper<>() {
             @Override
-            public ArenaMode map(Chatter sender, PreviousArguments previousArguments, String s) {
-                ArenaMode arenaMode = ArenaMode.getByChat(s);
+            public GameModeConfig<String, String> map(Chatter sender, PreviousArguments previousArguments, String s) {
+                GameModeConfig<String, String> arenaMode = ArenaMode.getByChat(s);
                 if (arenaMode == null) return null;
-                if (arenaMode.isHistoric() != historic) return null;
+                if (arenaMode.Server.Historic != historic) return null;
                 if (!arenaMode.isActive()) return null;
                 return arenaMode;
             }
@@ -74,9 +76,9 @@ public class TypeMappers {
             @Override
             public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
                 if (previousArguments.userArgs.length == 0) return null;
-                ArenaMode arenaMode = ArenaMode.getByChat(previousArguments.userArgs[previousArguments.userArgs.length - 1]);
+                GameModeConfig<String, String> arenaMode = ArenaMode.getByChat(previousArguments.userArgs[previousArguments.userArgs.length - 1]);
                 if (arenaMode == null) return null;
-                return arenaMode.getMaps();
+                return arenaMode.Server.Maps;
             }
         };
     }

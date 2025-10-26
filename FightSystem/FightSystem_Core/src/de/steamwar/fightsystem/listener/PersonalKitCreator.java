@@ -53,7 +53,7 @@ public class PersonalKitCreator implements Listener {
     private static final Map<HumanEntity, InventoryBackup> openKitCreators = new HashMap<>();
 
     public PersonalKitCreator(){
-        new StateDependentListener(Config.PersonalKits, FightState.Setup, this);
+        new StateDependentListener(Config.GameModeConfig.Kits.PersonalKits, FightState.Setup, this);
     }
 
     public static void openKitCreator(Player player, PersonalKit kit){

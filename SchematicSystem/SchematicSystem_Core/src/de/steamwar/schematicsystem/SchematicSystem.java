@@ -22,13 +22,22 @@ package de.steamwar.schematicsystem;
 import de.steamwar.linkage.AbstractLinker;
 import de.steamwar.linkage.SpigotLinker;
 import de.steamwar.message.Message;
+import de.steamwar.sql.GameModeConfig;
+import de.steamwar.sql.SchematicType;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class SchematicSystem extends JavaPlugin {
     public static final Message MESSAGE = new Message("SchematicSystem", SchematicSystem.class.getClassLoader());
 
     private static SchematicSystem instance;
+
+    public static GameModeConfig<Material, String> getGameModeConfig(SchematicType type){
+        GameModeConfig<Material, String> gameModeConfig = GameModeConfig.getBySchematicType(type);
+        if (gameModeConfig.CheckQuestions.isEmpty() && gameModeConfig.Schematic.ManualCheck) return null;
+        return gameModeConfig;
+    }
 
     @Override
     public void onEnable() {

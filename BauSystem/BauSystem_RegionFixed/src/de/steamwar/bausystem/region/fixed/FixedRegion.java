@@ -28,9 +28,11 @@ import de.steamwar.bausystem.utils.FlatteningWrapper;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.bausystem.worlddata.WorldData;
 import de.steamwar.core.Core;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.sql.SchematicType;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import yapion.hierarchy.types.YAPIONObject;
 
 import javax.annotation.Nullable;
@@ -57,7 +59,7 @@ public class FixedRegion implements Region {
     private final Area testblock;
     private final int floorLevel;
     private final int waterLevel;
-    private final GameModeConfig gameModeConfig;
+    private final GameModeConfig<Material, String> gameModeConfig;
     private final RegionData regionData;
     private final RegionHistory regionHistory = new RegionHistory.Impl(20);
 
@@ -336,7 +338,11 @@ public class FixedRegion implements Region {
                 break;
             }
         }
-        this.gameModeConfig = new GameModeConfig(found);
+        if (found == null) {
+            this.gameModeConfig = GameModeConfig.getDefaults();
+        } else {
+            this.gameModeConfig = GameModeConfig.getByFileName(found);
+        }
         this.regionData = new RegionData.RegionDataImpl(regionData, WorldData::write);
     }
 
@@ -371,7 +377,7 @@ public class FixedRegion implements Region {
     }
 
     @Override
-    public @NonNull GameModeConfig getGameModeConfig() {
+    public @NonNull GameModeConfig<Material, String> getGameModeConfig() {
         return gameModeConfig;
     }
 

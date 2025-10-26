@@ -82,13 +82,13 @@ public class DenyWorldInteraction implements Listener {
 
     @EventHandler
     public void handleEntityExplode(EntityExplodeEvent event) {
-        if(!Config.ArenaLeaveable || Config.ArenaRegion.inRegion(event.getLocation()))
+        if(!Config.GameModeConfig.Arena.Leaveable || Config.ArenaRegion.inRegion(event.getLocation()))
             event.setCancelled(true);
     }
 
     @EventHandler
     public void handleBlockBurn(BlockIgniteEvent event) {
-        if(!Config.ArenaLeaveable || Config.ArenaRegion.inRegion(event.getBlock()))
+        if(!Config.GameModeConfig.Arena.Leaveable || Config.ArenaRegion.inRegion(event.getBlock()))
             event.setCancelled(true);
     }
 

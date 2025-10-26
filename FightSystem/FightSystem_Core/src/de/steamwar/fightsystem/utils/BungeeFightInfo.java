@@ -43,7 +43,7 @@ public class BungeeFightInfo {
     private void send() {
         NetworkSender.send(new FightInfoPacket(
                 Config.world.getName(),
-                Config.SchematicType.toDB(),
+                Config.GameModeConfig.Schematic.Type.toDB(),
                 "",
                 Fight.getBlueTeam().getColoredName(),
                 Fight.getRedTeam().getColoredName(),

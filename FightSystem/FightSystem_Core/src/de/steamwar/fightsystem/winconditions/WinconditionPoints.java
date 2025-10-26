@@ -52,7 +52,7 @@ public class WinconditionPoints extends WinconditionBasePercent implements Liste
 
         new StateDependentListener(Winconditions.POINTS, FightState.Ingame, this);
 
-        if(Config.ActiveWinconditions.contains(Winconditions.POINTS)){
+        if(Config.GameModeConfig.WinConditions.contains(Winconditions.POINTS)){
             timeOverCountdown = new StateDependentCountdown(Winconditions.POINTS, FightState.Running, new TimeOverCountdown(this::timeOver));
         }
     }

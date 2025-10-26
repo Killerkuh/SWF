@@ -36,10 +36,10 @@ import java.util.List;
 public class EnternCountdown extends Countdown {
 
     private static int calcTime(FightPlayer fp, Countdown countdown) {
-        int time = Config.EnterStages.get(fp.getKit().getEnterStage());
+        int time = Config.GameModeConfig.EnterStages.get(fp.getKit().getEnterStage());
 
         if(countdown != null) {
-            time -= Config.TimeoutTime - countdown.getTimeLeft();
+            time -= Config.GameModeConfig.WinConditionParams.TimeoutTime - countdown.getTimeLeft();
 
             if(time < 0)
                 time = 0;

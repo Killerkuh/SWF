@@ -19,7 +19,6 @@
 
 package de.steamwar.schematicsystem.commands.schematiccommand;
 
-import de.steamwar.command.AbstractSWCommand;
 import de.steamwar.command.AbstractValidator;
 import de.steamwar.command.TypeValidator;
 import de.steamwar.sql.SchematicNode;

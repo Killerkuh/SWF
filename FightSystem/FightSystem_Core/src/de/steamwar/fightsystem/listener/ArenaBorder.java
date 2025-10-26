@@ -47,7 +47,7 @@ public class ArenaBorder implements Listener {
     public ArenaBorder() {
         new StateDependentListener(ArenaMode.All, FightState.All, this);
         new StateDependentTask(ArenaMode.All, FightState.Running, this::damage, 2, 2);
-        new StateDependentListener(!Config.GroundWalkable, FightState.AntiRunning, new Listener() {
+        new StateDependentListener(!Config.GameModeConfig.Arena.GroundWalkable, FightState.AntiRunning, new Listener() {
             @EventHandler
             public void onMove(PlayerMoveEvent e) {
                 Player player = e.getPlayer();
@@ -102,7 +102,7 @@ public class ArenaBorder implements Listener {
     }
 
     private void addToSpectator(Player player) {
-        if(Config.ArenaLeaveable || !player.isOnline() || playerBorder.contains(player))
+        if(Config.GameModeConfig.Arena.Leaveable || !player.isOnline() || playerBorder.contains(player))
             return;
 
         spectatorBorder.addPlayer(player);

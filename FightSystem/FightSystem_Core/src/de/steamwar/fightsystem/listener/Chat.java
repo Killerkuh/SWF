@@ -51,7 +51,7 @@ public class Chat implements Listener {
         FightTeam fightTeam = Fight.getPlayerTeam(player);
         if(fightTeam != null) {
             String teamName = fightTeam.getColoredName();
-            if(message.startsWith(Config.TeamChatDetection)) {
+            if(message.startsWith(Config.GameModeConfig.TeamChatPrefix)) {
                 fightTeam.broadcastChat(player, message.substring(1));
             } else {
                 broadcastChat("PARTICIPANT_CHAT", teamName, player.getName(), message);

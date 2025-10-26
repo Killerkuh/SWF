@@ -21,8 +21,9 @@ package de.steamwar.schematicsystem.autocheck;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.core.VersionDependent;
-import de.steamwar.schematicsystem.CheckSchemType;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.schematicsystem.SchematicSystem;
+import de.steamwar.sql.SchematicType;
 import lombok.Getter;
 import lombok.ToString;
 import org.bukkit.Material;
@@ -31,19 +32,19 @@ import java.util.*;
 
 public class AutoChecker {
 
-    public static AutoCheckerResult check(Clipboard clipboard, CheckSchemType type) {
+    public static AutoCheckerResult check(Clipboard clipboard, GameModeConfig<Material, String> type) {
         return impl.check(clipboard, type);
     }
 
-    public static AutoCheckerResult sizeCheck(Clipboard clipboard, CheckSchemType type) {
+    public static AutoCheckerResult sizeCheck(Clipboard clipboard, GameModeConfig<Material, String> type) {
         return impl.sizeCheck(clipboard, type);
     }
 
     private static final IAutoChecker impl = VersionDependent.getVersionImpl(SchematicSystem.getInstance());
 
     public interface IAutoChecker {
-        AutoCheckerResult check(Clipboard clipboard, CheckSchemType type);
-        AutoCheckerResult sizeCheck(Clipboard clipboard, CheckSchemType type);
+        AutoCheckerResult check(Clipboard clipboard, GameModeConfig<Material, String> type);
+        AutoCheckerResult sizeCheck(Clipboard clipboard, GameModeConfig<Material, String> type);
     }
 
     @Getter

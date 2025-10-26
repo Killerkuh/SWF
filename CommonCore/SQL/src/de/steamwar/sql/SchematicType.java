@@ -22,7 +22,9 @@ package de.steamwar.sql;
 import de.steamwar.sql.internal.SqlTypeMapper;
 import lombok.Getter;
 
+import java.io.File;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class SchematicType {
 
@@ -38,7 +40,23 @@ public class SchematicType {
 		tmpTypes.add(Normal);
 		tmpFromDB.put(Normal.name().toLowerCase(), Normal);
 
-		SQLWrapper.impl.loadSchemTypes(tmpTypes, tmpFromDB);
+        File folder = SQLWrapper.impl.getSchemTypesFolder();
+        if (folder.exists()) {
+            for (File configFile : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))).sorted().collect(Collectors.toList())) {
+                GameModeConfig<?, String> gameModeConfig = SQLWrapper.impl.loadGameModeConfig(configFile);
+                if (gameModeConfig.Schematic.Type == null) continue;
+                if (tmpFromDB.containsKey(gameModeConfig.Schematic.Type.toDB())) continue;
+                SchematicType current = gameModeConfig.Schematic.Type;
+                if (!gameModeConfig.CheckQuestions.isEmpty()) {
+                    SchematicType checkType = current.checkType;
+                    tmpTypes.add(checkType);
+                    tmpFromDB.put(checkType.toDB(), checkType);
+                }
+                tmpTypes.add(current);
+                tmpFromDB.put(current.toDB(), current);
+                SQLWrapper.impl.processSchematicType(gameModeConfig);
+            }
+        }
 
 		fromDB = Collections.unmodifiableMap(tmpFromDB);
 		types = Collections.unmodifiableList(tmpTypes);
@@ -109,6 +127,7 @@ public class SchematicType {
 	}
 
 	public static SchematicType fromDB(String input) {
+        if (fromDB == null) return null;
 		return fromDB.get(input.toLowerCase());
 	}
 

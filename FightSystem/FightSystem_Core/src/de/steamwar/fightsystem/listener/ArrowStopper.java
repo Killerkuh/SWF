@@ -40,7 +40,7 @@ public class ArrowStopper {
     private static final BlockFace[] BLOCK_FACES = {BlockFace.UP, BlockFace.DOWN, BlockFace.EAST, BlockFace.WEST, BlockFace.NORTH, BlockFace.SOUTH};
 
     public ArrowStopper() {
-        new StateDependentTask(Config.TechhiderActive, FightState.Running, this::run, 1, 1);
+        new StateDependentTask(Config.GameModeConfig.Techhider.Active, FightState.Running, this::run, 1, 1);
     }
 
     private static final Class<?> entityArrow = Reflection.getClass("net.minecraft.world.entity.projectile.AbstractArrow");
@@ -87,7 +87,7 @@ public class ArrowStopper {
     }
 
     private boolean checkBlock(Block block) {
-        return Config.HiddenBlocks.contains(block.getType());
+        return Config.GameModeConfig.Techhider.HiddenBlocks.contains(block.getType());
     }
 
     private boolean invalidEntity(Projectile entity) {

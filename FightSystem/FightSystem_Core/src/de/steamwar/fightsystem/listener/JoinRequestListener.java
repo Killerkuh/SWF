@@ -54,7 +54,7 @@ public class JoinRequestListener implements Listener {
         Player player = event.getPlayer();
         FightPlayer fp = Fight.getFightPlayer(player);
 
-        if (!Config.ArenaLeaveable && (fp == null || !fp.isLiving())) {
+        if (!Config.GameModeConfig.Arena.Leaveable && (fp == null || !fp.isLiving())) {
             HotbarKit.SPECTATOR_KIT.loadToPlayer(player);
         }
     }

@@ -71,7 +71,7 @@ public class HotbarKit extends Kit {
         for(int i = 0; i < HOTBAR_SIZE; i++) {
             if(nameTags[i] != null) {
                 ItemMeta meta = Objects.requireNonNull(getInventory()[i].getItemMeta());
-                meta.setDisplayName(FightSystem.getMessage().parse(nameTags[i], player, Config.GameName));
+                meta.setDisplayName(FightSystem.getMessage().parse(nameTags[i], player, Config.GameModeConfig.GameName));
                 getInventory()[i].setItemMeta(meta);
             }
         }

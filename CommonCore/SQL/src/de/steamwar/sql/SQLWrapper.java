@@ -21,13 +21,17 @@ package de.steamwar.sql;
 
 import de.steamwar.ImplementationProvider;
 
-import java.util.List;
-import java.util.Map;
+import java.io.File;
 
-public interface SQLWrapper {
-    SQLWrapper impl = ImplementationProvider.getImpl("de.steamwar.sql.SQLWrapperImpl");
+public interface SQLWrapper<M> {
+    SQLWrapper<?> impl = ImplementationProvider.getImpl("de.steamwar.sql.SQLWrapperImpl");
 
-    void loadSchemTypes(List<SchematicType> tmpTypes, Map<String, SchematicType> tmpFromDB);
+    File getSchemTypesFolder();
+
+    GameModeConfig<M, String> loadGameModeConfig(File file);
+
+    default void processSchematicType(GameModeConfig<?, String> gameModeConfig) {
+    }
 
     void additionalExceptionMetadata(StringBuilder builder);
 }

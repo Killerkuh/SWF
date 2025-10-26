@@ -29,10 +29,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class DesignEndStone {
@@ -54,15 +56,13 @@ public class DesignEndStone {
         this.maxY = region.getBuildArea().getMaxPoint(false).getY();
         this.maxZ = region.getBuildArea().getMaxPoint(false).getZ();
 
-        limited = region.getGameModeConfig()
-                .getSchematic()
-                .getLimited()
+        limited = region.getGameModeConfig().Schematic.Limited
                 .entrySet()
                 .stream()
                 .filter(entry -> entry.getValue() == 0)
                 .flatMap(entry -> entry.getKey().stream())
                 .collect(Collectors.toSet());
-        calculateFromBottom = region.getGameModeConfig().getArena().isNoFloor();
+        calculateFromBottom = region.getGameModeConfig().Arena.NoFloor;
 
         entityServer.setCallback((player, rEntity, entityAction) -> {
             if (entityAction != REntityServer.EntityAction.ATTACK) return;

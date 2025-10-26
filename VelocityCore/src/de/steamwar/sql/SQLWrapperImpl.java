@@ -21,52 +21,30 @@ package de.steamwar.sql;
 
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
-import de.steamwar.velocitycore.GameModeConfig;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.commands.CheckCommand;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.io.File;
 
-public class SQLWrapperImpl implements SQLWrapper {
-    private static final SimpleDateFormat deadlineFormat = new SimpleDateFormat("dd.MM.yyyy HH:mm");
-    private static Date parseDeadline(String deadline) {
-        if(deadline == null)
-            return null;
+public class SQLWrapperImpl implements SQLWrapper<String> {
 
-        try {
-            return deadlineFormat.parse(deadline);
-        } catch (ParseException e) {
-            throw new SecurityException(e.getMessage(), e);
-        }
+    @Override
+    public File getSchemTypesFolder() {
+        return new File(VelocityCore.get().getDataDirectory().getParent().toFile(), "FightSystem");
     }
 
     @Override
-    public void loadSchemTypes(List<SchematicType> tmpTypes, Map<String, SchematicType> tmpFromDB) {
-        GameModeConfig.loadAll(GameModeConfig.class, (file, config) -> {
-            if(config.getSchematic() == null || tmpFromDB.containsKey(config.getSchemType().toLowerCase()))
-                return;
+    public GameModeConfig<String, String> loadGameModeConfig(File file) {
+        return new GameModeConfig<>(file, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToInternalName, true);
+    }
 
-            String shortcut = config.getSchematic().getShortcut();
-            String material = config.getSchematic().getMaterial();
-
-            SchematicType checktype = null;
-            if(!config.getCheckQuestions().isEmpty()) {
-                checktype = new SchematicType("C" + config.getSchemType(), "C" + shortcut, SchematicType.Type.CHECK_TYPE, null, material, true);
-                tmpTypes.add(checktype);
-                tmpFromDB.put(checktype.toDB(), checktype);
-                CheckCommand.setCheckQuestions(checktype, config.getCheckQuestions());
-            }
-
-            SchematicType current = new SchematicType(config.getSchemType(), shortcut, config.getServer() != null ? SchematicType.Type.FIGHT_TYPE : SchematicType.Type.NORMAL, checktype, material, parseDeadline(config.getDeadline()), config.getSchematic().isManualCheck());
-            tmpTypes.add(current);
-            tmpFromDB.put(config.getSchemType().toLowerCase(), current);
-            if(checktype != null)
-                CheckCommand.addFightType(checktype, current);
-        });
+    @Override
+    public void processSchematicType(GameModeConfig<?, String> gameModeConfig) {
+        SchematicType type = gameModeConfig.Schematic.Type;
+        if (type.checkType() != null) {
+            CheckCommand.setCheckQuestions(type.checkType(), gameModeConfig.CheckQuestions);
+            CheckCommand.addFightType(type.checkType(), type);
+        }
     }
 
     @Override

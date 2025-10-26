@@ -42,7 +42,7 @@ public class LeaveableArena implements Listener {
     private final Map<Player, GameMode> spectatorsInArena = new HashMap<>();
 
     public LeaveableArena() {
-        new StateDependentListener(Config.ArenaLeaveable, FightState.All, this);
+        new StateDependentListener(Config.GameModeConfig.Arena.Leaveable, FightState.All, this);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

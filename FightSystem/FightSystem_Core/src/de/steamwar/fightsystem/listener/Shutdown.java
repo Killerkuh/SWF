@@ -38,7 +38,7 @@ public class Shutdown implements Listener {
 
     @EventHandler
     public void handlePlayerQuit(PlayerQuitEvent event) {
-        if(Config.replayserver() || Config.ArenaLeaveable)
+        if(Config.replayserver() || Config.GameModeConfig.Arena.Leaveable)
             return;
 
         //Shutdown server if nobody online

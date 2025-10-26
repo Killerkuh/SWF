@@ -45,8 +45,8 @@ public class PistonListener implements Listener {
             return;
 
         //Wenn Entern aktiv ist, sollen Raketen etc. entern können
-        new StateDependentListener(!Config.AllowMissiles, FightState.All, this);
-        new StateDependentListener(Config.AllowMissiles, FightState.Setup, this);
+        new StateDependentListener(!Config.GameModeConfig.Arena.AllowMissiles, FightState.All, this);
+        new StateDependentListener(Config.GameModeConfig.Arena.AllowMissiles, FightState.Setup, this);
     }
 
     @EventHandler

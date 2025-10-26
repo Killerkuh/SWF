@@ -34,7 +34,7 @@ public class StateDependentListener extends StateDependent{
     private final Listener listener;
 
     public StateDependentListener(Winconditions wincondition, Set<FightState> states, Listener listener){
-        super(Config.ActiveWinconditions.contains(wincondition), states);
+        super(Config.GameModeConfig.WinConditions.contains(wincondition), states);
         this.listener = listener;
         register();
     }
