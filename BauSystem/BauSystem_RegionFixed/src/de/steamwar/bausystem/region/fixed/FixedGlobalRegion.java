@@ -22,7 +22,6 @@ package de.steamwar.bausystem.region.fixed;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.utils.PasteBuilder;
-import de.steamwar.data.GameModeConfigUtils;
 import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
 import lombok.Setter;
@@ -93,8 +92,6 @@ public final class FixedGlobalRegion implements Region {
         }
     };
 
-    private static final GameModeConfig<Material, String> GLOBAL_CONFIG = new GameModeConfig<>(null, GameModeConfigUtils.ToMaterial, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear);
-
     private FixedGlobalRegion() {
     }
 
@@ -129,8 +126,8 @@ public final class FixedGlobalRegion implements Region {
     }
 
     @Override
-    public @NonNull GameModeConfig getGameModeConfig() {
-        return GLOBAL_CONFIG;
+    public @NonNull GameModeConfig<Material, String> getGameModeConfig() {
+        return GameModeConfig.getDefaults();
     }
 
     @Override

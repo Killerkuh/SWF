@@ -35,7 +35,7 @@ public class SQLWrapperImpl implements SQLWrapper<String> {
 
     @Override
     public GameModeConfig<String, String> loadGameModeConfig(File file) {
-        return new GameModeConfig<>(file, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToInternalName);
+        return new GameModeConfig<>(file, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToInternalName, true);
     }
 
     @Override

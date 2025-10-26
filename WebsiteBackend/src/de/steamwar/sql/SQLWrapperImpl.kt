@@ -27,7 +27,7 @@ class SQLWrapperImpl: SQLWrapper<String> {
     }
 
     override fun loadGameModeConfig(file: File): GameModeConfig<String, String> {
-        return GameModeConfig(file, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear)
+        return GameModeConfig(file, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear, true)
     }
 
     override fun additionalExceptionMetadata(builder: StringBuilder) {

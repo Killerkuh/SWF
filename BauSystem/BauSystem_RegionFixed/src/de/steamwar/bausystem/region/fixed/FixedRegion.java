@@ -28,7 +28,6 @@ import de.steamwar.bausystem.utils.FlatteningWrapper;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.bausystem.worlddata.WorldData;
 import de.steamwar.core.Core;
-import de.steamwar.data.GameModeConfigUtils;
 import de.steamwar.sql.GameModeConfig;
 import de.steamwar.sql.SchematicType;
 import lombok.NonNull;
@@ -339,7 +338,11 @@ public class FixedRegion implements Region {
                 break;
             }
         }
-        this.gameModeConfig = new GameModeConfig<>(found, GameModeConfigUtils.ToMaterial, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear);
+        if (found == null) {
+            this.gameModeConfig = GameModeConfig.getDefaults();
+        } else {
+            this.gameModeConfig = GameModeConfig.getByFileName(found);
+        }
         this.regionData = new RegionData.RegionDataImpl(regionData, WorldData::write);
     }
 
@@ -374,7 +377,7 @@ public class FixedRegion implements Region {
     }
 
     @Override
-    public @NonNull GameModeConfig getGameModeConfig() {
+    public @NonNull GameModeConfig<Material, String> getGameModeConfig() {
         return gameModeConfig;
     }
 

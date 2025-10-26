@@ -37,7 +37,7 @@ public class SQLWrapperImpl implements SQLWrapper<Material> {
 
     @Override
     public GameModeConfig<Material, String> loadGameModeConfig(File file) {
-        return new GameModeConfig<>(file, GameModeConfigUtils.ToMaterial, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear);
+        return new GameModeConfig<>(file, GameModeConfigUtils.ToMaterial, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear, true);
     }
 
     private static final String SERVER_VERSION = Bukkit.getServer().getVersion();
