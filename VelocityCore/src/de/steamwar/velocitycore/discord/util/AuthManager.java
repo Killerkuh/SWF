@@ -64,7 +64,7 @@ public class AuthManager {
 
         DiscordChannel channel = new DiscordChannel(dcUser);
         channel.send(new MessageCreateBuilder()
-                .setContent(channel.parseToPlain("DC_AUTH_SUCCESS", user))
+                .setContent(channel.parseToPlain("DC_AUTH_SUCCESS", user, user.getUserName()))
                 .setComponents(ActionRow.of(Button.success("tada", Emoji.fromUnicode("U+1F389")))));
 
         return dcUser;
