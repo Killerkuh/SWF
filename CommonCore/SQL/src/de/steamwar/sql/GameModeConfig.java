@@ -40,10 +40,6 @@ public final class GameModeConfig<M, W> {
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd.MM.yyyy HH:mm");
     private static final Random random = new Random();
 
-    static {
-        SchematicType.values();
-    }
-
     private static final Map<String, GameModeConfig<?, String>> byFileName = new HashMap<>();
     private static final Map<String, GameModeConfig<?, String>> byGameName = new HashMap<>();
     private static final Map<SchematicType, GameModeConfig<?, String>> bySchematicType = new HashMap<>();
@@ -58,6 +54,10 @@ public final class GameModeConfig<M, W> {
 
     public static <M> GameModeConfig<M, String> getBySchematicType(SchematicType schematicType) {
         return (GameModeConfig<M, String>) bySchematicType.get(schematicType);
+    }
+
+    static {
+        SchematicType.values();
     }
 
     private static final GameModeConfig<?, String> DEFAULTS = SQLWrapper.impl.loadGameModeConfig(null);
