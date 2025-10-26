@@ -62,7 +62,16 @@ public final class GameModeConfig<M, W> {
         return (GameModeConfig<M, String>) DEFAULTS;
     }
 
+    private static final Field Schematic_TypeField;
+
     static {
+        try {
+            Schematic_TypeField = SchematicConfig.class.getDeclaredField("Type");
+            Schematic_TypeField.setAccessible(true);
+        } catch (NoSuchFieldException e) {
+            throw new SecurityException(e.getMessage(), e);
+        }
+
         byFileName = new HashMap<>();
         byGameName = new HashMap<>();
         bySchematicType = new HashMap<>();
@@ -163,17 +172,6 @@ public final class GameModeConfig<M, W> {
      * Bundle for Techhider configurations
      */
     public final TechhiderConfig<M> Techhider;
-
-    private static final Field Schematic_TypeField;
-
-    static {
-        try {
-            Schematic_TypeField = SchematicConfig.class.getDeclaredField("Type");
-            Schematic_TypeField.setAccessible(true);
-        } catch (NoSuchFieldException e) {
-            throw new SecurityException(e.getMessage(), e);
-        }
-    }
 
     public GameModeConfig(File file, Function<String, M> materialMapper, Function<String, W> winconditionMapper, Function<File, String> defaultGameName, boolean cacheInstance) {
         YMLWrapper<M, W> loader = new YMLWrapper<>(file, materialMapper, winconditionMapper);
