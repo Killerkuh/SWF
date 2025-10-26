@@ -63,7 +63,7 @@ public class TLSListener implements Listener {
         // Add tnt to the list
         primedTNT.computeIfAbsent(eventRegion, rg -> new ArrayList<>()).add(tnt);
 
-        // Update the realtiveTick
+        // Update the relativeTick
         long currentTick = TPSUtils.currentRealTick.get();
 
         long referenceTick = regionReferenceTick.getOrDefault(eventRegion, 0L);
@@ -89,37 +89,6 @@ public class TLSListener implements Listener {
         }
 
         Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> messagePlayer(region, relativeTick), 1);
-
-        /*
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-
-                regionSheduled.remove(region);
-
-                int primed80 = 0;
-                int primed79 = 0;
-                for (TNTPrimed tnt : primedTNT.getOrDefault(region, Collections.emptyList())) {
-                    if (tnt.getFuseTicks() == 80) {
-                        primed80++;
-                    } else if (tnt.getFuseTicks() == 79) {
-                        primed79++;
-                    }
-                }
-                primedTNT.remove(region);
-
-                 * Message the player, if there are tnt with Fuse 80 use special message
-                for (Player p : listeningPlayers) {
-                    if (region.getArea().inRegion(p.getLocation(), false)) {
-                        if (primed80 > 0) {
-                            BauSystem.MESSAGE.sendPrefixless("TLS_MESSAGE_80", p, relativeTick, primed79 + primed80, primed80);
-                        } else {
-                            BauSystem.MESSAGE.sendPrefixless("TLS_MESSAGE_79", p, relativeTick, primed79);
-                        }
-                    }
-                }
-            }
-        }.runTaskLater(bauSystem.getInstance(), 1);*/
     }
 
     private void messagePlayer(Region region, long relativeTick) {
