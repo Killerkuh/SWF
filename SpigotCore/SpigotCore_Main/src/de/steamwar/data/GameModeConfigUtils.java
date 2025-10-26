@@ -25,7 +25,7 @@ import org.bukkit.Material;
 import java.util.function.Function;
 
 @UtilityClass
-public class YMLWrapperUtils {
+public class GameModeConfigUtils {
 
     public static final Function<String, Material> ToMaterial = material -> {
         Material mat = Material.getMaterial(material);

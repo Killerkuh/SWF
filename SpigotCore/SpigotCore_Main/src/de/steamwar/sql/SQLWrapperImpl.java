@@ -21,7 +21,6 @@ package de.steamwar.sql;
 
 import de.steamwar.core.Core;
 import de.steamwar.data.GameModeConfig;
-import de.steamwar.data.YMLWrapper;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -39,7 +38,7 @@ public class SQLWrapperImpl implements SQLWrapper {
         File folder = new File(Core.getInstance().getDataFolder().getParentFile(), "FightSystem");
         if (!folder.exists()) return;
         for (File configFile : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))).sorted().collect(Collectors.toList())) {
-            GameModeConfig<String, String, String> gameModeConfig = new GameModeConfig<>(configFile, YMLWrapper.ToString, YMLWrapper.ToString, YMLWrapper.ToString, YMLWrapper.ToStaticWarGear);
+            GameModeConfig<String, String, String> gameModeConfig = new GameModeConfig<>(configFile, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear);
             if (!gameModeConfig.Schematic.loaded) continue;
             String type = gameModeConfig.Schematic.Type;
             assert type != null;

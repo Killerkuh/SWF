@@ -34,8 +34,12 @@ import java.util.stream.Collectors;
 @ToString
 public final class GameModeConfig<M, ST, W> {
 
-    private static final Random random = new Random();
+    public static final Function<String, String> ToString = Function.identity();
+    public static final Function<String, SchematicType> ToSchematicType = SchematicType::fromDB;
+    public static final Function<File, String> ToStaticWarGear = __ -> "WarGear";
+    public static final Function<File, String> ToInternalName = file -> file.getName().replace(".yml", "");
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd.MM.yyyy HH:mm");
+    private static final Random random = new Random();
 
     public final boolean loaded;
     public final File configFile;
