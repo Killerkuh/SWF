@@ -33,6 +33,7 @@ import de.steamwar.linkage.AbstractLinker;
 import de.steamwar.linkage.EventMode;
 import de.steamwar.linkage.LinkedInstance;
 import de.steamwar.messages.Chatter;
+import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.persistent.ReloadablePlugin;
 import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SteamwarUser;
@@ -162,6 +163,13 @@ public class VelocityCore implements ReloadablePlugin {
             @Override
             protected boolean eventModeCheck(@NonNull Class<?> clazz, EventMode eventMode) {
                 return eventMode == null || eventMode.value() == config.isEventmode();
+            }
+
+            @Override
+            protected void linkObject(Object any) {
+                if (any instanceof PacketHandler) {
+                    ((PacketHandler) any).register();
+                }
             }
         };
         try {
