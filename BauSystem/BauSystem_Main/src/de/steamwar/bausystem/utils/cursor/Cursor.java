@@ -18,11 +18,12 @@ import org.bukkit.util.Vector;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 @Getter
-public class RCursor {
+public abstract class Cursor {
     private final World WORLD = Bukkit.getWorlds().get(0);
 
     private final REntityServer targetServer;
@@ -30,7 +31,6 @@ public class RCursor {
 
     private final Player owner;
     private final Material highlightMaterial;
-    private final ClickHandler onClickHandler;
 
     private RFallingBlockEntity cursorEntity;
 
@@ -45,18 +45,17 @@ public class RCursor {
 
 
 
-    public RCursor(REntityServer targetServer, Player owner, Material highlightMaterial, Material cursorMaterial, List<CursorMode> allowedModes, ClickHandler onClickHandler) {
+    protected Cursor(REntityServer targetServer, Player owner, Material highlightMaterial, Material cursorMaterial, List<CursorMode> allowedModes) {
         this.targetServer = targetServer;
         this.owner = owner;
         this.highlightMaterial = highlightMaterial;
         this.cursorMaterial = cursorMaterial;
         this.allowedCursorModes = allowedModes;
-        this.onClickHandler = onClickHandler;
 
         cursorServer = new REntityServer();
         cursorServer.addPlayer(owner);
 
-        RCursorManager.getInstance().registerCursor(this);
+        CursorManager.getInstance().registerCursor(this);
     }
 
     public void render() {
@@ -75,7 +74,8 @@ public class RCursor {
 
 
         Material activeCursorMaterial = hitEntity == null ? cursorMaterial : highlightMaterial;
-        CursorMode activeCursorMode = allowedCursorModes.stream().filter((mode) -> mode.isActive.test(owner)).min(Comparator.comparingInt(a -> a.priority)).orElse(CursorMode.BLOCK_ALIGNED);
+        CursorMode activeCursorMode = allowedCursorModes.stream().filter((mode) -> mode.isActive.test(owner)).min(Comparator.comparingInt(a -> a.priority))
+                .orElse(CursorMode.BLOCK_ALIGNED);
 
         Location activeCursorLocation = hitEntity == null ? activeCursorMode.positionTransform.apply(owner, rayTraceResult).toLocation(WORLD)
                 : new Vector(hitEntity.getX(), hitEntity.getY(), hitEntity.getZ()).toLocation(WORLD);
@@ -110,16 +110,16 @@ public class RCursor {
         visible = true;
     }
 
-    void handleClick(Action action) {
-        if (!visible || cursorLocation == null)
+    final void handleClick(Action action) {
+        if (!visible)
             return;
 
-        onClickHandler.handle(cursorLocation, isHittingEntity, action);
+        onClick(Optional.ofNullable(this.cursorLocation), isHittingEntity, action);
     }
 
     public void close() {
         cursorServer.close();
-        RCursorManager.getInstance().unregisterCursor(this);
+        CursorManager.getInstance().unregisterCursor(this);
     }
 
     @AllArgsConstructor
@@ -155,7 +155,9 @@ public class RCursor {
             }
 
             return pos;
-        }, (player) -> player.isSneaking()), BLOCK_ALIGNED(0, (player, rayTraceResult) -> {
+        }, (player) -> player.isSneaking()),
+
+        BLOCK_ALIGNED(0, (player, rayTraceResult) -> {
             Vector pos = rayTraceResult.getHitPosition();
 
             BlockFace face = rayTraceResult.getHitBlockFace();
@@ -197,7 +199,5 @@ public class RCursor {
         private final Predicate<Player> isActive;
     }
 
-    public interface ClickHandler {
-        void handle(Location cursorLocation, boolean didHitEntity, Action action);
-    }
+    public abstract void onClick(Optional<Location> cursorLocation, boolean didHitEntity, Action action);
 }

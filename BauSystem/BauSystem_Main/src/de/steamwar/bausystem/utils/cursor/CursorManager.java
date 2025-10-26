@@ -20,14 +20,14 @@ import java.util.Set;
 import java.util.function.BiFunction;
 
 @Linked
-public class RCursorManager implements Listener {
+public class CursorManager implements Listener {
     @Getter
-    private static RCursorManager instance;
+    private static CursorManager instance;
 
     private final Set<Player> calculationActive = new HashSet<>();
-    private final Map<Player, List<RCursor>> activeCursors = new HashMap<>();
+    private final Map<Player, List<Cursor>> activeCursors = new HashMap<>();
 
-    public RCursorManager() {
+    public CursorManager() {
         if (instance == null) {
             instance = this;
         }
@@ -52,14 +52,14 @@ public class RCursorManager implements Listener {
         TinyProtocol.instance.addFilter(positionLookPacketClass, function);
     }
 
-    void registerCursor(RCursor cursor) {
-        List<RCursor> cursorsOfPlayer = activeCursors.getOrDefault(cursor.getOwner(), new ArrayList<>());
+    void registerCursor(Cursor cursor) {
+        List<Cursor> cursorsOfPlayer = activeCursors.getOrDefault(cursor.getOwner(), new ArrayList<>());
         cursorsOfPlayer.add(cursor);
         activeCursors.put(cursor.getOwner(), cursorsOfPlayer);
     }
 
-    void unregisterCursor(RCursor cursor) {
-        List<RCursor> cursorsOfPlayer = activeCursors.get(cursor.getOwner());
+    void unregisterCursor(Cursor cursor) {
+        List<Cursor> cursorsOfPlayer = activeCursors.get(cursor.getOwner());
         if (cursorsOfPlayer != null) {
             cursorsOfPlayer.remove(cursor);
             if (cursorsOfPlayer.isEmpty()) {
@@ -69,9 +69,9 @@ public class RCursorManager implements Listener {
     }
 
     private void closeCursorsOf(Player player) {
-        List<RCursor> cursorsOfPlayer = activeCursors.remove(player);
+        List<Cursor> cursorsOfPlayer = activeCursors.remove(player);
         if (cursorsOfPlayer != null) {
-            new ArrayList<>(cursorsOfPlayer).forEach(RCursor::close);
+            new ArrayList<>(cursorsOfPlayer).forEach(Cursor::close);
         }
 
     }
@@ -90,10 +90,10 @@ public class RCursorManager implements Listener {
             }
         }
 
-        List<RCursor> cursors = activeCursors.get(player);
+        List<Cursor> cursors = activeCursors.get(player);
 
         if (cursors != null) {
-            cursors.forEach(RCursor::render);
+            cursors.forEach(Cursor::render);
         }
 
         synchronized (calculationActive) {
@@ -105,7 +105,7 @@ public class RCursorManager implements Listener {
     private void handlePlayerInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
 
-        List<RCursor> cursorsOfPlayer = activeCursors.get(player);
+        List<Cursor> cursorsOfPlayer = activeCursors.get(player);
         if (cursorsOfPlayer != null) {
             cursorsOfPlayer.forEach(cursor -> cursor.handleClick(event.getAction()));
         }
