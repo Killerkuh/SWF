@@ -67,7 +67,7 @@ public class TypeUtils {
                 Player player = (Player) commandSender;
                 return BauweltMember.getMembers(player.getUniqueId())
                         .stream()
-                        .filter(member -> SteamwarUser.get(member.getMemberID()).getUserName().equalsIgnoreCase(s))
+                        .filter(member -> SteamwarUser.byId(member.getMemberID()).getUserName().equalsIgnoreCase(s))
                         .findAny()
                         .orElse(null);
             }
@@ -80,7 +80,7 @@ public class TypeUtils {
                 Player player = (Player) sender;
                 return BauweltMember.getMembers(player.getUniqueId())
                         .stream()
-                        .map(m -> SteamwarUser.get(m.getMemberID()).getUserName())
+                        .map(m -> SteamwarUser.byId(m.getMemberID()).getUserName())
                         .collect(Collectors.toList());
             }
         });

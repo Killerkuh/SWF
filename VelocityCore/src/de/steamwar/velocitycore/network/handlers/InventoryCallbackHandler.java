@@ -41,7 +41,7 @@ public class InventoryCallbackHandler extends PacketHandler {
 
     @Handler
     public void handle(InventoryCallbackPacket packet) {
-        SteamwarUser owner = SteamwarUser.get(packet.getOwner());
+        SteamwarUser owner = SteamwarUser.byId(packet.getOwner());
         InventoryCallbackPacket.CallbackType type = packet.getType();
         if(!inventoryHashMap.containsKey(owner.getId())) {
             Chatter.of(owner).system("UPDATE_INTERRUPTION");

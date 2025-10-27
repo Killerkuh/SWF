@@ -17,107 +17,109 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.sql;
+package de.steamwar.sql
 
-import de.steamwar.sql.internal.Field;
-import de.steamwar.sql.internal.SelectStatement;
-import de.steamwar.sql.internal.Statement;
-import de.steamwar.sql.internal.Table;
-import lombok.Getter;
+import de.steamwar.sql.BauweltMemberTable.bauweltId
+import de.steamwar.sql.internal.useDb
+import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.dao.id.CompositeID
+import org.jetbrains.exposed.v1.core.dao.id.CompositeIdTable
+import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.dao.CompositeEntity
+import org.jetbrains.exposed.v1.dao.CompositeEntityClass
+import org.jetbrains.exposed.v1.jdbc.insertIgnore
+import java.util.UUID
 
-import java.util.*;
+object BauweltMemberTable: CompositeIdTable("BauweltMember") {
+    val bauweltId = reference("BauweltID", SteamwarUserTable)
+    val memberId = reference("MemberID", SteamwarUserTable)
+    val build = bool("Build")
+    val worldEdit = bool("WorldEdit")
+    val world = bool("World")
 
-public class BauweltMember {
-    private static final Map<Integer, BauweltMember> memberCache = new HashMap<>();
+    override val primaryKey = PrimaryKey(bauweltId, memberId)
+}
 
-    public static void clear() {
-        memberCache.clear();
+class BauweltMember(id: EntityID<CompositeID>): CompositeEntity(id) {
+    companion object: CompositeEntityClass<BauweltMember>(BauweltMemberTable) {
+        private val cache = mutableMapOf<Int, BauweltMember>()
+
+        private fun cache(member: BauweltMember) = cache.put(member.memberID, member)
+
+        @JvmStatic
+        fun clear() = cache.clear()
+
+        @JvmStatic
+        @Deprecated("Use addMember(ownerId: Int, newMemberId: Int)")
+        fun addMember(ownerId: UUID, newMemberId: UUID) = addMember(SteamwarUser.get(ownerId)!!.id, SteamwarUser.get(newMemberId)!!.id)
+
+        @JvmStatic
+        fun addMember(ownerId: Int, newMemberId: Int) = addMember(EntityID(ownerId, SteamwarUserTable), EntityID(newMemberId, SteamwarUserTable))
+
+        fun addMember(ownerId: EntityID<Int>, newMemberId: EntityID<Int>) = useDb {
+            BauweltMemberTable.insertIgnore {
+                it[bauweltId] = ownerId
+                it[memberId] = newMemberId
+                it[build] = false
+                it[worldEdit] = false
+                it[world] = false
+            }
+        }
+
+        @JvmStatic
+        @Deprecated("Use getBauMember(bauwelt: Int, member: Int)")
+        fun getBauMember(bauwelt: UUID, member: UUID) = useDb {
+            find { (bauweltId eq SteamwarUser.get(bauwelt)!!.id) and (BauweltMemberTable.memberId eq SteamwarUser.get(member)!!.id) }.firstOrNull()?.also { cache(it) }
+        }
+
+        @JvmStatic
+        fun getBauMember(bauwelt: Int, member: Int) = useDb {
+            find { (bauweltId eq bauwelt) and (BauweltMemberTable.memberId eq member) }.firstOrNull()?.also { cache(it) }
+        }
+
+        @JvmStatic
+        @Deprecated("Use getMembers(bauwelt: Int)")
+        fun getMembers(bauwelt: UUID) = getMembers(SteamwarUser.get(bauwelt)!!.id.value)
+
+        @JvmStatic
+        fun getMembers(bauwelt: Int) = useDb {
+            find { bauweltId eq bauwelt }.toList().also { it.forEach { cache(it) } }
+        }
     }
 
-    private static final Table<BauweltMember> table = new Table<>(BauweltMember.class);
-    private static final SelectStatement<BauweltMember> getMember = table.select(Table.PRIMARY);
-    private static final SelectStatement<BauweltMember> getMembers = table.selectFields("BauweltID");
-    private static final Statement update = table.insertAll();
-    private static final Statement delete = table.delete(Table.PRIMARY);
+    val bauweltID by BauweltMemberTable.bauweltId.transform({ EntityID(it, SteamwarUserTable) }, { it.value })
+    val memberID by BauweltMemberTable.memberId.transform({ EntityID(it, SteamwarUserTable) }, { it.value })
+    private var worldEditInternal by BauweltMemberTable.worldEdit
+    var worldEdit: Boolean
+        get() = worldEditInternal
+        set(value) = useDb {
+            worldEditInternal = value
+        }
+    private var buildInternal by BauweltMemberTable.build
+    var build: Boolean
+        get() = buildInternal
+        set(value) = useDb {
+            buildInternal = value
+        }
+    private var worldInternal by BauweltMemberTable.world
+    var world: Boolean
+        get() = worldInternal
+        set(value) = useDb {
+            worldInternal = value
+        }
+    var supervisor: Boolean
+        get() = world
+        set(value) = useDb {
+            world = value
+        }
 
-    public static void addMember(UUID ownerID, UUID memberID) {
-        new BauweltMember(SteamwarUser.get(ownerID).getId(), SteamwarUser.get(memberID).getId(), false, false).updateDB();
-    }
+    fun isBuild() = worldEdit
+    fun isSupervisor() = world
+    fun isWorldEdit() = build
+    fun isWorld() = world
 
-    public static BauweltMember getBauMember(UUID ownerID, UUID memberID){
-        return getBauMember(SteamwarUser.get(ownerID).getId(), SteamwarUser.get(memberID).getId());
-    }
-
-    public static BauweltMember getBauMember(int ownerID, int memberID){
-        BauweltMember member = memberCache.get(memberID);
-        if(member != null && member.bauweltID == ownerID)
-            return member;
-        return getMember.select(ownerID, memberID);
-    }
-
-    public static List<BauweltMember> getMembers(UUID bauweltID){
-        return getMembers(SteamwarUser.get(bauweltID).getId());
-    }
-
-    public static List<BauweltMember> getMembers(int bauweltID){
-        return getMembers.listSelect(bauweltID);
-    }
-
-    @Getter
-    @Field(keys = {Table.PRIMARY})
-    private final int bauweltID;
-    @Getter
-    @Field(keys = {Table.PRIMARY})
-    private final int memberID;
-    @Getter
-    @Field(def = "0")
-    private boolean worldEdit;
-    @Getter
-    @Field(def = "0")
-    private boolean world;
-
-    public BauweltMember(int bauweltID, int memberID, boolean worldEdit, boolean world) {
-        this.bauweltID = bauweltID;
-        this.memberID = memberID;
-        this.worldEdit = worldEdit;
-        this.world = world;
-        memberCache.put(memberID, this);
-    }
-
-    public void setWorldEdit(boolean worldEdit) {
-        this.worldEdit = worldEdit;
-        updateDB();
-    }
-
-    public void setWorld(boolean world) {
-        this.world = world;
-        updateDB();
-    }
-
-    private void updateDB(){
-        update.update(bauweltID, memberID, worldEdit, world);
-    }
-
-    public void remove(){
-        delete.update(bauweltID, memberID);
-        memberCache.remove(memberID);
-    }
-
-    public boolean isBuild() {
-        return worldEdit;
-    }
-
-    public boolean isSupervisor() {
-        return world;
-    }
-
-    public void setBuild(boolean build) {
-        this.worldEdit = build;
-        updateDB();
-    }
-
-    public void setSupervisor(boolean supervisor) {
-        this.world = supervisor;
-        updateDB();
+    fun remove() = useDb {
+        delete()
     }
 }

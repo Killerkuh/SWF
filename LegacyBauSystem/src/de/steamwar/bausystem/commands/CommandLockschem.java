@@ -56,7 +56,7 @@ public class CommandLockschem extends SWCommand {
             return;
         }
         p.sendMessage(BauSystem.PREFIX + "Schematic " + node .getName() + " von " +
-                SteamwarUser.get(node.getOwner()).getUserName() + " von " + node.getSchemtype().toString() +
+                SteamwarUser.byId(node.getOwner()).getUserName() + " von " + node.getSchemtype().toString() +
                 " auf NORMAL zurückgesetzt!");
         node.setSchemtype(SchematicType.Normal);
     }

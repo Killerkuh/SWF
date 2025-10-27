@@ -92,7 +92,7 @@ public class PunishmentCommand {
             String ip = IPSanitizer.getTrueAddress(player).getHostAddress();
             Chatter.disconnect(player).system(punishmentMessage(user, Punishment.PunishmentType.Ban));
             for (BannedUserIPs banned : BannedUserIPs.get(ip)) {
-                SteamwarUser bannedUser = SteamwarUser.get(banned.getUserID());
+                SteamwarUser bannedUser = SteamwarUser.byId(banned.getUserID());
                 if (bannedUser.isPunished(Punishment.PunishmentType.Ban) && bannedUser.getPunishment(Punishment.PunishmentType.Ban).getEndTime().before(time)) {
                     bannedUser.punish(Punishment.PunishmentType.Ban, time, banReason, punisher.getId(), perma);
                 }

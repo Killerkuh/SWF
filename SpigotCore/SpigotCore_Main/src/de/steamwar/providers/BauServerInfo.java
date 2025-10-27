@@ -41,6 +41,6 @@ public class BauServerInfo {
 
     public static SteamwarUser getOwnerUser() {
         if (bauOwner == null) return null;
-        return SteamwarUser.get(bauOwner);
+        return SteamwarUser.byId(bauOwner);
     }
 }

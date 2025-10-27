@@ -78,10 +78,10 @@ public class Mapper {
     private static TypeMapper<BauweltMember> bauweltMemberTypeMapper() {
         return SWCommandUtils.createMapper(s -> BauweltMember.getMembers(BauSystem.getOwnerID())
                                                              .stream()
-                                                             .filter(m -> SteamwarUser.get(m.getMemberID()).getUserName().equals(s)).findFirst().orElse(null),
+                                                             .filter(m -> SteamwarUser.byId(m.getMemberID()).getUserName().equals(s)).findFirst().orElse(null),
                                            s -> BauweltMember.getMembers(BauSystem.getOwnerID())
                                                              .stream()
-                                                             .map(m -> SteamwarUser.get(m.getMemberID()).getUserName())
+                                                             .map(m -> SteamwarUser.byId(m.getMemberID()).getUserName())
                                                              .collect(Collectors.toList()));
     }
 }

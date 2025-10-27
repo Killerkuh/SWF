@@ -243,7 +243,7 @@ public class PacketProcessor implements Listener {
         int userId = source.readInt();
 
         execSync(() -> {
-            SteamwarUser user = SteamwarUser.get(userId);
+            SteamwarUser user = SteamwarUser.byId(userId);
             addREntity(entityId, new RPlayer(entityServer, user.getUUID(), user.getUserName(), Config.SpecSpawn));
             team.addEntry(user.getUserName());
 

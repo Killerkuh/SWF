@@ -185,7 +185,7 @@ public interface ParticleRequirement {
     }
 
     static ParticleRequirement specificPlayer(int userId) {
-        String userName = SteamwarUser.get(userId).getUserName();
+        String userName = SteamwarUser.byId(userId).getUserName();
         return new ParticleRequirement() {
             @Override
             public String getRequirementName(Player player) {
@@ -200,7 +200,7 @@ public interface ParticleRequirement {
     }
 
     static ParticleRequirement easterEventSpecificPlayer(int userId) {
-        String userName = SteamwarUser.get(userId).getUserName();
+        String userName = SteamwarUser.byId(userId).getUserName();
         return new ParticleRequirement() {
             @Override
             public String getRequirementName(Player player) {

@@ -118,7 +118,7 @@ data class ExtendedResponseEvent(
         TeamTeilnahme.getTeams(event.eventID).map { ResponseTeam(it) },
         EventGroup.get(event).map { ResponseGroups(it) },
         EventFight.getEvent(event.eventID).map { ResponseEventFight(it) },
-        Referee.get(event.eventID).map { ResponseUser(SteamwarUser.get(it)) },
+        Referee.get(event.eventID).map { ResponseUser(SteamwarUser.byId(it)!!) },
         EventRelation.get(event).map { ResponseRelation(it) }
     )
 }
@@ -221,13 +221,13 @@ fun Route.configureEventsRoute() {
 
                 if (updateEvent.addReferee != null) {
                     updateEvent.addReferee.forEach {
-                        Referee.add(event.eventID, SteamwarUser.get(UUID.fromString(it)).id)
+                        Referee.add(event.eventID, SteamwarUser.get(UUID.fromString(it))!!.getId())
                     }
                 }
 
                 if (updateEvent.removeReferee != null) {
                     updateEvent.removeReferee.forEach {
-                        Referee.remove(event.eventID, SteamwarUser.get(UUID.fromString(it)).id)
+                        Referee.remove(event.eventID, SteamwarUser.get(UUID.fromString(it))!!.getId())
                     }
                 }
                 event.update(eventName, deadline, start, end, schemType, maxTeamMembers, publicSchemsOnly)

@@ -242,11 +242,11 @@ public class SchematicNode {
 
     public static List<SchematicNode> getAccessibleSchematicsOfTypeInParent(int owner, String schemType,
             Integer parent) {
-        return accessibleByUserTypeParent(SteamwarUser.get(owner), SchematicType.fromDB(schemType), parent);
+        return accessibleByUserTypeParent(SteamwarUser.byId(owner), SchematicType.fromDB(schemType), parent);
     }
 
     public static List<SchematicNode> getAllAccessibleSchematicsOfType(int user, String schemType) {
-        return accessibleByUserType(SteamwarUser.get(user), SchematicType.fromDB(schemType));
+        return accessibleByUserType(SteamwarUser.byId(user), SchematicType.fromDB(schemType));
     }
 
     public static List<SchematicNode> getAllSchematicsOfType(int owner, String schemType) {
@@ -278,12 +278,12 @@ public class SchematicNode {
 
     @Deprecated
     public static List<SchematicNode> getSchematicsAccessibleByUser(int user, Integer parent) {
-        return list(SteamwarUser.get(user), parent);
+        return list(SteamwarUser.byId(user), parent);
     }
 
     @Deprecated
     public static List<SchematicNode> getAllSchematicsAccessibleByUser(int user) {
-        return getAll(SteamwarUser.get(user));
+        return getAll(SteamwarUser.byId(user));
     }
 
     public static List<SchematicNode> getAllParentsOfNode(SchematicNode node) {

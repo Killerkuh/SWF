@@ -92,7 +92,7 @@ public class MemberPart extends SWCommand {
     @Register("delmember")
     public void delMember(Player player, @Validator("isOwnerValidator") SchematicNode node, @Mapper("memberMapper") NodeMember member) {
         SteamwarUser user = getUser(player);
-        SteamwarUser target = SteamwarUser.get(member.getMember());
+        SteamwarUser target = SteamwarUser.byId(member.getMember());
 
         List<SchematicNode> nodes = SchematicNode.deepGet(node.getId(), node1 -> node1.getOwner() != user.getId());
         if (!nodes.isEmpty()) {
@@ -123,7 +123,7 @@ public class MemberPart extends SWCommand {
             return;
         }
 
-        addMember(player, node, team.getMembers().stream().map(SteamwarUser::get).filter(steamwarUser -> steamwarUser.getId() != user.getId()).toArray(SteamwarUser[]::new));
+        addMember(player, node, team.getMembers().stream().map(SteamwarUser::byId).filter(steamwarUser -> steamwarUser.getId() != user.getId()).toArray(SteamwarUser[]::new));
     }
 
     @Register("delteam")
@@ -141,7 +141,7 @@ public class MemberPart extends SWCommand {
             NodeMember nodeMember = NodeMember.getNodeMember(node.getId(), member);
             if (nodeMember != null) {
                 nodeMember.delete();
-                removed.add(SteamwarUser.get(member).getUserName());
+                removed.add(SteamwarUser.byId(member).getUserName());
             }
         }
 

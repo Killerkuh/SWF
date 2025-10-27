@@ -23,7 +23,6 @@ import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.velocitycore.commands.CheckCommand;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,7 +42,7 @@ public class ChecklistChannel extends DiscordChannel {
 
        for(SchematicNode schem : schems) {
            String waitTime = "<t:" + (schem.getLastUpdate().getTime() / 1000) + ":R>";
-           system("CHECK_LIST_TO_CHECK", waitTime, schem.getSchemtype().getKuerzel(), SteamwarUser.get(schem.getOwner()).getUserName(), schem.getName());
+           system("CHECK_LIST_TO_CHECK", waitTime, schem.getSchemtype().getKuerzel(), SteamwarUser.byId(schem.getOwner()).getUserName(), schem.getName());
            lastSchematics.add(schem.getId());
        }
     }

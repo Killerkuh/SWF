@@ -240,7 +240,7 @@ public class TeamCommand extends SWCommand {
             @Override
             public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
                 return Team.get(sender.user().getTeam()).getMembers().stream()
-                        .map(SteamwarUser::get)
+                        .map(SteamwarUser::byId)
                         .map(SteamwarUser::getUserName)
                         .toList();
             }
@@ -296,7 +296,7 @@ public class TeamCommand extends SWCommand {
 
     @Register(value = "info", description = "TEAM_INFO_USAGE")
     public void info(Chatter sender, @ErrorMessage("UNKNOWN_TEAM") Team team){
-        List<SteamwarUser> users = team.getMembers().stream().map(SteamwarUser::get).toList();
+        List<SteamwarUser> users = team.getMembers().stream().map(SteamwarUser::byId).toList();
 
         sender.system("TEAM_INFO_TEAM", team.getTeamName(), team.getTeamColor(), team.getTeamKuerzel());
         sender.prefixless("TEAM_INFO_LEADER", users.stream().filter(SteamwarUser::isLeader).count(), getMemberList(users, true));

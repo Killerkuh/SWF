@@ -17,51 +17,62 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.sql;
+package de.steamwar.sql
 
-import de.steamwar.sql.internal.Field;
-import de.steamwar.sql.internal.SelectStatement;
-import de.steamwar.sql.internal.Statement;
-import de.steamwar.sql.internal.Table;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+import de.steamwar.sql.internal.useDb
+import org.jetbrains.exposed.v1.core.dao.id.CompositeID
+import org.jetbrains.exposed.v1.core.dao.id.CompositeIdTable
+import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.dao.CompositeEntity
+import org.jetbrains.exposed.v1.dao.CompositeEntityClass
+import org.jetbrains.exposed.v1.javatime.timestamp
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.insertIgnore
+import java.sql.Timestamp
+import java.time.Instant
 
-import java.sql.Timestamp;
-import java.time.Instant;
-import java.util.List;
+object BannedUserIPsTable: CompositeIdTable("BannedUserIPs") {
+    val userId = reference("UserID", SteamwarUserTable)
+    val timestamp = timestamp("Timestamp")
+    val ip = varchar("IP", 45)
 
-@AllArgsConstructor
-public class BannedUserIPs {
+    override val primaryKey = PrimaryKey(userId, ip)
+}
 
-    private static final Table<BannedUserIPs> table = new Table<>(BannedUserIPs.class);
+class BannedUserIPs(id: EntityID<CompositeID>): CompositeEntity(id) {
+    companion object: CompositeEntityClass<BannedUserIPs>(BannedUserIPsTable) {
 
-    private static final SelectStatement<BannedUserIPs> getByID = table.selectFields("UserID");
-    private static final SelectStatement<BannedUserIPs> getByIP = new SelectStatement<>(table, "SELECT * FROM BannedUserIPs WHERE IP = ? ORDER BY Timestamp DESC");
-    private static final Statement banIP = table.insertAll();
-    private static final Statement unbanIPs = table.deleteFields("UserID");
+        @JvmStatic
+        fun get(userId: Int) = useDb {
+            find { BannedUserIPsTable.userId eq userId }.toList()
+        }
 
-    @Getter
-    @Field(keys = {Table.PRIMARY})
-    private final int userID;
-    @Getter
-    @Field(def = "CURRENT_TIMESTAMP")
-    private final Timestamp timestamp;
-    @Field(keys = {Table.PRIMARY})
-    private final String ip;
+        @JvmStatic
+        fun get(ip: String) = useDb {
+            find { BannedUserIPsTable.ip eq ip }.toList()
+        }
 
-    public static List<BannedUserIPs> get(int userID) {
-        return getByID.listSelect(userID);
+        @JvmStatic
+        fun banIP(userId: Int, ip: String) = useDb {
+            BannedUserIPsTable.insertIgnore {
+                it[BannedUserIPsTable.userId] = userId
+                it[BannedUserIPsTable.ip] = ip
+                it[BannedUserIPsTable.timestamp] = Instant.now()
+            }
+        }
+
+        @JvmStatic
+        fun unbanIPs(userId: Int) = useDb {
+            BannedUserIPsTable.deleteWhere { BannedUserIPsTable.userId eq userId }
+        }
     }
 
-    public static List<BannedUserIPs> get(String ip) {
-        return getByIP.listSelect(ip);
-    }
+    val userID by BannedUserIPsTable.userId.transform({ EntityID(it, SteamwarUserTable) }, { it.value })
+    val timestamp: Timestamp by BannedUserIPsTable.timestamp.transform({ it.toInstant() }, { Timestamp.from(it) })
+    val ip by BannedUserIPsTable.ip
 
-    public static void banIP(int userID, String ip){
-        banIP.update(userID, Timestamp.from(Instant.now()), ip);
-    }
-
-    public static void unbanIPs(int userID) {
-        unbanIPs.update(userID);
+    fun remove() = useDb {
+        delete()
     }
 }

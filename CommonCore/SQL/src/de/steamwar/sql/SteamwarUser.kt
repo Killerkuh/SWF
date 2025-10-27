@@ -17,373 +17,273 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.sql;
+package de.steamwar.sql
 
-import de.steamwar.sql.internal.*;
-import lombok.Getter;
+import de.steamwar.sql.internal.useDb
+import org.jetbrains.exposed.v1.core.JoinType
+import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.dao.IntEntity
+import org.jetbrains.exposed.v1.dao.IntEntityClass
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.select
+import java.security.SecureRandom
+import java.sql.Timestamp
+import java.util.*
+import java.util.function.Consumer
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.security.spec.InvalidKeySpecException;
-import java.sql.Timestamp;
-import java.util.*;
-import java.util.function.Consumer;
-import java.util.logging.Level;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+object SteamwarUserTable : IntIdTable("UserData", "id") {
+    val uuid = varchar("UUID", 36)
+    val username = varchar("UserName", 32)
+    val team = integer("Team")
+    val leader = bool("Leader")
+    val locale = varchar("Locale", 16).nullable()
+    val manualeLocale = bool("ManualeLocale")
+    val bedrock = bool("Bedrock")
+    val password = text("Password").nullable()
+    val discordId = long("DiscordId").nullable()
+}
 
-public class SteamwarUser {
-    private static final SecureRandom random = new SecureRandom();
-    private static final SecretKeyFactory factory;
+class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
+    companion object: IntEntityClass<SteamwarUser>(SteamwarUserTable) {
+        private val random = SecureRandom()
+        private val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA512")
 
-	static {
-        try {
-            factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA512");
-        } catch (NoSuchAlgorithmException e) {
-            throw new SecurityException(e);
+        private val byId = mutableMapOf<Int, SteamwarUser>()
+        private val byUUID = mutableMapOf<UUID, SteamwarUser>()
+        private val byDiscordId = mutableMapOf<Long, SteamwarUser>()
+        private val byUsername = mutableMapOf<String, SteamwarUser>()
+
+        @JvmStatic
+        fun clear() {
+            byId.clear()
+            byUUID.clear()
+            byDiscordId.clear()
+            byUsername.clear()
         }
 
-        new SqlTypeMapper<>(UUID.class, "CHAR(36)", (rs, identifier) -> UUID.fromString(rs.getString(identifier)), (st, index, value) -> st.setString(index, value.toString()));
-		new SqlTypeMapper<>(Locale.class, "VARCHAR(32)", (rs, identifier) -> {
-			String l = rs.getString(identifier);
-			return l != null ? Locale.forLanguageTag(l) : null;
-		}, (st, index, value) -> st.setString(index, value.toLanguageTag()));
-		new SqlTypeMapper<>(SteamwarUser.class, null, (rs, identifier) -> { throw new SecurityException("SteamwarUser cannot be used as type (recursive select)"); }, (st, index, value) -> st.setInt(index, value.id));
-	}
+        @JvmStatic
+        fun invalidate(userId: Int) {
+            val user = byId.remove(userId)
+            if(user != null) {
+                byUUID.remove(user.getUUID())
+                byDiscordId.remove(user.discordId)
+                byUsername.remove(user.userName)
+            }
+        }
 
-	private static final Table<SteamwarUser> table = new Table<>(SteamwarUser.class, "UserData");
-	private static final Statement insert = table.insertFields("UUID", "UserName");
-	private static final SelectStatement<SteamwarUser> byID = table.selectFields("id");
-	private static final SelectStatement<SteamwarUser> byUUID = table.selectFields("UUID");
-	private static final SelectStatement<SteamwarUser> byName = table.selectFields("UserName");
-	private static final SelectStatement<SteamwarUser> byDiscord = table.selectFields("DiscordId");
-	private static final SelectStatement<SteamwarUser> byTeam = table.selectFields("Team");
-	private static final SelectStatement<SteamwarUser> getUsersWithPerm = new SelectStatement<>(table, "SELECT S.* FROM UserData S JOIN UserPerm P ON S.id = P.User WHERE P.Perm = ?");
-	private static final SelectStatement<SteamwarUser> getAll = new SelectStatement<SteamwarUser>(table, "SELECT * FROM UserData");
+        @JvmStatic
+        fun byId(id: Int) = byId[id] ?: useDb { findById(id)?.also { cache(it) } }
 
-	private static final Statement updateName = table.update(Table.PRIMARY, "UserName");
-    private static final Statement updatePassword = table.update(Table.PRIMARY, "Password");
-	private static final Statement updateLocale = table.update(Table.PRIMARY, "Locale", "ManualLocale");
-	private static final Statement updateTeam = table.update(Table.PRIMARY, "Team");
-	private static final Statement updateLeader = table.update(Table.PRIMARY, "Leader");
-	private static final Statement updateDiscord = table.update(Table.PRIMARY, "DiscordId");
+        @JvmStatic
+        fun get(uuid: UUID) = byUUID[uuid] ?: useDb { find { SteamwarUserTable.uuid eq uuid.toString() }.firstOrNull()?.also { cache(it) } }
 
-	private static final Statement getPlaytime = new Statement("SELECT SUM(UNIX_TIMESTAMP(EndTime) - UNIX_TIMESTAMP(StartTime)) as Playtime FROM Session WHERE UserID = ?");
-	private static final Statement getFirstjoin = new Statement("SELECT MIN(StartTime) AS FirstJoin FROM Session WHERE UserID = ?");
-	private static final Statement getLastonline = new Statement("SELECT MAX(EndTime) AS LastOnline FROM Session WHERE UserID = ?");
+        @JvmStatic
+        fun get(discordId: Long) = byDiscordId[discordId] ?: useDb { find { SteamwarUserTable.discordId eq discordId }.firstOrNull()?.also { cache(it) } }
 
-	private static final Map<Integer, SteamwarUser> usersById = new HashMap<>();
-	private static final Map<UUID, SteamwarUser> usersByUUID = new HashMap<>();
-	private static final Map<String, SteamwarUser> usersByName = new HashMap<>();
-	private static final Map<Long, SteamwarUser> usersByDiscord = new HashMap<>();
-	public static void clear() {
-		usersById.clear();
-		usersByName.clear();
-		usersByUUID.clear();
-		usersByDiscord.clear();
-	}
+        @JvmStatic
+        fun get(username: String) = byUsername[username] ?: useDb { find { SteamwarUserTable.username eq username }.firstOrNull()?.also { cache(it) } }
 
-	public static void invalidate(int userId) {
-		SteamwarUser user = usersById.remove(userId);
-		if (user == null)
-			return;
-		usersByName.remove(user.getUserName());
-		usersByUUID.remove(user.getUUID());
-		usersByDiscord.remove(user.getDiscordId());
-	}
+        private fun cache(user: SteamwarUser) {
+            byId[user.getId()] = user
+            byUUID[user.getUUID()] = user
+            user.discordId?.let { byDiscordId[it] = user }
+            byUsername[user.userName] = user
+        }
 
-	public static SteamwarUser get(String userName){
-		SteamwarUser user = usersByName.get(userName.toLowerCase());
-		if(user != null)
-			return user;
-		return byName.select(userName);
-	}
+        @JvmStatic
+        fun getOrCreate(uuid: UUID, name: String, newPlayer: Consumer<UUID>): SteamwarUser {
+            val user = get(uuid)
 
-	public static SteamwarUser get(UUID uuid){
-		SteamwarUser user = usersByUUID.get(uuid);
-		if(user != null)
-			return user;
-		return byUUID.select(uuid);
-	}
+            return if (user != null) {
+                if (user.userName != name) {
+                    useDb {
+                        user.userName = name
+                    }
+                }
 
-	public static SteamwarUser get(int id) {
-		SteamwarUser user = usersById.get(id);
-		if(user != null)
-			return user;
-		return byID.select(id);
-	}
+                user
+            } else {
+                useDb {
+                    SteamwarUserTable.insert {
+                        it[SteamwarUserTable.uuid] = uuid.toString()
+                        it[username] = name
+                    }
+                }
 
-	public static SteamwarUser get(Long discordId) {
-		if(usersByDiscord.containsKey(discordId))
-			return usersByDiscord.get(discordId);
-		return byDiscord.select(discordId);
-	}
+                newPlayer.accept(uuid)
+                get(uuid) ?: error("User $uuid not found after creation!")
+            }
+        }
 
-	public static SteamwarUser getOrCreate(UUID uuid, String name, Consumer<UUID> newPlayer) {
-		SteamwarUser user = get(uuid);
+        @JvmStatic
+        fun getUsersWithPerm(perm: UserPerm) = useDb {
+            UserPermTable.join(SteamwarUserTable, JoinType.INNER, UserPermTable.user, SteamwarUserTable.id)
+                .select(SteamwarUserTable.fields).where { UserPermTable.perm eq perm }.map { wrapRow(it) }
+        }
 
-		if (user != null) {
-			if (!user.userName.equals(name)) {
-				updateName.update(name, user.id);
-				user.userName = name;
-			}
+        @JvmStatic
+        fun getServerTeam() = useDb { listOf(
+            getUsersWithPerm(UserPerm.PREFIX_ADMIN),
+            getUsersWithPerm(UserPerm.PREFIX_DEVELOPER),
+            getUsersWithPerm(UserPerm.PREFIX_MODERATOR),
+            getUsersWithPerm(UserPerm.PREFIX_SUPPORTER),
+            getUsersWithPerm(UserPerm.PREFIX_BUILDER),
+        ).flatten() }
 
-			return user;
-		} else {
-			insert.update(uuid, name);
-			newPlayer.accept(uuid);
-			return get(uuid);
-		}
-	}
+        @JvmStatic
+        fun getTeam(teamId: Int) = useDb {
+            find { SteamwarUserTable.team eq teamId }.toList()
+        }
 
-	public static List<SteamwarUser> getUsersWithPerm(UserPerm userPerm) {
-		return getUsersWithPerm.listSelect(userPerm);
-	}
+        @JvmStatic
+        fun batchCache(ids: MutableSet<Int>) {
+            ids.removeIf(byId::containsKey)
+            if(ids.isEmpty()) return
 
-    public static List<SteamwarUser> getServerTeam() {
-        return Stream.of(getUsersWithPerm(UserPerm.PREFIX_ADMIN),
-                        getUsersWithPerm(UserPerm.PREFIX_DEVELOPER),
-                        getUsersWithPerm(UserPerm.PREFIX_MODERATOR),
-                        getUsersWithPerm(UserPerm.PREFIX_SUPPORTER),
-                        getUsersWithPerm(UserPerm.PREFIX_BUILDER)
-                )
-                .flatMap(Collection::stream)
-                .collect(Collectors.toList());
-    }
-
-	public static List<SteamwarUser> getTeam(int teamId) {
-		return byTeam.listSelect(teamId);
-	}
-
-	public static void batchCache(Set<Integer> ids) {
-		ids.removeIf(usersById::containsKey);
-		if(ids.isEmpty())
-			return;
-
-		try (SelectStatement<SteamwarUser> batch = new SelectStatement<>(table, "SELECT * FROM UserData WHERE id IN (" + ids.stream().map(Object::toString).collect(Collectors.joining(", ")) + ")")) {
-			batch.listSelect();
-		}
-	}
-
-	@Getter
-	@Field(keys = {Table.PRIMARY}, autoincrement = true)
-	private final int id;
-	@Field(keys = {"uuid"})
-	private final UUID uuid;
-	@Getter
-	@Field
-	private String userName;
-    @Field(nullable = true)
-    private String password;
-    @Getter
-	@Field(def = "0")
-	private int team;
-	@Getter
-	@Field(def = "0")
-	private boolean leader;
-	@Field(nullable = true)
-	private Locale locale;
-	@Field(def = "0")
-	private boolean manualLocale;
-	@Getter
-	@Field(keys = {"discordId"}, nullable = true)
-	private Long discordId;
-
-	private Map<Punishment.PunishmentType, Punishment> punishments = null;
-	private Set<UserPerm> permissions = null;
-	private UserPerm.Prefix prefix = null;
-
-	public SteamwarUser(int id, UUID uuid, String userName, String password, int team, boolean leader, Locale locale, boolean manualLocale, Long discordId) {
-		this.id = id;
-		this.uuid = uuid;
-		this.userName = userName;
-        this.password = password;
-		this.team = team;
-		this.leader = leader;
-		this.locale = locale;
-		this.manualLocale = manualLocale;
-		this.discordId = discordId != null && discordId != 0 ? discordId : null;
-
-		usersById.put(id, this);
-		usersByName.put(userName.toLowerCase(), this);
-		usersByUUID.put(uuid, this);
-		if (this.discordId != null) {
-			usersByDiscord.put(discordId, this);
-		}
-	}
-
-	public UUID getUUID() {
-		return uuid;
-	}
-
-	public Locale getLocale() {
-		if(locale != null)
-			return locale;
-		return Locale.getDefault();
-	}
-
-	public Punishment getPunishment(Punishment.PunishmentType type) {
-		initPunishments();
-		return punishments.getOrDefault(type, null);
-	}
-
-	public boolean isPunished(Punishment.PunishmentType punishment) {
-		initPunishments();
-		if (!punishments.containsKey(punishment)) {
-			return false;
-		}
-		if (!punishments.get(punishment).isCurrent()) {
-			if (punishment == Punishment.PunishmentType.Ban) {
-				BannedUserIPs.unbanIPs(id);
-			}
-			punishments.remove(punishment);
-			return false;
-		}
-		return true;
-	}
-
-	public boolean hasPerm(UserPerm perm) {
-		initPerms();
-		return permissions.contains(perm);
-	}
-
-	public Set<UserPerm> perms() {
-		initPerms();
-		return permissions;
-	}
-
-	public UserPerm.Prefix prefix() {
-		initPerms();
-		return prefix;
-	}
-
-	public double getOnlinetime() {
-		return getPlaytime.select(rs -> {
-			if (rs.next() && rs.getBigDecimal("Playtime") != null)
-				return rs.getBigDecimal("Playtime").doubleValue();
-			return 0.0;
-		}, id);
-	}
-
-	public Timestamp getFirstjoin() {
-		return getFirstjoin.select(rs -> {
-			if (rs.next())
-				return rs.getTimestamp("FirstJoin");
-			return null;
-		}, id);
-	}
-
-	public Timestamp getLastOnline() {
-		return getLastonline.select(rs -> {
-			if (rs.next())
-				return rs.getTimestamp("LastOnline");
-			return null;
-		}, id);
-	}
-
-	public void punish(Punishment.PunishmentType punishment, Timestamp time, String banReason, int from, boolean perma) {
-		initPunishments();
-		punishments.remove(punishment);
-		punishments.put(punishment, Punishment.createPunishment(id, from, punishment, banReason, time, perma));
-	}
-
-	public void setTeam(int team) {
-		this.team = team;
-		updateTeam.update(team, id);
-		setLeader(false);
-	}
-
-	public void setLeader(boolean leader) {
-		this.leader = leader;
-		updateLeader.update(leader, id);
-	}
-
-	public void setLocale(Locale locale, boolean manualLocale) {
-		if (locale == null || (this.manualLocale && !manualLocale))
-			return;
-
-		this.locale = locale;
-		this.manualLocale = manualLocale;
-		updateLocale.update(locale.toLanguageTag(), manualLocale, id);
-	}
-
-	public void setDiscordId(Long discordId) {
-		usersByDiscord.remove(this.discordId);
-		this.discordId = discordId;
-		updateDiscord.update(discordId, id);
-		if (discordId != null) {
-			usersByDiscord.put(discordId, this);
-		}
-	}
-
-    public void setPassword(String password) {
-        try {
-            byte[] salt = new byte[16];
-            random.nextBytes(salt);
-            String saltString = Base64.getEncoder().encodeToString(salt);
-
-            byte[] hash = generateHash(password, salt);
-            String hashString = Base64.getEncoder().encodeToString(hash);
-            this.password = hashString + ":" + saltString;
-            updatePassword.update(this.password, id);
-        } catch (Exception e) {
-            throw new SecurityException(e);
+            useDb {
+                find { SteamwarUserTable.id inList ids }.forEach { cache(it) }
+            }
         }
     }
 
-    public boolean verifyPassword(String password) {
-        try {
-            if (!hasPassword()) {
-                return false;
+    val uuid: UUID by SteamwarUserTable.uuid.transform({ it.toString() }, { UUID.fromString(it) })
+    var userName by SteamwarUserTable.username
+    private var teamInternal by SteamwarUserTable.team
+    var team: Int
+        get() = teamInternal
+        set(value) = useDb {
+            teamInternal = value
+            leaderInternal = false
+        }
+
+    private var leaderInternal by SteamwarUserTable.leader
+    var leader: Boolean
+        get() = leaderInternal
+        set(value) = useDb {
+            leaderInternal = value
+        }
+    fun isLeader() = leader
+
+    var locale: Locale by SteamwarUserTable.locale
+        .transform({ it.toLanguageTag() }, { it?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()})
+    var manualLocale by SteamwarUserTable.manualeLocale
+    var bedrock by SteamwarUserTable.bedrock
+    private var passwordInternal by SteamwarUserTable.password
+    var password: String?
+        get() = passwordInternal
+        set(value) {
+            if(value == null) {
+                useDb {
+                    passwordInternal = null
+                }
+                return
             }
 
-            String[] parts = this.password.split(":");
-            if (parts.length != 2) {
-                SQLConfig.impl.getLogger().log(Level.SEVERE ,"Invalid password hash for user {0} ({1})", new Object[]{userName, id});
-                return false;
+            val salt = ByteArray(16)
+            random.nextBytes(salt)
+            val saltString = Base64.getEncoder().encode(salt)
+
+            val hash = generateHash(value, salt)
+            val hashString = Base64.getEncoder().encode(hash)
+
+            useDb {
+                passwordInternal = "$hashString:$saltString"
+            }
+        }
+
+    var discordId by SteamwarUserTable.discordId
+
+    private val punishments by lazy { Punishment.getPunishmentsOfPlayer(id.value) }
+    private val perms by lazy { UserPerm.getPerms(id.value) }
+    private val prefix by lazy { perms.firstOrNull { UserPerm.prefixes.containsKey(it) }?.let { UserPerm.prefixes[it]} ?: UserPerm.emptyPrefix }
+
+    fun getUUID(): UUID = uuid
+    fun getId() = id.value
+
+    fun getPunishment(punishment: Punishment.PunishmentType) = punishments[punishment]
+    fun isPunished(punishment: Punishment.PunishmentType) = getPunishment(punishment)
+        ?.let {
+            if (!it.isCurrent) {
+                if (punishment == Punishment.PunishmentType.Ban) {
+                    BannedUserIPs.unbanIPs(id.value)
+                }
+                punishments.remove(punishment)
+                return@let false
             }
 
-            String hashString = parts[0];
-            byte[] realHash = Base64.getDecoder().decode(hashString);
-            String saltString = parts[1];
-            byte[] salt = Base64.getDecoder().decode(saltString);
-            byte[] hash = generateHash(password, salt);
-            return Arrays.equals(realHash, hash);
-        } catch (Exception e) {
-            SQLConfig.impl.getLogger().log(Level.SEVERE, "Error while verifying password for user " + userName + " (" + id + ")", e);
-            return false;
+            return@let true
+        } ?: false
+
+    fun hasPerm(perm: UserPerm) = perms.contains(perm)
+    fun perms() = perms
+    fun prefix() = prefix
+
+    fun getOnlinetime() = useDb {
+        exec("SELECT SUM(UNIX_TIMESTAMP(EndTime) - UNIX_TIMESTAMP(StartTime)) as Playtime FROM Session WHERE UserID = ${this@SteamwarUser.id.value}") { rs ->
+            return@exec if (rs.next()) {
+                rs.getBigDecimal("Playtime").toDouble()
+            } else {
+                0.0
+            }
+        } ?: 0.0
+    }
+
+    fun getFirstjoin() = useDb {
+        exec("SELECT MIN(StartTime) AS FirstJoin FROM Session WHERE UserID = ${this@SteamwarUser.id.value}") { rs ->
+            return@exec if (rs.next()) {
+                rs.getTimestamp("FirstJoin")
+            } else { null }
         }
     }
 
-	public boolean hasPassword() {
-		return this.password != null;
-	}
-
-    private byte[] generateHash(String password, byte[] salt)
-            throws InvalidKeySpecException {
-        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, 65536, 512);
-        return factory.generateSecret(spec).getEncoded();
-
+    fun getLastOnline() = useDb {
+        exec("SELECT MAX(EndTime) AS LastOnline FROM Session WHERE UserID = ${this@SteamwarUser.id.value}") { rs ->
+            return@exec if (rs.next()) {
+                rs.getTimestamp("LastOnline")
+            } else { null }
+        }
     }
 
-	private void initPunishments() {
-		if(punishments != null)
-			return;
-
-		punishments = Punishment.getPunishmentsOfPlayer(id);
-	}
-
-	private void initPerms() {
-		if(permissions != null)
-			return;
-
-		permissions = UserPerm.getPerms(id);
-		prefix = permissions.stream().filter(UserPerm.prefixes::containsKey).findAny().map(UserPerm.prefixes::get).orElse(UserPerm.emptyPrefix);
-	}
-
-    public static List<SteamwarUser> getAll() {
-        return getAll.listSelect();
+    fun punish(punishment: Punishment.PunishmentType, time: Timestamp, reason: String, from: Int, perma: Boolean) = useDb {
+        punishments.remove(punishment)
+        punishments[punishment] = Punishment.createPunishment(this@SteamwarUser.id.value, from, punishment, reason, time, perma)
     }
+
+    fun setLocale(locale: Locale?, manualeLocale: Boolean) {
+        if (locale == null || (this.manualLocale && !manualLocale)) return
+
+        useDb {
+            this@SteamwarUser.locale = locale
+            this@SteamwarUser.manualLocale = manualeLocale
+        }
+    }
+
+    fun setDiscordId(discordId: Long) {
+        byDiscordId.remove(this.discordId)
+        useDb {
+            this@SteamwarUser.discordId = discordId
+        }
+        byDiscordId[discordId] = this
+    }
+
+    fun verifyPassword(password: String): Boolean {
+        if (!hasPassword()) return false
+
+        val (hashString, saltString) = this.password!!.split(':')
+
+        val hash = Base64.getDecoder().decode(hashString)
+        val salt = Base64.getDecoder().decode(saltString)
+
+        return hash.contentEquals(generateHash(password, salt))
+    }
+
+    fun hasPassword() = password != null
+
+    fun generateHash(password: String, salt: ByteArray): ByteArray =
+        PBEKeySpec(password.toCharArray(), salt, 65536, 128).let { factory.generateSecret(it).encoded }
 }

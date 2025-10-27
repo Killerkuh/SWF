@@ -197,7 +197,7 @@ public class GUI {
                 inv.setItem(4, SWItem.getMaterial("CAULDRON_ITEM"), SchematicSystem.MESSAGE.parse("GUI_INFO_TYPE", player, node.getSchemtype().name()), Collections.emptyList(), node.getSchemtype().fightType(), click -> {});
             }
 
-            SteamwarUser owneruser = SteamwarUser.get(node.getOwner());
+            SteamwarUser owneruser = SteamwarUser.byId(node.getOwner());
             SWItem skull = SWItem.getPlayerSkull(owneruser.getUserName());
             skull.setName(SchematicSystem.MESSAGE.parse("GUI_INFO_MEMBER_FROM", player, owneruser.getUserName()));
             inv.setItem(8, skull.getItemStack(), clickType -> {});
@@ -316,7 +316,7 @@ public class GUI {
     static void delmembers(Player p, SchematicNode schem){
         List<SWListInv.SWListEntry<NodeMember>> members = new LinkedList<>();
         for(NodeMember member : schem.getMembers()){
-            SteamwarUser user = SteamwarUser.get(member.getMember());
+            SteamwarUser user = SteamwarUser.byId(member.getMember());
             members.add(new SWListInv.SWListEntry<>(SWItem.getPlayerSkull(user.getUserName()), member));
         }
 

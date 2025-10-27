@@ -105,11 +105,11 @@ public class Fight {
     }
 
     public SteamwarUser getBlueLeader() {
-        return SteamwarUser.get(blueLeader);
+        return SteamwarUser.byId(blueLeader);
     }
 
     public SteamwarUser getRedLeader() {
-        return SteamwarUser.get(redLeader);
+        return SteamwarUser.byId(redLeader);
     }
 
     public boolean replayAllowed() {

@@ -19,10 +19,51 @@
 
 plugins {
     steamwar.java
+    kotlin("jvm")
+}
+
+kotlin {
+    jvmToolchain(8)
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs("src/")
+            exclude("**/*.kt")
+        }
+        kotlin {
+            srcDirs("src/")
+            exclude("**/*.java")
+        }
+        resources {
+            srcDirs("src/")
+            exclude("**/*.java", "**/*.kt")
+        }
+    }
+    test {
+        java {
+            srcDirs("testsrc/")
+            exclude("**/*.kt")
+        }
+        kotlin {
+            srcDirs("testsrc/")
+            exclude("**/*.java")
+        }
+        resources {
+            srcDirs("testsrc/")
+            exclude("**/*.java", "**/*.kt")
+        }
+    }
 }
 
 dependencies {
     compileOnly(libs.sqlite)
 
     implementation("org.yaml:snakeyaml:2.2")
+
+    api(libs.exposedCore)
+    api(libs.exposedDao)
+    api(libs.exposedJdbc)
+    api(libs.exposedTime)
 }

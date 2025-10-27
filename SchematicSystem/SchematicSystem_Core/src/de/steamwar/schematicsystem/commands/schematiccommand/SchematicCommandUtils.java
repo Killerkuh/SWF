@@ -141,7 +141,7 @@ public class SchematicCommandUtils {
             }
 
             if (node.getOwner() != user.getId()) {
-                nodeString.append(" ").append(SchematicSystem.MESSAGE.parse("UTIL_LIST_FROM", player, SteamwarUser.get(node.getOwner()).getUserName()));
+                nodeString.append(" ").append(SchematicSystem.MESSAGE.parse("UTIL_LIST_FROM", player, SteamwarUser.byId(node.getOwner()).getUserName()));
             }
             TextComponent schematics = new TextComponent(nodeString.toString());
 
@@ -213,7 +213,7 @@ public class SchematicCommandUtils {
         } else {
             SchematicSystem.MESSAGE.sendPrefixless("UTIL_INFO_NAME", player, node.getName());
         }
-        SchematicSystem.MESSAGE.sendPrefixless("UTIL_INFO_OWNER", player, node.getOwner() == user.getId() ? user.getUserName() : SteamwarUser.get(node.getOwner()).getUserName());
+        SchematicSystem.MESSAGE.sendPrefixless("UTIL_INFO_OWNER", player, node.getOwner() == user.getId() ? user.getUserName() : SteamwarUser.byId(node.getOwner()).getUserName());
         if(node.getOwner() == user.getId()) {
             player.spigot().sendMessage(
                     new ComponentBuilder(SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_PARENT", false, player, node.getParent() == null ? "/" : node.getParentNode().generateBreadcrumbs()))
@@ -261,7 +261,7 @@ public class SchematicCommandUtils {
         if(node.getOwner() == user.getId()) {
             ComponentBuilder memberBuilder = new ComponentBuilder(SchematicSystem.MESSAGE.parse("UTIL_INFO_MEMBER_STRING", player) + " ").color(ChatColor.GRAY);
             NodeMember.getNodeMembers(node.getId()).forEach(nodeMember -> {
-                SteamwarUser member = SteamwarUser.get(nodeMember.getMember());
+                SteamwarUser member = SteamwarUser.byId(nodeMember.getMember());
                 memberBuilder.append(member.getUserName())
                         .color(ChatColor.YELLOW)
                         .event(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/schem delmember " + node.generateBreadcrumbs() + " " + member.getUserName()))
@@ -275,7 +275,7 @@ public class SchematicCommandUtils {
             player.spigot().sendMessage(memberBuilder.create());
         } else {
             List<String> schematicMembers = new ArrayList<>();
-            NodeMember.getNodeMembers(node.getId()).forEach(nodeMember -> schematicMembers.add(SteamwarUser.get(nodeMember.getMember()).getUserName()));
+            NodeMember.getNodeMembers(node.getId()).forEach(nodeMember -> schematicMembers.add(SteamwarUser.byId(nodeMember.getMember()).getUserName()));
             if(!schematicMembers.isEmpty()) {
                 SchematicSystem.MESSAGE.sendPrefixless("UTIL_INFO_MEMBER", player, schematicMembers.stream().reduce((s, s2) -> s + ", " + s2).orElse(""));
             }
@@ -343,7 +343,7 @@ public class SchematicCommandUtils {
 
     public static SteamwarUser getUser(Player player) {
         if (PUBLIC_TOGGLED.contains(player)) {
-            return SteamwarUser.get(0);
+            return SteamwarUser.byId(0);
         } else {
             return SteamwarUser.get(player.getUniqueId());
         }
@@ -368,7 +368,7 @@ public class SchematicCommandUtils {
         if(BauServerInfo.isBauServer() && BauServerInfo.getOwnerId() != user.getId() &&
                 (Punishment.isPunished(user, Punishment.PunishmentType.NoSchemSharing, punishment ->
                         SchematicSystem.MESSAGE.send("UTIL_LOAD_NOT_HERE", player)) ||
-                Punishment.isPunished(SteamwarUser.get(BauServerInfo.getOwnerId()), Punishment.PunishmentType.NoSchemReceiving, punishment ->
+                Punishment.isPunished(SteamwarUser.byId(BauServerInfo.getOwnerId()), Punishment.PunishmentType.NoSchemReceiving, punishment ->
                         SchematicSystem.MESSAGE.send("UTIL_LOAD_NOT_HERE_ALL", player)))) {
             return;
         }

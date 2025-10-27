@@ -166,6 +166,12 @@ dependencyResolutionManagement {
             library("ktorRateLimit", "io.ktor:ktor-server-rate-limit:$ktorVersion")
 
             library("nbt", "dev.dewy:nbt:1.5.1")
+
+            val exposedVersion = "1.0.0-rc-2"
+            library("exposedCore", "org.jetbrains.exposed:exposed-core:$exposedVersion")
+            library("exposedDao", "org.jetbrains.exposed:exposed-dao:$exposedVersion")
+            library("exposedJdbc", "org.jetbrains.exposed:exposed-jdbc:$exposedVersion")
+            library("exposedTime", "org.jetbrains.exposed:exposed-java-time:$exposedVersion")
         }
     }
 }

@@ -17,16 +17,24 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.sql;
+package de.steamwar.sql
 
-import de.steamwar.sql.internal.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+import de.steamwar.sql.internal.useDb
+import org.jetbrains.exposed.v1.core.Table
+import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.selectAll
 
-import java.util.*;
-import java.util.stream.Collectors;
+object UserPermTable: Table("UserPerm") {
+    val user = reference("User", SteamwarUserTable.id)
+    val perm = enumerationByName("Perm", 32, UserPerm::class)
 
-public enum UserPerm {
+    override val primaryKey = PrimaryKey(user, perm)
+}
+
+enum class UserPerm {
     PREFIX_NONE, // special value, not stored in database
     PREFIX_YOUTUBER,
     PREFIX_GUIDE,
@@ -45,54 +53,41 @@ public enum UserPerm {
     MODERATION,
     ADMINISTRATION;
 
-    public static final Map<UserPerm, Prefix> prefixes;
-    public static final Prefix emptyPrefix;
-    static {
-        // https://www.digminecraft.com/lists/color_list_pc.php
-        SqlTypeMapper.nameEnumMapper(UserPerm.class);
-        Map<UserPerm, Prefix> p = new EnumMap<>(UserPerm.class);
-        emptyPrefix = new Prefix("§7", "");
-        p.put(PREFIX_NONE, emptyPrefix);
-        p.put(PREFIX_YOUTUBER, new Prefix("§7", "YT"));
-        p.put(PREFIX_GUIDE, new Prefix("§x§e§7§6§2§e§d", "Guide")); // E762ED
+    companion object {
+        @JvmField
+        val emptyPrefix = Prefix("§7", "")
+        @JvmField
+        val prefixes = mapOf(
+            PREFIX_NONE to emptyPrefix,
+            PREFIX_YOUTUBER to Prefix("§7", "YT"),
+            PREFIX_GUIDE to Prefix("§x§e§7§6§2§e§d", "Guide"), // E762ED
+            PREFIX_SUPPORTER to Prefix("§x§6§0§9§5§F§B", "Sup"), // 6095FB
+            PREFIX_MODERATOR to Prefix("§x§F§F§A§2§5§C", "Mod"), // FFA25C
+            PREFIX_BUILDER to Prefix("§x§6§0§F§F§6§A", "Arch"), // 60FF6A
+            PREFIX_DEVELOPER to Prefix("§x§0§B§B§C§B§3", "Dev"), // 0BBCB3
+            PREFIX_ADMIN to Prefix("§x§F§F§2§B§2§4", "Admin"), // FF2B24
+        )
 
-        p.put(PREFIX_SUPPORTER, new Prefix("§x§6§0§9§5§F§B", "Sup")); // 6095FB
-        p.put(PREFIX_MODERATOR, new Prefix("§x§F§F§A§2§5§C", "Mod")); // FFA25C
-        p.put(PREFIX_BUILDER, new Prefix("§x§6§0§F§F§6§A", "Arch")); // 60FF6A
-        p.put(PREFIX_DEVELOPER, new Prefix("§x§0§B§B§C§B§3", "Dev")); // 0BBCB3
-        p.put(PREFIX_ADMIN, new Prefix("§x§F§F§2§B§2§4", "Admin")); // FF2B24
-        prefixes = Collections.unmodifiableMap(p);
+        @JvmStatic
+        fun getPerms(id: Int) = useDb {
+            UserPermTable.selectAll().where { UserPermTable.user eq id }.map { it[UserPermTable.perm] }.toSet()
+        }
+
+        @JvmStatic
+        fun addPerm(user: SteamwarUser, perm: UserPerm) = useDb {
+            UserPermTable.insert {
+                it[UserPermTable.user] = user.getId()
+                it[UserPermTable.perm] = perm
+            }
+        }
+
+        @JvmStatic
+        fun removePerm(user: SteamwarUser, perm: UserPerm) = useDb {
+            UserPermTable.deleteWhere {
+                (UserPermTable.user eq user.getId()) and (UserPermTable.perm eq perm)
+            }
+        }
     }
 
-    private static final Table<UserPermTable> table = new Table<>(UserPermTable.class, "UserPerm");
-    private static final SelectStatement<UserPermTable> getPerms = table.selectFields("user");
-    private static final Statement addPerm = table.insertAll();
-    private static final Statement removePerm = table.delete(Table.PRIMARY);
-
-    public static Set<UserPerm> getPerms(int user) {
-        return getPerms.listSelect(user).stream().map(up -> up.perm).collect(Collectors.toSet());
-    }
-
-    public static void addPerm(SteamwarUser user, UserPerm perm) {
-        addPerm.update(user, perm);
-    }
-
-    public static void removePerm(SteamwarUser user, UserPerm perm) {
-        removePerm.update(user, perm);
-    }
-
-    @Getter
-    @AllArgsConstructor
-    public static class Prefix {
-        private final String colorCode;
-        private final String chatPrefix;
-    }
-
-    @AllArgsConstructor
-    public static class UserPermTable {
-        @Field(keys = {Table.PRIMARY})
-        private final int user;
-        @Field(keys = {Table.PRIMARY})
-        private final UserPerm perm;
-    }
+    data class Prefix(val colorCode: String, val chatPrefix: String)
 }

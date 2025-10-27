@@ -84,7 +84,7 @@ public class SchematicSelector {
     public void open() {
         injectable.onSelectorCreate(this);
         if(publicMode == PublicMode.PUBLIC_ONLY) {
-            this.user = SteamwarUser.get(0);
+            this.user = SteamwarUser.byId(0);
         }
         openList(null);
         injectable.onSelectorOpen(this, SchematicSelectorInjectable.OpenFrom.FRESH);
@@ -131,7 +131,7 @@ public class SchematicSelector {
                 }).setCustomModelData(CMDs.Schematic.OWN_SCHEMS));
             } else {
                 inv.setItem(48, new SWItem(Material.GLASS, Core.MESSAGE.parse("SCHEM_SELECTOR_PUB", player), clickType -> {
-                    this.user = SteamwarUser.get(0);
+                    this.user = SteamwarUser.byId(0);
                     openList(null);
                 }).setCustomModelData(CMDs.Schematic.PUBLIC_SCHEMS));
             }
@@ -326,7 +326,7 @@ public class SchematicSelector {
         if(filter.getOwner() == null) {
             inv.setItem(1, SWItem.getMaterial("SKULL_ITEM"), (byte) 3, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_OWNER", player), ownerCallback);
         } else {
-            SteamwarUser tUser = SteamwarUser.get(filter.getOwner());
+            SteamwarUser tUser = SteamwarUser.byId(filter.getOwner());
             SWItem item = SWItem.getPlayerSkull(tUser.getUserName());
             item.setName(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_OWNER", player));
             item.setEnchanted(true);
@@ -485,7 +485,7 @@ public class SchematicSelector {
     }
 
     private static Optional<SchematicNode> getParent(SchematicNode node) {
-        return node.getOptionalParent().map(integer -> SchematicNode.byIdAndUser(SteamwarUser.get(node.getEffectiveOwner()), integer));
+        return node.getOptionalParent().map(integer -> SchematicNode.byIdAndUser(SteamwarUser.byId(node.getEffectiveOwner()), integer));
     }
 
     public static SelectorTarget selectSchematic() {
@@ -585,7 +585,7 @@ public class SchematicSelector {
                 lore.add(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_NAME_SEARCH", player, name));
             }
             if(owner != null) {
-                lore.add(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_OWNER_SEARCH", player, SteamwarUser.get(owner).getUserName()));
+                lore.add(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_OWNER_SEARCH", player, SteamwarUser.byId(owner).getUserName()));
             }
             if(type != null) {
                 lore.add(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_TYPE_SEARCH", player, type.name()));
@@ -606,7 +606,7 @@ public class SchematicSelector {
             if (name != null) {
                 return new SWItem(Material.NAME_TAG, itemName, lore, false, click -> {});
             } else if (owner != null) {
-                SWItem playerSkull = SWItem.getPlayerSkull(SteamwarUser.get(owner).getUserName());
+                SWItem playerSkull = SWItem.getPlayerSkull(SteamwarUser.byId(owner).getUserName());
                 playerSkull.setName(itemName);
                 playerSkull.setLore(lore);
                 return playerSkull;

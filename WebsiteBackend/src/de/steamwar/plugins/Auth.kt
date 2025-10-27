@@ -75,7 +75,7 @@ val SWPermissionCheck = createRouteScopedPlugin("SWAuth", ::SWAuthConfig) {
                 return@on
             }
 
-            if (permission != null && !token.user.hasPerm(permission)) {
+            if (permission != null && !token.user.hasPerm(permission!!)) {
                 call.respond(HttpStatusCode.Forbidden)
                 return@on
             }

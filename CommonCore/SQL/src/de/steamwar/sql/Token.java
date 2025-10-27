@@ -105,6 +105,6 @@ public class Token {
     }
 
     public SteamwarUser getOwner() {
-        return SteamwarUser.get(owner);
+        return SteamwarUser.byId(owner);
     }
 }
