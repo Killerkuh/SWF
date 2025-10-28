@@ -31,22 +31,22 @@ import org.jetbrains.exposed.v1.jdbc.upsert
 import java.util.UUID
 
 object UserConfigTable: CompositeIdTable("UserConfig") {
-    val userId = reference("userId", SteamwarUserTable)
-    val key = varchar("Key", 32)
-    val value = text("Value")
+    val userId = reference("User", SteamwarUserTable)
+    val config = varchar("Config", 32)
+    val value = text("Value", eagerLoading = true)
 
-    override val primaryKey = PrimaryKey(userId, key)
+    override val primaryKey = PrimaryKey(userId, config)
 }
 
 class UserConfig(id: EntityID<CompositeID>): CompositeEntity(id) {
     val userId by UserConfigTable.userId
-    val key by UserConfigTable.key
+    val config by UserConfigTable.config
     var value by UserConfigTable.value
 
     companion object: CompositeEntityClass<UserConfig>(UserConfigTable) {
         @JvmStatic
         fun getConfig(userId: Int, config: String) = useDb {
-            find { (UserConfigTable.userId eq userId) and (UserConfigTable.key eq config) }.firstOrNull()?.value
+            find { (UserConfigTable.userId eq userId) and (UserConfigTable.config eq config) }.firstOrNull()?.value
         }
 
         @JvmStatic
@@ -59,7 +59,7 @@ class UserConfig(id: EntityID<CompositeID>): CompositeEntity(id) {
             } else {
                 UserConfigTable.upsert {
                     it[UserConfigTable.userId] = id
-                    it[UserConfigTable.key] = config
+                    it[UserConfigTable.config] = config
                     it[UserConfigTable.value] = value
                 }
             }
@@ -70,7 +70,7 @@ class UserConfig(id: EntityID<CompositeID>): CompositeEntity(id) {
 
         @JvmStatic
         fun removePlayerConfig(id: Int, config: String) = useDb {
-            find { (UserConfigTable.userId eq id) and (UserConfigTable.key eq config) }.firstOrNull()?.delete()
+            find { (UserConfigTable.userId eq id) and (UserConfigTable.config eq config) }.firstOrNull()?.delete()
         }
 
         @JvmStatic

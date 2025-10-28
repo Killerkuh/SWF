@@ -59,7 +59,7 @@ class SchematicNode(id: EntityID<Int>) : IntEntity(id) {
 
         @JvmStatic
         fun getAll(user: SteamwarUser) = fromSql(
-            "WITH RECURSIVE Nodes AS (SELECT NodeId, ParentId as ParentNode FROM NodeMember WHERE UserId = ?} UNION SELECT NodeId, ParentNode FROM SchematicNode WHERE NodeOwner = ?), RSN AS ( SELECT NodeId, ParentNode FROM Nodes UNION SELECT SN.NodeId, SN.ParentNode FROM SchematicNode SN, RSN WHERE SN.ParentNode = RSN.NodeId ) SELECT SN.* FROM RSN INNER JOIN SchematicNode SN ON RSN.NodeId = SN.NodeId",
+            "WITH RECURSIVE Nodes AS (SELECT NodeId, ParentId as ParentNode FROM NodeMember WHERE UserId = ? UNION SELECT NodeId, ParentNode FROM SchematicNode WHERE NodeOwner = ?), RSN AS ( SELECT NodeId, ParentNode FROM Nodes UNION SELECT SN.NodeId, SN.ParentNode FROM SchematicNode SN, RSN WHERE SN.ParentNode = RSN.NodeId ) SELECT SN.* FROM RSN INNER JOIN SchematicNode SN ON RSN.NodeId = SN.NodeId",
             listOf(
                 IntegerColumnType() to user.getId(),
                 IntegerColumnType() to user.getId()
@@ -72,10 +72,9 @@ class SchematicNode(id: EntityID<Int>) : IntEntity(id) {
 
         @JvmStatic
         fun list(user: SteamwarUser, schematicId: Int?) = fromSql(
-            "SELECT SchematicNode.NodeId, NodeOwner, NodeName, NM.ParentId AS ParentNode, LastUpdate, NodeItem, NodeType, NodeRank, Config FROM SchematicNode INNER JOIN NodeMember NM on SchematicNode.NodeId = NM.NodeId WHERE NM.ParentId <=> ? AND NM.UserId = ? UNION ALL SELECT SchematicNode.NodeId, NodeOwner, ? AS EffectiveOwner, NodeName, ParentNode, LastUpdate, NodeItem, NodeType, NodeRank, Config FROM SchematicNode WHERE (? IS NULL AND ParentNode IS NULL AND NodeOwner = ?) OR (? IS NOT NULL AND ParentNode = ?) ORDER BY NodeName",
+            "SELECT SchematicNode.NodeId, NodeOwner, NodeName, NM.ParentId AS ParentNode, LastUpdate, NodeItem, NodeType, NodeRank, Config FROM SchematicNode INNER JOIN NodeMember NM on SchematicNode.NodeId = NM.NodeId WHERE NM.ParentId <=> ? AND NM.UserId = ? UNION ALL SELECT SchematicNode.NodeId, NodeOwner, NodeName, ParentNode, LastUpdate, NodeItem, NodeType, NodeRank, Config FROM SchematicNode WHERE (? IS NULL AND ParentNode IS NULL AND NodeOwner = ?) OR (? IS NOT NULL AND ParentNode = ?) ORDER BY NodeName",
             listOf(
                 IntegerColumnType() to schematicId,
-                IntegerColumnType() to user.getId(),
                 IntegerColumnType() to user.getId(),
                 IntegerColumnType() to schematicId,
                 IntegerColumnType() to user.getId(),
@@ -86,12 +85,11 @@ class SchematicNode(id: EntityID<Int>) : IntEntity(id) {
 
         @JvmStatic
         fun byParentName(user: SteamwarUser, schematicId: Int?, name: String) = fromSql(
-            "SELECT SchematicNode.NodeId, NodeOwner, NodeName, NM.ParentId AS ParentNode, LastUpdate, NodeItem, NodeType, NodeRank, Config FROM SchematicNode INNER JOIN NodeMember NM on SchematicNode.NodeId = NM.NodeId WHERE NM.ParentId <=> ? AND NM.UserId = ? AND SchematicNode.NodeName = ? UNION ALL SELECT SchematicNode.NodeId, NodeOwner, ? AS EffectiveOwner, NodeName, ParentNode, LastUpdate, NodeItem, NodeType, NodeRank, Config FROM SchematicNode WHERE ((? IS NULL AND ParentNode IS NULL AND NodeOwner = ?) OR (? IS NOT NULL AND ParentNode = ?)) AND NodeName = ?",
+            "SELECT SchematicNode.NodeId, NodeOwner, NodeName, NM.ParentId AS ParentNode, LastUpdate, NodeItem, NodeType, NodeRank, Config FROM SchematicNode INNER JOIN NodeMember NM on SchematicNode.NodeId = NM.NodeId WHERE NM.ParentId <=> ? AND NM.UserId = ? AND SchematicNode.NodeName = ? UNION ALL SELECT SchematicNode.NodeId, NodeOwner, NodeName, ParentNode, LastUpdate, NodeItem, NodeType, NodeRank, Config FROM SchematicNode WHERE ((? IS NULL AND ParentNode IS NULL AND NodeOwner = ?) OR (? IS NOT NULL AND ParentNode = ?)) AND NodeName = ?",
             listOf(
                 IntegerColumnType() to schematicId,
                 IntegerColumnType() to user.getId(),
                 VarCharColumnType() to name,
-                IntegerColumnType() to user.getId(),
                 IntegerColumnType() to schematicId,
                 IntegerColumnType() to user.getId(),
                 IntegerColumnType() to schematicId,
@@ -342,8 +340,8 @@ class SchematicNode(id: EntityID<Int>) : IntEntity(id) {
     fun isDir() = nodeType == null
 
     private fun <T> checkDir(block: () -> T): T {
-        if (!isDir()) {
-            throw IllegalStateException("Node is not a directory")
+        if (isDir()) {
+            throw IllegalStateException("Node is a directory")
         }
 
         return block()
@@ -387,12 +385,12 @@ class SchematicNode(id: EntityID<Int>) : IntEntity(id) {
         return breadcrumbs
     }
 
-    fun generateBreadcrumbs(split: String, user: SteamwarUser): String {
+    fun generateBreadcrumbs(split: String, user: SteamwarUser): String = useDb {
         val builder: StringBuilder = StringBuilder(name)
         if (isDir()) {
             builder.append(split)
         }
-        var currentNode: SchematicNode? = this
+        var currentNode: SchematicNode? = this@SchematicNode
         while (currentNode != null) {
             currentNode = currentNode
                 .let {
@@ -404,12 +402,12 @@ class SchematicNode(id: EntityID<Int>) : IntEntity(id) {
                     builder.insert(0, split).insert(0, it.name)
                 }
         }
-        return builder.toString()
+        return@useDb builder.toString()
     }
 
-    fun generateBreadcrumbsMap(user: SteamwarUser): List<Pair<String, Int>> {
+    fun generateBreadcrumbsMap(user: SteamwarUser): List<Pair<String, Int>> = useDb {
         val map = mutableListOf<Pair<String, Int>>()
-        var currentNode: SchematicNode? = this
+        var currentNode: SchematicNode? = this@SchematicNode
         while (currentNode != null) {
             currentNode = currentNode
                 .also {
@@ -421,7 +419,7 @@ class SchematicNode(id: EntityID<Int>) : IntEntity(id) {
                 }
                 ?.let { findById(it) }
         }
-        return map
+        return@useDb map
     }
 
     fun accessibleByUser(user: SteamwarUser) = schematicAccessibleForUser(user, nodeId)

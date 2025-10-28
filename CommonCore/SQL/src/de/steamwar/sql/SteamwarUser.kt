@@ -42,7 +42,7 @@ object SteamwarUserTable : IntIdTable("UserData", "id") {
     val team = integer("Team")
     val leader = bool("Leader")
     val locale = varchar("Locale", 16).nullable()
-    val manualeLocale = bool("ManualeLocale")
+    val manualLocale = bool("ManualLocale")
     val bedrock = bool("Bedrock")
     val password = text("Password").nullable()
     val discordId = long("DiscordId").nullable()
@@ -171,7 +171,7 @@ class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
 
     var locale: Locale by SteamwarUserTable.locale
         .transform({ it.toLanguageTag() }, { it?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()})
-    var manualLocale by SteamwarUserTable.manualeLocale
+    var manualLocale by SteamwarUserTable.manualLocale
     var bedrock by SteamwarUserTable.bedrock
     private var passwordInternal by SteamwarUserTable.password
     var password: String?
