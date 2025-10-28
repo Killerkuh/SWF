@@ -26,7 +26,7 @@ class SQLWrapperImpl: SQLWrapper<String> {
         return File("/configs/GameModes")
     }
 
-    override fun loadGameModeConfig(file: File): GameModeConfig<String, String> {
+    override fun loadGameModeConfig(file: File?): GameModeConfig<String, String> {
         return GameModeConfig(file, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear, true)
     }
 
