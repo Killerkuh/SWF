@@ -102,6 +102,14 @@ public final class GameModeConfig<M, W> {
     public final List<String> CheckQuestions;
 
     /**
+     * The allowed checkers to check this schematic type denoted by a list of SteamWar ids.
+     * The people need the {@link UserPerm#CHECK} to be able to check though.
+     *
+     * @implSpec {@code []} by default -> denoting every person with {@link UserPerm#CHECK} can check it
+     */
+    public final List<Integer> Checkers;
+
+    /**
      * Bundle for countdowns during the fight
      */
     public final TimesConfig Times;
@@ -194,6 +202,7 @@ public final class GameModeConfig<M, W> {
         }
 
         CheckQuestions = loader.getStringList("CheckQuestions");
+        Checkers = loader.getIntList("Checkers");
         Times = new TimesConfig(loader.with("Times"));
         // Arena would be here to be in config order but needs Schematic.Size and EnterStages loaded afterwards
         Schematic = new SchematicConfig<>(loader.with("Schematic"));
