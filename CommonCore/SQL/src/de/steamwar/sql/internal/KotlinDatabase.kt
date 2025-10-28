@@ -23,6 +23,7 @@ import org.intellij.lang.annotations.Language
 import org.jetbrains.exposed.v1.core.ColumnType
 import org.jetbrains.exposed.v1.core.Expression
 import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.StdOutSqlLogger
 import org.jetbrains.exposed.v1.core.statements.StatementType
 import org.jetbrains.exposed.v1.core.statements.api.RowApi
 import org.jetbrains.exposed.v1.dao.IntEntity
@@ -64,7 +65,10 @@ object KotlinDatabase {
 
 fun <T: Any?> useDb(statement: JdbcTransaction.() -> T): T {
     KotlinDatabase.ensureConnected()
-    return TransactionManager.currentOrNull()?.statement() ?: transaction(KotlinDatabase.db, statement)
+    return TransactionManager.currentOrNull()?.statement() ?: transaction(KotlinDatabase.db) {
+        addLogger(StdOutSqlLogger)
+        statement()
+    }
 }
 
 fun <T : IntEntity> IntEntityClass<T>.fromSql(

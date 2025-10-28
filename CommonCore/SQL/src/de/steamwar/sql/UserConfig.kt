@@ -32,10 +32,14 @@ import java.util.UUID
 
 object UserConfigTable: CompositeIdTable("UserConfig") {
     val userId = reference("User", SteamwarUserTable)
-    val config = varchar("Config", 32)
+    val config = varchar("Config", 32).entityId()
     val value = text("Value", eagerLoading = true)
 
     override val primaryKey = PrimaryKey(userId, config)
+
+    init {
+        addIdColumn(userId)
+    }
 }
 
 class UserConfig(id: EntityID<CompositeID>): CompositeEntity(id) {
