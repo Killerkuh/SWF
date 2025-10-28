@@ -77,7 +77,7 @@ public class MemberPart extends SWCommand {
 
             Player t = Bukkit.getPlayer(target.getUUID());
             if (t != null) {
-                SchematicSystem.MESSAGE.send("COMMAND_ADD_ADDED", t, node.generateBreadcrumbs(), player.getName());
+                SchematicSystem.MESSAGE.send("COMMAND_ADD_ADDED", t, node.generateBreadcrumbs(user), player.getName());
             }
         }
 
@@ -97,7 +97,7 @@ public class MemberPart extends SWCommand {
         List<SchematicNode> nodes = SchematicNode.deepGet(node.getId(), node1 -> node1.getOwner() != user.getId());
         if (!nodes.isEmpty()) {
             for (SchematicNode schematicNode : nodes) {
-                SchematicNode newNode = mkdirs(schematicNode.generateBreadcrumbs().split("/"), target, 1);
+                SchematicNode newNode = mkdirs(schematicNode.generateBreadcrumbs(user).split("/"), target, 1);
                 if(SchematicNode.getSchematicNode(schematicNode.getName(), newNode == null ? 0 : newNode.getId()) != null) {
                     schematicNode.setName(schematicNode.getName() + "-" + Instant.now().getEpochSecond() % 1000);
                 }
@@ -106,7 +106,7 @@ public class MemberPart extends SWCommand {
         }
 
         member.delete();
-        SchematicSystem.MESSAGE.send("COMMAND_DELMEM_DONE", player, target.getUserName(), node.generateBreadcrumbs());
+        SchematicSystem.MESSAGE.send("COMMAND_DELMEM_DONE", player, target.getUserName(), node.generateBreadcrumbs(user));
 
         Player t = Bukkit.getPlayer(target.getUUID());
         if (t != null) {

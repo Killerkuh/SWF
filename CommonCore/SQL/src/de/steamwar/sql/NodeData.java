@@ -87,7 +87,7 @@ public class NodeData {
     private Timestamp createdAt;
 
     @Field
-    private SchematicFormat nodeFormat;
+    public SchematicFormat nodeFormat;
 
     public InputStream schemData() throws IOException {
         return schemData(true);
@@ -132,6 +132,6 @@ public class NodeData {
         SPONGE_V2(".schem"),
         SPONGE_V3(".schem");
 
-        private final String fileEnding;
+        public final String fileEnding;
     }
 }

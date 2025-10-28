@@ -30,8 +30,8 @@ import java.time.Instant
 object AuditLogTable: IntIdTable("AuditLog", "AuditLogId") {
     val time = timestamp("Time")
     val server = varchar("ServerName", 255)
-    val serverOwner = integer("ServerOwner").nullable()
-    val actor = integer("Actor")
+    val serverOwner = reference("ServerOwner", SteamwarUserTable).nullable()
+    val actor = reference("Actor", SteamwarUserTable)
     val action = enumerationByName("ActionType", 255, AuditLog.Type::class)
     val actionText = text("ActionText")
 }
@@ -50,8 +50,8 @@ class AuditLog(id: EntityID<Int>): IntEntity(id) {
             new {
                 this.time = Instant.now()
                 this.server = serverName
-                this.serverOwner = serverOwner?.id?.value
-                this.actor = actor.id.value
+                this.serverOwner = serverOwner?.id
+                this.actor = actor.id
                 this.action = actionType
                 this.actionText = text
             }
