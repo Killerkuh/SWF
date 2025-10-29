@@ -55,7 +55,7 @@ data class TNTLeagueConfig(
         if (eventFightId != null && eventFightId > 0) {
             eventFight = EventFight.get(eventFightId) ?: throw IllegalArgumentException("EventFight with ID $eventFightId not found")
 
-            event = Event.get(eventFight.eventID)
+            event = Event.byId(eventFight.eventID)!!
 
             eventTeamBlue = Team.get(eventFight.teamBlue)
             eventTeamRed = Team.get(eventFight.teamRed)

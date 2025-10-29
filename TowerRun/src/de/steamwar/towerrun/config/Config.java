@@ -74,7 +74,7 @@ public class Config {
                 throw new IllegalStateException("Event not found");
             }
 
-            Event event = Event.get(EVENT_FIGHT.getEventID());
+            Event event = Event.byId(EVENT_FIGHT.getEventID());
 
             EVENT_TEAM_BLUE_ID = EVENT_FIGHT.getTeamBlue();
             EVENT_TEAM_RED_ID = EVENT_FIGHT.getTeamRed();

@@ -148,7 +148,7 @@ public class Config {
             EventTeamBlueID = team1.getTeamId();
             EventTeamRedID = team2.getTeamId();
 
-            Event event = Event.get(EventKampf.getEventID());
+            Event event = Event.byId(EventKampf.getEventID());
             if (EventTeamBlueID == 0 && EventTeamRedID == 0) {
                 MaximumTeamMembers = Integer.MAX_VALUE;
             } else {

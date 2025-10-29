@@ -239,7 +239,7 @@ public class Config {
             LiveReplay = SpectatePort != 0;
             Referees = Referee.get(Config.EventKampf.getEventID());
 
-            Event event = Event.get(EventKampf.getEventID());
+            Event event = Event.byId(EventKampf.getEventID());
             if(BothTeamsPublic) {
                 OnlyPublicSchematics = true;
                 MaximumTeamMembers = Integer.MAX_VALUE;

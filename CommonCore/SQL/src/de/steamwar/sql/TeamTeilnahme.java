@@ -65,6 +65,6 @@ public class TeamTeilnahme {
     }
 
     public static Set<Event> getEvents(int teamID){
-        return selectEvents.listSelect(teamID).stream().map(tt -> Event.get(tt.eventId)).collect(Collectors.toSet()); // suboptimal performance (O(n) database queries)
+        return selectEvents.listSelect(teamID).stream().map(tt -> Event.byId(tt.eventId)).collect(Collectors.toSet()); // suboptimal performance (O(n) database queries)
     }
 }

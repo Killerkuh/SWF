@@ -123,7 +123,7 @@ public interface ParticleRequirement {
     }
 
     static ParticleRequirement eventParticipation(int eventId) {
-        String eventName = Event.get(eventId).getEventName();
+        String eventName = Event.byId(eventId).getEventName();
         return new ParticleRequirement() {
             @Override
             public String getRequirementName(Player player) {
@@ -138,7 +138,7 @@ public interface ParticleRequirement {
     }
 
     static ParticleRequirement eventPlacement(int eventId, int... placementTeams) {
-        String eventName = Event.get(eventId).getEventName();
+        String eventName = Event.byId(eventId).getEventName();
         Set<Integer> teams = new HashSet<>();
         for (int i : placementTeams) teams.add(i);
         return new ParticleRequirement() {
