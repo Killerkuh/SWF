@@ -100,6 +100,7 @@ public class CheckCommand extends SWCommand {
 
         for (SchematicNode schematic : schematicList) {
             GameModeConfig<String, String> gameModeConfig = ArenaMode.getBySchemType(schematic.getSchemtype());
+            if (gameModeConfig == null) gameModeConfig = GameModeConfig.getDefaults();
             CheckSession current = currentSchems.get(schematic.getId());
             ClickEvent clickEvent = null;
             Message hoverMessage = null;
