@@ -83,7 +83,7 @@ public class TeamCommand extends SWCommand {
     @Register(value = "create", description = "TEAM_CREATE_USAGE")
     public void create(@Validator("isNotInTeam") Chatter sender, @Length(min = 2, max = 4) @ErrorMessage("TEAM_KUERZEL_LENGTH") String kuerzel, @Length(min = 4, max = 15) @ErrorMessage("TEAM_NAME_LENGTH") String name){
         SteamwarUser user = sender.user();
-        Team team = Team.get(user.getTeam());
+        Team team = Team.byId(user.getTeam());
 
         if(checkTeamKuerzel(sender, team, kuerzel) || checkTeamName(sender, team, name))
             return;
@@ -116,7 +116,7 @@ public class TeamCommand extends SWCommand {
                 sender.system("TEAM_JOIN_USAGE");
                 StringBuilder sb = new StringBuilder();
                 for(int inv : invs){
-                    Team team = Team.get(inv);
+                    Team team = Team.byId(inv);
                     sb.append(team.getTeamName()).append(" ");
                 }
                 sender.system("TEAM_JOIN_INVITED", sb.toString());
@@ -124,7 +124,7 @@ public class TeamCommand extends SWCommand {
             }
 
             for(int inv : invs){
-                Team team = Team.get(inv);
+                Team team = Team.byId(inv);
                 if(team.getTeamKuerzel().equalsIgnoreCase(args[0]) || team.getTeamName().equalsIgnoreCase(args[0])){
                     t = inv;
                     break;
@@ -139,13 +139,13 @@ public class TeamCommand extends SWCommand {
 
         user.setTeam(t);
         teamInvitations.remove(user.getId());
-        sender.system("TEAM_JOIN_JOINED", Team.get(t).getTeamName());
+        sender.system("TEAM_JOIN_JOINED", Team.byId(t).getTeamName());
     }
 
     @Register("stepback")
     public void stepBack(@Validator("isLeader") Chatter sender) {
         SteamwarUser user = sender.user();
-        Team team = Team.get(user.getTeam());
+        Team team = Team.byId(user.getTeam());
 
         if(noRemainingLeaders(team, user)){
             sender.system("TEAM_OTHER_LEADER_REQUIRED");
@@ -159,7 +159,7 @@ public class TeamCommand extends SWCommand {
     @Register("leave")
     public void leave(@Validator("isInTeam") Chatter sender) {
         SteamwarUser user = sender.user();
-        Team team = Team.get(user.getTeam());
+        Team team = Team.byId(user.getTeam());
 
         int teamSize = team.size();
         if(teamSize > 1 && user.isLeader() && noRemainingLeaders(team, user)) {
@@ -182,7 +182,7 @@ public class TeamCommand extends SWCommand {
 
     @Register(value = "invite", description = "TEAM_INVITE_USAGE")
     public void invite(@Validator("isLeader") Chatter sender, @ErrorMessage("TEAM_INVITE_NO_PLAYER") SteamwarUser target){
-        Team team = Team.get(sender.user().getTeam());
+        Team team = Team.byId(sender.user().getTeam());
 
         if(notDuringEvent(sender))
             return;
@@ -205,7 +205,7 @@ public class TeamCommand extends SWCommand {
 
     @Register(value = "remove", description = "TEAM_REMOVE_USAGE")
     public void remove(@Validator("isLeader") Chatter sender, @ErrorMessage("TEAM_REMOVE_NOT_PLAYER") @Mapper("memberList") SteamwarUser target){
-        Team team = Team.get(sender.user().getTeam());
+        Team team = Team.byId(sender.user().getTeam());
 
         if (target.isLeader()) {
             sender.system("TEAM_REMOVE_NOT_LEADER");
@@ -239,7 +239,7 @@ public class TeamCommand extends SWCommand {
 
             @Override
             public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
-                return Team.get(sender.user().getTeam()).getMembers().stream()
+                return Team.byId(sender.user().getTeam()).getMembers().stream()
                         .map(SteamwarUser::byId)
                         .map(SteamwarUser::getUserName)
                         .toList();
@@ -249,7 +249,7 @@ public class TeamCommand extends SWCommand {
 
     @Register(value = "changekurzel", description = "TEAM_KUERZEL_USAGE")
     public void changekuerzel(@Validator("isLeader") Chatter sender, @Length(min = 2, max = 4) @ErrorMessage("TEAM_KUERZEL_LENGTH") String kuerzel){
-        Team team = Team.get(sender.user().getTeam());
+        Team team = Team.byId(sender.user().getTeam());
 
         if(notDuringEvent(sender))
             return;
@@ -263,7 +263,7 @@ public class TeamCommand extends SWCommand {
 
     @Register(value = "changename", description = "TEAM_NAME_USAGE")
     public void changename(@Validator("isLeader") Chatter sender, @Length(min = 4, max = 15) @ErrorMessage("TEAM_NAME_LENGTH") String name){
-        Team team = Team.get(sender.user().getTeam());
+        Team team = Team.byId(sender.user().getTeam());
 
         if(notDuringEvent(sender))
             return;
@@ -291,7 +291,7 @@ public class TeamCommand extends SWCommand {
 
     @Register("info")
     public void info(@Validator("isInTeam") Chatter sender){
-        info(sender, Team.get(sender.user().getTeam()));
+        info(sender, Team.byId(sender.user().getTeam()));
     }
 
     @Register(value = "info", description = "TEAM_INFO_USAGE")
@@ -371,7 +371,7 @@ public class TeamCommand extends SWCommand {
 
     @Register("event")
     public void event(@Validator("isInTeam") Chatter sender) {
-        Team team = Team.get(sender.user().getTeam());
+        Team team = Team.byId(sender.user().getTeam());
 
         sender.system("TEAM_EVENT_USAGE");
         Set<Event> events = TeamTeilnahme.getEvents(team.getTeamId());
@@ -385,7 +385,7 @@ public class TeamCommand extends SWCommand {
 
     @Register("event")
     public void event(@Validator("isLeader") Chatter sender, Event event){
-        Team team = Team.get(sender.user().getTeam());
+        Team team = Team.byId(sender.user().getTeam());
 
         if(notDuringEvent(sender))
             return;
@@ -409,7 +409,7 @@ public class TeamCommand extends SWCommand {
 
     @Register("tp")
     public void tp(@Validator("isInTeam") PlayerChatter sender) {
-        Team team = Team.get(sender.user().getTeam());
+        Team team = Team.byId(sender.user().getTeam());
         tp(sender, team);
     }
 
@@ -450,7 +450,7 @@ public class TeamCommand extends SWCommand {
 
     @Register(value = "server", description = "TEAM_SERVER_USAGE")
     public void server(@Validator("isLeader") Chatter sender, String server, @Min(intValue = 1) @Max(intValue = 65535) @ErrorMessage("TEAM_SERVER_PORT_INVALID") int port){
-        Team team = Team.get(sender.user().getTeam());
+        Team team = Team.byId(sender.user().getTeam());
         if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoTeamServer)) {
             return;
         }
@@ -508,7 +508,7 @@ public class TeamCommand extends SWCommand {
     @Register("color")
     @Register("changecolor")
     public void changeColor(@Validator("isLeader") PlayerChatter sender) {
-        Team team = Team.get(sender.user().getTeam());
+        Team team = Team.byId(sender.user().getTeam());
 
         if(notDuringEvent(sender))
             return;

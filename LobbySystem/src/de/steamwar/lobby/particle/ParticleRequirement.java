@@ -108,7 +108,7 @@ public interface ParticleRequirement {
 
     static ParticleRequirement specificTeam(int teamId) {
         if (teamId == 0) return NO_REQUIRMENT;
-        String teamKuerzel = Team.get(teamId).getTeamKuerzel();
+        String teamKuerzel = Team.byId(teamId).getTeamKuerzel();
         return new ParticleRequirement() {
             @Override
             public String getRequirementName(Player player) {
@@ -216,7 +216,7 @@ public interface ParticleRequirement {
 
     static ParticleRequirement easterEventSpecificTeam(int teamId) {
         if (teamId == 0) return NO_REQUIRMENT;
-        String teamKuerzel = Team.get(teamId).getTeamKuerzel();
+        String teamKuerzel = Team.byId(teamId).getTeamKuerzel();
         return new ParticleRequirement() {
             @Override
             public String getRequirementName(Player player) {

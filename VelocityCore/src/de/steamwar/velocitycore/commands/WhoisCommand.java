@@ -63,7 +63,7 @@ public class WhoisCommand extends SWCommand {
     public void whois(Chatter sender, SteamwarUser user, WhoisParameterTypes... parameters) {
         EnumSet<WhoisParameterTypes> parameterTypes = parameters.length == 0 ? EnumSet.noneOf(WhoisParameterTypes.class) : EnumSet.copyOf(Arrays.asList(parameters));
 
-        Team team = Team.get(user.getTeam());
+        Team team = Team.byId(user.getTeam());
 
         sender.system("WHOIS_USERNAME", user.getUserName());
         sender.system("WHOIS_PREFIX", user.prefix().getColorCode() + user.prefix().getChatPrefix());

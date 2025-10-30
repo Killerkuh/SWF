@@ -549,7 +549,7 @@ public class PacketProcessor implements Listener {
     }
 
     private void pasteForTeam(int teamId, FightTeam fightTeam){
-        Team team = Team.get(teamId);
+        Team team = Team.byId(teamId);
         fightTeam.setPrefixAndName("§" + team.getTeamColor(), team.getTeamKuerzel());
         fightTeam.pasteTeamName();
     }

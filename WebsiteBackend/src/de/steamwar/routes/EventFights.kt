@@ -47,8 +47,8 @@ data class ResponseEventFight(
         eventFight.fightID,
         eventFight.spielmodus,
         eventFight.map,
-        ResponseTeam(Team.get(eventFight.teamBlue)),
-        ResponseTeam(Team.get(eventFight.teamRed)),
+        ResponseTeam(Team.byId(eventFight.teamBlue)),
+        ResponseTeam(Team.byId(eventFight.teamRed)),
         eventFight.startTime.time,
         eventFight.ergebnis,
         eventFight.spectatePort,
@@ -162,7 +162,7 @@ suspend fun ApplicationCall.receiveFight(fieldName: String = "fight"): EventFigh
         return null
     }
 
-    val fight = EventFight.get(fightId)
+    val fight = EventFight.byId(fightId)
     if (fight == null) {
         respond(HttpStatusCode.NotFound, ResponseError("Fight not found"))
         return null

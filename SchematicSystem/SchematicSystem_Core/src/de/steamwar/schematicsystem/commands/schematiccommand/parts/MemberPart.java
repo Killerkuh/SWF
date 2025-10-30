@@ -117,7 +117,7 @@ public class MemberPart extends SWCommand {
     @Register("addteam")
     public void addTeam(Player player, @Validator("isOwnerValidator") SchematicNode node) {
         SteamwarUser user = getUser(player);
-        Team team = Team.get(user.getTeam());
+        Team team = Team.byId(user.getTeam());
         if (team == null || team.getTeamId() == 0) {
             SchematicSystem.MESSAGE.send("COMMAND_ADD_TEAM_NOT_IN_TEAM", player);
             return;
@@ -129,7 +129,7 @@ public class MemberPart extends SWCommand {
     @Register("delteam")
     public void remTeam(Player player, @Validator("isOwnerValidator") SchematicNode node) {
         SteamwarUser user = getUser(player);
-        Team team = Team.get(user.getTeam());
+        Team team = Team.byId(user.getTeam());
         if (team == null || team.getTeamId() == 0) {
             SchematicSystem.MESSAGE.send("COMMAND_DEL_TEAM_NOT_IN_TEAM", player);
             return;

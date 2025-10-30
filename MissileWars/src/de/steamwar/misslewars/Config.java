@@ -124,15 +124,15 @@ public class Config {
 
         EventKampfID = Integer.parseInt(System.getProperty("fightID", "0"));
         if (EventKampfID >= 1) {
-            EventKampf = EventFight.get(EventKampfID);
+            EventKampf = EventFight.byId(EventKampfID);
             if (EventKampf == null) {
                 Bukkit.getLogger().log(Level.SEVERE, "Failed to load EventFight");
                 Bukkit.shutdown();
             }
             assert EventKampf != null;
 
-            Team team1 = Team.get(EventKampf.getTeamBlue());
-            Team team2 = Team.get(EventKampf.getTeamRed());
+            Team team1 = Team.byId(EventKampf.getTeamBlue());
+            Team team2 = Team.byId(EventKampf.getTeamRed());
 
             if (team1 == null || team2 == null) {
                 Bukkit.getLogger().log(Level.SEVERE, "Failed to load Team");
