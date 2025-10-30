@@ -20,6 +20,7 @@
 package de.steamwar.velocitycore.commands;
 
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.ServerConnection;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
@@ -156,6 +157,15 @@ public class CheckCommand extends SWCommand {
         if (playerTeam != 0 && playerTeam != 795 && SteamwarUser.get(schem.getOwner()).getTeam() == playerTeam) {
             sender.system("CHECK_SCHEMATIC_OWN_TEAM");
             return;
+        }
+
+        CheckSession checkSession = currentSchems.get(schem.getId());
+        if (checkSession != null) {
+            Optional<ServerConnection> serverConnection = checkSession.checker.getPlayer().getCurrentServer();
+            if (serverConnection.isPresent()) {
+                sender.getPlayer().createConnectionRequest(serverConnection.get().getServer()).fireAndForget();
+                return;
+            }
         }
         new CheckSession(sender, schem);
     }
