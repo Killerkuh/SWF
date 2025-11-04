@@ -208,7 +208,7 @@ class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
     fun getPunishment(punishment: Punishment.PunishmentType) = punishments[punishment]
     fun isPunished(punishment: Punishment.PunishmentType) = getPunishment(punishment)
         ?.let {
-            if (!it.isCurrent) {
+            if (!it.isCurrent()) {
                 if (punishment == Punishment.PunishmentType.Ban) {
                     BannedUserIPs.unbanIPs(id.value)
                 }
