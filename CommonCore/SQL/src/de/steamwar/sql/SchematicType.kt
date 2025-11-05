@@ -46,7 +46,7 @@ data class SchematicType(
         val Normal = SchematicType("Normal", "", Type.NORMAL, null, "STONE_BUTTON", false)
 
         private val types: List<SchematicType>
-        private val fromDB: Map<String, SchematicType>
+        private val fromDB: Map<String, SchematicType>?
 
         init {
             val tmpTypes = mutableListOf<SchematicType>()
@@ -85,8 +85,7 @@ data class SchematicType(
         fun values() = types
 
         @JvmStatic
-        fun fromDB(value: String) =
-            fromDB[value.lowercase()] ?: throw IllegalArgumentException("Unknown SchematicType: $value")
+        fun fromDB(value: String) = fromDB?.let { it[value] }
     }
 
     fun name() = name

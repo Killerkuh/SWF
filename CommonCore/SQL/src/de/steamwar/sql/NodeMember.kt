@@ -33,14 +33,14 @@ import kotlin.jvm.optionals.getOrNull
 
 object NodeMemberTable : CompositeIdTable("NodeMember") {
     val node = reference("NodeId", SchematicNodeTable)
-    val nodeOwner = reference("NodeOwner", SteamwarUserTable)
-    val parentNode = optReference("ParentNodeId", SchematicNodeTable)
+    val userId = reference("UserId", SteamwarUserTable)
+    val parentNode = optReference("ParentId", SchematicNodeTable)
 
-    override val primaryKey = PrimaryKey(node, nodeOwner)
+    override val primaryKey = PrimaryKey(node, userId)
 
     init {
         addIdColumn(node)
-        addIdColumn(nodeOwner)
+        addIdColumn(userId)
     }
 }
 
@@ -50,7 +50,7 @@ class NodeMember(id: EntityID<CompositeID>) : CompositeEntity(id) {
         fun createNodeMember(node: Int, member: Int): NodeMember = useDb {
             NodeMemberTable.insertIgnore {
                 it[this.node] = EntityID(node, SchematicNodeTable)
-                it[this.nodeOwner] = EntityID(member, SteamwarUserTable)
+                it[this.userId] = EntityID(member, SteamwarUserTable)
             }
             getNodeMember(node, member) ?: throw IllegalStateException("NodeMember not created")
         }
@@ -60,7 +60,7 @@ class NodeMember(id: EntityID<CompositeID>) : CompositeEntity(id) {
 
         @JvmStatic
         fun getNodeMember(node: Int, member: Int) = useDb {
-            find { (NodeMemberTable.node eq node) and (NodeMemberTable.nodeOwner eq member) }.firstOrNull()
+            find { (NodeMemberTable.node eq node) and (NodeMemberTable.userId eq member) }.firstOrNull()
         }
 
         @JvmStatic
@@ -70,14 +70,14 @@ class NodeMember(id: EntityID<CompositeID>) : CompositeEntity(id) {
         fun getNodeMembers(node: Int) = useDb { find { NodeMemberTable.node eq node }.toSet() }
 
         @JvmStatic
-        fun getSchematics(member: Int) = useDb { find { NodeMemberTable.nodeOwner eq member }.toSet() }
+        fun getSchematics(member: Int) = useDb { find { NodeMemberTable.userId eq member }.toSet() }
 
         @JvmStatic
         fun init() = Unit
     }
 
     val node by NodeMemberTable.node.transform({ EntityID(it, SchematicNodeTable) }, { it.value })
-    val member by NodeMemberTable.nodeOwner.transform({ EntityID(it, SteamwarUserTable) }, { it.value })
+    val member by NodeMemberTable.userId.transform({ EntityID(it, SteamwarUserTable) }, { it.value })
     var parent by NodeMemberTable.parentNode.transform(
         { it.map { EntityID(it, SchematicNodeTable) }.getOrNull() },
         { Optional.ofNullable(it?.value) })
