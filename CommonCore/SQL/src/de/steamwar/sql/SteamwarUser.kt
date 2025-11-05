@@ -39,7 +39,7 @@ import javax.crypto.spec.PBEKeySpec
 object SteamwarUserTable : IntIdTable("UserData", "id") {
     val uuid = varchar("UUID", 36)
     val username = varchar("UserName", 32)
-    val team = integer("Team")
+    val team = reference("Team", TeamTable)
     val leader = bool("Leader")
     val locale = varchar("Locale", 16).nullable()
     val manualLocale = bool("ManualLocale")
@@ -155,9 +155,9 @@ class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
     var userName by SteamwarUserTable.username
     private var teamInternal by SteamwarUserTable.team
     var team: Int
-        get() = teamInternal
+        get() = teamInternal.value
         set(value) = useDb {
-            teamInternal = value
+            teamInternal = EntityID(value, TeamTable)
             leaderInternal = false
         }
 
