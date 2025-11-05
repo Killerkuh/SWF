@@ -22,6 +22,7 @@ package de.steamwar.sql
 import de.steamwar.sql.internal.useDb
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.javatime.CurrentTimestamp
 import org.jetbrains.exposed.v1.javatime.timestamp
 import org.jetbrains.exposed.v1.jdbc.insert
 import java.sql.Timestamp
@@ -30,7 +31,7 @@ import java.time.Instant
 object SessionTable: Table("Session") {
     val userId = reference("UserId", SteamwarUserTable)
     val startTime = timestamp("StartTime")
-    val endTime = timestamp("EndTime").default(Instant.now())
+    val endTime = timestamp("EndTime").defaultExpression(CurrentTimestamp)
 }
 
 class Session {

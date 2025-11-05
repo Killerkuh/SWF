@@ -26,6 +26,7 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
+import org.jetbrains.exposed.v1.javatime.CurrentTimestamp
 import org.jetbrains.exposed.v1.javatime.timestamp
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import java.sql.Timestamp
@@ -36,7 +37,7 @@ object SchematicNodeTable : IntIdTable("SchematicNode", "NodeId") {
     val owner = reference("NodeOwner", SteamwarUserTable)
     val name = varchar("NodeName", 64)
     val parent = optReference("ParentNode", SchematicNodeTable)
-    val lastUpdate = timestamp("LastUpdate")
+    val lastUpdate = timestamp("LastUpdate").defaultExpression(CurrentTimestamp)
     val item = text("NodeItem")
     val type = varchar("NodeType", 16).nullable()
     val config = integer("Config")

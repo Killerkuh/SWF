@@ -21,6 +21,7 @@ package de.steamwar.sql
 
 import de.steamwar.sql.internal.useDb
 import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
+import org.jetbrains.exposed.v1.javatime.CurrentTimestamp
 import org.jetbrains.exposed.v1.javatime.timestamp
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
@@ -28,7 +29,7 @@ import java.io.File
 import java.time.Instant
 
 object ExceptionTable: IntIdTable("Exception") {
-    val time = timestamp("Time").default(Instant.now())
+    val time = timestamp("Time").defaultExpression(CurrentTimestamp)
     val server = text("Server")
     val message = text("Message")
     val stackTrace = text("StackTrace")
@@ -38,6 +39,9 @@ class SWException {
     companion object {
         val cwd = System.getProperty("user.dir")
         val serverName = File(cwd).name
+
+        @JvmStatic
+        fun init() = Unit
 
         @JvmStatic
         fun log(message: String, stacktrace: String) = useDb {

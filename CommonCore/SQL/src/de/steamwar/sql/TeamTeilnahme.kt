@@ -73,12 +73,12 @@ class TeamTeilnahme(id: EntityID<CompositeID>) : CompositeEntity(id) {
 
         @JvmStatic
         fun getTeams(eventId: Int) = useDb {
-            find { TeamTeilnahmeTable.eventId eq eventId }.map { it.teamId }
+            find { TeamTeilnahmeTable.eventId eq eventId }.map { Team.byId(it.teamId.value) }.toSet()
         }
 
         @JvmStatic
         fun getEvents(teamId: Int) = useDb {
-            find { TeamTeilnahmeTable.teamId eq teamId }.map { it.eventId }
+            find { TeamTeilnahmeTable.teamId eq teamId }.map { Event.byId(it.eventId.value) }.toSet()
         }
     }
 

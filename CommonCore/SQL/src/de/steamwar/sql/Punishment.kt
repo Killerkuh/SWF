@@ -53,7 +53,8 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
 
         @JvmStatic
         fun getPunsihmentOfPlayer(user: Int, type: PunishmentType) = useDb {
-            find { (PunishmentTable.userId eq user) and (PunishmentTable.type eq type) }.orderBy(PunishmentTable.id to SortOrder.DESC).firstOrNull()
+            find { (PunishmentTable.userId eq user) and (PunishmentTable.type eq type) }.orderBy(PunishmentTable.id to SortOrder.DESC)
+                .firstOrNull()
         }
 
         @JvmStatic
@@ -61,8 +62,8 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
             find {
                 PunishmentTable.id inSubQuery PunishmentTable.select(PunishmentTable.id.max())
                     .where { PunishmentTable.userId eq user }.groupBy(
-                    PunishmentTable.type
-                )
+                        PunishmentTable.type
+                    )
             }.associateBy { it.type }.toMutableMap()
         }
 
@@ -130,17 +131,19 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
         val playerMessageUntil: String?,
         val usageNotPunished: String?,
         val unpunishmentMessage: String?,
+        val userPerm: UserPerm,
         val multi: Boolean = false
     ) {
-        Ban(false, "BAN_TEAM", "BAN_PERMA", "BAN_UNTIL", "UNBAN_ERROR", "UNBAN"),
-        Mute(false, "MUTE_TEAM", "MUTE_PERMA", "MUTE_UNTIL", "UNMUTE_ERROR", "UNMUTE"),
+        Ban(false, "BAN_TEAM", "BAN_PERMA", "BAN_UNTIL", "UNBAN_ERROR", "UNBAN", UserPerm.TEAM),
+        Mute(false, "MUTE_TEAM", "MUTE_PERMA", "MUTE_UNTIL", "UNMUTE_ERROR", "UNMUTE", UserPerm.TEAM),
         NoSchemReceiving(
             true,
             "NOSCHEMRECEIVING_TEAM",
             "NOSCHEMRECEIVING_PERMA",
             "NOSCHEMRECEIVING_UNTIL",
             "UNNOSCHEMRECEIVING_ERROR",
-            "UNNOSCHEMRECEIVING"
+            "UNNOSCHEMRECEIVING",
+            UserPerm.MODERATION
         ),
         NoSchemSharing(
             true,
@@ -148,7 +151,8 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
             "NOSCHEMSHARING_PERMA",
             "NOSCHEMSHARING_UNTIL",
             "UNNOSCHEMSHARING_ERROR",
-            "UNNOSCHEMSHARING"
+            "UNNOSCHEMSHARING",
+            UserPerm.MODERATION
         ),
         NoSchemSubmitting(
             false,
@@ -156,7 +160,8 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
             "NOSCHEMSUBMITTING_PERMA",
             "NOSCHEMSUBMITTING_UNTIL",
             "UNNOSCHEMSUBMITTING_ERROR",
-            "UNNOSCHEMSUBMITTING"
+            "UNNOSCHEMSUBMITTING",
+            UserPerm.TEAM
         ),
         NoDevServer(
             true,
@@ -164,7 +169,8 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
             "NODEVSERVER_PERMA",
             "NODEVSERVER_UNTIL",
             "UNNODEVSERVER_ERROR",
-            "UNNODEVSERVER"
+            "UNNODEVSERVER",
+            UserPerm.PREFIX_DEVELOPER
         ),
         NoFightServer(
             true,
@@ -172,7 +178,8 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
             "NOFIGHTSERVER_PERMA",
             "NOFIGHTSERVER_UNTIL",
             "UNNOFIGHTSERVER_ERROR",
-            "UNNOFIGHTSERVER"
+            "UNNOFIGHTSERVER",
+            UserPerm.MODERATION
         ),
         NoTeamServer(
             true,
@@ -180,9 +187,10 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
             "NOTEAMSERVER_PERMA",
             "NOTEAMSERVER_UNTIL",
             "UNNOTEAMSERVER_ERROR",
-            "UNNOTEAMSERVER"
+            "UNNOTEAMSERVER",
+            UserPerm.MODERATION
         ),
-        Note(false, "NOTE_TEAM", null, null, null, null, true);
+        Note(false, "NOTE_TEAM", null, null, null, null, UserPerm.TEAM, true);
 
         fun isNeedsAdmin() = needsAdmin
         fun isMulti() = multi
