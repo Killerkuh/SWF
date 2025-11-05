@@ -17,7 +17,7 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.velocitycore.util;
+package de.steamwar.data;
 
 public enum BauLockState {
 
