@@ -123,10 +123,6 @@ public class TNTCommand extends SWCommand {
         return "REGION_TNT_TB";
     }
 
-    private String getBuildEnableMessage() {
-        return "REGION_TNT_BUILD";
-    }
-
     private void tntToggle(Region region, TNTMode requestedMode, String requestedMessage) {
         if (requestedMode != null && region.getFlags().get(Flag.TESTBLOCK).isNotWithDefault(TestblockMode.NO_VALUE)) {
             region.getFlags().set(Flag.TNT, requestedMode);

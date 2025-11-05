@@ -20,8 +20,8 @@
 package de.steamwar.velocitycore.commands;
 
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.ServerConnection;
 import de.steamwar.command.SWCommand;
-import de.steamwar.sql.GameModeConfig;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
@@ -100,17 +100,31 @@ public class CheckCommand extends SWCommand {
         sender.system("CHECK_LIST_HEADER", schematicList.size());
 
         for (SchematicNode schematic : schematicList) {
+            GameModeConfig<String, String> gameModeConfig = ArenaMode.getBySchemType(schematic.getSchemtype());
+            if (gameModeConfig == null) gameModeConfig = GameModeConfig.getDefaults();
             CheckSession current = currentSchems.get(schematic.getId());
+            ClickEvent clickEvent = null;
+            Message hoverMessage = null;
+            if (gameModeConfig.Checkers.isEmpty() || gameModeConfig.Checkers.contains(sender.user().getId())) {
+                if (current == null) {
+                    clickEvent = ClickEvent.runCommand("/check schematic " + schematic.getId());
+                    hoverMessage = new Message("CHECK_LIST_TO_CHECK_HOVER");
+                } else {
+                    clickEvent = ClickEvent.runCommand("/join " + current.checker.user().getUserName());
+                    hoverMessage = new Message("CHECK_LIST_CHECKING_HOVER");
+                }
+            }
+
             if (current == null) {
                 sender.prefixless("CHECK_LIST_TO_CHECK",
-                        new Message("CHECK_LIST_TO_CHECK_HOVER"),
-                        ClickEvent.runCommand("/check schematic " + schematic.getId()),
+                        hoverMessage,
+                        clickEvent,
                         getWaitTime(schematic),
                         schematic.getSchemtype().getKuerzel(), SteamwarUser.byId(schematic.getOwner()).getUserName(), schematic.getName());
             } else {
                 sender.prefixless("CHECK_LIST_CHECKING",
-                        new Message("CHECK_LIST_CHECKING_HOVER"),
-                        ClickEvent.runCommand("/join " + current.checker.user().getUserName()),
+                        hoverMessage,
+                        clickEvent,
                         getWaitTime(schematic),
                         schematic.getSchemtype().getKuerzel(), SteamwarUser.byId(schematic.getOwner()).getUserName(), schematic.getName(), current.checker.user().getUserName());
             }
@@ -125,6 +139,11 @@ public class CheckCommand extends SWCommand {
         }
 
         SchematicNode schem = SchematicNode.getSchematicNode(Integer.parseInt(schemID));
+        GameModeConfig<String, String> gameModeConfig = ArenaMode.getBySchemType(schem.getSchemtype());
+        if (!gameModeConfig.Checkers.isEmpty() && !gameModeConfig.Checkers.contains(sender.user().getId())) {
+            sender.system("CHECK_SCHEMATIC_EVENT");
+            return;
+        }
         if(!schem.getSchemtype().check()){
             VelocityCore.getLogger().log(Level.SEVERE, () -> sender.user().getUserName() + " tried to check an uncheckable schematic!");
             return;
@@ -138,6 +157,15 @@ public class CheckCommand extends SWCommand {
         if (playerTeam != 0 && playerTeam != 795 && SteamwarUser.byId(schem.getOwner()).getTeam() == playerTeam) {
             sender.system("CHECK_SCHEMATIC_OWN_TEAM");
             return;
+        }
+
+        CheckSession checkSession = currentSchems.get(schem.getId());
+        if (checkSession != null) {
+            Optional<ServerConnection> serverConnection = checkSession.checker.getPlayer().getCurrentServer();
+            if (serverConnection.isPresent()) {
+                sender.getPlayer().createConnectionRequest(serverConnection.get().getServer()).fireAndForget();
+                return;
+            }
         }
         new CheckSession(sender, schem);
     }

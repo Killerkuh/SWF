@@ -61,6 +61,8 @@ public class ArenaMode {
             }
             if (gameModeConfig.Schematic.loaded && gameModeConfig.Schematic.Type != SchematicType.Normal) {
                 bySchemType.put(gameModeConfig.Schematic.Type, gameModeConfig);
+                SchematicType checkType = gameModeConfig.Schematic.Type.checkType();
+                if (checkType != null) bySchemType.put(checkType, gameModeConfig);
             }
         }
     }

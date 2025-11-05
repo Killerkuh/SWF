@@ -21,8 +21,6 @@ package de.steamwar.velocitycore.commands;
 
 import com.google.gson.JsonParser;
 import com.velocitypowered.api.proxy.Player;
-import de.steamwar.velocitycore.VelocityCore;
-import de.steamwar.velocitycore.listeners.IPSanitizer;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
@@ -32,6 +30,8 @@ import de.steamwar.sql.BannedUserIPs;
 import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
+import de.steamwar.velocitycore.VelocityCore;
+import de.steamwar.velocitycore.listeners.IPSanitizer;
 
 import java.io.IOException;
 import java.net.URL;
@@ -97,7 +97,9 @@ public class PunishmentCommand {
                     bannedUser.punish(Punishment.PunishmentType.Ban, time, banReason, punisher.getId(), perma);
                 }
             }
-            BannedUserIPs.banIP(user.getId(), ip);
+            if (!player.getUsername().startsWith(".")) {
+                BannedUserIPs.banIP(user.getId(), ip);
+            }
         }
     }
 
@@ -179,7 +181,7 @@ public class PunishmentCommand {
         private final Punishment.PunishmentType punishmentType;
 
         private PunishCommand(String command, Punishment.PunishmentType punishmentType) {
-            super(command, UserPerm.TEAM);
+            super(command, punishmentType.getUserPerm());
             this.command = command;
             this.punishmentType = punishmentType;
         }
@@ -194,7 +196,7 @@ public class PunishmentCommand {
         @Register
         public void genericCommand(Chatter sender, @Mapper("toPunish") String toPunish, String date, @ErrorMessage(allowEAs = false, value = "PUNISHMENT_USAGE_REASON") String... message) {
             SteamwarUser punisher = sender.user();
-            if (punishmentType.isNeedsAdmin() && !punisher.hasPerm(UserPerm.MODERATION))
+            if (!punisher.hasPerm(punishmentType.getUserPerm()))
                 return;
 
             SteamwarUser target = unsafeUser(sender, toPunish);
@@ -244,14 +246,15 @@ public class PunishmentCommand {
         private final Punishment.PunishmentType punishmentType;
 
         private UnpunishCommand(String command, Punishment.PunishmentType punishmentType) {
-            super(command, UserPerm.TEAM);
+            super(command, punishmentType.getUserPerm());
             this.command = command;
             this.punishmentType = punishmentType;
         }
 
         @Register
         public void genericCommand(Chatter sender, @ErrorMessage("UNKNOWN_PLAYER") SteamwarUser target) {
-            if (punishmentType.isNeedsAdmin() && !sender.user().hasPerm(UserPerm.MODERATION))
+            SteamwarUser punisher = sender.user();
+            if (!punisher.hasPerm(punishmentType.getUserPerm()))
                 return;
 
             if (!target.isPunished(punishmentType)) {

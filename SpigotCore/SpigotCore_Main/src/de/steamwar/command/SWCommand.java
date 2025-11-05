@@ -44,7 +44,7 @@ public class SWCommand extends AbstractSWCommand<CommandSender> {
     private Command command;
 
     @Setter
-    private Message message = null;
+    protected Message message = null;
     private List<String> defaultHelpMessages = new ArrayList<>();
 
     protected SWCommand(String command) {
