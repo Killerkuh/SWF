@@ -36,6 +36,9 @@ import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import java.util.*;
 
+// TODO fix memory leak when players leave the server
+// TODO fix cursor not being hidden when player deequips simulator item
+// TODO fix simulator onclick
 
 @Linked
 @MinVersion(19)
