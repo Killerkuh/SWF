@@ -29,8 +29,6 @@ import de.steamwar.bausystem.utils.cursor.Cursor;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.MinVersion;
 
-import lombok.var;
-
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 
