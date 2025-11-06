@@ -1,21 +1,21 @@
-/* 
-    This file is a part of the SteamWar software.
-    
-    Copyright (C) 2020  SteamWar.de-Serverteam
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU Affero General Public License for more details.
-
-    You should have received a copy of the GNU Affero General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
-*/
+/*
+ *   This file is a part of the SteamWar software.
+ *
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
+ *
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
+ *
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
 package de.steamwar.fightsystem.fight;
 
@@ -53,9 +53,9 @@ public class FightPlayer {
         this.entity = entity;
         this.team = team;
         this.isOut = false;
-        kit = Kit.getKitByName(Config.MemberDefault);
-        if(Config.PersonalKits){
-            PersonalKit personalKit = PersonalKit.getKitInUse(user.getId(), Config.SchematicType.toDB());
+        kit = Kit.getKitByName(Config.GameModeConfig.Kits.MemberDefault);
+        if(Config.GameModeConfig.Kits.PersonalKits){
+            PersonalKit personalKit = PersonalKit.getKitInUse(user.getId(), Config.GameModeConfig.Schematic.Type.toDB());
             if(personalKit != null){
                 kit = new Kit(personalKit);
             }
@@ -75,7 +75,7 @@ public class FightPlayer {
     }
 
     public void startEnternCountdown(Countdown countdown) {
-        if(Config.EnterStages.size() > kit.getEnterStage() && kit.getEnterStage() >= 0)
+        if(Config.GameModeConfig.EnterStages.size() > kit.getEnterStage() && kit.getEnterStage() >= 0)
             enternCountdown = new EnternCountdown(this, countdown);
     }
 

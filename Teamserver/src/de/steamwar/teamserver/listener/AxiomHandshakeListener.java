@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2023  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -20,9 +20,13 @@
 package de.steamwar.teamserver.listener;
 
 import com.moulberry.axiom.event.AxiomHandshakeEvent;
+import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.PluginCheck;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
+@Linked
+@PluginCheck("AxiomPaper")
 public class AxiomHandshakeListener implements Listener {
 
     @EventHandler

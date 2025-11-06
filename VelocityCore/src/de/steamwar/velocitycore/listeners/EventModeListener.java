@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2024  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -19,27 +19,25 @@
 
 package de.steamwar.velocitycore.listeners;
 
-import java.net.InetSocketAddress;
-import java.nio.charset.Charset;
-import java.util.List;
-
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.player.ServerConnectedEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
-
+import de.steamwar.linkage.EventMode;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.persistent.Subserver;
-import de.steamwar.sql.Event;
-import de.steamwar.sql.EventFight;
-import de.steamwar.sql.Referee;
-import de.steamwar.sql.SteamwarUser;
-import de.steamwar.sql.TeamTeilnahme;
+import de.steamwar.sql.*;
 import de.steamwar.velocitycore.EventStarter;
 import de.steamwar.velocitycore.VelocityCore;
 import net.kyori.adventure.key.Key;
 
+import java.net.InetSocketAddress;
+import java.util.List;
+
+@Linked
+@EventMode(true)
 public class EventModeListener extends BasicListener {
 
     public static final Key EVENT_TO_SPECTATE_KEY = Key.key("sw", "event_to_spectate");
@@ -95,6 +93,9 @@ public class EventModeListener extends BasicListener {
         }
 
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
+        Event event = Event.get();
+        if (event != null && Referee.get(event.getEventID()).contains(user.getId()))
+            return;
 
         List<EventFight> activeFights = EventFight.getActiveFights();
 

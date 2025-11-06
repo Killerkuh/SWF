@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2024  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -64,7 +64,7 @@ public class AuthManager {
 
         DiscordChannel channel = new DiscordChannel(dcUser);
         channel.send(new MessageCreateBuilder()
-                .setContent(channel.parseToPlain("DC_AUTH_SUCCESS", user))
+                .setContent(channel.parseToPlain("DC_AUTH_SUCCESS", user, user.getUserName()))
                 .setComponents(ActionRow.of(Button.success("tada", Emoji.fromUnicode("U+1F389")))));
 
         return dcUser;

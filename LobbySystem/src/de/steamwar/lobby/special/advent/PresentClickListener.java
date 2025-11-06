@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2023  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -19,18 +19,20 @@
 
 package de.steamwar.lobby.special.advent;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.LobbySystem;
-import de.steamwar.lobby.listener.BasicListener;
 import de.steamwar.sql.NodeMember;
 import de.steamwar.sql.SteamwarUser;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.time.LocalDate;
 
-public class PresentClickListener extends BasicListener {
+@Linked
+public class PresentClickListener implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {

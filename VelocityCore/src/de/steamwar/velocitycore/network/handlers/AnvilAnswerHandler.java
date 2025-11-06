@@ -19,10 +19,12 @@
 
 package de.steamwar.velocitycore.network.handlers;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.client.AnvilAnswerPacket;
 import de.steamwar.velocitycore.inventory.SWAnvilInv;
 
+@Linked
 public class AnvilAnswerHandler extends PacketHandler {
 
     @Handler

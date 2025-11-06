@@ -1,7 +1,7 @@
 /*
  * This file is a part of the SteamWar software.
  *
- * Copyright (C) 2023 SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  * This program is free software: you can redistribute it and/or modify it under the terms of the
  * GNU Affero General Public License as published by the Free Software Foundation, either version 3
@@ -36,9 +36,11 @@ public class SimulatorGroupChooserGui extends SimulatorPageGui<SimulatorGroup> {
     private final SimulatorGroup parent;
     private final SimulatorBaseGui back;
 
-    public SimulatorGroupChooserGui(Player player, Simulator simulator, SimulatorElement<?> subject, SimulatorGroup parent, SimulatorBaseGui back) {
+    public SimulatorGroupChooserGui(Player player, Simulator simulator, SimulatorElement<?> subject,
+            SimulatorGroup parent, SimulatorBaseGui back) {
         super(player, simulator, 6 * 9,
-                simulator.getGroups().stream().filter(e -> e != parent).filter(e -> subject.canBeInGroup(e)).collect(Collectors.toList()));
+                simulator.getGroups().stream().filter(e -> e != parent).filter(e -> subject.canBeInGroup(e))
+                        .collect(Collectors.toList()));
         this.subject = subject;
         this.parent = parent;
         this.back = back;

@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2024  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -31,6 +31,7 @@ import com.velocitypowered.api.proxy.messages.ChannelMessageSource;
 import com.velocitypowered.api.proxy.messages.LegacyChannelIdentifier;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
 import com.velocitypowered.proxy.protocol.ProtocolUtils;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.network.packets.NetworkPacket;
 import de.steamwar.sql.SteamwarUser;
@@ -50,6 +51,7 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 
+@Linked
 public class PluginMessage extends BasicListener {
 
     public static void send(Player player, String legacyChannel, String channel, byte[] data) {
@@ -135,6 +137,7 @@ public class PluginMessage extends BasicListener {
                 "plasmo:voice/v2/installed", "plasmo:voice/v2", //https://modrinth.com/plugin/plasmo-voice (Voice chat)
                 "inventorysorter:sync_blacklist_packet", //https://github.com/cpw/inventorysorter (needs server side component to work)
                 "emi:ping", "emi:command", "emi:chess", //https://github.com/emilyploszaj/emi/
+                "emi_loot:archaeology", "emi_loot:block", "emi_loot:chest", "emi_loot:clear_loot", "emi_loot:gameplay", "emi_loot:mob", // https://github.com/emilyploszaj/emi
                 "fancymenu:execute_command", "fancymenu:packet_bridge", "minecraft:fancymenu_packet_bridge", //https://github.com/Keksuccino/FancyMenu (Custom menus)
                 "itemswapper:enableshulker", "itemswapper:enablerefill", //https://github.com/tr7zw/ItemSwapper/tree/main (Easier inventory item swapping)
                 "jade:show_overlay", "jade:receive_data", "jade:server_ping", "jade:server_ping_v1", //https://github.com/Snownee/Jade (Information over block/entity under crosshair)
@@ -330,6 +333,9 @@ public class PluginMessage extends BasicListener {
                 "cpm_net:get_skin", "cpm_net:hello", "cpm_net:plugin", "cpm_net:rec_evt", "cpm_net:rec_sfy",
                 "cpm_net:set_scl", "cpm_net:set_skin", "cpm_net:srv_anim",
 
+                //https://github.com/Fuzss/forgeconfigapiport
+                "forgeconfigapiport:config_file",
+
                 //https://github.com/FrozenBlock/FrozenLib (General purpose library)
                 "frozenlib:config_sync_packet", "frozenlib:cooldown_change_packet", "frozenlib:cooldown_change_packet",
                 "frozenlib:fading_distance_sound_packet", "frozenlib:flyby_sound_packet", "frozenlib:wind_sync_packet",
@@ -348,6 +354,7 @@ public class PluginMessage extends BasicListener {
         channelRegisterHandlers.put("openboatutils:settings", player -> send(player, "openboatutils:settings", new byte[] { 0, 0 })); //https://github.com/o7Moon/OpenBoatUtils/wiki/Packets (Reset packet)
         channelRegisterHandlers.put("itemswapper:disable", player -> send(player, "itemswapper:disable", new byte[]{ 0 })); //https://github.com/tr7zw/ItemSwapper/blob/main/src/main/java/dev/tr7zw/itemswapper/packets/DisableModPayload.java
         channelRegisterHandlers.put("xaerominimap:main", player -> player.sendMessage(Component.text("§n§o§m§i§n§i§m§a§p"))); //https://www.curseforge.com/minecraft/mc-mods/xaeros-minimap
+        channelRegisterHandlers.put("xaeroworldmap:main", player -> player.sendMessage(Component.text("§n§o§m§i§n§i§m§a§p"))); //https://www.curseforge.com/minecraft/mc-mods/xaeros-minimap
         channelRegisterHandlers.put("litemoretica:init_easy_place", player -> Chatter.disconnect(player).prefixless("MOD_YELLOW_SING", "litematica")); //https://github.com/Earthcomputer/litemoretica/tree/master
         channelRegisterHandlers.put("litemoretica:init_ea", player -> Chatter.disconnect(player).prefixless("MOD_YELLOW_SING", "litematica")); //https://github.com/Earthcomputer/litemoretica/tree/master
         channelRegisterHandlers.put("servux:litematics", player -> Chatter.disconnect(player).prefixless("MOD_YELLOW_SING", "litematica")); //https://github.com/maruohon/litematica/blob/pre-rewrite/fabric/1.21.1-masa/src/main/java/fi/dy/masa/litematica/network/ServuxLitematicaHandler.java
@@ -363,6 +370,11 @@ public class PluginMessage extends BasicListener {
         ))
             channelRegisterHandlers.put(channel, player -> Chatter.disconnect(player).prefixless("MOD_YELLOW_SING", "minimap"));
 
+        // Sending the restrictions currently does not work or the client ignores it
+        channelRegisterHandlers.put("norisk:main", player -> {
+            Chatter.disconnect(player).prefixless("MOD_YELLOW_SING", "norisk client");
+        });
+
         for(String channel : Arrays.asList(
                 "flashback:remote_food_data",
                 "flashback:remote_set_slot",
@@ -371,6 +383,7 @@ public class PluginMessage extends BasicListener {
                 "flashback:instantly_lerp",
                 "flashback:remote_experience",
                 "flashback:clear_particles",
+                "flashback:set_border_lerp_start_time",
                 "flashback:remote_select_hotbar_slot", // https://github.com/Moulberry/Flashback/tree/master/src/main/java/com/moulberry/flashback/packet
                 "flashback:clear_entities" // https://github.com/Moulberry/Flashback
         ))
@@ -390,7 +403,8 @@ public class PluginMessage extends BasicListener {
                 "axiom:response_chunk_data", "axiom:register_world_properties", "axiom:set_world_property",
                 "axiom:ack_world_properties", "axiom:restrictions", "axiom:marker_data", "axiom:marker_nbt_response",
                 "axiom:custom_blocks", "axiom:editor_warning", "axiom:blueprint_manifest", "axiom:response_blueprint",
-                "axiom:annotation_update"
+                "axiom:annotation_update", "axiom:redo_handshake", "axiom:register_custom_items", "axiom:register_custom_block_v2",
+                "axiom:register_world"
         );
         registerBiDirPassthrough("axiom:handle_big_payload", "axiom:set_editor_views");
         for(String channel : Arrays.asList(
@@ -398,7 +412,8 @@ public class PluginMessage extends BasicListener {
                 "axiom:set_world_property", "axiom:set_block", "axiom:set_hotbar_slot", "axiom:switch_active_hotbar",
                 "axiom:teleport", "axiom:request_chunk_data", "axiom:spawn_entity", "axiom:response_entity_data",
                 "axiom:manipulate_entity", "axiom:delete_entity", "axiom:marker_nbt_request", "axiom:set_buffer",
-                "axiom:allowed_gamemodes", "axiom:ignore_display_entities", "axiom:add_server_heightmap"
+                "axiom:allowed_gamemodes", "axiom:ignore_display_entities", "axiom:add_server_heightmap", "axiom:set_no_physical_trigger",
+                "axiom:request_blueprint", "axiom:request_entity_data", "axiom:upload_blueprint"
         )) {
             channelRegisterHandlers.put(channel, player -> {});
             registerPassthroughToServer(channel);
@@ -410,7 +425,9 @@ public class PluginMessage extends BasicListener {
                 "bclib:hello_server",
                 "vivecraft:data", //https://github.com/Vivecraft/VivecraftMod https://github.com/jrbudda/Vivecraft_Spigot_Extensions https://github.com/Techjar/Vivecraft_BungeeCord_Extensions (VR support)
                 "badpackets:channel_sync", //https://github.com/badasintended/badpackets (Forge fabric translation layer)
-                "hero-api:mouse-packet", "hero-api:mouse-scroll" //TODO https://github.com/NoRiskClient Mit Superhelden-Mod?
+                "hero-api:mouse-packet", "hero-api:mouse-scroll", //TODO https://github.com/NoRiskClient Mit Superhelden-Mod?
+                "hyevent:location", "hyevent:register", // Hypixel mods (I could not find which sadly)
+                "hypixel:hello", "hypixel:party_info", "hypixel:ping", "hypixel:player_info", "hypixel:register", "hypixel:party_info", "hypixel:player_info", "hypixel:ping" // Hypixel mods (I could not find which sadly)
         )) {
             channelRegisterHandlers.put(channel, player -> {});
             register(channel, false, directional(UNKNOWN, DROP));

@@ -1,24 +1,26 @@
 /*
- * This file is a part of the SteamWar software.
+ *   This file is a part of the SteamWar software.
  *
- * Copyright (C) 2022  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU Affero General Public License for more details.
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 package de.steamwar.velocitycore.network.handlers;
 
+import de.steamwar.sql.GameModeConfig;
+import de.steamwar.linkage.Linked;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.common.FightEndsPacket;
 import de.steamwar.sql.SchemElo;
@@ -26,6 +28,7 @@ import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SchematicType;
 import de.steamwar.velocitycore.ArenaMode;
 
+@Linked
 public class EloSchemHandler extends PacketHandler {
 
     private static final int K = 20;
@@ -43,8 +46,8 @@ public class EloSchemHandler extends PacketHandler {
     public void handle(FightEndsPacket fightEndsPacket) {
         SchematicType type = SchematicType.fromDB(fightEndsPacket.getGameMode());
         if (type == null) return;
-        ArenaMode arenaMode = ArenaMode.getBySchemType(type);
-        if (!arenaMode.isRanked()) return;
+        GameModeConfig<String, String> arenaMode = ArenaMode.getBySchemType(type);
+        if (!arenaMode.Server.Ranked) return;
 
         if (publicVsPrivate(fightEndsPacket))
             return;

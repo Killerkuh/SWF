@@ -1,26 +1,27 @@
 /*
- * This file is a part of the SteamWar software.
+ *   This file is a part of the SteamWar software.
  *
- * Copyright (C) 2020  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU Affero General Public License for more details.
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 package de.steamwar.bausystem.features.worldedit;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.Point;
+import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.utils.FlatteningWrapper;
 import de.steamwar.core.WorldEditRenderer;
 import de.steamwar.linkage.Linked;
@@ -76,10 +77,10 @@ public class SelectAdjacent implements Listener {
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (!event.hasItem()) return;
         if (event.getItem().getType() != Material.WOODEN_AXE) return;
-        if (!event.getPlayer().isSneaking()) return;
-        if (event.getAction() != Action.LEFT_CLICK_BLOCK) return;
         Selector selector = selectors.get(event.getPlayer());
         if (selector != null) selector.cancel();
+        if (!event.getPlayer().isSneaking()) return;
+        if (event.getAction() != Action.LEFT_CLICK_BLOCK) return;
         Material material = event.getPlayer().getInventory().getItemInOffHand().getType();
         if (material.isAir()) {
             selector = new Selector(event.getClickedBlock(), event.getPlayer(), __ -> true);
@@ -97,7 +98,7 @@ public class SelectAdjacent implements Listener {
 
     private class Selector {
 
-        private static final int MAX_BLOCKS = 1_000_000;
+        private static final int MAX_BLOCKS = 500_000;
 
         private int minX;
         private int minY;
@@ -111,6 +112,8 @@ public class SelectAdjacent implements Listener {
         private Set<Location> seen = new HashSet<>();
         private Set<Location> toCalc = new HashSet<>();
 
+        private Region.Area area;
+
         public Selector(Block block, Player player, Predicate<Material> predicate) {
             this.predicate = predicate;
             toCalc.add(block.getLocation());
@@ -120,6 +123,16 @@ public class SelectAdjacent implements Listener {
             maxX = block.getX();
             maxY = block.getY();
             maxZ = block.getZ();
+
+            Region region = Region.getRegion(block.getLocation());
+            area = Region.Area.EMPTY;
+            if (region.getBuildArea().inRegion(block.getLocation(), true)) {
+                area = region.getBuildArea();
+            } else if (region.getTestblockArea().inRegion(block.getLocation(), true)) {
+                area = region.getTestblockArea();
+            } else if (region.getArea().inRegion(block.getLocation(), true)) {
+                area = region.getArea();
+            }
 
             bukkitTask = Bukkit.getScheduler().runTaskTimer(BauSystem.getInstance(), () -> {
                 run();
@@ -158,6 +171,7 @@ public class SelectAdjacent implements Listener {
                 if (block.isEmpty() || block.isLiquid()) continue;
                 if (!predicate.test(block.getType())) continue;
                 seen.add(location);
+                if (!area.inRegion(block.getLocation(), true)) continue;
 
                 minX = Math.min(minX, location.getBlockX());
                 maxX = Math.max(maxX, location.getBlockX());

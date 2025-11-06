@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2023  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -28,10 +28,12 @@ import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.OneShotStateDependent;
 import de.steamwar.fightsystem.utils.WorldeditWrapper;
 import de.steamwar.fightsystem.winconditions.Winconditions;
+import de.steamwar.linkage.Linked;
 import de.steamwar.sql.SchematicNode;
 
 import java.util.logging.Level;
 
+@Linked
 public class PersistentDamage {
 
     public PersistentDamage() {

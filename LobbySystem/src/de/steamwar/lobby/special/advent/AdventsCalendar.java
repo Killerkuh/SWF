@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2023  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -35,14 +35,8 @@ public class AdventsCalendar {
 
     private static List<Present> presentList = new ArrayList<>();
 
-    private static File file = new File(LobbySystem.getPlugin().getDataFolder(), "presents.yml");
+    private static File file = new File(LobbySystem.getInstance().getDataFolder(), "presents.yml");
     private static FileConfiguration fileConfiguration = YamlConfiguration.loadConfiguration(file);
-
-    public static void init() {
-        new AdventCommand();
-        new AdventListener();
-        new PresentClickListener();
-    }
 
     static {
         for (int i = 1; i <= 31; i++) {

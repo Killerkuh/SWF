@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2023  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -19,6 +19,7 @@
 
 package de.steamwar.towerrun.countdowns;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.towerrun.TowerRun;
 import de.steamwar.towerrun.config.Config;
 import de.steamwar.towerrun.game.TowerRunGame;
@@ -31,6 +32,7 @@ import org.bukkit.Sound;
 import java.util.EnumSet;
 
 @Getter
+@Linked
 public class LobbyCountdown extends Countdown {
 
     @Setter

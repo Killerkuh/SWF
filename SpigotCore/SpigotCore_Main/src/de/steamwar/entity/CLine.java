@@ -1,20 +1,20 @@
 /*
- * This file is a part of the SteamWar software.
+ *   This file is a part of the SteamWar software.
  *
- * Copyright (C) 2020  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU Affero General Public License for more details.
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 package de.steamwar.entity;
@@ -59,6 +59,14 @@ public class CLine extends CEntity {
         return this;
     }
 
+    public CLine setFromAndTo(Location from, Location to) {
+        if (Objects.equals(from, this.from) && Objects.equals(to, this.to)) return this;
+        this.from = from;
+        this.to = to;
+        tick();
+        return this;
+    }
+
     public CLine setFrom(Location from) {
         return checkAndSet(this.from, from, location -> this.from = location);
     }
@@ -99,7 +107,16 @@ public class CLine extends CEntity {
 
     @Override
     void tick() {
-        if (from == null || to == null) return;
+        if (from == null || to == null) {
+            if (startLine != null) startLine.hide(true);
+            if (middleLine != null) middleLine.hide(true);
+            if (endLine != null) endLine.hide(true);
+            return;
+        } else {
+            if (startLine != null) startLine.hide(false);
+            if (middleLine != null) middleLine.hide(false);
+            if (endLine != null) endLine.hide(false);
+        }
         if (hide) return;
         updateStart();
         updateMiddle();

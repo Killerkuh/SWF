@@ -1,21 +1,21 @@
-/* 
-    This file is a part of the SteamWar software.
-    
-    Copyright (C) 2020  SteamWar.de-Serverteam
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU Affero General Public License for more details.
-
-    You should have received a copy of the GNU Affero General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
-*/
+/*
+ *   This file is a part of the SteamWar software.
+ *
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
+ *
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
+ *
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
 package de.steamwar.fightsystem.listener;
 
@@ -29,6 +29,7 @@ import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentListener;
 import de.steamwar.fightsystem.utils.BountifulWrapper;
 import de.steamwar.fightsystem.utils.FlatteningWrapper;
+import de.steamwar.linkage.Linked;
 import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -54,6 +55,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.scoreboard.NameTagVisibility;
 import org.bukkit.scoreboard.Team;
 
+@Linked
 public class Permanent implements Listener {
 
     private static final Team spectatorTeam = FightScoreboard.getBukkitTeam("Spectator");
@@ -97,7 +99,7 @@ public class Permanent implements Listener {
         Player player = event.getPlayer();
         FightPlayer fp = Fight.getFightPlayer(player);
 
-        if (!Config.ArenaLeaveable && fp == null) {
+        if (!Config.GameModeConfig.Arena.Leaveable && fp == null) {
             player.setGameMode(GameMode.SPECTATOR);
             spectatorTeam.addEntry(player.getName());
             player.teleport(Config.SpecSpawn);
@@ -109,13 +111,13 @@ public class Permanent implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void handlePlayerDeath(PlayerDeathEvent event) {
-        if(!Config.ArenaLeaveable || Fight.fighting(event.getEntity()))
+        if(!Config.GameModeConfig.Arena.Leaveable || Fight.fighting(event.getEntity()))
             event.setDeathMessage(null);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void handlePlayerLeave(PlayerQuitEvent event) {
-        if(!Config.ArenaLeaveable)
+        if(!Config.GameModeConfig.Arena.Leaveable)
             event.setQuitMessage(null);
     }
 
@@ -161,8 +163,8 @@ public class Permanent implements Listener {
         Player player = e.getPlayer();
 
         ItemStack stack = e.getItem().getItemStack();
-        if(Config.PersonalKits) {
-            if(Config.ForbiddenItems.contains(stack.getType())) {
+        if(Config.GameModeConfig.Kits.PersonalKits) {
+            if(Config.GameModeConfig.Kits.ForbiddenItems.contains(stack.getType())) {
                 e.setCancelled(true);
             }
         } else {
@@ -190,7 +192,7 @@ public class Permanent implements Listener {
 
     @EventHandler
     public void onWorldLoad(WorldLoadEvent e) {
-        if(!Config.ArenaLeaveable)
+        if(!Config.GameModeConfig.Arena.Leaveable)
             e.getWorld().setAutoSave(false);
     }
 

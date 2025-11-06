@@ -22,26 +22,34 @@ package de.steamwar.velocitycore.listeners;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.player.CookieReceiveEvent;
 import com.velocitypowered.api.proxy.Player;
+import de.steamwar.linkage.EventMode;
+import de.steamwar.linkage.Linked;
 import de.steamwar.sql.EventFight;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.velocitycore.EventStarter;
 import de.steamwar.velocitycore.VelocityCore;
 
+@Linked
+@EventMode(false)
 public class CookieEvents extends BasicListener {
 
     @Subscribe
     public void handleCookies(CookieReceiveEvent e) {
-        if (e.getOriginalKey().equals(EventModeListener.EVENT_TO_SPECTATE_KEY)) {
-            Player player = e.getPlayer();
-            SteamwarUser user = SteamwarUser.get(player.getUniqueId());
+        System.out.println(e.getOriginalKey() + " " + e.getOriginalData());
+        if (!e.getOriginalKey().namespace().equals(EventModeListener.EVENT_TO_SPECTATE_KEY.namespace()))
+            return;
+        if (!e.getOriginalKey().value().equals(EventModeListener.EVENT_TO_SPECTATE_KEY.value()))
+            return;
+        e.setResult(CookieReceiveEvent.ForwardResult.handled());
+        Player player = e.getPlayer();
+        SteamwarUser user = SteamwarUser.get(player.getUniqueId());
 
-            EventFight.getActiveFights().stream()
-                    .filter(fight -> fight.getTeamRed() == user.getTeam() || fight.getTeamBlue() == user.getTeam())
-                    .filter(fight -> fight.getSpectatePort() != null)
-                    .filter(fight -> fight.getSpectatePort() != 0)
-                    .findFirst()
-                    .flatMap(fight -> VelocityCore.getProxy().getServer(EventStarter.getSpectatePorts().get(fight.getSpectatePort())))
-                    .ifPresent(registeredServer -> player.createConnectionRequest(registeredServer).fireAndForget());
-        }
+        EventFight.getActiveFights().stream()
+                .filter(fight -> fight.getTeamRed() == user.getTeam() || fight.getTeamBlue() == user.getTeam())
+                .filter(fight -> fight.getSpectatePort() != null)
+                .filter(fight -> fight.getSpectatePort() != 0)
+                .findFirst()
+                .flatMap(fight -> VelocityCore.getProxy().getServer(EventStarter.getSpectatePorts().get(fight.getSpectatePort())))
+                .ifPresent(registeredServer -> player.createConnectionRequest(registeredServer).fireAndForget());
     }
 }

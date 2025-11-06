@@ -1,36 +1,28 @@
-/* 
-    This file is a part of the SteamWar software.
-    
-    Copyright (C) 2023  SteamWar.de-Serverteam
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU Affero General Public License for more details.
-
-    You should have received a copy of the GNU Affero General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
-*/
+/*
+ *   This file is a part of the SteamWar software.
+ *
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
+ *
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
+ *
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
 package de.steamwar.misslewars;
 
-import de.steamwar.misslewars.commands.AcceptCommand;
-import de.steamwar.misslewars.commands.DeclineCommand;
-import de.steamwar.misslewars.commands.InviteCommand;
-import de.steamwar.misslewars.commands.SpectateCommand;
-import de.steamwar.misslewars.countdowns.EndCountdown;
-import de.steamwar.misslewars.countdowns.ItemCountdown;
-import de.steamwar.misslewars.countdowns.WaitingCountdown;
+import de.steamwar.linkage.AbstractLinker;
+import de.steamwar.linkage.SpigotLinker;
 import de.steamwar.misslewars.items.CustomItem;
 import de.steamwar.misslewars.items.Missile;
-import de.steamwar.misslewars.listener.*;
-import de.steamwar.misslewars.listener.special.BarrierListener;
-import de.steamwar.misslewars.listener.special.SpaceListener;
 import de.steamwar.misslewars.slowmo.SlowMoRunner;
 import de.steamwar.network.NetworkSender;
 import de.steamwar.network.packets.common.FightEndsPacket;
@@ -63,36 +55,25 @@ public class MissileWars extends JavaPlugin {
 	public void onEnable() {
 		redTeam = new MWTeam(Config.TeamRedColor, Config.RedSpawn, Config.TeamRedName, Config.RedPortalZ);
 		blueTeam = new MWTeam(Config.TeamBlueColor, Config.BlueSpawn, Config.TeamBlueName, Config.BluePortalZ);
-		new BreakListener();
-		new DeathListener();
-		new ItemListener();
-		new ArenaListener();
-		new ConnectionListener();
-		new JoinListener();
-		new EndListener();
-		new PortalDestructListener();
-		new WaitingListener();
-		new FightListener();
-		new ChatListener();
-		new SpectateCommand();
 
-		// Invitation Commands
-		new InviteCommand();
-		new AcceptCommand();
-		new DeclineCommand();
+        SpigotLinker spigotLinker = new SpigotLinker(this, null) {
+            @Override
+            protected void linkObject(Object any) {
+                // No Init needed for MissileWars!
+            }
+        };
+        try {
+            spigotLinker.link();
+        } catch (AbstractLinker.LinkException e) {
+            e.printStackTrace();
+            Bukkit.shutdown();
+            return;
+        }
 
-		new WaitingCountdown();
-		new ItemCountdown();
-		new EndCountdown();
-
-		new FightScoreboard();
-		Missile.init();
+        Missile.init();
 		CustomItem.init();
 
 		StateDependent.setupState(fightState);
-
-		new BarrierListener();
-		new SpaceListener();
 
 		Bukkit.getScheduler().runTaskTimer(this, new FightInfoPacketSender(), 20, 20);
 

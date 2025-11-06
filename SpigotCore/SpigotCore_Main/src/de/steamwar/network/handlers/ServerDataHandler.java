@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2024 SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -21,7 +21,11 @@ package de.steamwar.network.handlers;
 
 import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
+import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.MinVersion;
 
+@Linked
+@MinVersion(19)
 public class ServerDataHandler {
 
     public ServerDataHandler() {

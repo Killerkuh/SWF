@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2023  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -20,15 +20,17 @@
 package de.steamwar.lobby.special.advent;
 
 import de.steamwar.inventory.SWItem;
-import de.steamwar.lobby.listener.BasicListener;
+import de.steamwar.linkage.Linked;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 
-public class AdventListener extends BasicListener {
+@Linked
+public class AdventListener implements Listener {
 
     public static final int ADVENT_SLOT = 7;
     public static final SWItem ADVENT = SWItem.getPlayerSkull("MHF_Present1");

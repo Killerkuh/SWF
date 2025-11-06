@@ -1,28 +1,30 @@
-/* 
-    This file is a part of the SteamWar software.
-    
-    Copyright (C) 2020  SteamWar.de-Serverteam
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU Affero General Public License for more details.
-
-    You should have received a copy of the GNU Affero General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
-*/
+/*
+ *   This file is a part of the SteamWar software.
+ *
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
+ *
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
+ *
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
 package de.steamwar.sql;
 
 import de.steamwar.sql.internal.SqlTypeMapper;
 import lombok.Getter;
 
+import java.io.File;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class SchematicType {
 
@@ -38,7 +40,23 @@ public class SchematicType {
 		tmpTypes.add(Normal);
 		tmpFromDB.put(Normal.name().toLowerCase(), Normal);
 
-		SQLWrapper.impl.loadSchemTypes(tmpTypes, tmpFromDB);
+        File folder = SQLWrapper.impl.getSchemTypesFolder();
+        if (folder.exists()) {
+            for (File configFile : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))).sorted().collect(Collectors.toList())) {
+                GameModeConfig<?, String> gameModeConfig = SQLWrapper.impl.loadGameModeConfig(configFile);
+                if (gameModeConfig.Schematic.Type == null) continue;
+                if (tmpFromDB.containsKey(gameModeConfig.Schematic.Type.toDB())) continue;
+                SchematicType current = gameModeConfig.Schematic.Type;
+                if (!gameModeConfig.CheckQuestions.isEmpty()) {
+                    SchematicType checkType = current.checkType;
+                    tmpTypes.add(checkType);
+                    tmpFromDB.put(checkType.toDB(), checkType);
+                }
+                tmpTypes.add(current);
+                tmpFromDB.put(current.toDB(), current);
+                SQLWrapper.impl.processSchematicType(gameModeConfig);
+            }
+        }
 
 		fromDB = Collections.unmodifiableMap(tmpFromDB);
 		types = Collections.unmodifiableList(tmpTypes);
@@ -109,6 +127,7 @@ public class SchematicType {
 	}
 
 	public static SchematicType fromDB(String input) {
+        if (fromDB == null) return null;
 		return fromDB.get(input.toLowerCase());
 	}
 

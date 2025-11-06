@@ -1,20 +1,20 @@
 /*
- * This file is a part of the SteamWar software.
+ *   This file is a part of the SteamWar software.
  *
- * Copyright (C) 2022  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU Affero General Public License for more details.
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 package de.steamwar.bausystem.features.util;
@@ -49,20 +49,26 @@ import java.util.stream.Collectors;
 @MinVersion(20)
 public class PistonCalculator implements Listener {
 
-    private final Map<Player, Long> DEBOUNCE = new HashMap<>();
+    private final Map<Player, Long> debounce = new HashMap<>();
+    protected final Set<Player> disablePistonCalculator = new HashSet<>();
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (!Permission.BUILD.hasPermission(event.getPlayer())) return;
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
-        if (event.hasItem() && event.getItem().getType() == Material.SLIME_BALL) {
-        } else if (event.hasItem()) return;
+        if (event.getItem() == null) {
+        } else if (event.getItem() != null && event.getItem().getType() == Material.SLIME_BALL) {
+        } else if (!event.getItem().getType().isBlock()) {
+            debounce.put(event.getPlayer(), System.currentTimeMillis());
+            return;
+        } else return;
         if (event.getClickedBlock() == null) return;
         Block clickedBlock = event.getClickedBlock();
         Material blockType = clickedBlock.getType();
         if (!(blockType == Material.PISTON || blockType == Material.STICKY_PISTON)) return;
-        if (System.currentTimeMillis() - DEBOUNCE.getOrDefault(event.getPlayer(), 0L) <= 200) return;
-        DEBOUNCE.put(event.getPlayer(), System.currentTimeMillis());
+        if (disablePistonCalculator.contains(event.getPlayer())) return;
+        if (System.currentTimeMillis() - debounce.getOrDefault(event.getPlayer(), 0L) <= 200) return;
+        debounce.put(event.getPlayer(), System.currentTimeMillis());
 
         Location location = event.getClickedBlock().getLocation();
         if (pistOrders.containsKey(location)) {
@@ -87,6 +93,7 @@ public class PistonCalculator implements Listener {
 
     @EventHandler
     public void onBlockPistonExtend(BlockPistonExtendEvent event) {
+        if (pistOrders.isEmpty()) return;
         Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
             movePistOrders(event.getDirection(), event.getBlocks());
             pistOrders.values().forEach(PistOrder::calculate);
@@ -95,6 +102,7 @@ public class PistonCalculator implements Listener {
 
     @EventHandler
     public void onBlockPistonRetract(BlockPistonRetractEvent event) {
+        if (pistOrders.isEmpty()) return;
         Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
             movePistOrders(event.getDirection(), event.getBlocks());
             pistOrders.values().forEach(PistOrder::calculate);
@@ -117,6 +125,7 @@ public class PistonCalculator implements Listener {
 
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event) {
+        if (pistOrders.isEmpty()) return;
         Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
             pistOrders.values().forEach(PistOrder::calculate);
         }, 1);
@@ -124,6 +133,7 @@ public class PistonCalculator implements Listener {
 
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
+        if (pistOrders.isEmpty()) return;
         if (pistOrders.containsKey(event.getBlock().getLocation())) {
             PistOrder pistOrder = pistOrders.remove(event.getBlock().getLocation());
             pistOrder.server.close();
@@ -135,11 +145,14 @@ public class PistonCalculator implements Listener {
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        DEBOUNCE.remove(event.getPlayer());
+        debounce.remove(event.getPlayer());
+        disablePistonCalculator.remove(event.getPlayer());
+    }
 
+    public void clear(Player player) {
         Set<Location> toRemove = new HashSet<>();
         pistOrders.forEach((location, pistOrder) -> {
-            pistOrder.server.removePlayer(event.getPlayer());
+            pistOrder.server.removePlayer(player);
             if (pistOrder.server.getPlayers().isEmpty()) {
                 toRemove.add(location);
                 pistOrder.server.close();
@@ -217,6 +230,29 @@ public class PistonCalculator implements Listener {
                     Block block = current.getRelative(face);
                     if (block.getType().isAir()) continue;
                     if (isImmovable(block) || block.getPistonMoveReaction() == PistonMoveReaction.BREAK) continue;
+                    if (face != direction || face == direction.getOppositeFace()) {
+                        switch (block.getType()) {
+                            case BLACK_GLAZED_TERRACOTTA:
+                            case GRAY_GLAZED_TERRACOTTA:
+                            case BLUE_GLAZED_TERRACOTTA:
+                            case BROWN_GLAZED_TERRACOTTA:
+                            case CYAN_GLAZED_TERRACOTTA:
+                            case GREEN_GLAZED_TERRACOTTA:
+                            case LIGHT_BLUE_GLAZED_TERRACOTTA:
+                            case LIGHT_GRAY_GLAZED_TERRACOTTA:
+                            case LIME_GLAZED_TERRACOTTA:
+                            case MAGENTA_GLAZED_TERRACOTTA:
+                            case ORANGE_GLAZED_TERRACOTTA:
+                            case PINK_GLAZED_TERRACOTTA:
+                            case PURPLE_GLAZED_TERRACOTTA:
+                            case RED_GLAZED_TERRACOTTA:
+                            case WHITE_GLAZED_TERRACOTTA:
+                            case YELLOW_GLAZED_TERRACOTTA:
+                                continue;
+                            default:
+                                break;
+                        }
+                    }
                     if (block.getType() != oppositeType) {
                         if (!movedBlocks.contains(block.getLocation())) toCalc.add(block);
                         calcDirection(null, origin, block, null, facing, direction, toCalc);
@@ -248,7 +284,8 @@ public class PistonCalculator implements Listener {
                     immovableBlocks.add(block.getLocation());
                     return;
                 }
-                if (facing != direction && (block.equals(origin) || block.getRelative(facing.getOppositeFace()).equals(origin))) return;
+                if (facing != direction && (block.equals(origin) || block.getRelative(facing.getOppositeFace()).equals(origin)))
+                    return;
                 if (!movedBlocks.contains(block.getLocation())) toCalc.add(block);
             }
         }
@@ -343,13 +380,5 @@ public class PistonCalculator implements Listener {
             default:
                 return false;
         }
-    }
-
-    private boolean isPiston(Block block) {
-        BlockData blockData = block.getBlockData();
-        if (blockData instanceof Piston) {
-            return !((Piston) blockData).isExtended();
-        }
-        return false;
     }
 }

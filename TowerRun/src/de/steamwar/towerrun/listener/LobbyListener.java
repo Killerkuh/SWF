@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2023  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -19,6 +19,7 @@
 
 package de.steamwar.towerrun.listener;
 
+import de.steamwar.linkage.Linked;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.towerrun.TowerRun;
 import de.steamwar.towerrun.config.Config;
@@ -40,6 +41,7 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import java.util.EnumSet;
 import java.util.HashMap;
 
+@Linked
 public class LobbyListener extends GameStateBukkitListener {
     public LobbyListener() {
         super(EnumSet.of(GameStates.WAITING));

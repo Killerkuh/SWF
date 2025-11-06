@@ -1,23 +1,26 @@
-import java.security.MessageDigest
-
 /*
- * This file is a part of the SteamWar software.
+ *   This file is a part of the SteamWar software.
  *
- * Copyright (C) 2020  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU Affero General Public License for more details.
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+import java.security.MessageDigest
+import java.util.stream.Collectors
+
+
 plugins {
 }
 
@@ -50,6 +53,14 @@ class DevServer extends DefaultTask {
     @Optional
     String checkpointFolder = null
 
+    @Input
+    @Optional
+    Boolean profile = null
+
+    @Input
+    @Optional
+    Boolean forceUpgrade = null
+
     DevServer() {
         super()
         doFirst {
@@ -77,7 +88,7 @@ class DevServer extends DefaultTask {
             }
         }
         doLast {
-            checkHasTemplate()
+            setupTemplate(template)
             uploadDependencies()
             startDevServer()
         }
@@ -107,12 +118,41 @@ class DevServer extends DefaultTask {
         }
     }
 
-    void checkHasTemplate() {
-        def process = new ProcessBuilder("ssh", host, "-T", "ls $template").start()
+    private Process run(String... args) {
+        List<String> arguments = new ArrayList<>();
+        arguments.add("ssh")
+        arguments.add(host)
+        arguments.add("-T")
+        arguments.addAll(Arrays.asList(args))
+        def process = new ProcessBuilder(arguments).start()
         process.waitFor()
-        if (new BufferedReader(new InputStreamReader(process.inputStream)).lines().count() < 4) {
-            throw new GradleException("Used template is not in your user.home directory of the given host $host")
+        return process
+    }
+
+    private boolean checkFileOnRemote(String path) {
+        def process = run("[ -e \"$path\" ] && echo \"true\"")
+        return new BufferedReader(new InputStreamReader(process.inputStream)).lines().count() > 0
+    }
+
+    void setupTemplate(String template) {
+        if (checkFileOnRemote("$template")) return
+        if (checkFileOnRemote("/configs/GameModes/${template}.yml")) {
+            println("GameMode Config exists")
+            def process = run("cat /configs/GameModes/${template}.yml | grep \"Folder: \"")
+            String serverTemplateName = new BufferedReader(new InputStreamReader(process.inputStream)).lines().collect(Collectors.joining("\n"))
+                    .trim()
+                    .substring("Folder: ".length())
+            setupTemplate(serverTemplateName)
+            run("ln -s $serverTemplateName $template")
+            return
         }
+        if (!checkFileOnRemote("/servers/$template")) {
+            throw new GradleException("Used template ($template) is not in /servers/ directory of the given host $host")
+        }
+        run("cp -r /servers/$template $template")
+        run("chmod u+w $template")
+        run("rm -r $template/plugins/*WorldEdit/")
+        run("rm $template/log4j2.xml")
     }
 
     void uploadDependencies() {
@@ -157,6 +197,8 @@ class DevServer extends DefaultTask {
         if (port != null) devPy.append(" --port $port")
         if (worldName != null) devPy.append(" -w $template/$worldName")
         if (plugins != null) devPy.append(" -p $plugins")
+        if (profile != null) devPy.append(" --profile")
+        if (forceUpgrade != null) devPy.append(" --forceUpgrade")
         if (jar != null) devPy.append(" --jar $jar")
         for (Map.Entry<String, String> dParam : dParams.entrySet()) {
             devPy.append(" -D${dParam.key}=${dParam.value}")

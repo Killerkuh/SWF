@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2024 SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -63,7 +63,8 @@ data class ResponseGroups(
 @Serializable
 data class ResponseRelation(
     val id: Int,
-    val fight: ResponseEventFight,
+    val fight: Int,
+    val team: EventRelation.FightTeam,
     val type: FromType,
     val fromFight: ResponseEventFight? = null,
     val fromGroup: ResponseGroups? = null,
@@ -71,7 +72,8 @@ data class ResponseRelation(
 ) {
     constructor(relation: EventRelation) : this(
         relation.id,
-        ResponseEventFight(relation.fight),
+        relation.fightId,
+        relation.fightTeam,
         relation.fromType,
         relation.fromFight.map { ResponseEventFight(it) }.orElse(null),
         relation.fromGroup.map { ResponseGroups(it) }.orElse(null),

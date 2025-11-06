@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2024  SteamWar.de-Serverteam
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -20,6 +20,8 @@
 package de.steamwar.velocitycore;
 
 import com.velocitypowered.api.network.ProtocolVersion;
+import de.steamwar.sql.GameModeConfig;
+import de.steamwar.sql.SchematicType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -27,6 +29,8 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Getter
 @AllArgsConstructor
@@ -107,5 +111,13 @@ public enum ServerVersion {
 
     public File getServerDirectory(String base) {
         return new File(ServerStarter.SERVER_PATH, base + versionSuffix);
+    }
+
+    private static final Pattern terminatingNumber = Pattern.compile("(\\d+)$");
+
+    public static ServerVersion from(GameModeConfig<String, String> type) {
+        Matcher matcher = terminatingNumber.matcher(type.Server.Folder);
+        matcher.find();
+        return ServerVersion.valueOf((type.Server.Spigot ? "SPIGOT_" : "PAPER_") + matcher.group(1));
     }
 }

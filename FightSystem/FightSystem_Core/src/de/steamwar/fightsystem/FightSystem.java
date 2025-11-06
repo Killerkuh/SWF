@@ -1,45 +1,43 @@
-/* 
-    This file is a part of the SteamWar software.
-    
-    Copyright (C) 2020  SteamWar.de-Serverteam
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU Affero General Public License for more details.
-
-    You should have received a copy of the GNU Affero General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
-*/
+/*
+ *   This file is a part of the SteamWar software.
+ *
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
+ *
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
+ *
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
 package de.steamwar.fightsystem;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.core.WorldEditRendererCUIEditor;
 import de.steamwar.core.Core;
-import de.steamwar.fightsystem.commands.*;
-import de.steamwar.fightsystem.countdown.*;
-import de.steamwar.fightsystem.event.*;
+import de.steamwar.core.WorldEditRendererCUIEditor;
+import de.steamwar.fightsystem.commands.TechareaCommand;
 import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.fight.FightTeam;
-import de.steamwar.fightsystem.fight.FightWorld;
-import de.steamwar.fightsystem.fight.HotbarKit;
-import de.steamwar.fightsystem.listener.*;
-import de.steamwar.fightsystem.listener.Shutdown;
-import de.steamwar.fightsystem.record.FileRecorder;
+import de.steamwar.fightsystem.listener.ClickAnalyzer;
+import de.steamwar.fightsystem.listener.PistonListener;
 import de.steamwar.fightsystem.record.FileSource;
 import de.steamwar.fightsystem.record.GlobalRecorder;
-import de.steamwar.fightsystem.record.LiveRecorder;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.OneShotStateDependent;
 import de.steamwar.fightsystem.states.StateDependentListener;
 import de.steamwar.fightsystem.utils.*;
-import de.steamwar.fightsystem.winconditions.*;
+import de.steamwar.fightsystem.winconditions.Wincondition;
+import de.steamwar.fightsystem.winconditions.WinconditionComparisonTimeout;
+import de.steamwar.fightsystem.winconditions.Winconditions;
+import de.steamwar.linkage.AbstractLinker;
+import de.steamwar.linkage.SpigotLinker;
 import de.steamwar.message.Message;
 import de.steamwar.sql.NodeData;
 import de.steamwar.sql.SchematicNode;
@@ -57,6 +55,8 @@ public class FightSystem extends JavaPlugin {
     private String lastWinreason;
     private TechHiderWrapper techHider;
     private HullHider hullHider;
+
+    private SpigotLinker spigotLinker;
 
     @Override
     public void onLoad() {
@@ -77,100 +77,32 @@ public class FightSystem extends JavaPlugin {
 
         message = new Message("de.steamwar.fightsystem.FightSystem", FightSystem.class.getClassLoader());
 
-        new EntityDamage();
-        new WaterRemover();
-        new Permanent();
+        spigotLinker = new SpigotLinker(this, message) {
+            @Override
+            protected void linkObject(Object any) {
+                // No Init needed for FightSystem!
+            }
+        };
+        try {
+            spigotLinker.link();
+        } catch (AbstractLinker.LinkException e) {
+            e.printStackTrace();
+            Bukkit.shutdown();
+            return;
+        }
+
         new PistonListener(ArenaMode.AntiTestCheckPrepare, e -> e.setCancelled(true));
         new PistonListener(ArenaMode.Test, e -> getMessage().broadcastActionbar("PISTON_PUSHED_OUTSIDE"));
         new PistonListener(ArenaMode.Prepare, e -> {
             getMessage().broadcast("PISTON_PUSHED_OUTSIDE");
             shutdown();
         });
-        new Chat();
-        new ArenaBorder();
-        new IngameDeath();
-        new InFightDamage();
-        new InFightInventory();
-        new DenyWorldInteraction();
-        new DenyInventoryMovement();
-        new EventJoin();
-        new Recording();
-        new Check();
-        new Shutdown();
-        new SetupQuit();
-        new PrepareSchem();
-        new TestJoin();
-        new NormalJoin();
-        new Spectator();
-        new RunningWorldInteraction();
-        new PersonalKitCreator();
-        new ArrowStopper();
         new StateDependentListener(ArenaMode.All, FightState.All, BountifulWrapper.impl.newDenyArrowPickupListener());
-        new BlockFadeListener();
-        new LeaveableArena();
-        new ClickAnalyzer();
-        new BlockPlaceCollision();
-        new HotbarKit.HotbarKitListener();
-        new JoinRequestListener();
         new OneShotStateDependent(ArenaMode.All, FightState.PreSchemSetup, () -> Fight.playSound(SWSound.BLOCK_NOTE_PLING.getSound(), 100.0f, 2.0f));
         new OneShotStateDependent(ArenaMode.Test, FightState.All, WorldEditRendererCUIEditor::new);
 
-        new EnterHandler();
         techHider = new TechHiderWrapper();
         hullHider = new HullHider();
-        new FightWorld();
-        new FightUI();
-        new FightStatistics();
-        new BungeeFightInfo();
-
-        new WinconditionAllDead();
-        new WinconditionCaptainDead();
-        new WinconditionBlocks(Winconditions.WATER_TECH_KO, "WaterTechKO", "BAR_WATER", FlatteningWrapper.impl::isWater);
-        new WinconditionBlocks(Winconditions.PUMPKIN_TECH_KO, "PumpkinTechKO", "BAR_CANNONS", block -> block.getType() == WinconditionBlocks.PUMPKIN_LANTERN);
-        new WinconditionPercent(Winconditions.PERCENT_SYSTEM, "Percent");
-        new WinconditionPoints();
-        new WinconditionPointsAirShip();
-        new WinconditionTimeout();
-        new WinconditionTimeTechKO();
-        new WinconditionTimedDamageTechKO();
-        new EventTeamOffWincondition();
-        new WinconditionComparisonTimeout(Winconditions.HEART_RATIO_TIMEOUT, "HeartTimeout", "WIN_MORE_HEALTH", FightTeam::getHeartRatio);
-        new WinconditionComparisonTimeout(Winconditions.PERCENT_TIMEOUT, "PercentTimeout", "WIN_LESS_DAMAGE", team -> -Wincondition.getPercentWincondition().getPercent(team));
-
-        new HellsBells();
-        new Meteor();
-        new PersistentDamage();
-        new TNTDistributor();
-        new WinconditionAmongUs();
-        new NoGravity();
-
-        new NoPlayersOnlineCountdown();
-        new PreSchemCountdown();
-        new PostSchemCountdown();
-        new PreRunningCountdown();
-        new SpectateOverCountdown();
-        new EventSpectateCountdown();
-
-        new LeaveCommand();
-        new KitCommand();
-        new RemoveCommand();
-        new RequestsCommand();
-        new InfoCommand();
-        new WGCommand();
-        new TBCommand();
-        new GamemodeCommand();
-        new ReadyCommand();
-        new AkCommand();
-        new LockschemCommand();
-        new StateCommand();
-        new SkipCommand();
-        new TechhiderbugCommand();
-        new TPSWarpCommand();
-        new UnrankCommand();
-        new WinCommand();
-
-        new LiveRecorder();
-        new FileRecorder();
 
         FileSource.startReplay();
 
@@ -188,12 +120,15 @@ public class FightSystem extends JavaPlugin {
         }else if(Config.mode == ArenaMode.PREPARE) {
             Fight.getUnrotated().setSchem(SchematicNode.getSchematicNode(Config.PrepareSchemID));
         }
+
+        CraftbukkitWrapper.impl.setupGamerule();
     }
 
     @Override
     public void onDisable() {
         GlobalRecorder.getInstance().close();
         ClickAnalyzer.close();
+        spigotLinker.unlink();
     }
 
     public static void setSpectateState(FightTeam winFightTeam, String winreason, String subtitle, Object... params) {

@@ -1,3 +1,22 @@
+/*
+ *   This file is a part of the SteamWar software.
+ *
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
+ *
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
+ *
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package de.steamwar.lobby.command;
 
 import com.sk89q.worldedit.IncompleteRegionException;
@@ -8,6 +27,7 @@ import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.regions.RegionSelector;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
+import de.steamwar.linkage.Linked;
 import de.steamwar.lobby.LobbySystem;
 import de.steamwar.lobby.portal.*;
 import de.steamwar.sql.SteamwarUser;
@@ -22,6 +42,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 
+@Linked
 public class PortalCommand extends SWCommand {
 
     public PortalCommand() {
@@ -85,18 +106,21 @@ public class PortalCommand extends SWCommand {
     }
 
     @Register({"depth"})
-    public void portalDepth(Player player, Portal portal, double depth) {
+    public void portalDepth(Player player, Portal portal, @Max(doubleValue = 10.0d) double depth) {
+        if (noPermissions(player)) return;
         portal.setDepth(depth);
     }
 
     @Register({"addblue"})
     public void portalAddBlue(Player player, Portal portal) {
+        if (noPermissions(player)) return;
         FightserverPortal handler = (FightserverPortal) portal.getHandler();
         handler.addBlue(locationOfPlayer(player));
     }
 
     @Register({"addred"})
     public void portalAddRed(Player player, Portal portal) {
+        if (noPermissions(player)) return;
         FightserverPortal handler = (FightserverPortal) portal.getHandler();
         handler.addRed(locationOfPlayer(player));
     }
@@ -110,12 +134,14 @@ public class PortalCommand extends SWCommand {
 
     @Register({"removeblue"})
     public void portalRemoveBlue(Player player, Portal portal, int i) {
+        if (noPermissions(player)) return;
         FightserverPortal handler = (FightserverPortal) portal.getHandler();
         handler.removeBlue(i-1);
     }
 
     @Register({"removered"})
     public void portalRemoveRed(Player player, Portal portal, int i) {
+        if (noPermissions(player)) return;
         FightserverPortal handler = (FightserverPortal) portal.getHandler();
         handler.removeRed(i-1);
     }

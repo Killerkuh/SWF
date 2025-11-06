@@ -1,7 +1,6 @@
 build:
   - "./gradlew build --no-daemon"
 
-
 artifacts:
   "/jars/BauSystem.jar": "BauSystem/build/libs/BauSystem-all.jar"
   "/jars/BauSystem-1.12.jar": "LegacyBauSystem/build/libs/LegacyBauSystem.jar"
@@ -25,8 +24,6 @@ artifacts:
   "/jars/Builder.jar": "Teamserver/build/libs/Teamserver.jar"
 
   "/jars/TowerRun.jar": "TowerRun/build/libs/TowerRun.jar"
-
-  "/jars/TutorialSystem.jar": "TutorialSystem/build/libs/TutorialSystem.jar"
 
   "/jars/PersistentVelocityCore.jar": "VelocityCore/Persistent/build/libs/Persistent.jar"
   "/jars/DependenciesVelocityCore.jar": "VelocityCore/Dependencies/build/libs/Dependencies-all.jar"
