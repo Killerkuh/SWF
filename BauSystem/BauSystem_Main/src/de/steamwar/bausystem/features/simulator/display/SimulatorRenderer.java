@@ -60,8 +60,8 @@ public class SimulatorRenderer implements Listener {
         server.getEntities().forEach(REntity::die);
 
         Map<Vector, Set<Class<?>>> positionCache = new HashMap<>();
-        simulator.getGroups().stream().map(group -> group.getElements().stream().map(element -> new Pair<>(group, element)).collect(Collectors.toList()))
-                .flatMap(List::stream).forEach(pair -> {
+        simulator.getGroups().stream().map(group -> group.getElements().stream().map(element -> new Pair<>(group, element)).toList()).flatMap(List::stream)
+                .forEach(pair -> {
                     SimulatorGroup group = pair.getKey();
                     SimulatorElement<?> element = pair.getValue();
 

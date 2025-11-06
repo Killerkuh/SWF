@@ -2,7 +2,6 @@ package de.steamwar.bausystem.features.simulator.display;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -18,7 +17,6 @@ import de.steamwar.bausystem.features.simulator.gui.SimulatorGroupGui;
 import de.steamwar.bausystem.features.simulator.gui.SimulatorGui;
 import de.steamwar.bausystem.features.simulator.gui.base.SimulatorBaseGui;
 import de.steamwar.bausystem.utils.cursor.Cursor;
-import de.steamwar.entity.REntityServer;
 
 public class SimulatorCursor extends Cursor {
   private final Simulator simulator;
@@ -66,9 +64,8 @@ public class SimulatorCursor extends Cursor {
       new SimulatorGui(owner, simulator);
     } else {
       Vector vector = clickedLocation.get().toVector();
-      List<SimulatorElement<?>> elements = simulator.getGroups().stream().map(SimulatorGroup::getElements).flatMap(List::stream).filter(element -> {
-        return element.getWorldPos().distanceSquared(vector) < (1 / 16.0) * (1 / 16.0);
-      }).collect(Collectors.toList());
+      List<SimulatorElement<?>> elements = simulator.getGroups().stream().map(SimulatorGroup::getElements).flatMap(List::stream)
+          .filter(element -> element.getWorldPos().distanceSquared(vector) < (1 / 16.0) * (1 / 16.0)).toList();
 
       switch (elements.size()) {
         case 0:
@@ -84,7 +81,7 @@ public class SimulatorCursor extends Cursor {
           element.open(owner, simulator, group1, back);
           break;
         default:
-          List<SimulatorGroup> parents = elements.stream().map(e -> e.getGroup(simulator)).distinct().collect(Collectors.toList());
+          List<SimulatorGroup> parents = elements.stream().map(e -> e.getGroup(simulator)).distinct().toList();
           if (parents.size() == 1) {
             // Open multi element present in Simulator in existing group
             SimulatorGui simulatorGui = new SimulatorGui(owner, simulator);
