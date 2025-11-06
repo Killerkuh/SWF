@@ -19,12 +19,10 @@ package de.steamwar.bausystem.features.simulator;
 
 
 import de.steamwar.bausystem.features.simulator.data.Simulator;
-
+import de.steamwar.bausystem.features.simulator.display.ASimulatorCursor;
 import de.steamwar.bausystem.features.simulator.display.EmptySimulatorCursor;
 import de.steamwar.bausystem.features.simulator.display.SimulatorCursor;
 import de.steamwar.bausystem.features.simulator.display.SimulatorCursorMode;
-
-import de.steamwar.bausystem.utils.cursor.Cursor;
 
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.MinVersion;
@@ -42,18 +40,13 @@ import java.util.*;
 @Linked
 @MinVersion(19)
 public class SimulatorCursorManager implements Listener {
+    public static final SimulatorCursorManager INSTANCE = new SimulatorCursorManager();
 
-    private final Map<Player, Map<Simulator, Cursor>> activeCursorsByPlayerBySimulator = new HashMap<>();
+    private final Map<Player, Map<Simulator, ASimulatorCursor>> openCursorsByPlayerBySimulator = new HashMap<>();
+    private final Map<Player, ASimulatorCursor> activeCursorByPlayer = new HashMap<>();
 
     @EventHandler
     public void onPlayerItemEquip(PlayerItemHeldEvent event) {
-        ItemStack oldItem = event.getPlayer().getInventory().getItem(event.getPreviousSlot());
-
-        if (SimulatorUtils.isSimulatorItem(oldItem)) {
-            Simulator simulator = SimulatorStorage.getSimulator(oldItem);
-            hideCursor(event.getPlayer(), simulator);
-        }
-
         ItemStack newItem = event.getPlayer().getInventory().getItem(event.getNewSlot());
         if (SimulatorUtils.isSimulatorItem(newItem)) {
             Simulator simulator = SimulatorStorage.getSimulator(newItem);
@@ -66,15 +59,22 @@ public class SimulatorCursorManager implements Listener {
      * simulator is null.
      */
     public void showCursor(Player player, Simulator simulator) {
-        var cursorsBySimulator = activeCursorsByPlayerBySimulator.computeIfAbsent(player, __ -> new HashMap<>());
+        var currentActiveCursor = activeCursorByPlayer.get(player);
+        if (currentActiveCursor != null) {
+            currentActiveCursor.hide();
+        }
+
+        var cursorMode = currentActiveCursor != null ? currentActiveCursor.getCursorMode() : SimulatorCursorMode.TNT;
+
+        var cursorsBySimulator = openCursorsByPlayerBySimulator.computeIfAbsent(player, __ -> new HashMap<>());
         var cursor = cursorsBySimulator.get(simulator);
         if (cursor == null) {
             if (simulator == null) {
-                Cursor emptyCursor = new EmptySimulatorCursor(player);
+                ASimulatorCursor emptyCursor = new EmptySimulatorCursor(player, cursorMode);
                 cursorsBySimulator.put(simulator, emptyCursor);
                 cursor = emptyCursor;
             } else {
-                Cursor newCursor = new SimulatorCursor(simulator, player, SimulatorCursorMode.TNT);
+                ASimulatorCursor newCursor = new SimulatorCursor(simulator, player, cursorMode);
                 cursorsBySimulator.put(simulator, newCursor);
                 cursor = newCursor;
             }
@@ -83,16 +83,19 @@ public class SimulatorCursorManager implements Listener {
         cursor.show();
     }
 
-    public void hideCursor(Player player, Simulator simulator) {
-        var cursorsBySimulator = activeCursorsByPlayerBySimulator.get(player);
-        if (cursorsBySimulator == null) {
-            return;
-        }
-
-        var cursor = cursorsBySimulator.remove(simulator);
-        if (cursor != null) {
-            cursor.hide();
+    public Optional<SimulatorCursorMode> getActiveCursorMode(Player player) {
+        var currentActiveCursor = activeCursorByPlayer.get(player);
+        if (currentActiveCursor != null) {
+            return Optional.of(currentActiveCursor.getCursorMode());
+        } else {
+            return Optional.empty();
         }
     }
 
+    public void setActiveCursorMode(Player player, SimulatorCursorMode mode) {
+        var currentActiveCursor = activeCursorByPlayer.get(player);
+        if (currentActiveCursor != null) {
+            currentActiveCursor.setCursorMode(mode);
+        }
+    }
 }

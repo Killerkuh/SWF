@@ -3,11 +3,8 @@ package de.steamwar.bausystem.features.simulator.display;
 import java.util.List;
 import java.util.Optional;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.util.Vector;
 import de.steamwar.bausystem.features.simulator.data.Simulator;
 import de.steamwar.bausystem.features.simulator.data.SimulatorElement;
@@ -16,45 +13,16 @@ import de.steamwar.bausystem.features.simulator.execute.SimulatorExecutor;
 import de.steamwar.bausystem.features.simulator.gui.SimulatorGroupGui;
 import de.steamwar.bausystem.features.simulator.gui.SimulatorGui;
 import de.steamwar.bausystem.features.simulator.gui.base.SimulatorBaseGui;
-import de.steamwar.bausystem.utils.cursor.Cursor;
 
-public class SimulatorCursor extends Cursor {
+public class SimulatorCursor extends ASimulatorCursor {
   private final Simulator simulator;
-  private final Player owner;
-
-  private SimulatorCursorMode cursorMode;
 
   public SimulatorCursor(Simulator simulator, Player owner, SimulatorCursorMode cursorMode) {
-    super(SimulatorRenderer.renderSimulator(simulator), owner, Material.LIME_STAINED_GLASS_PANE, Material.RED_STAINED_GLASS_PANE,
-        cursorMode.getAllowedCursorModes());
+    super(owner, SimulatorRenderer.renderSimulator(simulator), cursorMode);
 
     this.simulator = simulator;
-    this.owner = owner;
   }
 
-  public void swapCursorMode() {
-    SimulatorCursorMode newMode = cursorMode.switchType();
-    setCursorMaterial(newMode.getMaterial());
-    setAllowedCursorModes(newMode.getAllowedCursorModes());
-  }
-
-  public void hide() {
-    super.hide();
-    super.getTargetServer().removePlayer(owner);
-  }
-
-  public void show() {
-    super.show();
-    super.getTargetServer().addPlayer(owner);
-  }
-
-  @EventHandler
-  public void onPlayerShift(PlayerToggleSneakEvent event) {
-    if (event.getPlayer() != owner) {
-      return;
-    }
-    swapCursorMode();
-  }
 
   @Override
   public void onClick(Optional<Location> clickedLocation, boolean clickedOnEntity, Action clickAction) {
