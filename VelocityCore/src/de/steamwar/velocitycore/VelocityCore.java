@@ -119,13 +119,6 @@ public class VelocityCore implements ReloadablePlugin {
         config = Config.load();
         MAIN_SERVER = proxyServer.getBoundAddress().getPort() == 25565;
 
-        try {
-            sqlDriver = Statement.mysqlMode() ? new com.mysql.cj.jdbc.Driver() : new org.sqlite.JDBC();
-            DriverManager.registerDriver(sqlDriver);
-        } catch (SQLException e) {
-            throw new SecurityException(e);
-        }
-
         errorLogger = new ErrorLogger();
 
         SWCommandUtils.init((SWTypeMapperCreator<TypeMapper<Object>, Chatter, Object>) (mapper, tabCompleter) -> new TypeMapper<>() {

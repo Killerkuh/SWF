@@ -17,18 +17,17 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.sql.internal;
+package de.steamwar.sql.internal
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
+import org.jetbrains.exposed.v1.jdbc.name
+import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 
-@Target(ElementType.FIELD)
-@Retention(RetentionPolicy.RUNTIME)
-public @interface Field {
-    String[] keys() default {};
-    String def() default "";
-    boolean nullable() default false;
-    boolean autoincrement() default false;
+class Statement {
+    companion object {
+        @JvmStatic
+        fun closeAll() = TransactionManager.defaultDatabase?.let { TransactionManager.closeAndUnregister(it) }
+
+        @JvmStatic
+        fun productionDatabase() = TransactionManager.defaultDatabase?.name == "production"
+    }
 }
