@@ -22,13 +22,12 @@ package de.steamwar.bausystem.features.slaves.laufbau;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.core.SWPlayer;
 import de.steamwar.inventory.SWItem;
-import de.steamwar.linkage.Linked;
 import de.steamwar.sql.UserConfig;
 import lombok.Cleanup;
 import lombok.SneakyThrows;
+import lombok.experimental.UtilityClass;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.inventory.meta.ItemMeta;
 import yapion.hierarchy.output.StreamOutput;
 import yapion.hierarchy.types.YAPIONObject;
@@ -45,8 +44,8 @@ import java.util.stream.Collectors;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
-@Linked
-public class LaufbauUtils implements Listener {
+@UtilityClass
+public class LaufbauUtils {
 
     public static class LaufbauComponent implements SWPlayer.Component {
 
