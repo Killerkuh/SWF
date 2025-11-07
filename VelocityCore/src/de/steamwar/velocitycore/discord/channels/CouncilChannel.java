@@ -46,7 +46,9 @@ public class CouncilChannel extends StaticMessageChannel {
 
             List<Member> members;
             try {
-                members = DiscordBot.getGuild().findMembersWithRoles(role).get();
+                members = DiscordBot.getGuild().findMembersWithRoles(role).onError(throwable -> {
+                    // Ignore
+                }).get();
             } catch (Exception e) {
                 VelocityCore.getLogger().warning("Could not get members for " + role.getName());
                 return messageCreateBuilder;
