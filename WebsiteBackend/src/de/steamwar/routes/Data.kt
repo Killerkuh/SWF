@@ -27,6 +27,7 @@ import de.steamwar.sql.SchematicType
 import de.steamwar.sql.SteamwarUser
 import de.steamwar.sql.Team
 import de.steamwar.sql.UserPerm
+import de.steamwar.sql.internal.useDb
 import de.steamwar.util.fetchData
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -75,7 +76,7 @@ fun Route.configureDataRoutes() {
                 permission = UserPerm.MODERATION
             }
             get("/users") {
-                call.respond(SteamwarUser.all().map { ResponseUser.get(it) })
+                call.respond(useDb { SteamwarUser.all().map { ResponseUser.get(it) } })
             }
             get("/teams") {
                 call.respond(Team.getAll().map { ResponseTeam(it) })

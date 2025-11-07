@@ -81,7 +81,7 @@ class Token(id: EntityID<Int>): IntEntity(id) {
 
     var name by TokenTable.name
         private set
-    var owner by SteamwarUser referencedOn TokenTable.owner
+    var owner by TokenTable.owner.memoizedTransform({ it.id }, { SteamwarUser.byId(it.value)!! })
         private set
     var created by TokenTable.created.transform({ it.toInstant() }, { Timestamp.from(it) })
         private set
