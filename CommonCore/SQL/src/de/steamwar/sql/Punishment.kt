@@ -36,7 +36,7 @@ import java.time.Instant
 import java.util.Date
 import java.util.function.Consumer
 
-object PunishmentTable : IntIdTable("Punishment", "PunishmentId") {
+object PunishmentTable : IntIdTable("Punishments", "PunishmentId") {
     val userId = reference("UserId", SteamwarUserTable)
     val punisher = reference("Punisher", SteamwarUserTable)
     val type = enumerationByName("Type", 32, Punishment.PunishmentType::class)

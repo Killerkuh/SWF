@@ -45,7 +45,7 @@ public final class GameModeConfig<M, W> {
     }
 
     private static String internalName(File f) {
-        return f.getName().replace(".yml", "");
+        return f != null ? f.getName().replace(".yml", "") : constWarGear(null);
     }
 
     private static final Map<String, GameModeConfig<?, String>> byFileName;

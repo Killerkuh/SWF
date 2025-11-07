@@ -32,6 +32,14 @@ import java.util.stream.Collectors;
 public class PersonalKit {
     private final InternalKit kit;
 
+    public String getName() {
+        return kit.getName();
+    }
+
+    public boolean isInUse() {
+        return kit.getInUse();
+    }
+
     public String getRawInventory() {
         return kit.getRawInventory();
     }

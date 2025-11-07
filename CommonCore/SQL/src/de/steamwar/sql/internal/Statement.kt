@@ -19,15 +19,39 @@
 
 package de.steamwar.sql.internal
 
+import de.steamwar.sql.SteamwarUser
+import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.name
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
+import java.sql.ResultSet
+import java.sql.SQLException
 
-class Statement {
+data class Statement(val statement: String) {
     companion object {
         @JvmStatic
-        fun closeAll() = TransactionManager.defaultDatabase?.let { TransactionManager.closeAndUnregister(it) }
+        fun closeAll() = KotlinDatabase.close()
 
         @JvmStatic
         fun productionDatabase() = TransactionManager.defaultDatabase?.name == "production"
+    }
+
+    fun <T> select(user: ResultSetUser<T>, vararg args: Any): T? = useDb {
+        exec(statement, args = args.map { getArgType(it) }) {
+            user.use(it)
+        }
+    }
+
+    private fun getArgType(obj: Any) = when(obj) {
+        is String -> VarCharColumnType() to obj
+        is Int -> IntegerColumnType() to obj
+        is Long -> LongColumnType() to obj
+        is Boolean -> BooleanColumnType() to obj
+        is SteamwarUser -> IntegerColumnType() to obj.id.value
+        else -> error("Unknown type: ${obj::class.simpleName}")
+    }
+
+    interface ResultSetUser<T> {
+        @Throws(SQLException::class)
+        fun use(rs: ResultSet): T?
     }
 }

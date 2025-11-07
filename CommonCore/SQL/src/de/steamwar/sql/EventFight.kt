@@ -53,7 +53,7 @@ object EventFightTable : IntIdTable("EventFight", "FightID") {
     val spectatePort = integer("SpectatePort").nullable()
     val bestOf = integer("BestOf")
     val ergebnis = integer("Ergebnis")
-    val fight = integer("Fight").entityId().nullable()
+    val fight = optReference("Fight", FightTable)
 }
 
 class EventFight(id: EntityID<Int>) : IntEntity(id), Comparable<EventFight> {

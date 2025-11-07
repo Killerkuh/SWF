@@ -25,7 +25,6 @@ import org.jetbrains.exposed.v1.core.Expression
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.StdOutSqlLogger
 import org.jetbrains.exposed.v1.core.statements.StatementType
-import org.jetbrains.exposed.v1.core.statements.api.RowApi
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -34,14 +33,13 @@ import org.jetbrains.exposed.v1.jdbc.statements.jdbc.JdbcResult
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.io.File
-import java.sql.ResultSet
 import java.util.Properties
 
 object KotlinDatabase {
-    lateinit var db: Database
+    var db: Database? = null
 
     fun ensureConnected() {
-        if(KotlinDatabase::db.isInitialized) return
+        if(db != null) return
 
         val file = File(System.getProperty("user.home"), "mysql.properties")
 
@@ -60,6 +58,12 @@ object KotlinDatabase {
             user = username,
             password = password
         )
+    }
+
+    fun close() {
+        db?.connector()?.close()
+        TransactionManager.defaultDatabase?.let { TransactionManager.closeAndUnregister(it) }
+        db = null
     }
 }
 
