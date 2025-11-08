@@ -18,7 +18,6 @@
  */
 
 plugins {
-    steamwar.java
     steamwar.kotlin
 }
 
@@ -29,37 +28,6 @@ kotlin {
 java {
     sourceCompatibility = JavaVersion.VERSION_1_8
     targetCompatibility = JavaVersion.VERSION_1_8
-}
-
-sourceSets {
-    main {
-        java {
-            srcDirs("src/")
-            exclude("**/*.kt")
-        }
-        kotlin {
-            srcDirs("src/")
-            exclude("**/*.java")
-        }
-        resources {
-            srcDirs("src/")
-            exclude("**/*.java", "**/*.kt")
-        }
-    }
-    test {
-        java {
-            srcDirs("testsrc/")
-            exclude("**/*.kt")
-        }
-        kotlin {
-            srcDirs("testsrc/")
-            exclude("**/*.java")
-        }
-        resources {
-            srcDirs("testsrc/")
-            exclude("**/*.java", "**/*.kt")
-        }
-    }
 }
 
 dependencies {
