@@ -89,7 +89,7 @@ class EventRelation(id: EntityID<Int>) : IntEntity(id) {
             fromId = value!!
         }
     val fromFight: EventFight?
-        get() = fromFightId?.let { EventFight[it] }
+        get() = fromFightId?.let { useDb { EventFight[it] } }
     var fromGroupId: Int?
         get() = if (fromType == FromType.GROUP) fromId else null
         set(value) = useDb {
@@ -97,7 +97,7 @@ class EventRelation(id: EntityID<Int>) : IntEntity(id) {
             fromId = value!!
         }
     val fromGroup: EventGroup?
-        get() = fromGroupId?.let { EventGroup[it] }
+        get() = fromGroupId?.let { useDb { EventGroup[it] } }
     var fromPlace by EventRelationTable.fromPlace
         private set
 
@@ -134,6 +134,10 @@ class EventRelation(id: EntityID<Int>) : IntEntity(id) {
         }
 
         return true
+    }
+
+    override fun delete() = useDb {
+        super.delete()
     }
 
     enum class FightTeam {

@@ -31,9 +31,9 @@ object EventGroupTable : IntIdTable("EventGroup", "Id") {
     val event = reference("EventID", EventTable)
     val name = varchar("Name", 64)
     val type = enumeration("Type", EventGroup.EventGroupType::class)
-    val pointsPerWin = integer("PointsPerWin")
-    val pointsPerLoss = integer("PointsPerLoss")
-    val pointsPerDraw = integer("PointsPerDraw")
+    val pointsPerWin = integer("PointsPerWin").default(3)
+    val pointsPerLoss = integer("PointsPerLoss").default(0)
+    val pointsPerDraw = integer("PointsPerDraw").default(1)
 }
 
 class EventGroup(id: EntityID<Int>) : IntEntity(id) {
@@ -143,6 +143,8 @@ class EventGroup(id: EntityID<Int>) : IntEntity(id) {
         this@EventGroup.pointsPerLoss = pointsPerLoss
         this@EventGroup.pointsPerDraw = pointsPerDraw
     }
+
+    override fun delete() = useDb { super.delete() }
 
     enum class EventGroupType {
         GROUP_STAGE,

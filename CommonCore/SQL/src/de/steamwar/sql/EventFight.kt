@@ -150,7 +150,7 @@ class EventFight(id: EntityID<Int>) : IntEntity(id), Comparable<EventFight> {
     var spielmodus by EventFightTable.gamemode
     var map by EventFightTable.map
     var groupId by EventFightTable.groupId
-    val group by lazy { Optional.ofNullable(groupId).map { EventGroup[it] } }
+    val group by lazy { useDb { Optional.ofNullable(groupId).map { EventGroup[it] } } }
     var spectatePort by EventFightTable.spectatePort
     private var fightStat by EventFightTable.fight.transform({ it?.let { EntityID(it, EventFightTable) } }, { it?.value })
     var fight: Int?
@@ -190,5 +190,9 @@ class EventFight(id: EntityID<Int>) : IntEntity(id), Comparable<EventFight> {
         this@EventFight.teamBlue = teamBlue
         this@EventFight.teamRed = teamRed
         this@EventFight.spectatePort = spectatePort
+    }
+
+    override fun delete() = useDb {
+        super.delete()
     }
 }

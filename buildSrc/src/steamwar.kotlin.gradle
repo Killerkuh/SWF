@@ -65,3 +65,10 @@ sourceSets {
         }
     }
 }
+
+dependencies {
+    annotationProcessor libs.lombok
+    compileOnly libs.lombok
+    testCompileOnly libs.lombok
+    testAnnotationProcessor libs.lombok
+}
