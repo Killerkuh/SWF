@@ -28,7 +28,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.CompositeEntity
 import org.jetbrains.exposed.v1.dao.CompositeEntityClass
 import org.jetbrains.exposed.v1.jdbc.upsert
-import java.util.UUID
+import java.util.*
 
 object UserConfigTable: CompositeIdTable("UserConfig") {
     val userId = reference("User", SteamwarUserTable)

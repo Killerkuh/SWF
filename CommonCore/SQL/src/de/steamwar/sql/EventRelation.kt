@@ -27,7 +27,6 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
 import org.jetbrains.exposed.v1.jdbc.select
-import java.util.Optional
 
 object EventRelationTable : IntIdTable("EventRelation") {
     val fightId = reference("FightId", EventFightTable)

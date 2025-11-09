@@ -29,7 +29,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.CompositeEntity
 import org.jetbrains.exposed.v1.dao.CompositeEntityClass
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
-import java.util.UUID
+import java.util.*
 
 object BauweltMemberTable: CompositeIdTable("BauweltMember") {
     val bauweltId = reference("BauweltID", SteamwarUserTable)

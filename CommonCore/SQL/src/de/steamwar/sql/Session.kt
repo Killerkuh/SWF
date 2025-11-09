@@ -26,7 +26,6 @@ import org.jetbrains.exposed.v1.javatime.CurrentTimestamp
 import org.jetbrains.exposed.v1.javatime.timestamp
 import org.jetbrains.exposed.v1.jdbc.insert
 import java.sql.Timestamp
-import java.time.Instant
 
 object SessionTable: Table("Session") {
     val userId = reference("UserId", SteamwarUserTable)

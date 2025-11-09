@@ -30,8 +30,7 @@ import org.jetbrains.exposed.v1.javatime.timestamp
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.sql.Timestamp
-import java.time.Instant
-import java.util.Base64
+import java.util.*
 
 object TokenTable: IntIdTable("Token") {
     val name = varchar("Name", 64)

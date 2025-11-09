@@ -26,7 +26,6 @@ import org.jetbrains.exposed.v1.javatime.timestamp
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import java.io.File
-import java.time.Instant
 
 object ExceptionTable: IntIdTable("Exception") {
     val time = timestamp("Time").defaultExpression(CurrentTimestamp)

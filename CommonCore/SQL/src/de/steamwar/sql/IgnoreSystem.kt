@@ -27,7 +27,7 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.CompositeEntity
 import org.jetbrains.exposed.v1.dao.CompositeEntityClass
-import java.util.UUID
+import java.util.*
 
 object IgnoreSystemTable: CompositeIdTable("IgnoreTable") {
     val ignorer = reference("Ignorer", SteamwarUserTable)
