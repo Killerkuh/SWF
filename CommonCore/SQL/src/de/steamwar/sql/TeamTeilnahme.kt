@@ -34,6 +34,7 @@ import org.jetbrains.exposed.v1.jdbc.insertIgnore
 object TeamTeilnahmeTable : CompositeIdTable("TeamTeilnahme") {
     val teamId = reference("teamId", TeamTable)
     val eventId = reference("eventId", EventTable)
+    val placement = integer("Placement").nullable()
 
     override val primaryKey = PrimaryKey(teamId, eventId)
 
@@ -84,4 +85,5 @@ class TeamTeilnahme(id: EntityID<CompositeID>) : CompositeEntity(id) {
 
     val teamId by TeamTeilnahmeTable.teamId
     val eventId by TeamTeilnahmeTable.eventId
+    var placement by TeamTeilnahmeTable.placement
 }
