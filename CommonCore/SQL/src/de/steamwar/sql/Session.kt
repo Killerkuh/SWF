@@ -33,14 +33,12 @@ object SessionTable: Table("Session") {
     val endTime = timestamp("EndTime").defaultExpression(CurrentTimestamp)
 }
 
-class Session {
-    companion object {
-        @JvmStatic
-        fun insertSession(userId: Int, startTime: Timestamp) = useDb {
-            SessionTable.insert {
-                it[SessionTable.userId] = EntityID(userId, SteamwarUserTable)
-                it[SessionTable.startTime] = startTime.toInstant()
-            }
+object Session {
+    @JvmStatic
+    fun insertSession(userId: Int, startTime: Timestamp) = useDb {
+        SessionTable.insert {
+            it[SessionTable.userId] = EntityID(userId, SteamwarUserTable)
+            it[SessionTable.startTime] = startTime.toInstant()
         }
     }
 }
