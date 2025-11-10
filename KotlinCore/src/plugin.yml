@@ -2,3 +2,4 @@ name: KotlinCore
 version: '2.0.0'
 main: de.steamwar.kotlin.KotlinCore
 load: POSTWORLD
+api-version: '1.13'
