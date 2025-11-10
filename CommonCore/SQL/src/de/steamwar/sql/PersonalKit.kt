@@ -31,7 +31,7 @@ import org.jetbrains.exposed.v1.dao.CompositeEntityClass
 object PersonalKitTable: CompositeIdTable("PersonalKit") {
     val userId = reference("UserId", SteamwarUserTable)
     val gamemode = varchar("Gamemode", 64)
-    val kitName = varchar("KitName", 64)
+    val kitName = varchar("Name", 64)
     val inventory = text("Inventory")
     val armor = text("Armor")
     val inUse = bool("InUse")

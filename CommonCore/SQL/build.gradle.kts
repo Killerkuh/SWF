@@ -36,8 +36,8 @@ dependencies {
     implementation("org.yaml:snakeyaml:2.2")
 
     compileOnlyApi("org.jetbrains.kotlin:kotlin-stdlib:2.2.21")
-    api(libs.exposedCore)
-    api(libs.exposedDao)
-    api(libs.exposedJdbc)
-    api(libs.exposedTime)
+    compileOnlyApi(libs.exposedCore)
+    compileOnlyApi(libs.exposedDao)
+    compileOnlyApi(libs.exposedJdbc)
+    compileOnlyApi(libs.exposedTime)
 }
