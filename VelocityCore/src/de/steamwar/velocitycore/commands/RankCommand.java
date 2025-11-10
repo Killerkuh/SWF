@@ -20,10 +20,10 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
-import de.steamwar.sql.GameModeConfig;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.sql.Season;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserElo;
@@ -43,9 +43,11 @@ public class RankCommand extends SWCommand {
 
     @Register
     public void rank(Chatter sender, @ErrorMessage("RANK_PLAYER_NOT_FOUND") SteamwarUser user) {
-        sender.prefixless("RANK_HEADER", Season.convertSeasonToString(Season.getSeason()));
-        if (!sender.user().equals(user))
-            sender.prefixless("RANK_PLAYER_FOUND", user);
+        if (!sender.user().equals(user)) {
+            sender.prefixless("RANK_PLAYER_FOUND", user, Season.convertSeasonToString(Season.getSeason()));
+        } else {
+            sender.prefixless("RANK_PLAYER_SELF", Season.convertSeasonToString(Season.getSeason()));
+        }
 
         for(GameModeConfig<String, String> mode : ArenaMode.getAllModes()) {
             if (!mode.Server.Ranked)
