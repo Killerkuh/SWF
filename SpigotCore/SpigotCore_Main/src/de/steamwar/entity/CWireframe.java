@@ -82,7 +82,7 @@ public class CWireframe extends CEntity {
     private void updateAndSpawnLines() {
         List<CLine> lines = getEntitiesByType(CLine.class);
         if (pos1 == null || pos2 == null) {
-            lines.forEach(line -> line.setFrom(null).setTo(null));
+            lines.forEach(line -> line.setFromAndTo(null, null));
             return;
         }
 
