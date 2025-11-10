@@ -39,6 +39,11 @@ object BauweltMemberTable: CompositeIdTable("BauweltMember") {
     val world = bool("World")
 
     override val primaryKey = PrimaryKey(bauweltId, memberId)
+
+    init {
+        addIdColumn(bauweltId)
+        addIdColumn(memberId)
+    }
 }
 
 class BauweltMember(id: EntityID<CompositeID>): CompositeEntity(id) {
