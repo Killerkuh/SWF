@@ -74,7 +74,7 @@ class NodeData(id: EntityID<CompositeID>): CompositeEntity(id) {
         }
 
         @JvmStatic
-        fun saveFromStream(node: SchematicNode, blob: InputStream, format: SchematicFormat) {
+        fun saveFromStream(node: SchematicNode, blob: InputStream, format: SchematicFormat) = useDb {
             NodeDataTable.insertIgnore {
                 it[NodeDataTable.nodeId] = EntityID(node.getId(), SchematicNodeTable)
                 it[NodeDataTable.nodeFormat] = format

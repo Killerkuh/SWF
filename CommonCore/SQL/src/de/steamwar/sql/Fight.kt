@@ -22,6 +22,7 @@ package de.steamwar.sql
 import de.steamwar.sql.internal.useDb
 import org.jetbrains.exposed.v1.core.IntegerColumnType
 import org.jetbrains.exposed.v1.core.ReferenceOption
+import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
 import org.jetbrains.exposed.v1.core.eq
@@ -80,7 +81,7 @@ class Fight(id: EntityID<Int>) : IntEntity(id) {
 
         @JvmStatic
         fun getPage(page: Int, pageSize: Int): List<Fight> = useDb {
-            val fights = all().limit(pageSize).offset((pageSize * page).toLong())
+            val fights = all().orderBy(FightTable.startTime to SortOrder.DESC).limit(pageSize).offset((pageSize * page).toLong())
 
             val fightPlayer = FightPlayer.batchGet(fights.map { it.id.value })
             for (fight in fights) {
