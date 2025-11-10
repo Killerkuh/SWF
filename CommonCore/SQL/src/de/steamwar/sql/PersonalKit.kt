@@ -37,6 +37,8 @@ object PersonalKitTable: CompositeIdTable("PersonalKit") {
     val armor = text("Armor")
     val inUse = bool("InUse")
 
+    override val primaryKey = PrimaryKey(userId, gamemode, kitName)
+
     init {
         addIdColumn(userId)
     }
