@@ -24,6 +24,15 @@ plugins {
     application
 }
 
+kotlin {
+    jvmToolchain(21)
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
 application {
     mainClass.set("de.steamwar.ApplicationKt")
 }
