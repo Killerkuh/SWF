@@ -63,4 +63,9 @@ dependencies {
     implementation(libs.kotlinxSerializationCbor)
     implementation(libs.ktorRateLimit)
     implementation(libs.nbt)
+
+    implementation(libs.exposedCore)
+    implementation(libs.exposedDao)
+    implementation(libs.exposedJdbc)
+    implementation(libs.exposedTime)
 }
