@@ -27,7 +27,7 @@ tasks.build {
 }
 
 tasks.shadowJar {
-    exclude("org/intellij/**", "org/slf4j/**")
+    exclude("org/intellij/**")
 }
 
 dependencies {
