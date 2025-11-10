@@ -21,6 +21,8 @@ package de.steamwar.sql
 
 import java.io.File
 import java.util.*
+import java.util.Locale
+import java.util.Locale.getDefault
 import java.util.stream.Collectors
 
 data class SchematicType(
@@ -85,7 +87,7 @@ data class SchematicType(
         fun values() = types
 
         @JvmStatic
-        fun fromDB(value: String) = fromDB?.let { it[value] }
+        fun fromDB(value: String) = fromDB?.let { it[value.lowercase()] }
     }
 
     fun name() = name
