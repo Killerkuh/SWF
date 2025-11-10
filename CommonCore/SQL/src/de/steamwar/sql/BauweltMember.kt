@@ -119,7 +119,7 @@ class BauweltMember(id: EntityID<CompositeID>): CompositeEntity(id) {
             world = value
         }
 
-    fun isBuild() = worldEdit
+    fun isBuild() = build
     fun isSupervisor() = world
     fun isWorldEdit() = build
     fun isWorld() = world
