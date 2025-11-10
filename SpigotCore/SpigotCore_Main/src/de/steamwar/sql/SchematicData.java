@@ -20,19 +20,12 @@
 package de.steamwar.sql;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import de.steamwar.core.Core;
 import de.steamwar.core.WorldEditWrapper;
-import de.steamwar.sql.internal.SqlTypeMapper;
-import de.steamwar.sql.internal.Statement;
 import org.bukkit.entity.Player;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.PipedInputStream;
-import java.sql.Blob;
-import java.sql.PreparedStatement;
-import java.util.zip.GZIPInputStream;
 
 public class SchematicData {
 

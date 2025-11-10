@@ -77,7 +77,7 @@ public class MemberPart extends SWCommand {
 
             Player t = Bukkit.getPlayer(target.getUUID());
             if (t != null) {
-                SchematicSystem.MESSAGE.send("COMMAND_ADD_ADDED", t, node.generateBreadcrumbs(), player.getName());
+                SchematicSystem.MESSAGE.send("COMMAND_ADD_ADDED", t, node.generateBreadcrumbs(user), player.getName());
             }
         }
 
@@ -92,12 +92,12 @@ public class MemberPart extends SWCommand {
     @Register("delmember")
     public void delMember(Player player, @Validator("isOwnerValidator") SchematicNode node, @Mapper("memberMapper") NodeMember member) {
         SteamwarUser user = getUser(player);
-        SteamwarUser target = SteamwarUser.get(member.getMember());
+        SteamwarUser target = SteamwarUser.byId(member.getMember());
 
         List<SchematicNode> nodes = SchematicNode.deepGet(node.getId(), node1 -> node1.getOwner() != user.getId());
         if (!nodes.isEmpty()) {
             for (SchematicNode schematicNode : nodes) {
-                SchematicNode newNode = mkdirs(schematicNode.generateBreadcrumbs().split("/"), target, 1);
+                SchematicNode newNode = mkdirs(schematicNode.generateBreadcrumbs(user).split("/"), target, 1);
                 if(SchematicNode.getSchematicNode(schematicNode.getName(), newNode == null ? 0 : newNode.getId()) != null) {
                     schematicNode.setName(schematicNode.getName() + "-" + Instant.now().getEpochSecond() % 1000);
                 }
@@ -106,7 +106,7 @@ public class MemberPart extends SWCommand {
         }
 
         member.delete();
-        SchematicSystem.MESSAGE.send("COMMAND_DELMEM_DONE", player, target.getUserName(), node.generateBreadcrumbs());
+        SchematicSystem.MESSAGE.send("COMMAND_DELMEM_DONE", player, target.getUserName(), node.generateBreadcrumbs(user));
 
         Player t = Bukkit.getPlayer(target.getUUID());
         if (t != null) {
@@ -117,19 +117,19 @@ public class MemberPart extends SWCommand {
     @Register("addteam")
     public void addTeam(Player player, @Validator("isOwnerValidator") SchematicNode node) {
         SteamwarUser user = getUser(player);
-        Team team = Team.get(user.getTeam());
+        Team team = Team.byId(user.getTeam());
         if (team == null || team.getTeamId() == 0) {
             SchematicSystem.MESSAGE.send("COMMAND_ADD_TEAM_NOT_IN_TEAM", player);
             return;
         }
 
-        addMember(player, node, team.getMembers().stream().map(SteamwarUser::get).filter(steamwarUser -> steamwarUser.getId() != user.getId()).toArray(SteamwarUser[]::new));
+        addMember(player, node, team.getMembers().stream().map(SteamwarUser::byId).filter(steamwarUser -> steamwarUser.getId() != user.getId()).toArray(SteamwarUser[]::new));
     }
 
     @Register("delteam")
     public void remTeam(Player player, @Validator("isOwnerValidator") SchematicNode node) {
         SteamwarUser user = getUser(player);
-        Team team = Team.get(user.getTeam());
+        Team team = Team.byId(user.getTeam());
         if (team == null || team.getTeamId() == 0) {
             SchematicSystem.MESSAGE.send("COMMAND_DEL_TEAM_NOT_IN_TEAM", player);
             return;
@@ -141,7 +141,7 @@ public class MemberPart extends SWCommand {
             NodeMember nodeMember = NodeMember.getNodeMember(node.getId(), member);
             if (nodeMember != null) {
                 nodeMember.delete();
-                removed.add(SteamwarUser.get(member).getUserName());
+                removed.add(SteamwarUser.byId(member).getUserName());
             }
         }
 

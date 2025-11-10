@@ -58,7 +58,7 @@ public class ModifyPart extends SWCommand {
 
         Clipboard finalClipboard = clipboard;
 
-        String breadcrumb = node.generateBreadcrumbs();
+        String breadcrumb = node.generateBreadcrumbs(SteamwarUser.get(player.getUniqueId()));
 
         SchematicType.values().parallelStream()
                 .filter(SchematicType::isAssignable)
@@ -131,7 +131,7 @@ public class ModifyPart extends SWCommand {
                 return;
             }
         }
-        SchematicSystem.MESSAGE.send("COMMAND_MOVE_DONE", player, SchematicNode.byIdAndUser(user, node.getId()).generateBreadcrumbs());
+        SchematicSystem.MESSAGE.send("COMMAND_MOVE_DONE", player, SchematicNode.byIdAndUser(user, node.getId()).generateBreadcrumbs(user));
     }
 
     @Register("rename")
@@ -145,7 +145,7 @@ public class ModifyPart extends SWCommand {
             result.sendError(player);
             return;
         }
-        SchematicSystem.MESSAGE.send("COMMAND_RENAME_DONE", player, node.generateBreadcrumbs());
+        SchematicSystem.MESSAGE.send("COMMAND_RENAME_DONE", player, node.generateBreadcrumbs(user));
     }
 
     @Register("delete")
@@ -164,13 +164,13 @@ public class ModifyPart extends SWCommand {
 
         if (node.isDir()) {
             if (SchematicNode.getSchematicNodeInNode(node).isEmpty()) {
-                SchematicSystem.MESSAGE.send("COMMAND_DELETE_DIR", player, node.generateBreadcrumbs());
+                SchematicSystem.MESSAGE.send("COMMAND_DELETE_DIR", player, node.generateBreadcrumbs(user));
                 node.delete();
             } else {
                 SchematicSystem.MESSAGE.send("COMMAND_DELETE_DIR_FULL", player);
             }
         } else {
-            SchematicSystem.MESSAGE.send("COMMAND_DELETE_SCHEM", player, node.generateBreadcrumbs());
+            SchematicSystem.MESSAGE.send("COMMAND_DELETE_SCHEM", player, node.generateBreadcrumbs(user));
             node.delete();
         }
     }

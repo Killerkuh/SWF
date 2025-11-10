@@ -197,7 +197,7 @@ public class BauCommand extends SWCommand {
             @Override
             public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
                 return BauweltMember.getMembers(sender.user().getId()).stream()
-                        .map(bauweltMember -> SteamwarUser.get(bauweltMember.getMemberID()).getUserName())
+                        .map(bauweltMember -> SteamwarUser.byId(bauweltMember.getMemberID()).getUserName())
                         .toList();
             }
         };

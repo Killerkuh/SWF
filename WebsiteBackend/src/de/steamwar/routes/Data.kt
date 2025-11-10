@@ -27,6 +27,7 @@ import de.steamwar.sql.SchematicType
 import de.steamwar.sql.SteamwarUser
 import de.steamwar.sql.Team
 import de.steamwar.sql.UserPerm
+import de.steamwar.sql.internal.useDb
 import de.steamwar.util.fetchData
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -44,19 +45,19 @@ data class ResponseSchematicType(val name: String, val db: String)
 
 @Serializable
 data class ResponseUser(val name: String, val uuid: String, val prefix: String, val perms: List<String>) {
-    constructor(user: SteamwarUser) : this(user.userName, user.uuid.toString(), user.prefix().chatPrefix, user.perms().filter { !it.name.startsWith("PREFIX_") }.map { it.name }) {
-        synchronized(cache) {
-            cache[user.id] = this
-        }
-    }
+    private constructor(user: SteamwarUser) : this(user.userName, user.uuid.toString(), user.prefix().chatPrefix, user.perms().filter { !it.name.startsWith("PREFIX_") }.map { it.name })
 
     companion object {
         private val cache = mutableMapOf<Int, ResponseUser>()
 
         fun get(id: Int): ResponseUser {
             synchronized(cache) {
-                return cache[id] ?: ResponseUser(SteamwarUser.get(id)).also { cache[id] = it }
+                return cache[id] ?: ResponseUser(SteamwarUser.byId(id)!!).also { cache[id] = it }
             }
+        }
+
+        fun get(user: SteamwarUser): ResponseUser = synchronized(cache) {
+            return cache[user.getId()] ?: ResponseUser(user).also { cache[user.getId()] = it }
         }
 
         fun clearCache() {
@@ -75,7 +76,7 @@ fun Route.configureDataRoutes() {
                 permission = UserPerm.MODERATION
             }
             get("/users") {
-                call.respond(SteamwarUser.getAll().map { ResponseUser(it) })
+                call.respond(useDb { SteamwarUser.all().map { ResponseUser.get(it) } })
             }
             get("/teams") {
                 call.respond(Team.getAll().map { ResponseTeam(it) })
@@ -118,7 +119,7 @@ fun Route.configureDataRoutes() {
                 listOf(UserPerm.PREFIX_ADMIN, UserPerm.PREFIX_DEVELOPER, UserPerm.PREFIX_MODERATOR, UserPerm.PREFIX_SUPPORTER, UserPerm.PREFIX_BUILDER)
                     .associateWith { SteamwarUser.getUsersWithPerm(it) }
                     .mapKeys { UserPerm.prefixes[it.key]!!.chatPrefix }
-                    .mapValues { it.value.map { ResponseUser(it) } }
+                    .mapValues { it.value.map { ResponseUser.get(it) } }
             )
         }
         get("/skin/{uuid}") {
@@ -137,7 +138,7 @@ fun Route.configureDataRoutes() {
         route("/me") {
             install(SWPermissionCheck)
             get {
-                call.respond(ResponseUser(call.principal<SWAuthPrincipal>()!!.user))
+                call.respond(ResponseUser.get(call.principal<SWAuthPrincipal>()!!.user))
             }
         }
     }

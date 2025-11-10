@@ -58,7 +58,7 @@ public class InfoCommand implements CommandExecutor {
 
             if(team.getSchematic() != 0) {
                 SchematicNode schematic = SchematicNode.getSchematicNode(team.getSchematic());
-                FightSystem.getMessage().send("INFO_SCHEMATIC", player, team.getColoredName(), schematic.getName(), SteamwarUser.get(schematic.getOwner()).getUserName(), schematic.getRank());
+                FightSystem.getMessage().send("INFO_SCHEMATIC", player, team.getColoredName(), schematic.getName(), SteamwarUser.byId(schematic.getOwner()).getUserName(), schematic.getRank());
             }
         }
         return false;

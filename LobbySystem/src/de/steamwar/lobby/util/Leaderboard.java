@@ -71,7 +71,7 @@ public class Leaderboard implements Listener {
         for (int i = 0; i < leaderboard.size(); i++) {
             LeaderboardEntry entry = leaderboard.get(i);
             RArmorStand entity = new RArmorStand(server, location.clone().add(0, (leaderboard.size() - i - 1) * 0.32, 0), RArmorStand.Size.MARKER);
-            SteamwarUser user = SteamwarUser.get(entry.user);
+            SteamwarUser user = SteamwarUser.byId(entry.user);
             String color = "§7";
             if (i == 0) {
                 color = "§6§l";

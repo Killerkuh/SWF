@@ -34,6 +34,7 @@ sourceSets {
     main {
         java {
             srcDirs("src/")
+            exclude("**/*.kt")
         }
         resources {
             srcDirs("src/")
@@ -43,6 +44,7 @@ sourceSets {
     test {
         java {
             srcDirs("testsrc/")
+            exclude("**/*.kt")
         }
         resources {
             srcDirs("testsrc/")

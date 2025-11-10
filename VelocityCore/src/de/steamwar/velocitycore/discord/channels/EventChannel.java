@@ -96,8 +96,8 @@ public class EventChannel {
 
         Instant now = Instant.now();
         EventFight.getEvent(event.getEventID()).forEach(eventFight -> {
-            Team teamBlue = Team.get(eventFight.getTeamBlue());
-            Team teamRed = Team.get(eventFight.getTeamRed());
+            Team teamBlue = Team.byId(eventFight.getTeamBlue());
+            Team teamRed = Team.byId(eventFight.getTeamRed());
 
             if (eventFight.getStartTime().toLocalDateTime().getDayOfYear() != LocalDate.now().getDayOfYear()) {
                 return;

@@ -67,14 +67,14 @@ public class Config {
         EVENT_KAMPF_ID = Integer.parseInt(System.getProperty("fightID", "0"));
 
         if (event()) {
-            EVENT_FIGHT = EventFight.get(EVENT_KAMPF_ID);
+            EVENT_FIGHT = EventFight.byId(EVENT_KAMPF_ID);
 
             if (EVENT_FIGHT == null) {
                 Bukkit.shutdown();
                 throw new IllegalStateException("Event not found");
             }
 
-            Event event = Event.get(EVENT_FIGHT.getEventID());
+            Event event = Event.byId(EVENT_FIGHT.getEventID());
 
             EVENT_TEAM_BLUE_ID = EVENT_FIGHT.getTeamBlue();
             EVENT_TEAM_RED_ID = EVENT_FIGHT.getTeamRed();

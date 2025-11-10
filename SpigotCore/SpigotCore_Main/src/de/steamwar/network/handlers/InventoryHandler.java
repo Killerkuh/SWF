@@ -24,7 +24,6 @@ import de.steamwar.inventory.SWAnvilInv;
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.network.NetworkSender;
-import de.steamwar.network.packets.NetworkPacket;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.client.AnvilAnswerPacket;
 import de.steamwar.network.packets.client.InventoryCallbackPacket;
@@ -42,7 +41,7 @@ public class InventoryHandler extends PacketHandler {
 
     @Handler
     public static void handleInventoryPacket(InventoryPacket packet) {
-        Player player = Bukkit.getPlayer(SteamwarUser.get(packet.getPlayer()).getUUID());
+        Player player = Bukkit.getPlayer(SteamwarUser.byId(packet.getPlayer()).getUUID());
         Map<Integer, SWItem> items = new HashMap<>();
         packet.getItems().forEach((i, item) -> {
             @SuppressWarnings("deprecation") SWItem it = SWItem.getItemFromJson(new JsonParser().parse(item).getAsJsonObject());
@@ -60,7 +59,7 @@ public class InventoryHandler extends PacketHandler {
 
     @Handler
     public static void handleAnvilInventoryPacket(AnvilInventoryPacket packet) {
-        Player player = Bukkit.getPlayer(SteamwarUser.get(packet.getPlayerId()).getUUID());
+        Player player = Bukkit.getPlayer(SteamwarUser.byId(packet.getPlayerId()).getUUID());
 
         SWAnvilInv inv = new SWAnvilInv(player, packet.getTitle(), packet.getDefaultText());
         if (packet.getMaterial() != null && !packet.getMaterial().isEmpty()) {

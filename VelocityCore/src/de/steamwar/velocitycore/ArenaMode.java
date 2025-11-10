@@ -50,7 +50,7 @@ public class ArenaMode {
         if(!folder.exists())
             return;
 
-        for(File file : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml"))).sorted().toList()) {
+        for(File file : Arrays.stream(folder.listFiles((file, name) -> name.endsWith(".yml") && !name.endsWith(".kits.yml") && !name.equals("config.yml"))).sorted().toList()) {
             GameModeConfig<String, String> gameModeConfig = new GameModeConfig<>(file, GameModeConfig.ToString, GameModeConfig.ToString, GameModeConfig.ToInternalName, false);
             if (!gameModeConfig.Server.loaded) continue;
 
@@ -61,6 +61,7 @@ public class ArenaMode {
             }
             if (gameModeConfig.Schematic.loaded && gameModeConfig.Schematic.Type != SchematicType.Normal) {
                 bySchemType.put(gameModeConfig.Schematic.Type, gameModeConfig);
+                System.out.println(gameModeConfig.configFile.getAbsolutePath());
                 SchematicType checkType = gameModeConfig.Schematic.Type.checkType();
                 if (checkType != null) bySchemType.put(checkType, gameModeConfig);
             }

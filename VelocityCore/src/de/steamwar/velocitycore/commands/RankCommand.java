@@ -52,11 +52,11 @@ public class RankCommand extends SWCommand {
             if (!mode.Server.Ranked)
                 continue;
 
-            Optional<Integer> elo = UserElo.getElo(user.getId(), mode.getSchemTypeOrInternalName());
+            Integer elo = UserElo.getElo(user.getId(), mode.getSchemTypeOrInternalName());
             Message eloMsg;
-            if (elo.isPresent()) {
-                int placement = UserElo.getPlacement(elo.get(), mode.getSchemTypeOrInternalName());
-                eloMsg = new Message("RANK_PLACED", placement, elo.get());
+            if (elo != null) {
+                int placement = UserElo.getPlacement(elo, mode.getSchemTypeOrInternalName());
+                eloMsg = new Message("RANK_PLACED", placement, elo);
             } else {
                 eloMsg = new Message("RANK_UNPLACED");
             }
