@@ -81,6 +81,14 @@ class TeamTeilnahme(id: EntityID<CompositeID>) : CompositeEntity(id) {
         fun getEvents(teamId: Int) = useDb {
             find { TeamTeilnahmeTable.teamId eq teamId }.map { Event.byId(it.eventId.value) }.toSet()
         }
+
+        @JvmStatic
+        fun getPlacement(team: Team, event: Event) = useDb {
+            get(CompositeID {
+                it[TeamTeilnahmeTable.teamId] = team.id
+                it[TeamTeilnahmeTable.eventId] = event.id
+            }).placement
+        }
     }
 
     val teamId by TeamTeilnahmeTable.teamId
