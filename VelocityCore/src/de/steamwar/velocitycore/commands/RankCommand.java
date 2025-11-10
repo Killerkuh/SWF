@@ -24,12 +24,10 @@ import de.steamwar.sql.GameModeConfig;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
-import de.steamwar.sql.SchematicType;
+import de.steamwar.sql.Season;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserElo;
 import de.steamwar.velocitycore.ArenaMode;
-
-import java.util.Optional;
 
 @Linked
 public class RankCommand extends SWCommand {
@@ -45,6 +43,7 @@ public class RankCommand extends SWCommand {
 
     @Register
     public void rank(Chatter sender, @ErrorMessage("RANK_PLAYER_NOT_FOUND") SteamwarUser user) {
+        sender.prefixless("RANK_HEADER", Season.convertSeasonToString(Season.getSeason()));
         if (!sender.user().equals(user))
             sender.prefixless("RANK_PLAYER_FOUND", user);
 
@@ -61,7 +60,7 @@ public class RankCommand extends SWCommand {
                 eloMsg = new Message("RANK_UNPLACED");
             }
 
-            sender.prefixless("RANK_HEADER", UserElo.getEmblemProgression(mode.getChatName(), user.getId()), mode.getChatName(), eloMsg);
+            sender.prefixless("RANK_DATA", UserElo.getEmblemProgression(mode.getChatName(), user.getId()), mode.getChatName(), eloMsg);
         }
     }
 }
