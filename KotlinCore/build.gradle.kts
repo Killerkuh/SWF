@@ -39,4 +39,5 @@ dependencies {
     implementation(libs.exposedDao)
     implementation(libs.exposedJdbc)
     implementation(libs.exposedTime)
+    implementation(libs.mysql)
 }
