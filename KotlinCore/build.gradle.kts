@@ -40,4 +40,5 @@ dependencies {
     implementation(libs.exposedJdbc)
     implementation(libs.exposedTime)
     implementation(libs.mysql)
+    implementation("org.slf4j:slf4j-simple:2.0.17")
 }
