@@ -50,7 +50,7 @@ public class LeaderboardManager implements Listener {
         this.server = server;
         this.configKey = configKey;
         this.location = location;
-        Bukkit.getPluginManager().registerEvents(this, LobbySystem.getInstance());
+        Bukkit.getPluginManager().registerEvents(this, LobbySystem.getPlugin());
         update();
     }
 
