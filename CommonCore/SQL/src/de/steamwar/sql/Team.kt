@@ -99,7 +99,7 @@ class Team(id: EntityID<Int>) : IntEntity(id) {
             name = value
         }
 
-    var address: String
+    var address: String?
         get() = teamAddress
         set(value) = useDb {
             teamAddress = value
