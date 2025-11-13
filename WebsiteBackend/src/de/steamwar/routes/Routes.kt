@@ -25,7 +25,7 @@ import io.ktor.server.routing.*
 
 fun Application.configureRoutes() {
     routing {
-        authenticate("sw-auth", optional = true) {
+        authenticate("sw-session", optional = true) {
             configureEventsRoute()
             configureDataRoutes()
             configureUserPerms()

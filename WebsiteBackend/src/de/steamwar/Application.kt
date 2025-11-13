@@ -38,7 +38,7 @@ import java.io.File
 data class ResponseError(val error: String, val code: String = error)
 
 @Serializable
-data class Config(val giteaToken: String)
+data class Config(val giteaToken: String, val sessionSignSecret: String, val sessionEncryptSecret: String)
 
 @OptIn(ExperimentalSerializationApi::class)
 val config = Json.decodeFromStream<Config>(File("config.json").inputStream())

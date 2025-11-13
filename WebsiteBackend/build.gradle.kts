@@ -52,7 +52,7 @@ dependencies {
     implementation(libs.ktorRequestValidation)
     implementation(libs.ktorAuth)
     implementation(libs.ktorAuthJvm)
-    implementation(libs.ktorAuthLdap)
+    implementation(libs.ktorAuthSession)
     implementation(libs.ktorClientCore)
     implementation(libs.ktorClientJava)
     implementation(libs.ktorClientContentNegotiation)
