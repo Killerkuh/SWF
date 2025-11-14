@@ -29,10 +29,14 @@ import io.ktor.server.application.hooks.*
 import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
+import io.ktor.server.sessions.sessions
 import io.ktor.util.*
+import kotlinx.serialization.Serializable
 
+@Serializable
+data class SWUserSession(val userId: Int)
 
-data class SWAuthPrincipal(val token: Token, val user: SteamwarUser) : Principal
+data class SWAuthPrincipal(val user: SteamwarUser) : Principal
 
 class SWAuthConfig {
     var permission: UserPerm? = null

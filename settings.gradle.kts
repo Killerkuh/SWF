@@ -155,7 +155,7 @@ dependencyResolutionManagement {
             library("ktorRequestValidation", "io.ktor:ktor-server-request-validation:$ktorVersion")
             library("ktorAuth", "io.ktor:ktor-server-auth:$ktorVersion")
             library("ktorAuthJvm", "io.ktor:ktor-server-auth-jvm:$ktorVersion")
-            library("ktorAuthLdap", "io.ktor:ktor-server-auth-ldap-jvm:$ktorVersion")
+            library("ktorAuthSession", "io.ktor:ktor-server-sessions:$ktorVersion")
             library("ktorClientCore", "io.ktor:ktor-client-core-jvm:$ktorVersion")
             library("ktorClientJava", "io.ktor:ktor-client-java:$ktorVersion")
             library("ktorClientContentNegotiation", "io.ktor:ktor-client-content-negotiation:$ktorVersion")
