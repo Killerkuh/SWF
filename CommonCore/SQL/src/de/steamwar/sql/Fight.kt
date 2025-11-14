@@ -141,7 +141,7 @@ class Fight(id: EntityID<Int>) : IntEntity(id) {
     lateinit var bluePlayers: List<FightPlayer>
     lateinit var redPlayers: List<FightPlayer>
 
-    fun initPlayers(fightPlayers: List<FightPlayer>) {
+    private fun initPlayers(fightPlayers: List<FightPlayer>) {
         val blue = mutableListOf<FightPlayer>()
         val red = mutableListOf<FightPlayer>()
 
