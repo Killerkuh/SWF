@@ -23,6 +23,7 @@ import de.steamwar.sql.internal.useDb
 import org.jetbrains.exposed.v1.core.dao.id.CompositeID
 import org.jetbrains.exposed.v1.core.dao.id.CompositeIdTable
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.dao.CompositeEntity
 import org.jetbrains.exposed.v1.dao.CompositeEntityClass
@@ -66,6 +67,11 @@ class FightPlayer(id: EntityID<CompositeID>) : CompositeEntity(id) {
         @JvmStatic
         fun batchGet(fightIds: List<Int>) = useDb {
             find { FightPlayerTable.fightId inList fightIds.toList() }.toList()
+        }
+
+        @JvmStatic
+        fun getFight(fightId: Int) = useDb {
+            find { FightPlayerTable.fightId eq fightId }.toList()
         }
     }
 
