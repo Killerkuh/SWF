@@ -19,12 +19,13 @@
 
 package de.steamwar.command;
 
-import de.steamwar.command.handler.RegisterHandler;
-
+import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.util.Elements;
 import javax.lang.model.util.Types;
 import java.lang.annotation.Annotation;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -69,9 +70,31 @@ public class HandlerForVariableElement implements Handler.ParameterWrapper {
 
     @Override
     public List<Annotation> getAnnotations() {
-        parameter.getAnnotationMirrors().forEach(annotationMirror -> {
-            System.out.println(annotationMirror);
-        });
-        return Collections.emptyList();
+        List<Annotation> annotations = new ArrayList<>();
+        for (AnnotationMirror annotationMirror : parameter.getAnnotationMirrors()) {
+            Class<?> clazz = getClass(annotationMirror.getAnnotationType().toString());
+            if (clazz == null) continue;
+            annotations.addAll(Arrays.asList(parameter.getAnnotationsByType((Class<? extends Annotation>) clazz)));
+        }
+        annotations.removeIf(annotation -> !annotation.annotationType().isAnnotationPresent(Handler.Implementation.class));
+        return annotations;
+    }
+
+    private Class<?> getClass(String name) {
+        try {
+            return Class.forName(name);
+        } catch (ClassNotFoundException e) {
+            // Ignore
+        }
+        if (!name.contains(".")) return null;
+        Class<?> outerClass = getClass(name.substring(0, name.lastIndexOf('.')));
+        if (outerClass == null) return null;
+        name = name.substring(name.lastIndexOf('.') + 1);
+        for (Class<?> declaredClass : outerClass.getDeclaredClasses()) {
+            if (declaredClass.getSimpleName().equals(name)) {
+                return declaredClass;
+            }
+        }
+        return null;
     }
 }
