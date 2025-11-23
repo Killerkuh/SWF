@@ -35,12 +35,12 @@ public final class OptionalValueHandler {
     public static final class Impl implements Handler.HandlerParameter<OptionalValue, Object, Object> {
 
         @Override
-        public void check(OptionalValue annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(OptionalValue annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("OptionalValue annotation cannot be used on the first parameter");
+                throw new HandlerException("OptionalValue annotation cannot be used on the first parameter");
             }
             if (parameter.isVarArgs() || parameter.getType().isArray()) {
-                throw new UnsupportedOperationException("OptionalValue annotation cannot be used on varargs or array parameters");
+                throw new HandlerException("OptionalValue annotation cannot be used on varargs or array parameters");
             }
         }
 

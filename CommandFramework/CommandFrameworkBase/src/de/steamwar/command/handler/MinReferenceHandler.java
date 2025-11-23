@@ -36,20 +36,20 @@ public final class MinReferenceHandler {
     public static final class Impl implements Handler.HandlerParameter<Min.Reference, Object, Number> {
 
         @Override
-        public void check(Min.Reference annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(Min.Reference annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("Min.Reference annotation cannot be used on first parameter");
+                throw new HandlerException("Min.Reference annotation cannot be used on first parameter");
             }
 
-            Class<?> type = parameter.getType();
+            TypeWrapper type = parameter.getType();
             if (type.isArray()) type = type.getComponentType();
-            if (type != int.class && type != Integer.class && type != long.class && type != Long.class && type != float.class && type != Float.class && type != double.class && type != Double.class) {
-                throw new UnsupportedOperationException("Parameter " + index + " of " + parameter.getDeclaringExecutable() + " is not a number.");
+            if (!type.is(int.class) && !type.is(Integer.class) && !type.is(long.class) && !type.is(Long.class) && !type.is(float.class) && !type.is(Float.class) && !type.is(double.class) && !type.is(Double.class)) {
+                throw new HandlerException("Parameter " + index + " of " + methodWrapper.getName() + " is not a number.");
             }
 
-            Parameter[] parameters = parameter.getDeclaringExecutable().getParameters();
+            ParameterWrapper[] parameters = methodWrapper.getParameters();
             for (int i = index - 1; i >= 1; i--) {
-                Parameter toCheck = parameters[i];
+                ParameterWrapper toCheck = parameters[i];
                 Name name = toCheck.getAnnotation(Name.class);
                 String parameterName;
                 if (name == null) {
@@ -60,14 +60,14 @@ public final class MinReferenceHandler {
                 if (!parameterName.equals(annotation.value())) {
                     continue;
                 }
-                Class<?> parameterType = toCheck.getType();
-                if (!type.isAssignableFrom(parameterType)) {
-                    throw new UnsupportedOperationException("Parameter type being referenced cannot be assigned here!");
+                TypeWrapper parameterType = toCheck.getType();
+                if (!parameterType.isAssignableTo(type)) {
+                    throw new HandlerException("Parameter type being referenced cannot be assigned here!");
                 } else {
                     return;
                 }
             }
-            throw new UnsupportedOperationException("Parameter with name '" + annotation.value() + "' does not exist.");
+            throw new HandlerException("Parameter with name '" + annotation.value() + "' does not exist.");
         }
 
         @Override
@@ -79,7 +79,7 @@ public final class MinReferenceHandler {
         public AbstractTypeMapper<Object, Number> getTypeMapper(Min.Reference minReference, Parameter parameter, int index, DataReadable dataReadable, AbstractTypeMapper<Object, Number> parentTypeMapper) {
             Class<?> type = parameter.getType();
             if (type.isArray()) type = type.getComponentType();
-            Class<?> finalType = type;
+            Handler.TypeWrapper finalType = new TypeWrapper.ForClass(type);
 
             String name = minReference.value();
             int compareValue = minReference.inclusive() ? 0 : 1;
@@ -119,7 +119,7 @@ public final class MinReferenceHandler {
         public AbstractTypeValidator<Object, Number> getValidator(Min.Reference minReference, Parameter parameter, int index, DataReadable dataReadable) {
             Class<?> type = parameter.getType();
             if (type.isArray()) type = type.getComponentType();
-            Class<?> finalType = type;
+            Handler.TypeWrapper finalType = new TypeWrapper.ForClass(type);
 
             String name = minReference.value();
             int compareValue = minReference.inclusive() ? 0 : 1;

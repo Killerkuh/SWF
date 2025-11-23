@@ -36,12 +36,12 @@ public final class UniqueHandler {
     public static final class Impl implements Handler.HandlerParameter<Unique, Object, Object> {
 
         @Override
-        public void check(Unique annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(Unique annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("Unique annotation cannot be used on the first parameter");
+                throw new HandlerException("Unique annotation cannot be used on the first parameter");
             }
             if (!parameter.getType().isArray() && !parameter.isVarArgs()) {
-                throw new UnsupportedOperationException("Unique annotation cannot be used on non array types");
+                throw new HandlerException("Unique annotation cannot be used on non array types");
             }
         }
     }

@@ -19,7 +19,6 @@
 
 package de.steamwar.command.handler;
 
-import de.steamwar.command.AbstractTypeMapper;
 import de.steamwar.command.AbstractTypeSupplier;
 import de.steamwar.command.Handler;
 import de.steamwar.command.annotations.AllowNull;
@@ -36,26 +35,29 @@ public final class SupplierHandler {
     public static final class Impl implements Handler.HandlerMethod<Supplier>, Handler.HandlerParameter<Supplier, Object, Object> {
 
         @Override
-        public void check(Supplier annotation, Method method, DataCheckable dataCheckable) throws Exception {
+        public void check(Supplier annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
             if (method.getParameterCount() != 0) {
-                throw new UnsupportedOperationException("Supplier method must have no parameters");
+                throw new HandlerException("Supplier method must have no parameters");
             }
-            if (!AbstractTypeSupplier.class.isAssignableFrom(method.getReturnType())) {
-                throw new UnsupportedOperationException("Supplier method must return AbstractTypeSupplier");
+            if (!method.getReturnType().isAssignableTo(AbstractTypeSupplier.class)) {
+                throw new HandlerException("Supplier method must return AbstractTypeSupplier");
             }
 
             if (annotation.value() != null && !annotation.value().isEmpty()) {
                 return;
             }
 
-            Optional<Class<?>> genericType = getGenericTypeOfReturn(method);
-            if (annotation.type() == void.class) {
-                if (genericType.isEmpty()) {
-                    throw new UnsupportedOperationException("Please supply a class type to the Supplier");
-                }
-            } else {
-                if (genericType.isPresent() && !annotation.type().isAssignableFrom(genericType.get())) {
-                    throw new UnsupportedOperationException("Supplied type does not conform to actual type");
+            // TODO: Implement! for AnnotationProcessor as well!
+            if (method instanceof MethodWrapper.ForMethod) {
+                Optional<Class<?>> genericType = getGenericTypeOfReturn(((MethodWrapper.ForMethod) method).getMethod());
+                if (annotation.type() == void.class) {
+                    if (genericType.isEmpty()) {
+                        throw new UnsupportedOperationException("Please supply a class type to the Supplier");
+                    }
+                } else {
+                    if (genericType.isPresent() && !annotation.type().isAssignableFrom(genericType.get())) {
+                        throw new UnsupportedOperationException("Supplied type does not conform to actual type");
+                    }
                 }
             }
         }

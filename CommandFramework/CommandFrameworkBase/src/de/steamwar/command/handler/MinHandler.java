@@ -32,19 +32,18 @@ import java.util.function.ToIntFunction;
 public final class MinHandler {
     
     public static final class Impl implements Handler.HandlerParameter<Min, Object, Number> {
-
         @Override
-        public void check(Min min, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(Min annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("Min annotation cannot be used on first parameter");
+                throw new HandlerException("Min annotation cannot be used on first parameter");
             }
-            Class<?> type = parameter.getType();
+            TypeWrapper type = parameter.getType();
             if (parameter.isVarArgs()) type = type.getComponentType();
-            if (type == int.class || type == Integer.class) return;
-            if (type == long.class || type == Long.class) return;
-            if (type == float.class || type == Float.class) return;
-            if (type == double.class || type == Double.class) return;
-            throw new UnsupportedOperationException("Parameter " + index + " of " + parameter.getDeclaringExecutable() + " is not a number.");
+            if (type.is(int.class) || type.is(Integer.class)) return;
+            if (type.is(long.class) || type.is(Long.class)) return;
+            if (type.is(float.class) || type.is(Float.class)) return;
+            if (type.is(double.class) || type.is(Double.class)) return;
+            throw new HandlerException("Parameter " + index + " of " + methodWrapper.getName() + " is not a number.");
         }
 
         @Override
@@ -58,7 +57,7 @@ public final class MinHandler {
             if (parameter.isVarArgs()) type = type.getComponentType();
 
             int compareValue = min.inclusive() ? 0 : 1;
-            ToIntFunction<Number> comparator = CommandUtils.createComparator("Min", type, min.intValue(), min.longValue(), min.floatValue(), min.doubleValue());
+            ToIntFunction<Number> comparator = CommandUtils.createComparator("Min", new TypeWrapper.ForClass(type), min.intValue(), min.longValue(), min.floatValue(), min.doubleValue());
             boolean onlyPositive = comparator.applyAsInt(0) < 0;
 
             Max max = parameter.getAnnotation(Max.class);
@@ -130,7 +129,7 @@ public final class MinHandler {
             }
 
             int compareValue = min.inclusive() ? 0 : 1;
-            ToIntFunction<Number> comparator = CommandUtils.createComparator("Min", type, min.intValue(), min.longValue(), min.floatValue(), min.doubleValue());
+            ToIntFunction<Number> comparator = CommandUtils.createComparator("Min", new TypeWrapper.ForClass(type), min.intValue(), min.longValue(), min.floatValue(), min.doubleValue());
 
             return (sender, value, messageSender) -> {
                 if (value == null) return true;

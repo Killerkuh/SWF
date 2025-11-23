@@ -44,9 +44,9 @@ public final class GreedyHandler {
     public static final class Impl implements Handler.HandlerParameter<Greedy, Object, Object> {
 
         @Override
-        public void check(Greedy annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(Greedy annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (!parameter.getType().isArray() || parameter.isVarArgs()) {
-                throw new UnsupportedOperationException("Greedy annotation cannot be used on non array parameters");
+                throw new HandlerException("Greedy annotation cannot be used on non array parameters");
             }
         }
     }

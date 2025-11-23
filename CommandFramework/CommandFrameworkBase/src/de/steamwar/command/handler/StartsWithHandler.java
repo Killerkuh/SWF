@@ -35,12 +35,12 @@ public final class StartsWithHandler {
     public static final class Impl implements Handler.HandlerParameter<StartsWith, Object, String> {
 
         @Override
-        public void check(StartsWith annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(StartsWith annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("StartsWith annotation cannot be used on first parameter");
+                throw new HandlerException("StartsWith annotation cannot be used on first parameter");
             }
-            if (parameter.getType() != String.class) {
-                throw new UnsupportedOperationException("StartsWith annotation cannot be used on String parameter");
+            if (!parameter.getType().is(String.class)) {
+                throw new HandlerException("StartsWith annotation cannot be used on String parameter");
             }
         }
 

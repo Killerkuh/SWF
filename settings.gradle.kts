@@ -190,6 +190,7 @@ include(
 include(
     "CommandFramework",
     "CommandFramework:CommandFrameworkBase",
+    "CommandFramework:CommandFrameworkAnnotationProcessor",
     "CommandFramework:CommandFrameworkSpigot",
     "CommandFramework:CommandFrameworkTests",
     "CommandFramework:CommandFrameworkVelocity",

@@ -34,15 +34,15 @@ public final class MaxHandler {
     public static final class Impl implements Handler.HandlerParameter<Max, Object, Number> {
 
         @Override
-        public void check(Max max, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(Max max, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("Max annotation cannot be used on first parameter");
+                throw new HandlerException("Max annotation cannot be used on first parameter");
             }
-            Class<?> type = parameter.getType();
+            TypeWrapper type = parameter.getType();
             if (parameter.isVarArgs()) type = type.getComponentType();
 
-            if (type != int.class && type != Integer.class && type != long.class && type != Long.class && type != float.class && type != Float.class && type != double.class && type != Double.class) {
-                throw new UnsupportedOperationException("Parameter " + index + " of " + parameter.getDeclaringExecutable() + " is not a number.");
+            if (!type.is(int.class) && !type.is(Integer.class) && !type.is(long.class) && !type.is(Long.class) && !type.is(float.class) && !type.is(Float.class) && !type.is(double.class) && !type.is(Double.class)) {
+                throw new HandlerException("Parameter " + index + " of " + methodWrapper.getName() + " is not a number.");
             }
 
             if (!parameter.isAnnotationPresent(Min.class)) {
@@ -52,13 +52,13 @@ public final class MaxHandler {
             Min min = parameter.getAnnotation(Min.class);
 
             Number minValue;
-            if (type.equals(int.class) || type.equals(Integer.class)) {
+            if (type.is(int.class) || type.is(Integer.class)) {
                 minValue = min.intValue();
-            } else if (type.equals(long.class) || type.equals(Long.class)) {
+            } else if (type.is(long.class) || type.is(Long.class)) {
                 minValue = min.longValue();
-            } else if (type.equals(float.class) || type.equals(Float.class)) {
+            } else if (type.is(float.class) || type.is(Float.class)) {
                 minValue = min.floatValue();
-            } else if (type.equals(double.class) || type.equals(Double.class)) {
+            } else if (type.is(double.class) || type.is(Double.class)) {
                 minValue = min.doubleValue();
             } else {
                 throw new SecurityException();
@@ -66,9 +66,9 @@ public final class MaxHandler {
 
             ToIntFunction<Number> maxComparator = CommandUtils.createComparator("Max", type, max.intValue(), max.longValue(), max.floatValue(), max.doubleValue());
             if (!(min.inclusive() && max.inclusive()) && maxComparator.applyAsInt(minValue) == 0) {
-                throw new UnsupportedOperationException("Min and Max cannot be equal if not both are inclusive");
+                throw new HandlerException("Min and Max cannot be equal if not both are inclusive");
             } else if (maxComparator.applyAsInt(minValue) > 0) {
-                throw new UnsupportedOperationException("Max must be bigger then Min");
+                throw new HandlerException("Max must be bigger then Min");
             }
         }
 
@@ -83,7 +83,7 @@ public final class MaxHandler {
             if (parameter.isVarArgs()) type = type.getComponentType();
 
             int compareValue = max.inclusive() ? 0 : -1;
-            ToIntFunction<Number> comparator = CommandUtils.createComparator("Max", type, max.intValue(), max.longValue(), max.floatValue(), max.doubleValue());
+            ToIntFunction<Number> comparator = CommandUtils.createComparator("Max", new TypeWrapper.ForClass(type), max.intValue(), max.longValue(), max.floatValue(), max.doubleValue());
             boolean onlyNegative = comparator.applyAsInt(0) >= 0;
 
             Min min = parameter.getAnnotation(Min.class);
@@ -155,7 +155,7 @@ public final class MaxHandler {
             }
 
             int compareValue = max.inclusive() ? 0 : -1;
-            ToIntFunction<Number> comparator = CommandUtils.createComparator("Max", type, max.intValue(), max.longValue(), max.floatValue(), max.doubleValue());
+            ToIntFunction<Number> comparator = CommandUtils.createComparator("Max", new TypeWrapper.ForClass(type), max.intValue(), max.longValue(), max.floatValue(), max.doubleValue());
 
             return (sender, value, messageSender) -> {
                 if (value == null) return true;

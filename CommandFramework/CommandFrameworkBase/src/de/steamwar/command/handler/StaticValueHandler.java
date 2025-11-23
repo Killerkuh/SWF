@@ -34,16 +34,16 @@ public final class StaticValueHandler {
     public static final class Impl implements Handler.HandlerParameter<StaticValue, Object, Object> {
 
         @Override
-        public void check(StaticValue annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(StaticValue annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("StaticValue annotation cannot be used on first parameter");
+                throw new HandlerException("StaticValue annotation cannot be used on first parameter");
             }
-            Class<?> type = parameter.getType();
-            if (type == String.class) return;
-            if (type == int.class || type == Integer.class) return;
-            if (type == long.class || type == Long.class) return;
-            if (type == boolean.class || type == Boolean.class) return;
-            throw new UnsupportedOperationException("StaticValue parameter must be String, int, long or boolean");
+            TypeWrapper type = parameter.getType();
+            if (type.is(String.class)) return;
+            if (type.is(int.class) || type.is(Integer.class)) return;
+            if (type.is(long.class) || type.is(Long.class)) return;
+            if (type.is(boolean.class) || type.is(Boolean.class)) return;
+            throw new HandlerException("StaticValue parameter must be String, int, long or boolean");
         }
 
         @Override

@@ -47,15 +47,15 @@ public final class ArrayLengthHandler {
     public static final class Impl implements Handler.HandlerParameter<ArrayLength, Object, Object> {
 
         @Override
-        public void check(ArrayLength arrayLength, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(ArrayLength arrayLength, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("ArrayLength annotation cannot be used on first parameter");
+                throw new HandlerException("ArrayLength annotation cannot be used on first parameter");
             }
             if (!parameter.getType().isArray()) {
-                throw new UnsupportedOperationException("Parameter " + index + " of " + parameter.getDeclaringExecutable().getName() + " is not an array");
+                throw new HandlerException("Parameter " + index + " of " + methodWrapper.getName() + " is not an array");
             }
             if (arrayLength.min() > arrayLength.max()) {
-                throw new UnsupportedOperationException("Min ArrayLength cannot be smaller than Max ArrayLength");
+                throw new HandlerException("Min ArrayLength cannot be smaller than Max ArrayLength");
             }
         }
     }

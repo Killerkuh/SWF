@@ -31,12 +31,12 @@ public final class ClassValidatorHandler {
     public static final class Impl implements Handler.HandlerMethod<ClassValidator> {
 
         @Override
-        public void check(ClassValidator annotation, Method method, DataCheckable dataCheckable) throws Exception {
+        public void check(ClassValidator annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
             if (method.getParameterCount() != 0) {
-                throw new UnsupportedOperationException("ClassValidator method must have no parameters");
+                throw new HandlerException("ClassValidator method must have no parameters");
             }
-            if (!AbstractTypeValidator.class.isAssignableFrom(method.getReturnType())) {
-                throw new UnsupportedOperationException("ClassValidator method must return AbstractValidator");
+            if (!method.getReturnType().isAssignableTo(AbstractTypeValidator.class)) {
+                throw new HandlerException("ClassValidator method must return AbstractValidator");
             }
         }
 

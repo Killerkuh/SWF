@@ -32,26 +32,29 @@ public final class ValidatorHandler {
     public static final class Impl implements Handler.HandlerMethod<Validator>, Handler.HandlerParameter<Validator, Object, Object> {
 
         @Override
-        public void check(Validator annotation, Method method, DataCheckable dataCheckable) throws Exception {
+        public void check(Validator annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
             if (method.getParameterCount() != 0) {
-                throw new UnsupportedOperationException("Validator method must have no parameters");
+                throw new HandlerException("Validator method must have no parameters");
             }
-            if (!AbstractTypeValidator.class.isAssignableFrom(method.getReturnType())) {
-                throw new UnsupportedOperationException("Validator method must return AbstractValidator");
+            if (!method.getReturnType().isAssignableTo(AbstractTypeValidator.class)) {
+                throw new HandlerException("Validator method must return AbstractValidator");
             }
 
             if (annotation.value() != null && !annotation.value().isEmpty()) {
                 return;
             }
 
-            Optional<Class<?>> genericType = getGenericTypeOfReturn(method);
-            if (annotation.type() == void.class) {
-                if (genericType.isEmpty()) {
-                    throw new UnsupportedOperationException("Please supply a class type to the Validator");
-                }
-            } else {
-                if (genericType.isPresent() && !annotation.type().isAssignableFrom(genericType.get())) {
-                    throw new UnsupportedOperationException("Supplied type does not conform to actual type");
+            // TODO: Implement! for AnnotationProcessor as well!
+            if (method instanceof MethodWrapper.ForMethod) {
+                Optional<Class<?>> genericType = getGenericTypeOfReturn(((MethodWrapper.ForMethod) method).getMethod());
+                if (annotation.type() == void.class) {
+                    if (genericType.isEmpty()) {
+                        throw new HandlerException("Please supply a class type to the Validator");
+                    }
+                } else {
+                    if (genericType.isPresent() && !annotation.type().isAssignableFrom(genericType.get())) {
+                        throw new HandlerException("Supplied type does not conform to actual type");
+                    }
                 }
             }
         }

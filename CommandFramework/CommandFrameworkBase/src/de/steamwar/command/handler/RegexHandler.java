@@ -31,12 +31,12 @@ public final class RegexHandler {
     public static final class Impl implements Handler.HandlerParameter<Regex, Object, String> {
 
         @Override
-        public void check(Regex annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(Regex annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("Regex annotation cannot be used on first parameter");
+                throw new HandlerException("Regex annotation cannot be used on first parameter");
             }
-            if (parameter.getType() != String.class) {
-                throw new UnsupportedOperationException("Regex annotation cannot be used on String parameter");
+            if (!parameter.getType().is(String.class)) {
+                throw new HandlerException("Regex annotation cannot be used on String parameter");
             }
         }
 

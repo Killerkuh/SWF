@@ -31,12 +31,12 @@ public final class ErrorMessageHandler {
     public static final class Impl implements Handler.HandlerParameter<ErrorMessage, Object, Object> {
 
         @Override
-        public void check(ErrorMessage errorMessage, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(ErrorMessage errorMessage, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("ErrorMessage annotation cannot be used on first parameter");
+                throw new HandlerException("ErrorMessage annotation cannot be used on first parameter");
             }
             if (!errorMessage.allowEAs() && !(parameter.isVarArgs() || parameter.getType().isArray())) {
-                throw new UnsupportedOperationException("ErrorMessage allowESs cannot be used on non array or varargs parameter");
+                throw new HandlerException("ErrorMessage allowESs cannot be used on non array or varargs parameter");
             }
         }
 

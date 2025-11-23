@@ -40,9 +40,9 @@ public final class TabFilterHandler {
     public static final class Impl implements Handler.HandlerParameter<TabFilter, Object, Object> {
 
         @Override
-        public void check(TabFilter annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(TabFilter annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("TabFilter annotation cannot be used on first parameter");
+                throw new HandlerException("TabFilter annotation cannot be used on first parameter");
             }
         }
     }

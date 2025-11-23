@@ -31,4 +31,6 @@ dependencies {
     testImplementation(libs.hamcrest)
 
     testImplementation(project(":CommandFramework:CommandFrameworkBase", "default"))
+
+    testAnnotationProcessor(project(":CommandFramework:CommandFrameworkAnnotationProcessor", "default"))
 }

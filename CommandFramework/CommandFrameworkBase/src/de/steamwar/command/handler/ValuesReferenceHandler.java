@@ -25,7 +25,6 @@ import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.annotations.Name;
 import de.steamwar.command.annotations.Values;
 import de.steamwar.command.mapper.internal.DelegatingMapper;
-import de.steamwar.command.utils.ClassEquality;
 
 import java.lang.reflect.Parameter;
 import java.util.Arrays;
@@ -37,20 +36,20 @@ public class ValuesReferenceHandler {
     public static final class Impl implements Handler.HandlerParameter<Values.Reference, Object, Object> {
 
         @Override
-        public void check(Values.Reference annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(Values.Reference annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("Values.Reference annotation cannot be used on first parameter");
+                throw new HandlerException("Values.Reference annotation cannot be used on first parameter");
             }
 
-            Class<?> type = parameter.getType();
+            TypeWrapper type = parameter.getType();
             if (type.isArray()) type = type.getComponentType();
-            if (type != int.class && type != Integer.class && type != long.class && type != Long.class && type != String.class) {
-                throw new UnsupportedOperationException("Parameter " + index + " of " + parameter.getDeclaringExecutable() + " is not a String or Int or Long.");
+            if (!type.is(int.class) && !type.is(Integer.class) && !type.is(long.class) && !type.is(Long.class) && !type.is(String.class)) {
+                throw new HandlerException("Parameter " + index + " of " + methodWrapper.getName() + " is not a String or Int or Long.");
             }
 
-            Parameter[] parameters = parameter.getDeclaringExecutable().getParameters();
+            ParameterWrapper[] parameters = methodWrapper.getParameters();
             for (int i = index - 1; i >= 1; i--) {
-                Parameter toCheck = parameters[i];
+                ParameterWrapper toCheck = parameters[i];
                 Name name = toCheck.getAnnotation(Name.class);
                 String parameterName;
                 if (name == null) {
@@ -61,15 +60,15 @@ public class ValuesReferenceHandler {
                 if (!parameterName.equals(annotation.value())) {
                     continue;
                 }
-                Class<?> toCheckType = toCheck.getType();
+                TypeWrapper toCheckType = toCheck.getType();
                 if (toCheckType.isArray()) toCheckType = toCheckType.getComponentType();
-                if (!ClassEquality.classEquals(type, toCheckType)) {
-                    throw new UnsupportedOperationException("Parameter type being referenced cannot be assigned here!");
+                if (!toCheckType.is(type)) {
+                    throw new HandlerException("Parameter type being referenced cannot be assigned here!");
                 } else {
                     return;
                 }
             }
-            throw new UnsupportedOperationException("Parameter with name '" + annotation.value() + "' does not exist.");
+            throw new HandlerException("Parameter with name '" + annotation.value() + "' does not exist.");
         }
 
         @Override

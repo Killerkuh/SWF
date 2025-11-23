@@ -34,52 +34,55 @@ public final class RegisterHandler {
     public static final class Impl implements Handler.HandlerMethod<Register> {
 
         @Override
-        public void check(de.steamwar.command.annotations.Register annotation, Method method, DataCheckable dataCheckable) throws Exception {
+        public void check(Register annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
             if (method.getParameterCount() == 0) {
-                throw new UnsupportedOperationException("Register method must have at least one parameter");
+                throw new HandlerException("Register method must have at least one parameter");
             }
-            if (method.getReturnType() != void.class) {
-                throw new UnsupportedOperationException("Register method must return void");
+            if (!method.getReturnType().is(void.class)) {
+                throw new HandlerException("Register method must return void");
             }
-            if (!dataCheckable.hasExecutorMapper(method.getParameterTypes()[0])) {
-                throw new UnsupportedOperationException("Register method first parameter must have a executor mapper registered");
+            // TODO: Implement hasExecutorMapper!
+            if (method instanceof MethodWrapper.ForMethod) {
+                if (!dataCheckable.hasExecutorMapper(((MethodWrapper.ForMethod) method).getMethod().getParameterTypes()[0])) {
+                    throw new HandlerException("Register method first parameter must have a executor mapper registered");
+                }
             }
 
-            Parameter[] parameters = method.getParameters();
+            ParameterWrapper[] parameters = method.getParameters();
             for (int i = 0; i < parameters.length; i++) {
-                Parameter parameter = parameters[i];
-                List<Annotation> annotationList = CommandUtils.getAnnotations(parameter);
+                ParameterWrapper parameter = parameters[i];
+                List<Annotation> annotationList = parameter.getAnnotations();
                 if (annotationList.isEmpty()) {
                     if (i == 0) {
                         continue;
                     }
 
-                    Class<?> type = parameter.getType();
+                    TypeWrapper type = parameter.getType();
                     if (type.isArray()) {
                         type = type.getComponentType();
                     }
                     if (!type.isEnum() && !dataCheckable.hasMapper(type.getName())) {
-                        throw new UnsupportedOperationException("Register method parameter " + parameter.getName() + " must be annotated or have a type mapper");
+                        throw new HandlerException("Register method parameter " + parameter.getName() + " must be annotated or have a type mapper");
                     }
                 } else {
                     for (Annotation annotation1 : annotationList) {
-                        getParameterHandler(annotation1).check(annotation1, parameter, i, dataCheckable);
+                        getParameterHandler(annotation1).check(annotation1, method, parameter, i, dataCheckable);
                     }
                 }
             }
         }
 
-        public static HandlerParameter getParameterHandler(Annotation annotation) {
+        public static HandlerParameter getParameterHandler(Annotation annotation) throws HandlerException {
             Implementation handler = annotation.annotationType().getAnnotation(Implementation.class);
             Handler handlerObject;
             try {
                 handlerObject = handler.value().getConstructor().newInstance();
             } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
                      InvocationTargetException e) {
-                throw new UnsupportedOperationException("Handler " + handler.value().getName() + " cannot be used to check the argument validity", e);
+                throw new HandlerException("Handler " + handler.value().getName() + " cannot be used to check the argument validity");
             }
             if (!(handlerObject instanceof HandlerParameter)) {
-                throw new UnsupportedOperationException("Handler " + handlerObject.getClass().getName() + " is not a HandlerParameter");
+                throw new HandlerException("Handler " + handlerObject.getClass().getName() + " is not a HandlerParameter");
             }
             return (HandlerParameter) handlerObject;
         }

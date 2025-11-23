@@ -36,12 +36,12 @@ public final class AllowNullHandler {
     public static final class Impl implements Handler.HandlerParameter<AllowNull, Object, Object> {
 
         @Override
-        public void check(AllowNull annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(AllowNull annotation, MethodWrapper method, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("AllowNull annotation cannot be used on the first parameter");
+                throw new HandlerException("AllowNull annotation cannot be used on the first parameter");
             }
             if (parameter.getType().isPrimitive()) {
-                throw new UnsupportedOperationException("AllowNull annotation cannot be used on primitive types");
+                throw new HandlerException("AllowNull annotation cannot be used on primitive types");
             }
         }
     }

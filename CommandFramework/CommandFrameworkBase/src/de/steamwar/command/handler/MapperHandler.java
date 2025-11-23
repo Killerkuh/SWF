@@ -32,26 +32,29 @@ public final class MapperHandler {
     public static final class Impl implements Handler.HandlerMethod<Mapper>, Handler.HandlerParameter<Mapper, Object, Object> {
 
         @Override
-        public void check(Mapper annotation, Method method, DataCheckable dataCheckable) throws Exception {
+        public void check(Mapper annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
             if (method.getParameterCount() != 0) {
-                throw new UnsupportedOperationException("Mapper method must have no parameters");
+                throw new HandlerException("Mapper method must have no parameters");
             }
-            if (!AbstractTypeMapper.class.isAssignableFrom(method.getReturnType())) {
-                throw new UnsupportedOperationException("Mapper method must return AbstractTypeMapper");
+            if (!method.getReturnType().isAssignableTo(AbstractTypeMapper.class)) {
+                throw new HandlerException("Mapper method must return AbstractTypeMapper");
             }
 
             if (annotation.value() != null && !annotation.value().isEmpty()) {
                 return;
             }
 
-            Optional<Class<?>> genericType = getGenericTypeOfReturn(method);
-            if (annotation.type() == void.class) {
-                if (genericType.isEmpty()) {
-                    throw new UnsupportedOperationException("Please supply a class type to the Mapper");
-                }
-            } else {
-                if (genericType.isPresent() && !annotation.type().isAssignableFrom(genericType.get())) {
-                    throw new UnsupportedOperationException("Supplied type does not conform to actual type");
+            // TODO: Implement! for AnnotationProcessor as well!
+            if (method instanceof MethodWrapper.ForMethod) {
+                Optional<Class<?>> genericType = getGenericTypeOfReturn(((MethodWrapper.ForMethod) method).getMethod());
+                if (annotation.type() == void.class) {
+                    if (genericType.isEmpty()) {
+                        throw new HandlerException("Please supply a class type to the Mapper");
+                    }
+                } else {
+                    if (genericType.isPresent() && !annotation.type().isAssignableFrom(genericType.get())) {
+                        throw new HandlerException("Supplied type does not conform to actual type");
+                    }
                 }
             }
         }
@@ -74,9 +77,9 @@ public final class MapperHandler {
         }
 
         @Override
-        public void check(Mapper annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(Mapper annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("Mapper annotation cannot be used on first parameter");
+                throw new HandlerException("Mapper annotation cannot be used on first parameter");
             }
             if (!dataCheckable.hasMapper(annotation.value())) {
                 throw new UnsupportedOperationException("Mapper '" + annotation.value() + "' not found");
