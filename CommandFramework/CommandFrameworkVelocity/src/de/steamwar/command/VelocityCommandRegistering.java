@@ -19,23 +19,18 @@
 
 package de.steamwar.command;
 
+import com.velocitypowered.api.command.CommandMeta;
 import com.velocitypowered.api.command.SimpleCommand;
-import com.velocitypowered.api.proxy.ProxyServer;
-import com.velocitypowered.proxy.Velocity;
 import lombok.experimental.UtilityClass;
-import net.md_5.bungee.api.plugin.Plugin;
 
 @UtilityClass
 class VelocityCommandRegistering {
 
-    private static final Plugin plugin = ProxyServer.getInstance().getPluginManager().getPlugins().iterator().next();
-
-    static void unregister(SimpleCommand command) {
-        VelocityCommandFrameworkPlugin.getProxy().
-        ProxyServer.getInstance().getPluginManager().unregisterCommand(command);
+    static void unregister(CommandMeta command) {
+        VelocityCommandFrameworkPlugin.getProxy().getCommandManager().unregister(command);
     }
 
-    static void register(SimpleCommand command) {
-        ProxyServer.getInstance().getPluginManager().registerCommand(plugin, command);
+    static void register(CommandMeta command, SimpleCommand commandInstance) {
+        VelocityCommandFrameworkPlugin.getProxy().getCommandManager().register(command, commandInstance);
     }
 }

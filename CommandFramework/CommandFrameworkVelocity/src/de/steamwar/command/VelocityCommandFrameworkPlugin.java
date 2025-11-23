@@ -33,6 +33,10 @@ public class VelocityCommandFrameworkPlugin {
 
     private static VelocityCommandFrameworkPlugin instance;
 
+    public static VelocityCommandFrameworkPlugin getInstance() {
+        return instance;
+    }
+
     public static ProxyServer getProxy() {
         return instance.proxyServer;
     }

@@ -19,6 +19,7 @@
 
 package de.steamwar.command;
 
+import com.velocitypowered.api.command.CommandMeta;
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.proxy.Player;
@@ -41,6 +42,7 @@ public class VelocityCommand extends AbstractCommand<CommandSource> {
     }
 
     private SimpleCommand command;
+    private CommandMeta commandMeta;
 
     private List<String> defaultHelpMessages = new ArrayList<>();
 
@@ -72,16 +74,20 @@ public class VelocityCommand extends AbstractCommand<CommandSource> {
                 return invocation.source().hasPermission(permission);
             }
         };
+        commandMeta = VelocityCommandFrameworkPlugin.getProxy().getCommandManager().metaBuilder(super.command)
+                .aliases(aliases)
+                .plugin(VelocityCommandFrameworkPlugin.getInstance())
+                .build();
     }
 
     @Override
     public void unregister() {
-        VelocityCommandRegistering.unregister(command);
+        VelocityCommandRegistering.unregister(commandMeta);
     }
 
     @Override
     public void register() {
-        VelocityCommandRegistering.register(command);
+        VelocityCommandRegistering.register(commandMeta, command);
     }
 
     @Override
