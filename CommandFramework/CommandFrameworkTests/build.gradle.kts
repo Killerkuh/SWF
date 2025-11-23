@@ -32,5 +32,5 @@ dependencies {
 
     testImplementation(project(":CommandFramework:CommandFrameworkBase", "default"))
 
-    testAnnotationProcessor(project(":CommandFramework:CommandFrameworkAnnotationProcessor", "default"))
+    // testAnnotationProcessor(project(":CommandFramework:CommandFrameworkAnnotationProcessor", "default"))
 }

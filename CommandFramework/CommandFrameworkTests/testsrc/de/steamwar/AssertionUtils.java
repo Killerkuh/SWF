@@ -20,6 +20,7 @@
 package de.steamwar;
 
 import de.steamwar.command.CommandFrameworkException;
+import de.steamwar.command.Handler;
 import de.steamwar.command.impl.ExecutionIdentifier;
 import de.steamwar.command.impl.TestCommand;
 import lombok.AllArgsConstructor;
@@ -46,7 +47,7 @@ public class AssertionUtils {
                 if (e.getCause() == null) {
                     assertThat(e.getMessage(), is(message));
                 } else {
-                    assertThat(e.getCause(), instanceOf(UnsupportedOperationException.class));
+                    assertThat(e.getCause(), instanceOf(Handler.HandlerException.class));
                     assertThat(e.getCause().getMessage(), is(message));
                 }
             } catch (Exception e) {
