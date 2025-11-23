@@ -40,8 +40,8 @@ public final class SupplierHandler {
             if (method.getParameterCount() != 0) {
                 throw new UnsupportedOperationException("Supplier method must have no parameters");
             }
-            if (!AbstractTypeMapper.class.isAssignableFrom(method.getReturnType())) {
-                throw new UnsupportedOperationException("Supplier method must return AbstractTypeMapper");
+            if (!AbstractTypeSupplier.class.isAssignableFrom(method.getReturnType())) {
+                throw new UnsupportedOperationException("Supplier method must return AbstractTypeSupplier");
             }
 
             if (annotation.value() != null && !annotation.value().isEmpty()) {
