@@ -19,7 +19,7 @@
 
 package de.steamwar.command;
 
-import net.md_5.bungee.api.CommandSender;
+import com.velocitypowered.api.command.CommandSource;
 
-public interface VelocityTypeSupplier<T> extends AbstractTypeSupplier<CommandSender, T> {
+public interface VelocityTypeSupplier<T> extends AbstractTypeSupplier<CommandSource, T> {
 }

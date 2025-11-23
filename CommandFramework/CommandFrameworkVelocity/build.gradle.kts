@@ -30,5 +30,6 @@ dependencies {
     implementation(project(":CommandFramework:CommandFrameworkBase", "default"))
 
     annotationProcessor(libs.velocityapi)
+    compileOnly(libs.velocityapi)
     compileOnly(libs.velocity)
 }

@@ -19,11 +19,35 @@
 
 package de.steamwar.command;
 
+import com.google.inject.Inject;
 import com.velocitypowered.api.plugin.Plugin;
+import com.velocitypowered.api.proxy.ProxyServer;
+
+import java.util.logging.Logger;
 
 @Plugin(
         id = "commandframework",
         name = "CommandFramework"
 )
 public class VelocityCommandFrameworkPlugin {
+
+    private static VelocityCommandFrameworkPlugin instance;
+
+    public static ProxyServer getProxy() {
+        return instance.proxyServer;
+    }
+
+    public static Logger getLogger() {
+        return instance.logger;
+    }
+
+    private final ProxyServer proxyServer;
+    private final Logger logger;
+
+    @Inject
+    public VelocityCommandFrameworkPlugin(ProxyServer proxyServer, Logger logger) {
+        instance = this;
+        this.proxyServer = proxyServer;
+        this.logger  = logger;
+    }
 }

@@ -19,57 +19,57 @@
 
 package de.steamwar.command;
 
-import de.steamwar.command.mapper.ProxiedPlayerMapper;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.ProxyServer;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
-import net.md_5.bungee.api.plugin.Command;
-import net.md_5.bungee.api.plugin.TabExecutor;
+import com.velocitypowered.api.command.CommandSource;
+import com.velocitypowered.api.command.SimpleCommand;
+import com.velocitypowered.api.proxy.Player;
+import de.steamwar.command.mapper.PlayerMapper;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.logging.Level;
 
-public class VelocityCommand extends AbstractCommand<CommandSender> {
+public class VelocityCommand extends AbstractCommand<CommandSource> {
 
     static {
-        CommandUtils.addMapper(ProxiedPlayer.class, new ProxiedPlayerMapper());
-        addExecutorMapper(VelocityCommand.class, CommandSender.class, Function.identity());
+        CommandUtils.addMapper(Player.class, new PlayerMapper());
+        addExecutorMapper(VelocityCommand.class, CommandSource.class, Function.identity());
     }
 
-    private Command command;
+    private SimpleCommand command;
 
     private List<String> defaultHelpMessages = new ArrayList<>();
 
-    public VelocityCommand(String command, Consumer<CommandLoader<CommandSender>> initializer, String... aliases) {
+    public VelocityCommand(String command, Consumer<CommandLoader<CommandSource>> initializer, String... aliases) {
         super(command, initializer, aliases);
     }
 
-    public VelocityCommand(String command, String permission, Consumer<CommandLoader<CommandSender>> initializer, String... aliases) {
+    public VelocityCommand(String command, String permission, Consumer<CommandLoader<CommandSource>> initializer, String... aliases) {
         super(command, permission, initializer, aliases);
-    }
-
-    private abstract static class TabCompletableCommand extends Command implements TabExecutor {
-        public TabCompletableCommand(String name, String permission, String... aliases) {
-            super(name, permission, aliases);
-        }
     }
 
     @Override
     protected synchronized void initCommand() {
         if (command != null) return;
-        command = new TabCompletableCommand(VelocityCommand.super.command, permission, aliases) {
+        command = new SimpleCommand() {
             @Override
-            public void execute(CommandSender commandSender, String[] strings) {
-                VelocityCommand.this.execute(commandSender, null, strings);
+            public void execute(Invocation invocation) {
+                VelocityCommand.this.execute(invocation.source(), invocation.alias(), invocation.arguments());
             }
 
             @Override
-            public Iterable<String> onTabComplete(CommandSender commandSender, String[] strings) {
-                return VelocityCommand.this.tabComplete(commandSender, null, strings);
+            public List<String> suggest(Invocation invocation) {
+                return VelocityCommand.this.tabComplete(invocation.source(), invocation.alias(), invocation.arguments());
+            }
+
+            @Override
+            public boolean hasPermission(Invocation invocation) {
+                if (permission == null) return true;
+                return invocation.source().hasPermission(permission);
             }
         };
     }
@@ -85,8 +85,8 @@ public class VelocityCommand extends AbstractCommand<CommandSender> {
     }
 
     @Override
-    protected void commandSystemError(CommandSender sender, CommandFrameworkException e) {
-        ProxyServer.getInstance().getLogger().log(Level.SEVERE, e.getMessage(), e);
+    protected void commandSystemError(CommandSource sender, CommandFrameworkException e) {
+        VelocityCommandFrameworkPlugin.getLogger().log(Level.SEVERE, e.getMessage(), e);
         // TODO: ChatSender.of(sender).prefixless("COMMAND_SYSTEM_ERROR");
     }
 
@@ -94,10 +94,19 @@ public class VelocityCommand extends AbstractCommand<CommandSender> {
         defaultHelpMessages.add(message);
     }
 
+    private static final LegacyComponentSerializer SERIALIZER = LegacyComponentSerializer.builder().extractUrls().build();
+
     @Override
-    protected void sendMessage(CommandSender sender, String message, Object[] args) {
+    protected void sendMessage(CommandSource sender, String message, Object[] args) {
         // TODO: ChatSender.of(sender).system(message, args);
-        sender.sendMessage(MessageFormat.format(message, args));
+        Locale locale = null;
+        if (sender instanceof Player) {
+            locale = ((Player) sender).getEffectiveLocale();
+        }
+        if (locale == null) {
+            locale = Locale.getDefault();
+        }
+        sender.sendMessage(SERIALIZER.deserialize(new MessageFormat(message, locale).format(args)));
     }
 
     /* TODO

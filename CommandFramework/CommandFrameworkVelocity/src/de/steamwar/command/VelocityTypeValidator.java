@@ -19,7 +19,7 @@
 
 package de.steamwar.command;
 
-import net.md_5.bungee.api.CommandSender;
+import com.velocitypowered.api.command.CommandSource;
 
-public interface VelocityTypeValidator<T> extends AbstractTypeValidator<CommandSender, T> {
+public interface VelocityTypeValidator<T> extends AbstractTypeValidator<CommandSource, T> {
 }

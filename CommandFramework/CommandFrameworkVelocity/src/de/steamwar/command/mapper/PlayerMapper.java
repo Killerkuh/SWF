@@ -19,26 +19,27 @@
 
 package de.steamwar.command.mapper;
 
-import de.steamwar.command.VelocityTypeMapper;
+import com.velocitypowered.api.command.CommandSource;
+import com.velocitypowered.api.proxy.Player;
 import de.steamwar.command.PreviousArguments;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.ProxyServer;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
+import de.steamwar.command.VelocityCommandFrameworkPlugin;
+import de.steamwar.command.VelocityTypeMapper;
 
 import java.util.Collection;
 import java.util.stream.Collectors;
 
-public class ProxiedPlayerMapper implements VelocityTypeMapper<ProxiedPlayer> {
+public class PlayerMapper implements VelocityTypeMapper<Player> {
 
     @Override
-    public ProxiedPlayer map(CommandSender sender, PreviousArguments previousArguments, String s) {
-        return ProxyServer.getInstance().getPlayer(s);
+    public Player map(CommandSource sender, PreviousArguments previousArguments, String s) {
+        return VelocityCommandFrameworkPlugin.getProxy().getPlayer(s).orElse(null);
     }
 
     @Override
-    public Collection<String> tabComplete(CommandSender sender, PreviousArguments previousArguments, String s) {
-        return ProxyServer.getInstance().getPlayers().stream()
-                .map(ProxiedPlayer::getName)
+    public Collection<String> tabComplete(CommandSource sender, PreviousArguments previousArguments, String s) {
+        return VelocityCommandFrameworkPlugin.getProxy().getAllPlayers()
+                .stream()
+                .map(Player::getUsername)
                 .collect(Collectors.toList());
     }
 }
