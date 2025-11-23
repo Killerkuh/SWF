@@ -82,7 +82,7 @@ public final class MapperHandler {
                 throw new HandlerException("Mapper annotation cannot be used on first parameter");
             }
             if (!dataCheckable.hasMapper(annotation.value())) {
-                throw new UnsupportedOperationException("Mapper '" + annotation.value() + "' not found");
+                throw new HandlerException("Mapper '" + annotation.value() + "' not found");
             }
         }
 

@@ -19,7 +19,10 @@
 
 package de.steamwar.command;
 
+import javax.lang.model.element.Element;
+import javax.lang.model.element.ElementKind;
 import javax.lang.model.type.ArrayType;
+import javax.lang.model.type.DeclaredType;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Elements;
@@ -64,8 +67,14 @@ public class HandlerForTypeMirror implements Handler.TypeWrapper {
 
     @Override
     public boolean isEnum() {
-        System.out.println(type);
-        return false;
+        if (type.getKind() != TypeKind.DECLARED) {
+            return false;
+        }
+
+        DeclaredType declaredType = (DeclaredType) type;
+        Element element = declaredType.asElement();
+
+        return element.getKind() == ElementKind.ENUM;
     }
 
     @Override
@@ -102,6 +111,11 @@ public class HandlerForTypeMirror implements Handler.TypeWrapper {
 
     @Override
     public String getName() {
+        return type.toString();
+    }
+
+    @Override
+    public String getTypeName() {
         return type.toString();
     }
 }

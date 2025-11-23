@@ -77,10 +77,10 @@ public final class ValidatorHandler {
         }
 
         @Override
-        public void check(Validator annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(Validator annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             String s = annotation.value() != null && !annotation.value().isEmpty() ? annotation.value() : parameter.getType().getTypeName();
             if (!dataCheckable.hasValidator(s)) {
-                throw new UnsupportedOperationException("Validator '" + annotation.value() + "' not found");
+                throw new HandlerException("Validator '" + annotation.value() + "' not found");
             }
         }
 

@@ -106,12 +106,7 @@ public interface Handler {
     }
 
     interface HandlerMethod<T extends Annotation> extends Handler {
-        default void check(T annotation, Method method, DataCheckable dataCheckable) throws Exception {
-            check(annotation, new MethodWrapper.ForMethod(method), dataCheckable);
-        }
-
-        default void check(T annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
-        }
+        void check(T annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException;
 
         int getRunPriority();
 
@@ -119,12 +114,7 @@ public interface Handler {
     }
 
     interface HandlerParameter<T extends Annotation, A, B> extends Handler {
-        default void check(T annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
-            check(annotation, new MethodWrapper.ForMethod((Method) parameter.getDeclaringExecutable()), new ParameterWrapper.ForParameter(parameter), index, dataCheckable);
-        }
-
-        default void check(T annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
-        }
+        void check(T annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException;
 
         default boolean needsParentTypeMapper() {
             return false;
@@ -263,6 +253,8 @@ public interface Handler {
 
         String getName();
 
+        String getTypeName();
+
         class ForClass implements TypeWrapper {
             @Getter
             private final Class<?> clazz;
@@ -320,6 +312,11 @@ public interface Handler {
             @Override
             public String getName() {
                 return this.clazz.getName();
+            }
+
+            @Override
+            public String getTypeName() {
+                return this.clazz.getTypeName();
             }
         }
     }

@@ -26,8 +26,6 @@ import de.steamwar.command.annotations.Name;
 import de.steamwar.command.annotations.Supplier;
 
 import java.lang.reflect.Method;
-import java.lang.reflect.Parameter;
-import java.util.Arrays;
 import java.util.Optional;
 
 public final class SupplierHandler {
@@ -80,21 +78,22 @@ public final class SupplierHandler {
         }
 
         @Override
-        public void check(Supplier annotation, Parameter parameter, int index, DataCheckable dataCheckable) throws Exception {
+        public void check(Supplier annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new UnsupportedOperationException("Supplier annotation cannot be used on the first parameter");
+                throw new HandlerException("Supplier annotation cannot be used on the first parameter");
             }
             String s = annotation.value() != null && !annotation.value().isEmpty() ? annotation.value() : parameter.getType().getTypeName();
             if (!dataCheckable.hasSupplier(s)) {
-                throw new UnsupportedOperationException("Supplier '" + annotation.value() + "' not found");
+                throw new HandlerException("Supplier '" + annotation.value() + "' not found");
             }
-            boolean hasDisallowedAnnotations = Arrays.stream(parameter.getAnnotations())
+            boolean hasDisallowedAnnotations = parameter.getAnnotations()
+                    .stream()
                     .filter(anno -> !(anno instanceof Supplier))
                     .filter(anno -> !(anno instanceof AllowNull))
                     .filter(anno -> !(anno instanceof Name))
                     .anyMatch(anno -> anno.getClass().isAnnotationPresent(Implementation.class));
             if (hasDisallowedAnnotations) {
-                throw new UnsupportedOperationException("Only AllowNull or Name can be used in conjunction with Supplier annotation");
+                throw new HandlerException("Only AllowNull or Name can be used in conjunction with Supplier annotation");
             }
         }
     }
