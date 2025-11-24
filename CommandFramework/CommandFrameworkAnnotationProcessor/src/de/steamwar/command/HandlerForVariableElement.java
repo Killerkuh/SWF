@@ -19,6 +19,9 @@
 
 package de.steamwar.command;
 
+import de.steamwar.command.utils.Pair;
+import lombok.Getter;
+
 import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.util.Elements;
@@ -26,12 +29,15 @@ import javax.lang.model.util.Types;
 import java.lang.annotation.Annotation;
 import java.lang.annotation.Repeatable;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class HandlerForVariableElement implements Handler.ParameterWrapper {
 
+    @Getter
     private final VariableElement parameter;
     private final Types types;
     private final Elements elements;
@@ -60,8 +66,14 @@ public class HandlerForVariableElement implements Handler.ParameterWrapper {
     }
 
     @Override
-    public <A extends Annotation> A getAnnotation(Class<A> annotation) {
-        return parameter.getAnnotation(annotation);
+    public <A extends Annotation> Handler.AnnotationWrapper<A> getAnnotation(Class<A> annotation) {
+        A ann = parameter.getAnnotation(annotation);
+        AnnotationMirror annMirror = parameter.getAnnotationMirrors()
+                .stream()
+                .filter(am -> new HandlerForTypeMirror(am.getAnnotationType(), types, elements).is(annotation))
+                .findFirst()
+                .orElse(null);
+        return new HandlerForAnnotationMirror<>(ann, annMirror);
     }
 
     @Override
@@ -70,44 +82,53 @@ public class HandlerForVariableElement implements Handler.ParameterWrapper {
     }
 
     @Override
-    public List<Annotation> getAnnotations() {
-        List<Annotation> annotations = new ArrayList<>();
-        for (AnnotationMirror annotationMirror : parameter.getAnnotationMirrors()) {
-            Class<?> clazz = getClass(annotationMirror.getAnnotationType().toString());
-            if (clazz == null) continue;
-            annotations.add(parameter.getAnnotation((Class<? extends Annotation>) clazz));
-        }
-        List<Annotation> annotationList = new ArrayList<>();
-        for (Annotation annotation : annotations) {
-            try {
-                Method method = annotation.annotationType().getMethod("value");
-                Class<?> returnType = method.getReturnType();
-                if (!returnType.isArray()) {
-                    annotationList.add(annotation);
-                    continue;
-                }
-                Class<?> innerReturnType = returnType.getComponentType();
-                if (!(innerReturnType.isAnnotation() && innerReturnType.isAnnotationPresent(Repeatable.class))) {
-                    annotationList.add(annotation);
-                    continue;
-                }
-                Repeatable repeatable = innerReturnType.getAnnotation(Repeatable.class);
-                Class<? extends Annotation> containerType = repeatable.value();
-                if (containerType == returnType) {
-                    throw new UnsupportedOperationException("Repeatable annotation must have a container annotation");
-                }
-                try {
-                    Annotation[] innerAnnotations = (Annotation[]) method.invoke(annotation);
-                    Collections.addAll(annotationList, innerAnnotations);
-                } catch (Exception e) {
-                    annotationList.add(annotation);
-                }
-            } catch (NoSuchMethodException e) {
-                annotationList.add(annotation);
-            }
-        }
-        annotationList.removeIf(annotation -> !annotation.annotationType().isAnnotationPresent(Handler.Implementation.class));
-        return annotationList;
+    public List<Handler.AnnotationWrapper<?>> getAnnotations() {
+        return parameter.getAnnotationMirrors()
+                .stream()
+                .collect(Collectors.toMap(Function.identity(), annotationMirror -> {
+                    Class<?> clazz = getClass(annotationMirror.getAnnotationType().toString());
+                    if (clazz == null) return null;
+                    return parameter.getAnnotation((Class<? extends Annotation>) clazz);
+                }))
+                .entrySet()
+                .stream()
+                .filter(entry -> entry.getValue() != null)
+                .collect(Collectors.toMap(Map.Entry::getKey, entry -> {
+                    Annotation annotation = entry.getValue();
+                    try {
+                        Method method = annotation.annotationType().getMethod("value");
+                        Class<?> returnType = method.getReturnType();
+                        if (!returnType.isArray()) {
+                            return List.of(annotation);
+                        }
+                        Class<?> innerReturnType = returnType.getComponentType();
+                        if (!(innerReturnType.isAnnotation() && innerReturnType.isAnnotationPresent(Repeatable.class))) {
+                            return List.of(annotation);
+                        }
+                        Repeatable repeatable = innerReturnType.getAnnotation(Repeatable.class);
+                        Class<? extends Annotation> containerType = repeatable.value();
+                        if (containerType == returnType) {
+                            throw new UnsupportedOperationException("Repeatable annotation must have a container annotation");
+                        }
+                        try {
+                            return Arrays.asList((Annotation[]) method.invoke(annotation));
+                        } catch (Exception e) {
+                            return List.of(annotation);
+                        }
+                    } catch (NoSuchMethodException e) {
+                        return List.of(annotation);
+                    }
+                }))
+                .entrySet()
+                .stream()
+                .flatMap(entry -> {
+                    return entry.getValue()
+                            .stream()
+                            .map(annotation -> new Pair<AnnotationMirror, Annotation>(entry.getKey(), annotation));
+                })
+                .filter(pair -> pair.b.annotationType().isAnnotationPresent(Handler.Implementation.class))
+                .map(pair -> new HandlerForAnnotationMirror<>(pair.b, pair.a))
+                .collect(Collectors.toList());
     }
 
     private Class<?> getClass(String name) {

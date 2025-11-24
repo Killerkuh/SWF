@@ -31,12 +31,12 @@ public final class CachedHandler {
     public static final class Impl implements Handler.HandlerMethod<Cached> {
 
         @Override
-        public void check(Cached annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<Cached> annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
             if (method.getParameterCount() != 0) {
-                throw new HandlerException("Cached method must have no parameters");
+                throw new HandlerException("Cached method must have no parameters", new CodePlace(method));
             }
             if (!method.getReturnType().isAssignableTo(AbstractTypeMapper.class)) {
-                throw new HandlerException("Cached method must return AbstractTypeMapper");
+                throw new HandlerException("Cached method must return AbstractTypeMapper", new CodePlace(method));
             }
         }
 

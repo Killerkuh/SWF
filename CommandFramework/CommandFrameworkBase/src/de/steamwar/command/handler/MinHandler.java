@@ -33,9 +33,9 @@ public final class MinHandler {
     
     public static final class Impl implements Handler.HandlerParameter<Min, Object, Number> {
         @Override
-        public void check(Min annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<Min> annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new HandlerException("Min annotation cannot be used on first parameter");
+                throw new HandlerException("Min annotation cannot be used on first parameter", new CodePlace(parameter, annotation));
             }
             TypeWrapper type = parameter.getType();
             if (parameter.isVarArgs()) type = type.getComponentType();
@@ -43,7 +43,7 @@ public final class MinHandler {
             if (type.is(long.class) || type.is(Long.class)) return;
             if (type.is(float.class) || type.is(Float.class)) return;
             if (type.is(double.class) || type.is(Double.class)) return;
-            throw new HandlerException("Parameter " + index + " of " + methodWrapper.getName() + " is not a number.");
+            throw new HandlerException("Parameter " + index + " of " + methodWrapper.getName() + " is not a number.", new CodePlace(parameter));
         }
 
         @Override

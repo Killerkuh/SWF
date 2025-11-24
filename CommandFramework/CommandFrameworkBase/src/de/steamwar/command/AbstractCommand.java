@@ -185,7 +185,7 @@ public abstract class AbstractCommand<T> {
             handlerMap.get(runPriority).forEach((dataMethodAnnotationTriple, handlerMethods) -> {
                 handlerMethods.forEach(annotationHandlerMethod -> {
                     try {
-                        annotationHandlerMethod.check(dataMethodAnnotationTriple.c, new Handler.MethodWrapper.ForMethod(dataMethodAnnotationTriple.b), dataMethodAnnotationTriple.a);
+                        annotationHandlerMethod.check(new Handler.AnnotationWrapper.ForAnnotation<>(dataMethodAnnotationTriple.c), new Handler.MethodWrapper.ForMethod(dataMethodAnnotationTriple.b), dataMethodAnnotationTriple.a);
                     } catch (Exception e) {
                         throw new UnsupportedOperationException("Method check failed for " + dataMethodAnnotationTriple.b.getName(), e);
                     }

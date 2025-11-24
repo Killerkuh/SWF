@@ -20,22 +20,22 @@
 package de.steamwar.command.annotationprocessor;
 
 import de.steamwar.command.Handler;
+import de.steamwar.command.HandlerForAnnotationMirror;
 import de.steamwar.command.HandlerForExecutableElement;
+import de.steamwar.command.HandlerForVariableElement;
 
 import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.Messager;
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.annotation.processing.RoundEnvironment;
 import javax.lang.model.SourceVersion;
-import javax.lang.model.element.Element;
-import javax.lang.model.element.ElementKind;
-import javax.lang.model.element.ExecutableElement;
-import javax.lang.model.element.TypeElement;
+import javax.lang.model.element.*;
 import javax.lang.model.util.Elements;
 import javax.lang.model.util.Types;
 import javax.tools.Diagnostic;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -102,9 +102,30 @@ public abstract class AbstractAnnotationProcessor extends AbstractProcessor {
         }
         Handler.HandlerMethod handlerMethod = (Handler.HandlerMethod) handler;
         try {
-            handlerMethod.check(annotation, new HandlerForExecutableElement(method, types, elements), DataCheckableImpl.INSTANCE);
+            handlerMethod.check(new HandlerForAnnotationMirror(annotation, null), new HandlerForExecutableElement(method, types, elements), DataCheckableImpl.INSTANCE);
         } catch (Handler.HandlerException e) {
-            messager.printMessage(Diagnostic.Kind.ERROR, e.getMessage(), method);
+            Handler.CodePlace codePlace = e.getCodePlace();
+            AnnotationMirror[] annotationMirrors = new AnnotationMirror[0];
+            if (codePlace.getAnnotations().length > 0) {
+                annotationMirrors = Arrays.stream(codePlace.getAnnotations())
+                        .map(annotationWrapper -> (HandlerForAnnotationMirror) annotationWrapper)
+                        .map(HandlerForAnnotationMirror::getAnnotationMirror)
+                        .toArray(AnnotationMirror[]::new);
+            }
+            Element element = null;
+            if (codePlace.getMethod() != null) {
+                element = ((HandlerForExecutableElement) codePlace.getMethod()).getMethod();
+            } else if (codePlace.getParameter() != null) {
+                element = ((HandlerForVariableElement) codePlace.getParameter()).getParameter();
+            }
+
+            if (annotationMirrors.length > 0) {
+                for  (int i = 0; i < annotationMirrors.length; i++) {
+                    messager.printMessage(Diagnostic.Kind.ERROR, e.getMessage(), element, annotationMirrors[i]);
+                }
+            } else {
+                messager.printMessage(Diagnostic.Kind.ERROR, e.getMessage(), element);
+            }
         }
     }
 

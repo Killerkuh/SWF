@@ -36,39 +36,39 @@ public class ValuesReferenceHandler {
     public static final class Impl implements Handler.HandlerParameter<Values.Reference, Object, Object> {
 
         @Override
-        public void check(Values.Reference annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<Values.Reference> annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new HandlerException("Values.Reference annotation cannot be used on first parameter");
+                throw new HandlerException("Values.Reference annotation cannot be used on first parameter", new CodePlace(parameter, annotation));
             }
 
             TypeWrapper type = parameter.getType();
             if (type.isArray()) type = type.getComponentType();
             if (!type.is(int.class) && !type.is(Integer.class) && !type.is(long.class) && !type.is(Long.class) && !type.is(String.class)) {
-                throw new HandlerException("Parameter " + index + " of " + methodWrapper.getName() + " is not a String or Int or Long.");
+                throw new HandlerException("Parameter " + index + " of " + methodWrapper.getName() + " is not a String or Int or Long.", new CodePlace(parameter));
             }
 
             ParameterWrapper[] parameters = methodWrapper.getParameters();
             for (int i = index - 1; i >= 1; i--) {
                 ParameterWrapper toCheck = parameters[i];
-                Name name = toCheck.getAnnotation(Name.class);
+                AnnotationWrapper<Name> name = toCheck.getAnnotation(Name.class);
                 String parameterName;
-                if (name == null) {
+                if (name.getAnnotation() == null) {
                     parameterName = toCheck.getName();
                 } else {
-                    parameterName = name.value();
+                    parameterName = name.getAnnotation().value();
                 }
-                if (!parameterName.equals(annotation.value())) {
+                if (!parameterName.equals(annotation.getAnnotation().value())) {
                     continue;
                 }
                 TypeWrapper toCheckType = toCheck.getType();
                 if (toCheckType.isArray()) toCheckType = toCheckType.getComponentType();
                 if (!toCheckType.is(type)) {
-                    throw new HandlerException("Parameter type being referenced cannot be assigned here!");
+                    throw new HandlerException("Parameter type being referenced cannot be assigned here!", new CodePlace(toCheck, name));
                 } else {
                     return;
                 }
             }
-            throw new HandlerException("Parameter with name '" + annotation.value() + "' does not exist.");
+            throw new HandlerException("Parameter with name '" + annotation.getAnnotation().value() + "' does not exist.", new CodePlace(parameter, annotation));
         }
 
         @Override

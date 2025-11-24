@@ -33,16 +33,16 @@ public final class ValuesHandler {
     public static final class Impl implements Handler.HandlerParameter<Values, Object, Object> {
 
         @Override
-        public void check(Values annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<Values> annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new HandlerException("Values annotation cannot be used on first parameter");
+                throw new HandlerException("Values annotation cannot be used on first parameter", new CodePlace(parameter, annotation));
             }
             TypeWrapper type = parameter.getType();
             if (type.is(String.class)) return;
             if (type.is(int.class) || type.is(Integer.class)) return;
             if (type.is(long.class) || type.is(Long.class)) return;
             if (type.is(boolean.class) || type.is(Boolean.class)) return;
-            throw new HandlerException("Values parameter must be String, int, long or boolean");
+            throw new HandlerException("Values parameter must be String, int, long or boolean", new CodePlace(parameter));
         }
 
         @Override

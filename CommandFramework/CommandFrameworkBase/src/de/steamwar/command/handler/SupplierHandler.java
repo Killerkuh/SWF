@@ -33,28 +33,28 @@ public final class SupplierHandler {
     public static final class Impl implements Handler.HandlerMethod<Supplier>, Handler.HandlerParameter<Supplier, Object, Object> {
 
         @Override
-        public void check(Supplier annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<Supplier> annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
             if (method.getParameterCount() != 0) {
-                throw new HandlerException("Supplier method must have no parameters");
+                throw new HandlerException("Supplier method must have no parameters", new CodePlace(method));
             }
             if (!method.getReturnType().isAssignableTo(AbstractTypeSupplier.class)) {
-                throw new HandlerException("Supplier method must return AbstractTypeSupplier");
+                throw new HandlerException("Supplier method must return AbstractTypeSupplier", new CodePlace(method));
             }
 
-            if (annotation.value() != null && !annotation.value().isEmpty()) {
+            if (annotation.getAnnotation().value() != null && !annotation.getAnnotation().value().isEmpty()) {
                 return;
             }
 
             // TODO: Implement! for AnnotationProcessor as well!
             if (method instanceof MethodWrapper.ForMethod) {
                 Optional<Class<?>> genericType = getGenericTypeOfReturn(((MethodWrapper.ForMethod) method).getMethod());
-                if (annotation.type() == void.class) {
+                if (annotation.getAnnotation().type() == void.class) {
                     if (genericType.isEmpty()) {
-                        throw new UnsupportedOperationException("Please supply a class type to the Supplier");
+                        throw new HandlerException("Please supply a class type to the Supplier", new CodePlace(method));
                     }
                 } else {
-                    if (genericType.isPresent() && !annotation.type().isAssignableFrom(genericType.get())) {
-                        throw new UnsupportedOperationException("Supplied type does not conform to actual type");
+                    if (genericType.isPresent() && !annotation.getAnnotation().type().isAssignableFrom(genericType.get())) {
+                        throw new HandlerException("Supplied type does not conform to actual type", new CodePlace(method));
                     }
                 }
             }
@@ -78,22 +78,23 @@ public final class SupplierHandler {
         }
 
         @Override
-        public void check(Supplier annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<Supplier> annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new HandlerException("Supplier annotation cannot be used on the first parameter");
+                throw new HandlerException("Supplier annotation cannot be used on the first parameter", new CodePlace(parameter, annotation));
             }
-            String s = annotation.value() != null && !annotation.value().isEmpty() ? annotation.value() : parameter.getType().getTypeName();
+            String s = annotation.getAnnotation().value() != null && !annotation.getAnnotation().value().isEmpty() ? annotation.getAnnotation().value() : parameter.getType().getTypeName();
             if (!dataCheckable.hasSupplier(s)) {
-                throw new HandlerException("Supplier '" + annotation.value() + "' not found");
+                throw new HandlerException("Supplier '" + annotation.getAnnotation().value() + "' not found", new CodePlace(parameter));
             }
             boolean hasDisallowedAnnotations = parameter.getAnnotations()
                     .stream()
-                    .filter(anno -> !(anno instanceof Supplier))
-                    .filter(anno -> !(anno instanceof AllowNull))
-                    .filter(anno -> !(anno instanceof Name))
-                    .anyMatch(anno -> anno.getClass().isAnnotationPresent(Implementation.class));
+                    .filter(anno -> !(anno.getAnnotation() instanceof Supplier))
+                    .filter(anno -> !(anno.getAnnotation() instanceof AllowNull))
+                    .filter(anno -> !(anno.getAnnotation() instanceof Name))
+                    .anyMatch(anno -> anno.getAnnotation().annotationType().isAnnotationPresent(Implementation.class));
             if (hasDisallowedAnnotations) {
-                throw new HandlerException("Only AllowNull or Name can be used in conjunction with Supplier annotation");
+                // TODO: Improve annotation handling!
+                throw new HandlerException("Only AllowNull or Name can be used in conjunction with Supplier annotation", new CodePlace(parameter));
             }
         }
     }

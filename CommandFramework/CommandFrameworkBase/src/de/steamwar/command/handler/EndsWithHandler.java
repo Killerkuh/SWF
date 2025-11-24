@@ -35,12 +35,12 @@ public final class EndsWithHandler {
     public static final class Impl implements Handler.HandlerParameter<EndsWith, Object, String> {
 
         @Override
-        public void check(EndsWith annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<EndsWith> annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new HandlerException("EndsWith annotation cannot be used on first parameter");
+                throw new HandlerException("EndsWith annotation cannot be used on first parameter", new CodePlace(parameter, annotation));
             }
             if (!parameter.getType().is(String.class)) {
-                throw new HandlerException("EndsWith annotation cannot be used on String parameter");
+                throw new HandlerException("EndsWith annotation cannot be used on String parameter", new CodePlace(parameter));
             }
         }
 

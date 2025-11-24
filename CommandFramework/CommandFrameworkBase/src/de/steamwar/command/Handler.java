@@ -30,6 +30,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public interface Handler {
 
@@ -63,8 +64,12 @@ public interface Handler {
     }
 
     class HandlerException extends Exception {
-        public HandlerException(String message) {
+        @Getter
+        private final CodePlace codePlace;
+
+        public HandlerException(String message, CodePlace codePlace) {
             super(message);
+            this.codePlace = codePlace;
         }
     }
 
@@ -106,7 +111,7 @@ public interface Handler {
     }
 
     interface HandlerMethod<T extends Annotation> extends Handler {
-        void check(T annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException;
+        void check(AnnotationWrapper<T> annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException;
 
         int getRunPriority();
 
@@ -114,7 +119,7 @@ public interface Handler {
     }
 
     interface HandlerParameter<T extends Annotation, A, B> extends Handler {
-        void check(T annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException;
+        void check(AnnotationWrapper<T> annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException;
 
         default boolean needsParentTypeMapper() {
             return false;
@@ -136,6 +141,26 @@ public interface Handler {
          */
         default AbstractTypeValidator<A, B> getValidator(T annotation, Parameter parameter, int index, DataReadable dataReadable) {
             return null;
+        }
+    }
+
+    @Getter
+    class CodePlace {
+
+        private final MethodWrapper method;
+        private final ParameterWrapper parameter;
+        private final AnnotationWrapper<?>[] annotations;
+
+        public CodePlace(MethodWrapper method, AnnotationWrapper<?>... annotations) {
+            this.method = method;
+            this.parameter = null;
+            this.annotations = annotations;
+        }
+
+        public CodePlace(ParameterWrapper parameter, AnnotationWrapper<?>... annotations) {
+            this.method = null;
+            this.parameter = parameter;
+            this.annotations = annotations;
         }
     }
 
@@ -186,11 +211,11 @@ public interface Handler {
 
         boolean isAnnotationPresent(Class<? extends Annotation> annotation);
 
-        <A extends Annotation> A getAnnotation(Class<A> annotation);
+        <A extends Annotation> AnnotationWrapper<A> getAnnotation(Class<A> annotation);
 
         String getName();
 
-        List<Annotation> getAnnotations();
+        List<AnnotationWrapper<?>> getAnnotations();
 
         class ForParameter implements ParameterWrapper {
 
@@ -217,8 +242,8 @@ public interface Handler {
             }
 
             @Override
-            public <A extends Annotation> A getAnnotation(Class<A> annotation) {
-                return parameter.getAnnotation(annotation);
+            public <A extends Annotation> AnnotationWrapper<A> getAnnotation(Class<A> annotation) {
+                return new AnnotationWrapper.ForAnnotation<>(parameter.getAnnotation(annotation));
             }
 
             @Override
@@ -227,8 +252,11 @@ public interface Handler {
             }
 
             @Override
-            public List<Annotation> getAnnotations() {
-                return CommandUtils.getAnnotations(parameter);
+            public List<AnnotationWrapper<?>> getAnnotations() {
+                return CommandUtils.getAnnotations(parameter)
+                        .stream()
+                        .map(AnnotationWrapper.ForAnnotation::new)
+                        .collect(Collectors.toList());
             }
         }
     }
@@ -317,6 +345,25 @@ public interface Handler {
             @Override
             public String getTypeName() {
                 return this.clazz.getTypeName();
+            }
+        }
+    }
+
+    interface AnnotationWrapper<A extends Annotation> {
+
+        A getAnnotation();
+
+        class ForAnnotation<A extends Annotation> implements AnnotationWrapper<A> {
+
+            private A annotation;
+
+            public ForAnnotation(A annotation) {
+                this.annotation = annotation;
+            }
+
+            @Override
+            public A getAnnotation() {
+                return this.annotation;
             }
         }
     }

@@ -35,9 +35,9 @@ public final class LengthHandler {
     public static final class Impl implements Handler.HandlerParameter<Length, Object, Object> {
 
         @Override
-        public void check(Length annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<Length> annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new HandlerException("Length annotation cannot be used on first parameter");
+                throw new HandlerException("Length annotation cannot be used on first parameter", new CodePlace(parameter, annotation));
             }
         }
 

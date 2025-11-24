@@ -31,12 +31,12 @@ public final class ClassMapperHandler {
     public static final class Impl implements Handler.HandlerMethod<ClassMapper> {
 
         @Override
-        public void check(ClassMapper annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<ClassMapper> annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
             if (method.getParameterCount() != 0) {
-                throw new HandlerException("ClassMapper method must have no parameters");
+                throw new HandlerException("ClassMapper method must have no parameters", new CodePlace(method));
             }
             if (!method.getReturnType().isAssignableTo(AbstractTypeMapper.class)) {
-                throw new HandlerException("ClassMapper method must return AbstractTypeMapper");
+                throw new HandlerException("ClassMapper method must return AbstractTypeMapper", new CodePlace(method));
             }
         }
 

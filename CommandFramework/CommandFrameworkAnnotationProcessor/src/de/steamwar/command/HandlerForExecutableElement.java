@@ -19,6 +19,8 @@
 
 package de.steamwar.command;
 
+import lombok.Getter;
+
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.util.Elements;
@@ -27,6 +29,7 @@ import java.util.List;
 
 public class HandlerForExecutableElement implements Handler.MethodWrapper {
 
+    @Getter
     private final ExecutableElement method;
     private final Types types;
     private final Elements elements;

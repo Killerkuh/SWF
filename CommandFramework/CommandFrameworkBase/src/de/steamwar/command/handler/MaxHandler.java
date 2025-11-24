@@ -34,41 +34,41 @@ public final class MaxHandler {
     public static final class Impl implements Handler.HandlerParameter<Max, Object, Number> {
 
         @Override
-        public void check(Max max, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<Max> max, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
             if (index == 0) {
-                throw new HandlerException("Max annotation cannot be used on first parameter");
+                throw new HandlerException("Max annotation cannot be used on first parameter", new CodePlace(parameter, max));
             }
             TypeWrapper type = parameter.getType();
             if (parameter.isVarArgs()) type = type.getComponentType();
 
             if (!type.is(int.class) && !type.is(Integer.class) && !type.is(long.class) && !type.is(Long.class) && !type.is(float.class) && !type.is(Float.class) && !type.is(double.class) && !type.is(Double.class)) {
-                throw new HandlerException("Parameter " + index + " of " + methodWrapper.getName() + " is not a number.");
+                throw new HandlerException("Parameter " + index + " of " + methodWrapper.getName() + " is not a number.", new CodePlace(parameter));
             }
 
             if (!parameter.isAnnotationPresent(Min.class)) {
                 return;
             }
 
-            Min min = parameter.getAnnotation(Min.class);
+            AnnotationWrapper<Min> min = parameter.getAnnotation(Min.class);
 
             Number minValue;
             if (type.is(int.class) || type.is(Integer.class)) {
-                minValue = min.intValue();
+                minValue = min.getAnnotation().intValue();
             } else if (type.is(long.class) || type.is(Long.class)) {
-                minValue = min.longValue();
+                minValue = min.getAnnotation().longValue();
             } else if (type.is(float.class) || type.is(Float.class)) {
-                minValue = min.floatValue();
+                minValue = min.getAnnotation().floatValue();
             } else if (type.is(double.class) || type.is(Double.class)) {
-                minValue = min.doubleValue();
+                minValue = min.getAnnotation().doubleValue();
             } else {
                 throw new SecurityException();
             }
 
-            ToIntFunction<Number> maxComparator = CommandUtils.createComparator("Max", type, max.intValue(), max.longValue(), max.floatValue(), max.doubleValue());
-            if (!(min.inclusive() && max.inclusive()) && maxComparator.applyAsInt(minValue) == 0) {
-                throw new HandlerException("Min and Max cannot be equal if not both are inclusive");
+            ToIntFunction<Number> maxComparator = CommandUtils.createComparator("Max", type, max.getAnnotation().intValue(), max.getAnnotation().longValue(), max.getAnnotation().floatValue(), max.getAnnotation().doubleValue());
+            if (!(min.getAnnotation().inclusive() && max.getAnnotation().inclusive()) && maxComparator.applyAsInt(minValue) == 0) {
+                throw new HandlerException("Min and Max cannot be equal if not both are inclusive", new CodePlace(parameter, max, min));
             } else if (maxComparator.applyAsInt(minValue) > 0) {
-                throw new HandlerException("Max must be bigger then Min");
+                throw new HandlerException("Max must be bigger then Min", new CodePlace(parameter, max, min));
             }
         }
 

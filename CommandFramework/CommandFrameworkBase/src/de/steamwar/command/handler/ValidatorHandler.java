@@ -32,28 +32,28 @@ public final class ValidatorHandler {
     public static final class Impl implements Handler.HandlerMethod<Validator>, Handler.HandlerParameter<Validator, Object, Object> {
 
         @Override
-        public void check(Validator annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<Validator> annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
             if (method.getParameterCount() != 0) {
-                throw new HandlerException("Validator method must have no parameters");
+                throw new HandlerException("Validator method must have no parameters", new CodePlace(method));
             }
             if (!method.getReturnType().isAssignableTo(AbstractTypeValidator.class)) {
-                throw new HandlerException("Validator method must return AbstractValidator");
+                throw new HandlerException("Validator method must return AbstractValidator", new CodePlace(method));
             }
 
-            if (annotation.value() != null && !annotation.value().isEmpty()) {
+            if (annotation.getAnnotation().value() != null && !annotation.getAnnotation().value().isEmpty()) {
                 return;
             }
 
             // TODO: Implement! for AnnotationProcessor as well!
             if (method instanceof MethodWrapper.ForMethod) {
                 Optional<Class<?>> genericType = getGenericTypeOfReturn(((MethodWrapper.ForMethod) method).getMethod());
-                if (annotation.type() == void.class) {
+                if (annotation.getAnnotation().type() == void.class) {
                     if (genericType.isEmpty()) {
-                        throw new HandlerException("Please supply a class type to the Validator");
+                        throw new HandlerException("Please supply a class type to the Validator", new CodePlace(method));
                     }
                 } else {
-                    if (genericType.isPresent() && !annotation.type().isAssignableFrom(genericType.get())) {
-                        throw new HandlerException("Supplied type does not conform to actual type");
+                    if (genericType.isPresent() && !annotation.getAnnotation().type().isAssignableFrom(genericType.get())) {
+                        throw new HandlerException("Supplied type does not conform to actual type", new CodePlace(method));
                     }
                 }
             }
@@ -77,10 +77,10 @@ public final class ValidatorHandler {
         }
 
         @Override
-        public void check(Validator annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
-            String s = annotation.value() != null && !annotation.value().isEmpty() ? annotation.value() : parameter.getType().getTypeName();
+        public void check(AnnotationWrapper<Validator> annotation, MethodWrapper methodWrapper, ParameterWrapper parameter, int index, DataCheckable dataCheckable) throws HandlerException {
+            String s = annotation.getAnnotation().value() != null && !annotation.getAnnotation().value().isEmpty() ? annotation.getAnnotation().value() : parameter.getType().getTypeName();
             if (!dataCheckable.hasValidator(s)) {
-                throw new HandlerException("Validator '" + annotation.value() + "' not found");
+                throw new HandlerException("Validator '" + annotation.getAnnotation().value() + "' not found", new CodePlace(parameter, annotation));
             }
         }
 

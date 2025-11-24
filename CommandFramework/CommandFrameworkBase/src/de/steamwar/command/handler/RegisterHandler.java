@@ -19,14 +19,11 @@
 
 package de.steamwar.command.handler;
 
-import de.steamwar.command.CommandUtils;
 import de.steamwar.command.Handler;
 import de.steamwar.command.annotations.Register;
 
-import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.lang.reflect.Parameter;
 import java.util.List;
 
 public final class RegisterHandler {
@@ -34,24 +31,24 @@ public final class RegisterHandler {
     public static final class Impl implements Handler.HandlerMethod<Register> {
 
         @Override
-        public void check(Register annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
+        public void check(AnnotationWrapper<Register> annotation, MethodWrapper method, DataCheckable dataCheckable) throws HandlerException {
             if (method.getParameterCount() == 0) {
-                throw new HandlerException("Register method must have at least one parameter");
+                throw new HandlerException("Register method must have at least one parameter", new CodePlace(method));
             }
             if (!method.getReturnType().is(void.class)) {
-                throw new HandlerException("Register method must return void");
+                throw new HandlerException("Register method must return void", new CodePlace(method));
             }
             // TODO: Implement hasExecutorMapper!
             if (method instanceof MethodWrapper.ForMethod) {
                 if (!dataCheckable.hasExecutorMapper(((MethodWrapper.ForMethod) method).getMethod().getParameterTypes()[0])) {
-                    throw new HandlerException("Register method first parameter must have a executor mapper registered");
+                    throw new HandlerException("Register method first parameter must have a executor mapper registered", new CodePlace(method));
                 }
             }
 
             ParameterWrapper[] parameters = method.getParameters();
             for (int i = 0; i < parameters.length; i++) {
                 ParameterWrapper parameter = parameters[i];
-                List<Annotation> annotationList = parameter.getAnnotations();
+                List<AnnotationWrapper<?>> annotationList = parameter.getAnnotations();
                 if (annotationList.isEmpty()) {
                     if (i == 0) {
                         continue;
@@ -62,27 +59,27 @@ public final class RegisterHandler {
                         type = type.getComponentType();
                     }
                     if (!type.isEnum() && !dataCheckable.hasMapper(type.getName())) {
-                        throw new HandlerException("Register method parameter " + parameter.getName() + " must be annotated or have a type mapper");
+                        throw new HandlerException("Register method parameter " + parameter.getName() + " must be annotated or have a type mapper", new CodePlace(parameter));
                     }
                 } else {
-                    for (Annotation annotation1 : annotationList) {
-                        getParameterHandler(annotation1).check(annotation1, method, parameter, i, dataCheckable);
+                    for (AnnotationWrapper<?> annotation1 : annotationList) {
+                        getParameterHandler(parameter, annotation1).check(annotation1, method, parameter, i, dataCheckable);
                     }
                 }
             }
         }
 
-        public static HandlerParameter getParameterHandler(Annotation annotation) throws HandlerException {
-            Implementation handler = annotation.annotationType().getAnnotation(Implementation.class);
+        public static HandlerParameter getParameterHandler(ParameterWrapper parameter, AnnotationWrapper<?> annotation) throws HandlerException {
+            Implementation handler = annotation.getAnnotation().annotationType().getAnnotation(Implementation.class);
             Handler handlerObject;
             try {
                 handlerObject = handler.value().getConstructor().newInstance();
             } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
                      InvocationTargetException e) {
-                throw new HandlerException("Handler " + handler.value().getName() + " cannot be used to check the argument validity");
+                throw new HandlerException("Handler " + handler.value().getName() + " cannot be used to check the argument validity", new CodePlace(parameter, annotation));
             }
             if (!(handlerObject instanceof HandlerParameter)) {
-                throw new HandlerException("Handler " + handlerObject.getClass().getName() + " is not a HandlerParameter");
+                throw new HandlerException("Handler " + handlerObject.getClass().getName() + " is not a HandlerParameter", new CodePlace(parameter, annotation));
             }
             return (HandlerParameter) handlerObject;
         }
