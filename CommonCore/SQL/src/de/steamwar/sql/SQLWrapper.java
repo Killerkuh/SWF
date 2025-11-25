@@ -22,6 +22,8 @@ package de.steamwar.sql;
 import de.steamwar.ImplementationProvider;
 
 import java.io.File;
+import java.util.Collections;
+import java.util.List;
 
 public interface SQLWrapper<M> {
     SQLWrapper<?> impl = ImplementationProvider.getImpl("de.steamwar.sql.SQLWrapperImpl");
@@ -29,6 +31,10 @@ public interface SQLWrapper<M> {
     File getSchemTypesFolder();
 
     GameModeConfig<M, String> loadGameModeConfig(File file);
+
+    default List<M> getMaterialWithGreaterBlastResistance(double maxBlastResistance) {
+        return Collections.emptyList();
+    }
 
     default void processSchematicType(GameModeConfig<?, String> gameModeConfig) {
     }

@@ -24,6 +24,15 @@ plugins {
     application
 }
 
+kotlin {
+    jvmToolchain(21)
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
 application {
     mainClass.set("de.steamwar.ApplicationKt")
 }
@@ -43,7 +52,7 @@ dependencies {
     implementation(libs.ktorRequestValidation)
     implementation(libs.ktorAuth)
     implementation(libs.ktorAuthJvm)
-    implementation(libs.ktorAuthLdap)
+    implementation(libs.ktorAuthSession)
     implementation(libs.ktorClientCore)
     implementation(libs.ktorClientJava)
     implementation(libs.ktorClientContentNegotiation)
@@ -54,4 +63,9 @@ dependencies {
     implementation(libs.kotlinxSerializationCbor)
     implementation(libs.ktorRateLimit)
     implementation(libs.nbt)
+
+    implementation(libs.exposedCore)
+    implementation(libs.exposedDao)
+    implementation(libs.exposedJdbc)
+    implementation(libs.exposedTime)
 }

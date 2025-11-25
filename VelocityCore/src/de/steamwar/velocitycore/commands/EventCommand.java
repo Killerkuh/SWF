@@ -87,8 +87,8 @@ public class EventCommand extends SWCommand {
 
         DateTimeFormatter format = DateTimeFormatter.ofPattern(sender.parseToPlain("EVENT_TIME_FORMAT"));
         for (EventFight fight : EventFight.getEvent(currentEvent.getEventID())) {
-            Team blue = Team.get(fight.getTeamBlue());
-            Team red = Team.get(fight.getTeamRed());
+            Team blue = Team.byId(fight.getTeamBlue());
+            Team red = Team.byId(fight.getTeamRed());
             StringBuilder fline = new StringBuilder(sender.parseToLegacy("EVENT_CURRENT_FIGHT", fight.getStartTime().toLocalDateTime().format(format), blue.getTeamColor(), blue.getTeamKuerzel(), red.getTeamColor(), red.getTeamKuerzel()));
 
             if (fight.hasFinished()) {
@@ -125,7 +125,7 @@ public class EventCommand extends SWCommand {
             @Override
             public Team map(Chatter sender, PreviousArguments previousArguments, String s) {
                 if ("PUB".equalsIgnoreCase(s) || "public".equalsIgnoreCase(s)) {
-                    return Team.get(0);
+                    return Team.byId(0);
                 }
                 return Team.get(s);
             }
@@ -137,7 +137,7 @@ public class EventCommand extends SWCommand {
                 for (EventFight fight : EventFight.getEvent(currentEvent.getEventID())) {
                     if (fight.hasFinished()) continue;
                     teamMapper.apply(fight).forEach(integer -> {
-                        Team team = Team.get(integer);
+                        Team team = Team.byId(integer);
                         teams.add(team.getTeamName());
                         teams.add(team.getTeamKuerzel());
                     });

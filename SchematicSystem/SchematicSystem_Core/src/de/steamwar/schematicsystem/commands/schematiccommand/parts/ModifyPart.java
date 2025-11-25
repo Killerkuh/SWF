@@ -51,18 +51,19 @@ public class ModifyPart extends SWCommand {
     public void changeType(Player player, @Validator("isOwnerSchematicValidator") SchematicNode node) {
         TextComponent base = new TextComponent();
 
-        Clipboard clipboard = null;
+        Clipboard clipboard;
         try {
             clipboard = new SchematicData(node).load();
-        } catch (IOException ignored) { }
+        } catch (IOException ignored) {
+            SchematicSystem.MESSAGE.send("UTIL_LOAD_ERROR", player);
+            return;
+        }
 
-        Clipboard finalClipboard = clipboard;
-
-        String breadcrumb = node.generateBreadcrumbs();
+        String breadcrumb = node.generateBreadcrumbs(SteamwarUser.get(player.getUniqueId()));
 
         SchematicType.values().parallelStream()
                 .filter(SchematicType::isAssignable)
-                .filter(type -> finalClipboard != null && SchematicSystem.getGameModeConfig(type) != null && AutoChecker.sizeCheck(finalClipboard, SchematicSystem.getGameModeConfig(type)).fastOk())
+                .filter(type -> SchematicSystem.getGameModeConfig(type) == null || AutoChecker.sizeCheck(clipboard, SchematicSystem.getGameModeConfig(type)).fastOk())
                 .forEach(type -> {
                     TextComponent component = new TextComponent(type.name() + " ");
                     component.setColor(ChatColor.GRAY);
@@ -131,7 +132,7 @@ public class ModifyPart extends SWCommand {
                 return;
             }
         }
-        SchematicSystem.MESSAGE.send("COMMAND_MOVE_DONE", player, SchematicNode.byIdAndUser(user, node.getId()).generateBreadcrumbs());
+        SchematicSystem.MESSAGE.send("COMMAND_MOVE_DONE", player, SchematicNode.byIdAndUser(user, node.getId()).generateBreadcrumbs(user));
     }
 
     @Register("rename")
@@ -145,7 +146,7 @@ public class ModifyPart extends SWCommand {
             result.sendError(player);
             return;
         }
-        SchematicSystem.MESSAGE.send("COMMAND_RENAME_DONE", player, node.generateBreadcrumbs());
+        SchematicSystem.MESSAGE.send("COMMAND_RENAME_DONE", player, node.generateBreadcrumbs(user));
     }
 
     @Register("delete")
@@ -164,13 +165,13 @@ public class ModifyPart extends SWCommand {
 
         if (node.isDir()) {
             if (SchematicNode.getSchematicNodeInNode(node).isEmpty()) {
-                SchematicSystem.MESSAGE.send("COMMAND_DELETE_DIR", player, node.generateBreadcrumbs());
+                SchematicSystem.MESSAGE.send("COMMAND_DELETE_DIR", player, node.generateBreadcrumbs(user));
                 node.delete();
             } else {
                 SchematicSystem.MESSAGE.send("COMMAND_DELETE_DIR_FULL", player);
             }
         } else {
-            SchematicSystem.MESSAGE.send("COMMAND_DELETE_SCHEM", player, node.generateBreadcrumbs());
+            SchematicSystem.MESSAGE.send("COMMAND_DELETE_SCHEM", player, node.generateBreadcrumbs(user));
             node.delete();
         }
     }

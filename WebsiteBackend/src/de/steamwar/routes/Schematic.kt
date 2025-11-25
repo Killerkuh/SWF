@@ -36,6 +36,7 @@ import kotlinx.serialization.Serializable
 import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
 import java.io.DataInputStream
+import java.io.InputStream
 import java.security.MessageDigest
 import java.time.Duration
 import java.time.Instant
@@ -45,12 +46,12 @@ import java.util.zip.GZIPInputStream
 
 @Serializable
 data class ResponseSchematic(val name: String, val id: Int, val type: String?, val owner: Int, val item: String, val lastUpdate: Long, val rank: Int, val replaceColor: Boolean, val allowReplay: Boolean) {
-    constructor(node: SchematicNode) : this(node.name, node.id, node.schemtype?.name(), node.owner, node.item, node.lastUpdate.time, node.rank, node.replaceColor(), node.allowReplay())
+    constructor(node: SchematicNode) : this(node.name, node.getId(), node.schemtype?.name(), node.owner, node.item, node.lastUpdate.time, node.rank, node.replaceColor(), node.allowReplay())
 }
 
 @Serializable
 data class ResponseSchematicLong(val members: List<ResponseUser>, val path: String, val schem: ResponseSchematic) {
-    constructor(node: SchematicNode, path: String): this(NodeMember.getNodeMembers(node.id).map { ResponseUser.get(it.member) }, path, ResponseSchematic(node))
+    constructor(node: SchematicNode, path: String): this(NodeMember.getNodeMembers(node.getId()).map { ResponseUser.get(it.member) }, path, ResponseSchematic(node))
 }
 
 @Serializable
@@ -128,9 +129,9 @@ fun Route.configureSchematic() {
 
             val user = call.principal<SWAuthPrincipal>()!!.user
 
-            var node = SchematicNode.getSchematicNode(user.id, schemName, null as Int?)
+            var node = SchematicNode.getSchematicNode(user.getId(), schemName, null as Int?)
             if (node == null) {
-                node = SchematicNode.createSchematic(user.id, schemName, null)
+                node = SchematicNode.createSchematic(user.getId(), schemName, null)
             }
 
             try {

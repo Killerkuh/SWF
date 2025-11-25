@@ -46,14 +46,14 @@ public class Season {
         if (season == -1) return "";
         int yearSeason = season % 3;
         int year = (season - yearSeason) / 3;
-        return String.format("%d-%d", year, yearSeason);
+        return String.format("%d-%d", year, yearSeason + 1);
     }
 
     public static int convertSeasonToNumber(String season){
         if (season.isEmpty()) return -1;
         String[] split = season.split("-");
         try {
-            return Integer.parseInt(split[0]) * 3 + Integer.parseInt(split[1]);
+            return Integer.parseInt(split[0]) * 3 + Integer.parseInt(split[1]) - 1;
         } catch (NumberFormatException e) {
             return -1;
         }

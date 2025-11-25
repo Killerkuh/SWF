@@ -87,7 +87,7 @@ public class TpCommand extends SWCommand {
                 }
                 if (Event.get() != null) {
                     EventStarter.getEventServer().keySet().forEach(teamId -> {
-                        Team team = Team.get(teamId);
+                        Team team = Team.byId(teamId);
                         list.add(team.getTeamName());
                         list.add(team.getTeamKuerzel());
                     });

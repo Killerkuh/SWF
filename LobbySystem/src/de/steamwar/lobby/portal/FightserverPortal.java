@@ -122,7 +122,7 @@ public class FightserverPortal implements PortalHandler, Comparable<FightserverP
     }
 
     private void updateNPCs(List<Location> locations, List<NPC> npcs, List<Integer> players) {
-        List<SteamwarUser> remainingPlayers = players.stream().map(SteamwarUser::get).collect(Collectors.toList());
+        List<SteamwarUser> remainingPlayers = players.stream().map(SteamwarUser::byId).collect(Collectors.toList());
         List<Location> remainingLocations = new ArrayList<>(locations);
         npcs.removeIf(npc -> {
             SteamwarUser user = SteamwarUser.get(npc.getUuid());

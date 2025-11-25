@@ -27,6 +27,9 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 import java.io.File;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class SQLWrapperImpl implements SQLWrapper<Material> {
 
@@ -38,6 +41,15 @@ public class SQLWrapperImpl implements SQLWrapper<Material> {
     @Override
     public GameModeConfig<Material, String> loadGameModeConfig(File file) {
         return new GameModeConfig<>(file, GameModeConfigUtils.ToMaterial, GameModeConfig.ToString, GameModeConfig.ToStaticWarGear, true);
+    }
+
+    @Override
+    public List<Material> getMaterialWithGreaterBlastResistance(double maxBlastResistance) {
+        return Arrays.stream(Material.values())
+                .filter(material -> !material.isLegacy())
+                .filter(Material::isBlock)
+                .filter(material -> material.getBlastResistance() > maxBlastResistance)
+                .collect(Collectors.toList());
     }
 
     private static final String SERVER_VERSION = Bukkit.getServer().getVersion();

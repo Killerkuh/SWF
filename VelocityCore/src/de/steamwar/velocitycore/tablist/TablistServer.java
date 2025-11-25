@@ -80,7 +80,7 @@ public class TablistServer implements TablistPart {
     }
 
     private void addPlayers(String prefix, List<Integer> teamPlayers, Collection<Player> onlinePlayers) {
-        teamPlayers.stream().map(SteamwarUser::get).map(
+        teamPlayers.stream().map(SteamwarUser::byId).map(
                 user -> onlinePlayers.stream().filter(player -> player.getUniqueId().equals(user.getUUID())).findAny()
         ).filter(Optional::isPresent).map(Optional::get).sorted(
                 (p1, p2) -> p1.getUsername().compareToIgnoreCase(p2.getUsername())

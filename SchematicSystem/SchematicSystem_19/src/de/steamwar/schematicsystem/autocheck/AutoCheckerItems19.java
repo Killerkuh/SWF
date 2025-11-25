@@ -48,7 +48,6 @@ public class AutoCheckerItems19 extends AutoCheckerItems15 {
             Material.PEONY,
             Material.TALL_GRASS,
             Material.LARGE_FERN,
-            Material.TORCHFLOWER,
             // 16-stackable Items
             Material.HONEY_BOTTLE,
             // Non-stackable items

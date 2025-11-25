@@ -18,16 +18,17 @@
  */
 
 plugins {
+    id 'java-library'
     id "org.jetbrains.kotlin.jvm"
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(8)
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 tasks.compileJava {
@@ -38,6 +39,11 @@ sourceSets {
     main {
         java {
             srcDirs("src/")
+            exclude("**/*.kt")
+        }
+        kotlin {
+            srcDirs("src/")
+            exclude("**/*.java")
         }
         resources {
             srcDirs("src/")
@@ -47,10 +53,22 @@ sourceSets {
     test {
         java {
             srcDirs("testsrc/")
+            exclude("**/*.kt")
+        }
+        kotlin {
+            srcDirs("testsrc/")
+            exclude("**/*.java")
         }
         resources {
             srcDirs("testsrc/")
             exclude("**/*.java", "**/*.kt")
         }
     }
+}
+
+dependencies {
+    annotationProcessor libs.lombok
+    compileOnly libs.lombok
+    testCompileOnly libs.lombok
+    testAnnotationProcessor libs.lombok
 }

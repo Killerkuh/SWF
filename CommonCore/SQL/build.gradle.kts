@@ -18,11 +18,26 @@
  */
 
 plugins {
-    steamwar.java
+    steamwar.kotlin
+}
+
+kotlin {
+    jvmToolchain(8)
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 dependencies {
     compileOnly(libs.sqlite)
 
     implementation("org.yaml:snakeyaml:2.2")
+
+    compileOnlyApi("org.jetbrains.kotlin:kotlin-stdlib:2.2.21")
+    compileOnlyApi(libs.exposedCore)
+    compileOnlyApi(libs.exposedDao)
+    compileOnlyApi(libs.exposedJdbc)
+    compileOnlyApi(libs.exposedTime)
 }

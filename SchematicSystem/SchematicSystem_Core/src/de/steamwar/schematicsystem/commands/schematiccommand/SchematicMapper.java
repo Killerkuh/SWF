@@ -46,12 +46,12 @@ public class SchematicMapper {
         return new TypeMapper<SchematicNode>() {
             @Override
             public List<String> tabCompletes(CommandSender commandSender, String[] strings, String s) {
-                return SchematicNode.getNodeTabcomplete(SteamwarUser.get(0), s);
+                return SchematicNode.getNodeTabcomplete(SteamwarUser.byId(0), s);
             }
 
             @Override
             public SchematicNode map(CommandSender commandSender, String[] previousArguments, String s) {
-                return SchematicNode.getNodeFromPath(SteamwarUser.get(0), s);
+                return SchematicNode.getNodeFromPath(SteamwarUser.byId(0), s);
             }
         };
     }
@@ -69,7 +69,7 @@ public class SchematicMapper {
             public List<String> tabCompletes(CommandSender commandSender, String[] strings, String s) {
                 return Optional.ofNullable(SchematicNode.getNodeFromPath(getUser((Player) commandSender), strings[strings.length - 1]))
                         .map(SchematicNode::getMembers)
-                        .map(nodeMembers -> nodeMembers.stream().map(NodeMember::getMember).map(SteamwarUser::get).map(SteamwarUser::getUserName).collect(Collectors.toList()))
+                        .map(nodeMembers -> nodeMembers.stream().map(NodeMember::getMember).map(SteamwarUser::byId).map(SteamwarUser::getUserName).collect(Collectors.toList()))
                         .orElse(Collections.emptyList());
             }
         };

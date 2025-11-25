@@ -56,7 +56,7 @@ public class BanListener extends BasicListener {
             Timestamp highestBan = ips.get(0).getTimestamp();
             boolean perma = false;
             for(BannedUserIPs banned : ips) {
-                SteamwarUser bannedUser = SteamwarUser.get(banned.getUserID());
+                SteamwarUser bannedUser = SteamwarUser.byId(banned.getUserID());
                 if (bannedUser.isPunished(Punishment.PunishmentType.Ban)) {
                     Punishment ban = bannedUser.getPunishment(Punishment.PunishmentType.Ban);
                     if(ban.isPerma()) {
@@ -77,7 +77,7 @@ public class BanListener extends BasicListener {
                     clickEvent,
                     user.getUserName(),
                     (Function<Chatter, String>) ((Chatter sender) -> ips.stream().map(banned -> {
-                        SteamwarUser bannedUser = SteamwarUser.get(banned.getUserID());
+                        SteamwarUser bannedUser = SteamwarUser.byId(banned.getUserID());
                         return sender.parseToLegacy("BAN_AVOIDING_LIST", bannedUser.getUserName(),
                                 banned.getTimestamp().toLocalDateTime().format(DateTimeFormatter.ofPattern(sender.parseToPlain("TIMEFORMAT"))));
                     }).collect(Collectors.joining(" ")))

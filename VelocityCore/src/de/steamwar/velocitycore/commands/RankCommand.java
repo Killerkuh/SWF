@@ -20,16 +20,14 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
-import de.steamwar.sql.GameModeConfig;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
-import de.steamwar.sql.SchematicType;
+import de.steamwar.sql.GameModeConfig;
+import de.steamwar.sql.Season;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserElo;
 import de.steamwar.velocitycore.ArenaMode;
-
-import java.util.Optional;
 
 @Linked
 public class RankCommand extends SWCommand {
@@ -45,23 +43,26 @@ public class RankCommand extends SWCommand {
 
     @Register
     public void rank(Chatter sender, @ErrorMessage("RANK_PLAYER_NOT_FOUND") SteamwarUser user) {
-        if (!sender.user().equals(user))
-            sender.prefixless("RANK_PLAYER_FOUND", user);
+        if (!sender.user().equals(user)) {
+            sender.prefixless("RANK_PLAYER_FOUND", user, Season.convertSeasonToString(Season.getSeason()));
+        } else {
+            sender.prefixless("RANK_PLAYER_SELF", Season.convertSeasonToString(Season.getSeason()));
+        }
 
         for(GameModeConfig<String, String> mode : ArenaMode.getAllModes()) {
             if (!mode.Server.Ranked)
                 continue;
 
-            Optional<Integer> elo = UserElo.getElo(user.getId(), mode.getSchemTypeOrInternalName());
+            Integer elo = UserElo.getElo(user.getId(), mode.getSchemTypeOrInternalName());
             Message eloMsg;
-            if (elo.isPresent()) {
-                int placement = UserElo.getPlacement(elo.get(), mode.getSchemTypeOrInternalName());
-                eloMsg = new Message("RANK_PLACED", placement, elo.get());
+            if (elo != null) {
+                int placement = UserElo.getPlacement(elo, mode.getSchemTypeOrInternalName());
+                eloMsg = new Message("RANK_PLACED", placement, elo);
             } else {
                 eloMsg = new Message("RANK_UNPLACED");
             }
 
-            sender.prefixless("RANK_HEADER", UserElo.getEmblemProgression(mode.getChatName(), user.getId()), mode.getChatName(), eloMsg);
+            sender.prefixless("RANK_DATA", UserElo.getEmblemProgression(mode.getChatName(), user.getId()), mode.getChatName(), eloMsg);
         }
     }
 }

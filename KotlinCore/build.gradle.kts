@@ -27,11 +27,17 @@ tasks.build {
 }
 
 tasks.shadowJar {
-    exclude("org/**")
+    exclude("org/intellij/**")
 }
 
 dependencies {
-    compileOnly(libs.paperapi21)
-    compileOnly(libs.nms21)
+    compileOnly(libs.spigotapi)
     compileOnly(project(":SpigotCore"))
+
+    implementation(libs.exposedCore)
+    implementation(libs.exposedDao)
+    implementation(libs.exposedJdbc)
+    implementation(libs.exposedTime)
+    implementation(libs.mysql)
+    implementation("org.slf4j:slf4j-simple:2.0.17")
 }

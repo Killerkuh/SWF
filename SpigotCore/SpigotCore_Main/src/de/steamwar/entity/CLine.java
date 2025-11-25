@@ -63,7 +63,9 @@ public class CLine extends CEntity {
         if (Objects.equals(from, this.from) && Objects.equals(to, this.to)) return this;
         this.from = from;
         this.to = to;
+        hide(true);
         tick();
+        hide(false);
         return this;
     }
 

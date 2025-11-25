@@ -30,7 +30,7 @@ public class ExecuteCommandHandler extends PacketHandler {
 
     @Handler
     public void handle(ExecuteCommandPacket packet) {
-        SteamwarUser target = SteamwarUser.get(packet.getPlayerId());
+        SteamwarUser target = SteamwarUser.byId(packet.getPlayerId());
         String command = packet.getCommand();
 
         VelocityCore.getProxy().getCommandManager().executeAsync(VelocityCore.getProxy().getPlayer(target.getUUID()).orElse(null), command);

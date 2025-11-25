@@ -48,7 +48,7 @@ public class CoreNetworkHandler extends PacketHandler {
 
     @Handler
     public void handleCloseInventoryPacket(CloseInventoryPacket packet) {
-        Player player = Bukkit.getPlayer(SteamwarUser.get(packet.getPlayerId()).getUUID());
+        Player player = Bukkit.getPlayer(SteamwarUser.byId(packet.getPlayerId()).getUUID());
         if (player != null) {
             player.closeInventory();
         }
@@ -66,7 +66,7 @@ public class CoreNetworkHandler extends PacketHandler {
 
     @Handler
     public void handlePingPacket(PingPacket packet) {
-        UUID uuid = SteamwarUser.get(packet.getId()).getUUID();
+        UUID uuid = SteamwarUser.byId(packet.getId()).getUUID();
         if(Bukkit.getPlayer(uuid) != null) {
             Player player = Bukkit.getPlayer(uuid);
             BountifulWrapper.impl.playPling(player);

@@ -100,7 +100,15 @@ final class YMLWrapper<M, W> {
     }
 
     public double getDouble(String path, double defaultValue) {
-        return get(path, defaultValue, Double.class::cast);
+        return get(path, defaultValue, o -> {
+            if (o instanceof Integer) {
+                return (Double) (double) (Integer) o;
+            } else if (o instanceof Double) {
+                return (Double) o;
+            } else {
+                throw new ClassCastException(o + " is not a double or integer");
+            }
+        });
     }
 
     public boolean getBoolean(String path, boolean defaultValue) {
@@ -139,7 +147,7 @@ final class YMLWrapper<M, W> {
         if (list.isEmpty()) {
             return Collections.emptyList();
         } else {
-            return Collections.unmodifiableList(list.stream().map(SchematicType::fromDB).collect(Collectors.toList()));
+            return Collections.unmodifiableList(list.stream().map(SchematicType::fromDB).filter(Objects::nonNull).collect(Collectors.toList()));
         }
     }
 

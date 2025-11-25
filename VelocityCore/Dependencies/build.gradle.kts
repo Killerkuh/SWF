@@ -19,6 +19,7 @@
 
 plugins {
     steamwar.java
+    steamwar.kotlin
     alias(libs.plugins.shadow)
 }
 
@@ -33,6 +34,10 @@ tasks.shadowJar {
 
 tasks.build {
     finalizedBy(tasks.shadowJar)
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 java {
@@ -55,4 +60,9 @@ dependencies {
     implementation(libs.apolloprotos)
 
     implementation(libs.nbt)
+
+    implementation(libs.exposedCore)
+    implementation(libs.exposedDao)
+    implementation(libs.exposedJdbc)
+    implementation(libs.exposedTime)
 }

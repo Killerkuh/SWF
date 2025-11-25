@@ -90,7 +90,7 @@ public class ChatListener extends BasicListener {
                 user = SteamwarUser.get(player.getUniqueId());
                 name = player.getUsername();
             } else if (source instanceof ConsoleCommandSource) {
-                user = SteamwarUser.get(-1);
+                user = SteamwarUser.byId(-1);
                 name = "«CONSOLE»";
             } else {
                 name = source.toString();
@@ -128,7 +128,7 @@ public class ChatListener extends BasicListener {
 
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
         if (message.contains("jndi:ldap")) {
-            PunishmentCommand.ban(user, Punishment.PERMA_TIME, "Versuchte Exploit-Ausnutzung", SteamwarUser.get(-1), true);
+            PunishmentCommand.ban(user, Punishment.PERMA_TIME, "Versuchte Exploit-Ausnutzung", SteamwarUser.byId(-1), true);
             VelocityCore.getLogger().log(Level.SEVERE,  "%s %s wurde automatisch wegen jndi:ldap gebannt.".formatted(user.getUserName(), user.getId()));
             return;
         }
@@ -247,7 +247,7 @@ public class ChatListener extends BasicListener {
                 sender,
                 msgReceiver == null ? receiver : msgReceiver,
                 highlightMentions(message, chatColorCode, receiver),
-                sender.getTeam() == 0 ? "" : "§" + Team.get(sender.getTeam()).getTeamColor() + Team.get(sender.getTeam()).getTeamKuerzel() + " ",
+                sender.getTeam() == 0 ? "" : "§" + Team.byId(sender.getTeam()).getTeamColor() + Team.byId(sender.getTeam()).getTeamKuerzel() + " ",
                 UserElo.getEmblem(sender, rankedModes),
                 prefix.getColorCode(),
                 prefix.getChatPrefix().length() == 0 ? "§f" : prefix.getChatPrefix() + " ",
