@@ -76,9 +76,7 @@ public class TestblockCommand extends SWCommand {
     @Register(value="default")
     public void setTestblockDefault(Player p) {
         Region region = regionCheck(p);
-        if (region == null) {
-            return;
-        }
+        if (region == null) return;
         region.getRegionData().setTestblockSchematic(null);
         resetRegion(p, null, RegionExtensionType.EXTENSION, false, false, false, false);
     }
