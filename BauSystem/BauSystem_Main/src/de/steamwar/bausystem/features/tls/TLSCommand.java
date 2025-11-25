@@ -17,39 +17,39 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.features.tntlistener;
+package de.steamwar.bausystem.features.tls;
 
-import de.steamwar.bausystem.BauSystem;
-import de.steamwar.bausystem.Permission;
-import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.utils.ScoreboardElement;
+import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.LinkedInstance;
 import org.bukkit.entity.Player;
 
 @Linked
-public class TLSScoreboardElement implements ScoreboardElement {
+public class TLSCommand extends SWCommand {
 
     @LinkedInstance
     private TLSListener listener;
 
-    @Override
-    public ScoreboardGroup getGroup() {
-        return ScoreboardGroup.OTHER;
+    public TLSCommand() {
+        super("tntlistener", "tls");
     }
 
-    @Override
-    public int order() {
-        return 2;
+    @Register(value = "start", description = "TLS_START_HELP")
+    public void start(@Validator Player player) {
+        listener.startListening(player);
     }
 
-    @Override
-    public String get(Region region, Player p) {
-        if (!Permission.BUILD.hasPermission(p)) return null;
-        if (listener.isActiveFor(p)) {
-            return BauSystem.MESSAGE.parse("TLS_SCOREBOARD_ELEMENT", p);
+    @Register(value = "stop", description = "TLS_STOP_HELP")
+    public void stop(@Validator Player player) {
+        listener.stopListening(player);
+    }
+
+    @Register(description = "TLS_TOGGLE_HELP")
+    public void toggle(@Validator Player player) {
+        if (listener.isActiveFor(player)) {
+            listener.stopListening(player);
         } else {
-            return null;
+            listener.startListening(player);
         }
     }
 }
