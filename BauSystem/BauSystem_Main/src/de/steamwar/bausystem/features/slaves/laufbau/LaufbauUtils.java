@@ -91,6 +91,7 @@ public class LaufbauUtils {
     }
 
     public static SWItem translateItem(SWItem item, Player p) {
+        if (true) return item;
         ItemMeta itemMeta = item.getItemMeta();
         List<String> lore = new ArrayList<>();
         if (itemMeta.getLore() != null) {
@@ -119,6 +120,7 @@ public class LaufbauUtils {
 
     @SneakyThrows
     public static boolean isDeactivated(Player p, BlockBoundingBox bb) {
+        if (true) return false;
         if (bb.getSwItem() == null) {
             return false;
         }
@@ -128,6 +130,7 @@ public class LaufbauUtils {
 
     @SneakyThrows
     public static void toggle(Player p, BlockBoundingBox bb) {
+        if (true) return;
         if (bb.getSwItem() == null) {
             return;
         }

@@ -110,9 +110,6 @@ public class BauSystem extends JavaPlugin implements Listener {
                 if (any instanceof ConfigConverter) {
                     Config.addConfigConverter((ConfigConverter) any);
                 }
-                if (any instanceof BoundingBoxLoader) {
-                    ((BoundingBoxLoader) any).load();
-                }
             }
         };
         try {
