@@ -53,11 +53,11 @@ public class FreezeCommand extends SWCommand {
     }
 
     private boolean toggle(Region region) {
-        if (region.getFlags().get(Flag.FREEZE).isWithDefault(FreezeMode.ACTIVE)) {
-            region.getFlags().set(Flag.FREEZE, FreezeMode.INACTIVE);
+        if (region.getRegionData().get(Flag.FREEZE).isWithDefault(FreezeMode.ACTIVE)) {
+            region.getRegionData().set(Flag.FREEZE, FreezeMode.INACTIVE);
             return false;
         } else {
-            region.getFlags().set(Flag.FREEZE, FreezeMode.ACTIVE);
+            region.getRegionData().set(Flag.FREEZE, FreezeMode.ACTIVE);
             return true;
         }
     }

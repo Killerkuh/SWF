@@ -49,7 +49,7 @@ public interface RegionBackups {
         private final String name;
 
         @NonNull
-        private final FlagStorage flags;
+        private final RegionData data;
 
         @CheckReturnValue
         public abstract boolean load();

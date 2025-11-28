@@ -19,16 +19,16 @@
 
 package de.steamwar.bausystem.region.fixed;
 
-import de.steamwar.bausystem.region.FlagStorage;
+import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.RegionFlagPolicy;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.core.Core;
 import lombok.NonNull;
 import yapion.hierarchy.types.YAPIONObject;
 
-public class FixedFlagStorage extends FlagStorage {
+public class FixedRegionData extends RegionData {
 
-    public FixedFlagStorage(YAPIONObject data, Runnable onChange) {
+    public FixedRegionData(YAPIONObject data, Runnable onChange) {
         super(data, onChange);
     }
 
