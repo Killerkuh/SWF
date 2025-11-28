@@ -21,8 +21,6 @@ package de.steamwar.core;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Pair;
-import de.steamwar.Reflection;
-import net.minecraft.Util;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
@@ -33,8 +31,6 @@ import org.bukkit.GameMode;
 
 import java.util.Collections;
 import java.util.EnumSet;
-import java.util.List;
-import java.util.function.LongSupplier;
 
 public class ProtocolWrapper21 implements ProtocolWrapper {
     @Override

@@ -203,13 +203,23 @@ public class FightSchematic extends StateDependent {
         for(int i = 0; i < chars.length; i++){
             Clipboard character;
             try {
-                character = WorldeditWrapper.impl.loadChar(chars[i] == '/' ? "slash" : String.valueOf(chars[i]));
+                if (Character.isLowerCase(chars[i])) {
+                    character = WorldeditWrapper.impl.loadChar("lower/" + chars[i]);
+                } else if (Character.isUpperCase(chars[i])) {
+                    character = WorldeditWrapper.impl.loadChar("upper/" + chars[i]);
+                } else {
+                    character = WorldeditWrapper.impl.loadChar(chars[i] == '/' ? "slash" : String.valueOf(chars[i]));
+                }
             } catch (IOException e) {
-                Bukkit.getLogger().log(Level.WARNING, "Could not display character {} due to missing file!", chars[i]);
                 try {
-                    character = WorldeditWrapper.impl.loadChar("");
-                }catch (IOException ex) {
-                    throw new SecurityException("Could not load text", ex);
+                    character = WorldeditWrapper.impl.loadChar(chars[i] == '/' ? "slash" : String.valueOf(chars[i]));
+                } catch (IOException ex) {
+                    Bukkit.getLogger().log(Level.WARNING, "Could not display character {} due to missing file!", chars[i]);
+                    try {
+                        character = WorldeditWrapper.impl.loadChar("");
+                    }catch (IOException exc) {
+                        throw new SecurityException("Could not load text", exc);
+                    }
                 }
             }
 
