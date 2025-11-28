@@ -47,6 +47,7 @@ enum class UserPerm {
     RESTRICTED_MODS,
     COLOR_CHAT,
     TEAM,
+    PUNISHMENTS,
     TICKET_LOG,
     BUILD,
     CHECK,
