@@ -148,7 +148,7 @@ class EventFight(id: EntityID<Int>) : IntEntity(id), Comparable<EventFight> {
         set(value) = useDb {
             fightStat = value
         }
-    val dependents by lazy { useDb { EventRelation.getFightRelations(this@EventFight) } }
+    val dependents by lazy { useDb { EventRelation.getFightRelations(this@EventFight).toList() } }
 
     val winner: Team?
         get() = if (ergebnis == 1) Team[teamBlue] else if (ergebnis == 2) Team[teamRed] else null
