@@ -82,6 +82,10 @@ public class FightStatistics {
             Config.EventKampf.setErgebnis(2);
         }
 
+        // TODO: Fix Transaction context!
+        if (true) {
+            return;
+        }
         Config.EventKampf.getDependents().forEach(EventRelation::apply);
 
         Config.EventKampf.getGroup().ifPresent(group -> {
