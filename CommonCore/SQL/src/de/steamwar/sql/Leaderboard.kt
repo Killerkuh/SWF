@@ -36,7 +36,7 @@ import org.jetbrains.exposed.v1.jdbc.select
 
 object LeaderboardTable : CompositeIdTable("Leaderboard") {
     val userId = reference("UserId", SteamwarUserTable)
-    val name = varchar("Name", 64).entityId()
+    val name = varchar("LeaderboardName", 64).entityId()
     val time = long("Time")
     val updatedAt = timestamp("UpdatedAt").defaultExpression(CurrentTimestamp)
     val bestTime = bool("BestTime")
