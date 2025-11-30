@@ -29,7 +29,10 @@ import com.lunarclient.apollo.player.v1.PlayerHandshakeMessage;
 import com.velocitypowered.api.event.connection.PluginMessageEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
+import de.steamwar.messages.Chatter;
 import de.steamwar.sql.Mod;
+import de.steamwar.sql.SteamwarUser;
+import de.steamwar.sql.UserPerm;
 import de.steamwar.velocitycore.VelocityCore;
 
 import java.util.ArrayList;
@@ -73,6 +76,11 @@ public class Lunar {
     }
 
     private void handle(Player player, PlayerHandshakeMessage packet) {
+        if (!SteamwarUser.get(player.getUniqueId()).hasPerm(UserPerm.RESTRICTED_MODS)) {
+            Chatter.disconnect(player).prefixless("MOD_YELLOW_SING", "Lunar");
+            return;
+        }
+
         List<Mod> mods = new ArrayList<>();
 
         for(ModMessage mod : packet.getInstalledModsList()) {
