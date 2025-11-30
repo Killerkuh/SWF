@@ -234,7 +234,7 @@ include(
 
 include(
     "SpigotCore",
-    "SpigotCore:CRIUDummy",
+    "SpigotCore:CompileDummy",
     "SpigotCore:SpigotCore_8",
     "SpigotCore:SpigotCore_9",
     "SpigotCore:SpigotCore_10",

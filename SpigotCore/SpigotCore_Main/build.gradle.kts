@@ -30,7 +30,7 @@ dependencies {
     annotationProcessor(libs.classindex)
     compileOnly(project(":CommonCore", "default"))
     compileOnly(project(":CommandFramework", "default"))
-    compileOnly(project(":SpigotCore:CRIUDummy", "default"))
+    compileOnly(project(":SpigotCore:CompileDummy", "default"))
 
     compileOnly(libs.worldedit12)
 
