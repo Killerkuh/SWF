@@ -28,7 +28,6 @@ java {
 
 tasks.compileJava {
     options.encoding "UTF-8"
-    options.compilerArgs << '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED'
 }
 
 sourceSets {
