@@ -28,7 +28,7 @@ java {
 
 dependencies {
     compileOnly(project(":BauSystem:BauSystem_Main", "default"))
-    compileOnly(project(":SpigotCore", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
 
     compileOnly(libs.nms15)
     compileOnly(libs.worldedit15)

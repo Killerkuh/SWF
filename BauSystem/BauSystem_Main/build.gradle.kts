@@ -33,7 +33,7 @@ java {
 dependencies {
     compileOnly(libs.classindex)
     annotationProcessor(libs.classindex)
-    compileOnly(project(":SpigotCore", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
 
     compileOnly(libs.spigotapi)
     compileOnly(libs.axiom)

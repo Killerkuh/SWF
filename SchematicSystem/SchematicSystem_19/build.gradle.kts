@@ -22,7 +22,7 @@ plugins {
 }
 
 dependencies {
-    compileOnly(project(":SpigotCore", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
     compileOnly(project(":SchematicSystem:SchematicSystem_Core", "default"))
     compileOnly(project(":SchematicSystem:SchematicSystem_15", "default"))
 

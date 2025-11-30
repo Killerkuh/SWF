@@ -22,7 +22,7 @@ plugins {
 }
 
 dependencies {
-    compileOnly(project(":SpigotCore", "default"))
+    compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
     compileOnly(project(":FightSystem:FightSystem_Core", "default"))
 
     compileOnly(libs.nms15)
