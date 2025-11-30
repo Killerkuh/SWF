@@ -22,7 +22,7 @@ plugins {
 }
 
 dependencies {
-    compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
+    compileOnly(project(":SpigotCore", "default"))
 
     compileOnly(libs.nms12)
     compileOnly(libs.worldedit12)

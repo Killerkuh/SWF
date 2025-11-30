@@ -32,6 +32,6 @@ java {
 
 dependencies {
     compileOnly(libs.paperapi21)
-    compileOnly(project(":SpigotCore:SpigotCore_Main", "default"))
+    compileOnly(project(":SpigotCore", "default"))
     compileOnly(project(":KotlinCore", "default"))
 }
