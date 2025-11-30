@@ -30,6 +30,7 @@ import java.io.File;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class SQLWrapperImpl implements SQLWrapper<Material> {
 
@@ -45,9 +46,11 @@ public class SQLWrapperImpl implements SQLWrapper<Material> {
 
     @Override
     public List<Material> getMaterialWithGreaterBlastResistance(double maxBlastResistance) {
-        return Arrays.stream(Material.values())
-                .filter(material -> !material.isLegacy())
-                .filter(Material::isBlock)
+        Stream<Material> stream = Arrays.stream(Material.values());
+        if (Core.getVersion() > 12) {
+            stream = stream.filter(material -> !material.isLegacy());
+        }
+        return stream.filter(Material::isBlock)
                 .filter(material -> material.getBlastResistance() > maxBlastResistance)
                 .collect(Collectors.toList());
     }
