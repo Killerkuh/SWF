@@ -97,9 +97,10 @@ public class Present {
                 folder = null;
             }
         }
-        NodeMember nodeMember = NodeMember.createNodeMember(schematicId, user.getId());
         if (folder != null) {
-            nodeMember.setParent(Optional.of(folder.getId()));
+            NodeMember.createNodeMember(schematicId, user.getId(), folder);
+        } else {
+            NodeMember.createNodeMember(schematicId, user.getId());
         }
         LobbySystem.getMessage().send("ADVENT_CALENDAR_OPEN", player, node.getName());
         player.playSound(location, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1, 1);
