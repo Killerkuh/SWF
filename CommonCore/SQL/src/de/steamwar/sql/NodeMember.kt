@@ -81,6 +81,7 @@ class NodeMember(id: EntityID<CompositeID>) : CompositeEntity(id) {
     var parent by NodeMemberTable.parentNode.transform(
         { it.map { EntityID(it, SchematicNodeTable) }.getOrNull() },
         { Optional.ofNullable(it?.value) })
+        private set
 
     fun setParentId(id: Int?) {
         parent = Optional.ofNullable(id)
