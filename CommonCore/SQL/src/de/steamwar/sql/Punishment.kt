@@ -179,6 +179,14 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
             "UNNOTEAMSERVER",
             UserPerm.MODERATION
         ),
+        NoEvent(
+            "NOEVENT_TEAM",
+            "NOEVENT_PERMA",
+            "NOEVENT_UNTIL",
+            "NOEVENT_ERROR",
+            "UNNOEVENT",
+            UserPerm.MODERATION
+        ),
         Note("NOTE_TEAM", null, null, null, null, UserPerm.PUNISHMENTS, true);
 
         fun isMulti() = multi

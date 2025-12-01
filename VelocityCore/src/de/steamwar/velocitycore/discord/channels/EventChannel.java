@@ -25,9 +25,6 @@ import de.steamwar.sql.Team;
 import de.steamwar.sql.TeamTeilnahme;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.entities.emoji.Emoji;
-import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.selections.StringSelectMenu;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 
 import java.awt.*;
@@ -54,12 +51,6 @@ public class EventChannel {
                 .setTitle("Zukünftige Events")
                 .setAuthor("SteamWar", "https://www.steamwar.de");
 
-
-        StringSelectMenu.Builder menuBuilder = StringSelectMenu.create("eventName")
-                .setPlaceholder("Wähle ein Event aus!")
-                .setMinValues(1)
-                .setMaxValues(1);
-
         Timestamp now = Timestamp.from(Instant.now());
         List<Event> events = Event.getComing();
         events.forEach(event -> {
@@ -73,18 +64,10 @@ public class EventChannel {
                 st.append("\nAngemeldete Teams: ").append(teilname);
             }
             embedBuilder.addField(event.getEventName(), st.toString(), false);
-            if(event.getDeadline().after(Timestamp.from(Instant.now()))) {
-                menuBuilder.addOption(event.getEventName(), event.getEventID() + "", "An " + event.getEventName() + " teilnehmen", Emoji.fromUnicode("U+1F4DD"));
-            }
         });
 
-        MessageCreateBuilder messageBuilder = new MessageCreateBuilder()
+        return new MessageCreateBuilder()
                 .setEmbeds(embedBuilder.build());
-
-        if(events.stream().anyMatch(event -> event.getDeadline().after(Timestamp.from(Instant.now())))) {
-            messageBuilder.setComponents(ActionRow.of(menuBuilder.build()));
-        }
-        return messageBuilder;
     }
 
     private MessageCreateBuilder updateCurrent() {

@@ -141,6 +141,9 @@ public class TeamCommand extends SWCommand {
         user.setTeam(t);
         teamInvitations.remove(user.getId());
         sender.system("TEAM_JOIN_JOINED", Team.byId(t).getTeamName());
+        if (user.isPunished(Punishment.PunishmentType.NoEvent)) {
+            TeamTeilnahme.deleteFuture(t);
+        }
     }
 
     @Register("stepback")
@@ -201,6 +204,9 @@ public class TeamCommand extends SWCommand {
 
         invitations.add(team.getTeamId());
         sender.system("TEAM_INVITE_INVITED", target.getUserName());
+        if (target.isPunished(Punishment.PunishmentType.NoEvent)) {
+            sender.system("NOEVENT_INVITED_PUNISHED");
+        }
         Chatter.of(target).system("TEAM_INVITE_INVITED_TARGET", team.getTeamColor(), team.getTeamName());
     }
 
@@ -422,6 +428,12 @@ public class TeamCommand extends SWCommand {
             TeamTeilnahme.notTeilnehmen(team.getTeamId(), event.getEventID());
             sender.system("TEAM_EVENT_LEFT");
         }else{
+            if (team.getMembers().stream().anyMatch(integer -> {
+                return SteamwarUser.get(integer).isPunished(Punishment.PunishmentType.NoEvent);
+            })) {
+                sender.system("NOEVENT_PLAYER_PUNISHED");
+                return;
+            }
             TeamTeilnahme.teilnehmen(team.getTeamId(), event.getEventID());
             sender.system("TEAM_EVENT_JOINED", event.getEventName());
             sender.prefixless("TEAM_EVENT_HOW_TO_LEAVE");
