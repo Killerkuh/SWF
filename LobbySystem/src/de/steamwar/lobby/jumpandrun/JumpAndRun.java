@@ -45,7 +45,7 @@ import java.util.*;
 @Linked
 public class JumpAndRun implements Listener {
 
-    public static final String JUMP_AND_RUN_CONFIG = "jump_and_run";
+    public static final String JUMP_AND_RUN_CONFIG = "jump_and_run@winter25";
 
     private static final String BAR_EMPTY = "||||||||||||||||||||||||||||||";
 

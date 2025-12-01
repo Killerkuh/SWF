@@ -58,7 +58,10 @@ public class LeaderboardManager implements Listener {
         entities.forEach(REntity::die);
         entities.clear();
         List<Leaderboard> leaderboard = getLeaderboard();
-        if (leaderboard.isEmpty()) return;
+        if (leaderboard.isEmpty()) {
+            bestTime = Long.MAX_VALUE;
+            return;
+        }
         bestTime = leaderboard.get(0).getTime();
         for (int i = 0; i < leaderboard.size(); i++) {
             Leaderboard entry = leaderboard.get(i);
@@ -143,7 +146,7 @@ public class LeaderboardManager implements Listener {
     public long getPlayerTime(SteamwarUser user) {
         Leaderboard lb = Leaderboard.getPlayerTime(user, configKey);
         if(lb != null) return lb.getTime();
-        return 0;
+        return Long.MAX_VALUE;
     }
 
     private int getPlayerPlacement(SteamwarUser user) {

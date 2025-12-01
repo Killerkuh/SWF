@@ -55,10 +55,7 @@ class Leaderboard(id: EntityID<CompositeID>) : CompositeEntity(id) {
 
         @JvmStatic
         fun getPlayerTime(user: SteamwarUser, name: String) = useDb {
-            findById(CompositeID {
-                it[LeaderboardTable.userId] = user.id.value
-                it[LeaderboardTable.name] = name
-            })
+            find { (LeaderboardTable.userId eq user.id.value) and (LeaderboardTable.name eq name) }.firstOrNull()
         }
 
         @JvmStatic
@@ -75,8 +72,7 @@ class Leaderboard(id: EntityID<CompositeID>) : CompositeEntity(id) {
         @JvmStatic
         fun upsert(userId: Int, name: String, time: Long, bestTime: Boolean) = useDb {
             LeaderboardTable.upsert(
-                onUpdateExclude = listOf(LeaderboardTable.updatedAt, LeaderboardTable.userId, LeaderboardTable.name),
-                where = { (LeaderboardTable.userId eq userId) and (LeaderboardTable.name eq name) }
+                onUpdateExclude = listOf(LeaderboardTable.updatedAt, LeaderboardTable.userId, LeaderboardTable.name)
             ) {
                 it[LeaderboardTable.userId] = userId
                 it[LeaderboardTable.name] = name
