@@ -56,6 +56,17 @@ class NodeMember(id: EntityID<CompositeID>) : CompositeEntity(id) {
         }
 
         @JvmStatic
+        fun createNodeMember(node: Int, member: Int, parent: SchematicNode): NodeMember = useDb {
+            if (!parent.isDir()) throw IllegalStateException("Parent must be a directory")
+            NodeMemberTable.insertIgnore {
+                it[this.node] = EntityID(node, SchematicNodeTable)
+                it[this.userId] = EntityID(member, SteamwarUserTable)
+                it[NodeMemberTable.parentNode] = parent.getId()
+            }
+            getNodeMember(node, member) ?: throw IllegalStateException("NodeMember not created")
+        }
+
+        @JvmStatic
         fun createNodeMember(node: Int, member: SteamwarUser) = createNodeMember(node, member.id.value)
 
         @JvmStatic
