@@ -300,10 +300,10 @@ public class FlatteningWrapper14 implements FlatteningWrapper.IFlatteningWrapper
         return head;
     }
 
-    private static final Class<?> entityPose = Reflection.getClass("net.minecraft.world.entity.Pose");
-    private static final Object standing = entityPose.getEnumConstants()[0];
-    private static final Object swimming = entityPose.getEnumConstants()[3];
-    private static final Object sneaking = entityPose.getEnumConstants()[5];
+    protected static final Class<?> entityPose = Reflection.getClass("net.minecraft.world.entity.Pose");
+    protected static final Object standing = entityPose.getEnumConstants()[0];
+    protected static final Object swimming = entityPose.getEnumConstants()[3];
+    protected static final Object sneaking = entityPose.getEnumConstants()[5];
     @Override
     public Object getPose(FlatteningWrapper.EntityPose pose) {
         switch (pose) {

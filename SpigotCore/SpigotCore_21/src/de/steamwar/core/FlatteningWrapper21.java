@@ -43,4 +43,11 @@ public class FlatteningWrapper21 extends FlatteningWrapper14 implements Flatteni
         });
         return head;
     }
+
+    protected static final Object shooting = entityPose.getEnumConstants()[16];
+    @Override
+    public Object getPose(FlatteningWrapper.EntityPose pose) {
+        if (pose == FlatteningWrapper.EntityPose.SHOOTING) return shooting;
+        return super.getPose(pose);
+    }
 }

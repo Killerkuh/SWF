@@ -56,6 +56,8 @@ public class FlatteningWrapper {
     public enum EntityPose {
         NORMAL,
         SNEAKING,
-        SWIMMING;
+        SWIMMING,
+        SHOOTING,
+        ;
     }
 }
