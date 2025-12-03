@@ -46,7 +46,6 @@ import de.steamwar.velocitycore.commands.TeamCommand;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.discord.DiscordConfig;
 import de.steamwar.velocitycore.listeners.BasicListener;
-import de.steamwar.velocitycore.listeners.PollSystem;
 import lombok.Getter;
 import lombok.NonNull;
 
@@ -135,7 +134,6 @@ public class VelocityCore implements ReloadablePlugin {
         schedule(TabCompletionCache::invalidateOldEntries).repeat(1, TimeUnit.SECONDS).schedule();
 
         initStaticServers();
-        PollSystem.init();
 
         local = new Node.LocalNode();
         if(MAIN_SERVER) {

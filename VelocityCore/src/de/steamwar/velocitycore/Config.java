@@ -68,16 +68,9 @@ public class Config {
     private boolean eventmode = false;
     private Map<String, Server> servers = Collections.emptyMap();
     private List<String> broadcasts = Collections.emptyList();
-    private Poll poll = null;
 
     public RegisteredServer lobbyserver() {
         return VelocityCore.getProxy().getServer(lobbyserver).orElseThrow();
-    }
-
-    @Getter
-    public static class Poll {
-        private String question;
-        private List<String> answers;
     }
 
     @Getter

@@ -26,7 +26,6 @@ import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.TestblockMode;
 import de.steamwar.bausystem.utils.FlatteningWrapper;
 import de.steamwar.bausystem.utils.PasteBuilder;
-import de.steamwar.bausystem.worlddata.WorldData;
 import de.steamwar.core.Core;
 import de.steamwar.sql.GameModeConfig;
 import de.steamwar.sql.SchematicType;
@@ -50,7 +49,7 @@ public class FixedRegion implements Region {
 
     private final String name;
     private final UUID uuid;
-    private final FixedFlagStorage flagStorage;
+    private final FixedRegionData flagStorage;
     private final Prototype prototype;
     private final String skin;
 
@@ -60,7 +59,6 @@ public class FixedRegion implements Region {
     private final int floorLevel;
     private final int waterLevel;
     private final GameModeConfig<Material, String> gameModeConfig;
-    private final RegionData regionData;
     private final RegionHistory regionHistory = new RegionHistory.Impl(20);
 
     private final RegionBackups regionBackups = new RegionBackups() {
@@ -141,7 +139,7 @@ public class FixedRegion implements Region {
         }
     }
 
-    public FixedRegion(String name, FixedFlagStorage flagStorage, Prototype prototype, YAPIONObject regionConfig, YAPIONObject regionData) {
+    public FixedRegion(String name, FixedRegionData flagStorage, Prototype prototype, YAPIONObject regionConfig, YAPIONObject regionData) {
         this.name = name;
         uuid = UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8));
         this.flagStorage = flagStorage;
@@ -343,7 +341,6 @@ public class FixedRegion implements Region {
         } else {
             this.gameModeConfig = GameModeConfig.getByFileName(found);
         }
-        this.regionData = new RegionData.RegionDataImpl(regionData, WorldData::write);
     }
 
     @Override
@@ -357,7 +354,7 @@ public class FixedRegion implements Region {
     }
 
     @Override
-    public @NonNull FlagStorage getFlags() {
+    public @NonNull RegionData getRegionData() {
         return flagStorage;
     }
 
@@ -389,10 +386,5 @@ public class FixedRegion implements Region {
     @Override
     public @NonNull RegionBackups getBackups() {
         return regionBackups;
-    }
-
-    @Override
-    public @NonNull RegionData getRegionData() {
-        return regionData;
     }
 }

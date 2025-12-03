@@ -19,42 +19,12 @@
 
 package de.steamwar.core.authlib;
 
-import com.mojang.authlib.Agent;
-import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
-import com.mojang.authlib.ProfileLookupCallback;
-import com.mojang.authlib.yggdrasil.YggdrasilGameProfileRepository;
-import de.steamwar.sql.SteamwarUser;
+import de.steamwar.core.Core;
+import de.steamwar.core.VersionDependent;
 
-import java.util.ArrayList;
-import java.util.List;
+public abstract class SteamwarGameProfileRepository implements GameProfileRepository {
+    public static final SteamwarGameProfileRepository impl = VersionDependent.getVersionImpl(Core.getInstance());
 
-public class SteamwarGameProfileRepository implements GameProfileRepository {
-
-    private final YggdrasilGameProfileRepository fallback;
-
-    public SteamwarGameProfileRepository(YggdrasilGameProfileRepository repository) {
-        fallback = repository;
-    }
-
-    @Override
-    public void findProfilesByNames(String[] strings, Agent agent, ProfileLookupCallback profileLookupCallback) {
-        if(agent == Agent.SCROLLS) {
-            fallback.findProfilesByNames(strings, agent, profileLookupCallback);
-        } else {
-            List<String> unknownNames = new ArrayList<>();
-            for (String name:strings) {
-                SteamwarUser user = SteamwarUser.get(name);
-                if(user == null) {
-                    unknownNames.add(name);
-                    continue;
-                }
-
-                profileLookupCallback.onProfileLookupSucceeded(new GameProfile(user.getUUID(), user.getUserName()));
-            }
-            if(!unknownNames.isEmpty()) {
-                fallback.findProfilesByNames(unknownNames.toArray(new String[0]), agent, profileLookupCallback);
-            }
-        }
-    }
+    public abstract void inject();
 }

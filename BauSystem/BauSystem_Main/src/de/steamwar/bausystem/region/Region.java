@@ -23,7 +23,6 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.bausystem.utils.FlatteningWrapper;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.sql.GameModeConfig;
-import de.steamwar.sql.SchematicType;
 import lombok.NonNull;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -55,7 +54,7 @@ public interface Region {
     RegionType getType();
 
     @NonNull
-    FlagStorage getFlags();
+    RegionData getRegionData();
 
     @NonNull
     Area getArea();
@@ -74,9 +73,6 @@ public interface Region {
 
     @NonNull
     RegionBackups getBackups();
-
-    @NonNull
-    RegionData getRegionData();
 
     interface Area {
 

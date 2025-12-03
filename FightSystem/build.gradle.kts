@@ -50,6 +50,18 @@ tasks.register<FightServer>("WarGear20") {
     config = "WarGear20.yml"
 }
 
+tasks.register<FightServer>("HalloweenWS") {
+    group = "run"
+    description = "Run a Halloween 1.21 Fight Replay Server"
+    dependsOn(":SpigotCore:shadowJar")
+    dependsOn(":FightSystem:shadowJar")
+    template = "HalloweenWS"
+    worldName = "arenas/Lucifus"
+    config = "HalloweenWS.yml"
+    replay = 179786
+    jar = "/jars/paper-1.21.6.jar"
+}
+
 tasks.register<FightServer>("WarGear21") {
     group = "run"
     description = "Run a WarGear 1.21 Fight Server"

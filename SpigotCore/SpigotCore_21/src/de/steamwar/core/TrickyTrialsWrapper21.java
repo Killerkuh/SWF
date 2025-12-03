@@ -19,6 +19,7 @@
 
 package de.steamwar.core;
 
+import com.mojang.authlib.properties.Property;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
@@ -39,5 +40,10 @@ public class TrickyTrialsWrapper21 implements TrickyTrialsWrapper {
     @Override
     public Material getTurtleScute() {
         return Material.TURTLE_SCUTE;
+    }
+
+    @Override
+    public String getValue(Property property) {
+        return property.value();
     }
 }

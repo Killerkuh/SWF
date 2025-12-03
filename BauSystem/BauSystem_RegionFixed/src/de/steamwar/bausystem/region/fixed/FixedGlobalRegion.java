@@ -41,7 +41,7 @@ public final class FixedGlobalRegion implements Region {
     private static final Point MAX_POINT = new Point(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE);
 
     @Setter
-    private static FlagStorage FLAG_STORAGE;
+    private static RegionData FLAG_STORAGE;
 
     private static final UUID GLOBAL_REGION_ID = new UUID(0, 0);
 
@@ -106,7 +106,7 @@ public final class FixedGlobalRegion implements Region {
     }
 
     @Override
-    public @NonNull FlagStorage getFlags() {
+    public @NonNull RegionData getRegionData() {
         return FLAG_STORAGE;
     }
 
@@ -138,10 +138,5 @@ public final class FixedGlobalRegion implements Region {
     @Override
     public @NonNull RegionBackups getBackups() {
         return RegionBackups.EMPTY;
-    }
-
-    @Override
-    public @NonNull RegionData getRegionData() {
-        return RegionData.EMPTY;
     }
 }
