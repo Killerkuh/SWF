@@ -156,7 +156,7 @@ dependencyResolutionManagement {
             library("ktorRequestValidation", "io.ktor:ktor-server-request-validation:$ktorVersion")
             library("ktorAuth", "io.ktor:ktor-server-auth:$ktorVersion")
             library("ktorAuthJvm", "io.ktor:ktor-server-auth-jvm:$ktorVersion")
-            library("ktorAuthLdap", "io.ktor:ktor-server-auth-ldap-jvm:$ktorVersion")
+            library("ktorAuthSession", "io.ktor:ktor-server-sessions:$ktorVersion")
             library("ktorClientCore", "io.ktor:ktor-client-core-jvm:$ktorVersion")
             library("ktorClientJava", "io.ktor:ktor-client-java:$ktorVersion")
             library("ktorClientContentNegotiation", "io.ktor:ktor-client-content-negotiation:$ktorVersion")
@@ -167,6 +167,12 @@ dependencyResolutionManagement {
             library("ktorRateLimit", "io.ktor:ktor-server-rate-limit:$ktorVersion")
 
             library("nbt", "dev.dewy:nbt:1.5.1")
+
+            val exposedVersion = "1.0.0-rc-2"
+            library("exposedCore", "org.jetbrains.exposed:exposed-core:$exposedVersion")
+            library("exposedDao", "org.jetbrains.exposed:exposed-dao:$exposedVersion")
+            library("exposedJdbc", "org.jetbrains.exposed:exposed-jdbc:$exposedVersion")
+            library("exposedTime", "org.jetbrains.exposed:exposed-java-time:$exposedVersion")
         }
     }
 }
@@ -223,6 +229,7 @@ include(
     "SchematicSystem:SchematicSystem_8",
     "SchematicSystem:SchematicSystem_15",
     "SchematicSystem:SchematicSystem_19",
+    "SchematicSystem:SchematicSystem_20",
     "SchematicSystem:SchematicSystem_Core"
 )
 

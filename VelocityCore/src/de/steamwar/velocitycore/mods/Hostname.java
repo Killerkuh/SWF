@@ -56,7 +56,7 @@ public class Hostname extends BasicListener {
 
     public Hostname() {
         knownHostnames.add("steamwar.de");
-        knownHostnames.add("78.31.71.136");
+        knownHostnames.add("178.63.72.88");
         knownHostnames.add("memewar.de"); // Chaoscaot
         knownHostnames.add("dampfkrieg.de"); // Chaoscaot
         knownHostnames.add("steamshrimp.de"); // Chaoscaot

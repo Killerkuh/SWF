@@ -107,7 +107,8 @@ public class ChunkHider21 implements ChunkHider {
             int value = ProtocolUtils.readVarInt(section.getIn());
             ProtocolUtils.writeVarInt(section.getOut(), !section.isSkipSection() && section.getObfuscate().contains(value) ? section.getTarget() : value);
             return;
-        } else {
+        } else if (section.getBitsPerBlock() < 9) {
+            // Indirect (paletted) storage – only present when bitsPerBlock < 9 in 1.21+
             section.processPalette();
         }
 
@@ -151,6 +152,9 @@ public class ChunkHider21 implements ChunkHider {
             section.copyVarInt();
         } else if(section.getBitsPerBlock() < 6) {
             section.skipPalette();
+            section.skipNewDataArray(64);
+        } else {
+            // Direct (global) biome IDs – no palette present
             section.skipNewDataArray(64);
         }
     }

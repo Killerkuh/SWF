@@ -64,8 +64,8 @@ public class EventStarter {
 
         EventFight next;
         while((next = nextFight(fights)) != null){
-            Team blue = Team.get(next.getTeamBlue());
-            Team red = Team.get(next.getTeamRed());
+            Team blue = Team.byId(next.getTeamBlue());
+            Team red = Team.byId(next.getTeamRed());
 
             //Don't start EventServer if not the event bungee
             String command;

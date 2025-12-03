@@ -25,3 +25,39 @@ allprojects {
     group = "de.steamwar"
     version = ""
 }
+
+tasks.register("0_ClearAllGradle") {
+    group = "run"
+    description = "Clears the gradle build caches"
+
+    doLast {
+        File("~/.gradle/").deleteRecursively()
+    }
+}
+
+tasks.register("1_ClearGradleBuilds") {
+    group = "run"
+    description = "Clears the gradle build caches"
+
+    doLast {
+        File("~/.gradle/build-cache-1/").deleteRecursively()
+    }
+}
+
+tasks.register("2_ClearAllGradleDependencies") {
+    group = "run"
+    description = "Clears the dependencies in the .gradle folder"
+
+    doLast {
+        File("~/.gradle/modules-2/files-2.1/").deleteRecursively()
+    }
+}
+
+tasks.register("2_ClearSWGradleDependencies") {
+    group = "run"
+    description = "Clears the dependencies in the .gradle folder"
+
+    doLast {
+        File("~/.gradle/modules-2/files-2.1/de.steamwar/").deleteRecursively()
+    }
+}

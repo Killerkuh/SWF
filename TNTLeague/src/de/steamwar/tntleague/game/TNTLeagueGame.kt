@@ -166,7 +166,7 @@ object TNTLeagueGame {
         else if (redTeam.leader == null && TNTLeagueConfig.config.redLeader == null || player.uniqueId == TNTLeagueConfig.config.redLeader) redTeam
         else null
 
-    private fun getEventFreeTeam(player: Player) = SteamwarUser.get(player.uniqueId).let { user ->
+    private fun getEventFreeTeam(player: Player) = SteamwarUser.get(player.uniqueId)!!.let { user ->
         if (user.team == TNTLeagueConfig.config.eventTeamBlue.teamId && blueTeam.members.size < TNTLeagueConfig.config.event.maximumTeamMembers) blueTeam
         else if (user.team == TNTLeagueConfig.config.eventTeamRed.teamId && redTeam.members.size < TNTLeagueConfig.config.event.maximumTeamMembers) redTeam
         else null
@@ -259,13 +259,13 @@ object TNTLeagueGame {
             redTeam.name.message.colorByTeam(redTeam),
             state.lobbyName,
             TNTLeagueConfig.config.gameTime - gameTimeRemaining,
-            blueTeam.leader?.let { SteamwarUser.get(it.uniqueId).id } ?: 0,
-            redTeam.leader?.let { SteamwarUser.get(it.uniqueId).id } ?: 0,
+            blueTeam.leader?.let { SteamwarUser.get(it.uniqueId)!!.getId() } ?: 0,
+            redTeam.leader?.let { SteamwarUser.get(it.uniqueId)!!.getId() } ?: 0,
             0,
             0,
-            blueTeam.members.map { SteamwarUser.get(it.uniqueId).id },
-            redTeam.members.map { SteamwarUser.get(it.uniqueId).id },
-            plugin.server.onlinePlayers.filter {! blueTeam.members.contains(it) && !redTeam.members.contains(it) }.map { SteamwarUser.get(it.uniqueId).id }
+            blueTeam.members.map { SteamwarUser.get(it.uniqueId)!!.getId() },
+            redTeam.members.map { SteamwarUser.get(it.uniqueId)!!.getId() },
+            plugin.server.onlinePlayers.filter {! blueTeam.members.contains(it) && !redTeam.members.contains(it) }.map { SteamwarUser.get(it.uniqueId)!!.getId() }
         ))
     }
 

@@ -29,6 +29,4 @@ public interface SQLConfig {
     Logger getLogger();
 
     int maxConnections();
-
-
 }

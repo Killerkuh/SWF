@@ -70,9 +70,9 @@ public class EloPlayerHandler extends PacketHandler {
 
         // Die nächsten Zeilen filtern ein Fight innerhalb eines Teams nicht gewertet wird, bzw auch wenn nur Teile beider Teams im
         // gleichen Team sind dieser ungewertet ist.
-        Set<Integer> teamsIds = fightEndsPacket.getBluePlayers().stream().map(SteamwarUser::get).map(SteamwarUser::getTeam).collect(Collectors.toSet());
+        Set<Integer> teamsIds = fightEndsPacket.getBluePlayers().stream().map(SteamwarUser::byId).map(SteamwarUser::getTeam).collect(Collectors.toSet());
         for (int redPlayer : fightEndsPacket.getRedPlayers()) {
-            int team = SteamwarUser.get(redPlayer).getTeam();
+            int team = SteamwarUser.byId(redPlayer).getTeam();
             if (team != 0 && teamsIds.contains(team)) {
                 return;
             }
@@ -214,7 +214,7 @@ public class EloPlayerHandler extends PacketHandler {
     }
 
     private Player player(int userId) {
-        return VelocityCore.getProxy().getPlayer(SteamwarUser.get(userId).getUUID()).orElse(null);
+        return VelocityCore.getProxy().getPlayer(SteamwarUser.byId(userId).getUUID()).orElse(null);
     }
 
     private double getTimeFactor(int duration) {

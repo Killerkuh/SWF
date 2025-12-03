@@ -53,12 +53,12 @@ data class TNTLeagueConfig(
 
     init {
         if (eventFightId != null && eventFightId > 0) {
-            eventFight = EventFight.get(eventFightId) ?: throw IllegalArgumentException("EventFight with ID $eventFightId not found")
+            eventFight = EventFight.byId(eventFightId) ?: throw IllegalArgumentException("EventFight with ID $eventFightId not found")
 
-            event = Event.get(eventFight.eventID)
+            event = Event.byId(eventFight.eventID)!!
 
-            eventTeamBlue = Team.get(eventFight.teamBlue)
-            eventTeamRed = Team.get(eventFight.teamRed)
+            eventTeamBlue = Team.byId(eventFight.teamBlue)
+            eventTeamRed = Team.byId(eventFight.teamRed)
 
             blueTeam = TeamConfig(TNTLeagueWorldConfig.blueTeam, SubMessage("PLAIN_STRING", "§${eventTeamBlue.teamColor}${eventTeamBlue.teamName}"), eventTeamBlue.teamColor[0])
             redTeam = TeamConfig(TNTLeagueWorldConfig.redTeam, SubMessage("PLAIN_STRING", "§${eventTeamRed.teamColor}${eventTeamRed.teamName}"), eventTeamRed.teamColor[0])

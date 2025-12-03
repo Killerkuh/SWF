@@ -94,7 +94,7 @@ public class FightPlayer {
     }
 
     public SteamwarUser getUser() {
-        return SteamwarUser.get(id);
+        return SteamwarUser.byId(id);
     }
 
     public void ifAI(Consumer<AI> function) {

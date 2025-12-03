@@ -47,7 +47,7 @@ public class DiscordChannel extends Chatter.PlayerlessChatter {
 
     public static SteamwarUser userOrPublic(User dcUser) {
         SteamwarUser user = SteamwarUser.get(dcUser.getIdLong());
-        return user != null ? user : SteamwarUser.get(0);
+        return user != null ? user : SteamwarUser.byId(0);
     }
 
     private final Queue<Webhook> webhooks = new ArrayDeque<>();
@@ -67,7 +67,7 @@ public class DiscordChannel extends Chatter.PlayerlessChatter {
     }
 
     public DiscordChannel(MessageChannel channel, int maxNumberOfWebhooks) {
-        this(SteamwarUser.get(-1), channel, maxNumberOfWebhooks);
+        this(SteamwarUser.byId(-1), channel, maxNumberOfWebhooks);
         ChannelListener.getChannels().put(this.channel, this);
 
         if (channel instanceof TextChannel) {

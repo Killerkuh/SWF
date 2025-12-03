@@ -41,7 +41,7 @@ public class LobbyPacketHandler extends PacketHandler {
 
     @Handler
     public void serverStarting(StartingServerPacket packet) {
-        Player player = Objects.requireNonNull(Bukkit.getPlayer(SteamwarUser.get(packet.getUser()).getUUID()));
+        Player player = Objects.requireNonNull(Bukkit.getPlayer(SteamwarUser.byId(packet.getUser()).getUUID()));
         player.teleport(LobbySystem.config().getWaitingHallSpawn(), PlayerTeleportEvent.TeleportCause.PLUGIN);
         if (JumpAndRun.isPlayerInJumpAndRun(player)) {
             JumpAndRun.reset(player);

@@ -55,7 +55,7 @@ public class DiscordTeamEvent extends ListenerAdapter {
                 return;
             }
 
-            Event tournament = Event.get(eventId);
+            Event tournament = Event.byId(eventId);
             if(tournament == null){
                 reply.system("UNKNOWN_EVENT");
                 return;
