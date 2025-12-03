@@ -25,6 +25,9 @@ import de.steamwar.Reflection;
 import net.minecraft.Util;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import org.bukkit.GameMode;
 
@@ -34,33 +37,19 @@ import java.util.List;
 import java.util.function.LongSupplier;
 
 public class ProtocolWrapper21 implements ProtocolWrapper {
-
-    private static final Reflection.Field<List> equipmentStack = Reflection.getField(equipmentPacket, List.class, 0);
     @Override
     public void setEquipmentPacketStack(Object packet, Object slot, Object stack) {
-        equipmentStack.set(packet, Collections.singletonList(new Pair<>(slot, stack)));
+        ClientboundSetEquipmentPacket setEquipmentPacket = (ClientboundSetEquipmentPacket) packet;
+        setEquipmentPacket.getSlots().add(Pair.of((EquipmentSlot) slot, (ItemStack) stack));
     }
 
-    private static final Reflection.Constructor removePacketConstructor = Reflection.getConstructor(ClientboundPlayerInfoRemovePacket.class, List.class);
-
     @Override
-    @SuppressWarnings("deprecation")
     public Object playerInfoPacketConstructor(PlayerInfoAction action, GameProfile profile, GameMode mode) {
         if(action == PlayerInfoAction.REMOVE)
-            return removePacketConstructor.invoke(Collections.singletonList(profile.getId()));
-        return switch (action) {
-            case ADD -> new ClientboundPlayerInfoUpdatePacket(EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER, ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE), new ClientboundPlayerInfoUpdatePacket.Entry(
-                    profile.getId(), profile, true, 0, GameType.byId(mode.getValue()), null, true, 0, null
-            ));
-            case GAMEMODE -> new ClientboundPlayerInfoUpdatePacket(EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE), new ClientboundPlayerInfoUpdatePacket.Entry(
-                    profile.getId(), profile, true, 0, GameType.byId(mode.getValue()), null, true, 0, null
-            ));
-            default -> null;
-        };
-    }
+            return new ClientboundPlayerInfoRemovePacket(Collections.singletonList(profile.getId()));
 
-    @Override
-    public void initTPSWarp(LongSupplier longSupplier) {
-        Util.timeSource = () -> System.nanoTime() + longSupplier.getAsLong();
+        return new ClientboundPlayerInfoUpdatePacket(action == PlayerInfoAction.ADD ?
+                EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER, ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE) : EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE),
+                Collections.singletonList(new ClientboundPlayerInfoUpdatePacket.Entry(profile.getId(), profile, false, 0, GameType.byId(mode.getValue()), null, false, 0, null)));
     }
 }

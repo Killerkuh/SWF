@@ -23,7 +23,8 @@ import de.steamwar.core.Core;
 import de.steamwar.core.VersionDependent;
 
 public interface PacketConstructor {
-    public static final PacketConstructor impl = VersionDependent.getVersionImpl(Core.getInstance());
+    PacketConstructor impl = VersionDependent.getVersionImpl(Core.getInstance());
 
     Object teleportPacket(int entityId, double x, double y, double z, float yaw, float pitch);
+    Object createRPlayerSpawn(RPlayer player);
 }

@@ -19,11 +19,10 @@
 
 package de.steamwar.core;
 
+import com.mojang.authlib.properties.Property;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryView;
 
 public interface TrickyTrialsWrapper {
     TrickyTrialsWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
@@ -33,4 +32,6 @@ public interface TrickyTrialsWrapper {
     Enchantment getUnbreakingEnchantment();
 
     Material getTurtleScute();
+
+    String getValue(Property property);
 }

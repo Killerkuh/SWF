@@ -58,9 +58,9 @@ public class REntity {
     protected double y;
     @Getter
     protected double z;
-    private byte yaw;
-    private byte pitch;
-    private byte headYaw;
+    protected byte yaw;
+    protected byte pitch;
+    protected byte headYaw;
 
     @Getter
     private boolean hidden;
