@@ -19,6 +19,7 @@
 
 package de.steamwar.bausystem.features.slaves.laufbau;
 
+import de.steamwar.bausystem.BauSystem;
 import de.steamwar.core.Core;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.linkage.Linked;
@@ -39,6 +40,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.*;
 import java.util.Comparator;
+import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 @MinVersion(20)
@@ -46,26 +48,33 @@ import java.util.stream.Collectors;
 public class BoundingBoxLoader implements Enable {
 
     private static final World world = Bukkit.getWorlds().get(0);
+    private static long total = 0;
+    private static List<Material> toBeCalculated = new ArrayList<>();
+
+    public static boolean isDone() {
+        return toBeCalculated.isEmpty();
+    }
 
     @Override
     public void enable() {
         Block block = world.getBlockAt(0, 0, 0);
         BlockState blockState = block.getState();
-        List<Material> materials = Arrays.stream(Material.values())
+        toBeCalculated = Arrays.stream(Material.values())
                 .filter(material -> !material.isLegacy())
                 .filter(material -> material.isBlock())
                 .filter(material -> material.getBlastResistance() <= 9)
                 .filter(material -> !(material.createBlockData() instanceof Door))
                 .sorted(Comparator.comparingDouble(material -> -material.getBlastResistance()))
                 .collect(Collectors.toList());
-        materials.remove(Material.PITCHER_PLANT);
-        materials.remove(Material.PITCHER_CROP);
-        materials.remove(Material.PITCHER_POD);
-        materials.remove(Material.SCAFFOLDING);
-        materials.remove(Material.CAULDRON);
+        toBeCalculated.remove(Material.PITCHER_PLANT);
+        toBeCalculated.remove(Material.PITCHER_CROP);
+        toBeCalculated.remove(Material.PITCHER_POD);
+        toBeCalculated.remove(Material.SCAFFOLDING);
+        toBeCalculated.remove(Material.CAULDRON);
         if (Core.getVersion() > 20) {
-            materials.remove(Material.CHISELED_BOOKSHELF);
+            toBeCalculated.remove(Material.CHISELED_BOOKSHELF);
         }
+        total = toBeCalculated.size();
 
         Map<Collection<BoundingBox>, BlockData> uniqueBoundinxBoxes = new HashMap<>();
         Sink last = new Sink() {
@@ -95,50 +104,63 @@ public class BoundingBoxLoader implements Enable {
             }
         };
 
-        for (Material material : materials) {
-            BlockData blockData = material.createBlockData();
-            Set<Class<? extends BlockData>> interfaces = getInterfaces(blockData.getClass());
-            interfaces.remove(BlockData.class);
+        Bukkit.getScheduler().runTaskTimer(BauSystem.getInstance(), bukkitTask -> {
+            BauSystem.getInstance().getLogger().log(Level.INFO, () -> "Loading Bounding Boxes: " + (total - toBeCalculated.size()) + "/" + total);
 
-            List<Sink> sinks = interfaces.stream()
-                    .map(this::getSetters)
-                    .flatMap(Set::stream)
-                    .map(method -> {
-                        try {
-                            return getSink(method);
-                        } catch (UnsupportedOperationException e) {
-                            return null;
-                        }
-                    })
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toList());
-            for (int i = 1; i < sinks.size(); i++) {
-                sinks.get(i - 1).next = sinks.get(i);
+            long time = System.currentTimeMillis();
+            while (!toBeCalculated.isEmpty() && System.currentTimeMillis() - time < 40) {
+                Material material = toBeCalculated.remove(0);
+
+                BlockData blockData = material.createBlockData();
+                Set<Class<? extends BlockData>> interfaces = getInterfaces(blockData.getClass());
+                interfaces.remove(BlockData.class);
+
+                List<Sink> sinks = interfaces.stream()
+                        .map(this::getSetters)
+                        .flatMap(Set::stream)
+                        .map(method -> {
+                            try {
+                                return getSink(method);
+                            } catch (UnsupportedOperationException e) {
+                                return null;
+                            }
+                        })
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toList());
+                for (int i = 1; i < sinks.size(); i++) {
+                    sinks.get(i - 1).next = sinks.get(i);
+                }
+
+                if (!sinks.isEmpty()) {
+                    sinks.get(sinks.size() - 1).next = last;
+                    sinks.get(0).sink(blockData);
+                } else {
+                    last.sink(blockData);
+                }
             }
 
-            if (!sinks.isEmpty()) {
-                sinks.get(sinks.size() - 1).next = last;
-                sinks.get(0).sink(blockData);
-            } else {
-                last.sink(blockData);
+            if (toBeCalculated.isEmpty()) {
+                BauSystem.getInstance().getLogger().log(Level.INFO, () -> "Loading Bounding Boxes: " + (total - toBeCalculated.size()) + "/" + total);
+                bukkitTask.cancel();
+
+                uniqueBoundinxBoxes.forEach((boundingBoxes, blockData) -> {
+                    List<Cuboid> cuboidList = boundingBoxes.stream()
+                            .map(boundingBox -> {
+                                return new Cuboid(boundingBox.getMinX(), boundingBox.getMinY(), boundingBox.getMinZ(), boundingBox.getWidthX(), boundingBox.getHeight(), boundingBox.getWidthZ());
+                            })
+                            .collect(Collectors.toList());
+                    Material material = blockData.getMaterial();
+                    if (!material.isItem()) {
+                        material = blockData.getPlacementMaterial();
+                    }
+                    if (material.isAir() || !material.isItem()) {
+                        material = Material.BARRIER;
+                    }
+                    new BlockBoundingBox(blockData, cuboidList, new SWItem(material, blockData.getMaterial().name()));
+                });
+                blockState.update(true, false);
             }
-        }
-        uniqueBoundinxBoxes.forEach((boundingBoxes, blockData) -> {
-            List<Cuboid> cuboidList = boundingBoxes.stream()
-                    .map(boundingBox -> {
-                        return new Cuboid(boundingBox.getMinX(), boundingBox.getMinY(), boundingBox.getMinZ(), boundingBox.getWidthX(), boundingBox.getHeight(), boundingBox.getWidthZ());
-                    })
-                    .collect(Collectors.toList());
-            Material material = blockData.getMaterial();
-            if (!material.isItem()) {
-                material = blockData.getPlacementMaterial();
-            }
-            if (material.isAir() || !material.isItem()) {
-                material = Material.BARRIER;
-            }
-            new BlockBoundingBox(blockData, cuboidList, new SWItem(material, blockData.getMaterial().name()));
-        });
-        blockState.update(true, false);
+        }, 1, 1);
     }
 
     private Set<Class<? extends BlockData>> getInterfaces(Class<?> clazz) {

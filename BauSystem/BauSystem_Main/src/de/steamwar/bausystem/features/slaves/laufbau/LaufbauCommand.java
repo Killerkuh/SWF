@@ -39,6 +39,10 @@ public class LaufbauCommand extends SWCommand {
 
     @Register(description = {"LAUFBAU_HELP", "LAUFBAU_PREPARE1", "LAUFBAU_PREPARE2"})
     public void laufbauSelection(@Validator Player player, @StaticValue(value = {"smallest", "blastresistant"}, allowISE = true) boolean preferingBlastResistance) {
+        if (!BoundingBoxLoader.isDone()) {
+            BauSystem.MESSAGE.send("LAUFBAU_NOT_LOADED", player);
+            return;
+        }
         Pair<Location, Location> selection = WorldEditUtils.getSelection(player);
         if (selection == null) {
             BauSystem.MESSAGE.send("LAUFBAU_NO_WORLDEDIT", player);
@@ -74,6 +78,9 @@ public class LaufbauCommand extends SWCommand {
 
     @Register(value = "settings", description = "LAUFBAU_HELP_SETTINGS")
     public void laufbauSettings(@Validator Player player) {
+        if (!BoundingBoxLoader.isDone()) {
+            return;
+        }
         new LaufbauSettings(player);
     }
 }
