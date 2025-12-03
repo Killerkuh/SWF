@@ -41,8 +41,8 @@ public class BackupScheduler implements Enable {
             @Override
             public void run() {
                 Iterator<Region> regionsToBackup = RegionSystem.INSTANCE.getRegions()
-                        .filter(region -> region.getFlags().has(Flag.CHANGED).isReadable())
-                        .filter(region -> region.getFlags().get(Flag.CHANGED).getWithDefault() == ChangedMode.HAS_CHANGE)
+                        .filter(region -> region.getRegionData().has(Flag.CHANGED).isReadable())
+                        .filter(region -> region.getRegionData().get(Flag.CHANGED).isWithDefault(ChangedMode.HAS_CHANGE))
                         .iterator();
                 if (!regionsToBackup.hasNext()) return;
                 doBackup(regionsToBackup);
@@ -63,7 +63,7 @@ public class BackupScheduler implements Enable {
                 Optional<RegionBackups.Backup> backup = region.getBackups()
                         .create(RegionBackups.BackupType.AUTOMATIC);
                 if (backup.isPresent()) {
-                    region.getFlags().set(Flag.CHANGED, ChangedMode.NO_CHANGE);
+                    region.getRegionData().set(Flag.CHANGED, ChangedMode.NO_CHANGE);
                 }
             }
         }.runTaskTimer(BauSystem.getInstance(), 0, 20 * 60);
