@@ -19,9 +19,9 @@ public class EmptySimulatorCursor extends ASimulatorCursor {
 
   @Override
   public void onClick(Optional<Location> clickedLocation, boolean clickedOnEntity, Action clickAction) {
-    if (clickAction == Action.LEFT_CLICK_AIR) {
+    if (clickAction == Action.RIGHT_CLICK_AIR) {
       SimulatorStorage.openSimulatorSelector(owner);
-    } else if (clickAction == Action.LEFT_CLICK_BLOCK) {
+    } else if (clickAction == Action.RIGHT_CLICK_BLOCK) {
       SWAnvilInv anvilInv = new SWAnvilInv(owner, "Name");
       anvilInv.setCallback(name -> {
         Simulator sim = SimulatorStorage.getSimulator(name);

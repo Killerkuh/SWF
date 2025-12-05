@@ -26,7 +26,7 @@ public class SimulatorCursor extends ASimulatorCursor {
 
   @Override
   public void onClick(Optional<Location> clickedLocation, boolean clickedOnEntity, Action clickAction) {
-    if (clickAction == Action.RIGHT_CLICK_AIR || clickAction == Action.RIGHT_CLICK_BLOCK) {
+    if (clickAction == Action.LEFT_CLICK_AIR || clickAction == Action.LEFT_CLICK_BLOCK) {
       SimulatorExecutor.run(owner, simulator, null);
     } else if (!clickedOnEntity || clickedLocation.isEmpty()) {
       new SimulatorGui(owner, simulator);
