@@ -35,7 +35,7 @@ public class TNTDistributor {
             if(!fp.isLiving())
                 return;
 
-            fp.ifPlayer(player -> player.getInventory().addItem(new ItemStack(Material.TNT, 20)));
-        })), 300, 300);
+            fp.ifPlayer(player -> player.getInventory().addItem(new ItemStack(Material.TNT, 1)));
+        })), 20, 20);
     }
 }
