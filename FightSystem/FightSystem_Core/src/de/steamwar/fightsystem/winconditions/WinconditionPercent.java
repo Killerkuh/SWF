@@ -19,6 +19,7 @@
 
 package de.steamwar.fightsystem.winconditions;
 
+import de.steamwar.fightsystem.Config;
 import de.steamwar.linkage.Linked;
 
 @Linked
@@ -26,5 +27,8 @@ public class WinconditionPercent extends WinconditionBasePercent {
 
     public WinconditionPercent() {
         super(Winconditions.PERCENT_SYSTEM, "Percent");
+        if (Config.GameModeConfig.WinConditionParams.PercentWin > 100.0) {
+            printableWinconditions.remove(this);
+        }
     }
 }
