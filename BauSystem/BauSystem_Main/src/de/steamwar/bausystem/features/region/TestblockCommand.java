@@ -175,15 +175,15 @@ public class TestblockCommand extends SWCommand {
 
     private Region regionCheck(Player player) {
         Region region = Region.getRegion(player.getLocation());
-        if (region.getFlags().has(Flag.TESTBLOCK).isWritable() && region.getFlags().get(Flag.TESTBLOCK).isWithDefault(TestblockMode.NO_VALUE)) {
+        if (region.getRegionData().has(Flag.TESTBLOCK).isWritable() && region.getRegionData().get(Flag.TESTBLOCK).isWithDefault(TestblockMode.NO_VALUE)) {
             Point minPoint = region.getArea().getMinPoint(false);
             Point maxPoint = region.getArea().getMaxPoint(false);
             // TODO: Check if empty!
             int half = minPoint.getZ() + (maxPoint.getZ() - minPoint.getZ()) / 2;
             if (player.getLocation().getBlockZ() <= half) {
-                region.getFlags().set(Flag.TESTBLOCK, TestblockMode.SOUTH);
+                region.getRegionData().set(Flag.TESTBLOCK, TestblockMode.SOUTH);
             } else {
-                region.getFlags().set(Flag.TESTBLOCK, TestblockMode.NORTH);
+                region.getRegionData().set(Flag.TESTBLOCK, TestblockMode.NORTH);
             }
         }
         if (region.getTestblockArea().isEmpty()) {
