@@ -30,7 +30,7 @@ import org.bukkit.entity.Player;
 @Linked
 public class WaterDestroyCommand extends SWCommand {
     public WaterDestroyCommand() {
-        super("waterblock", "waterdestroy", "wb");
+        super("waterdestroy");
     }
 
     private String getEnableMessage(){
