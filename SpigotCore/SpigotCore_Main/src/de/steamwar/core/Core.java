@@ -66,7 +66,7 @@ public class Core extends JavaPlugin {
 	private static String serverName = "";
 
 	public static void setServerName(String serverName) {
-		if (serverName.isEmpty()) {
+		if (Core.serverName.isEmpty()) {
 			Core.serverName = serverName;
 		}
 	}
