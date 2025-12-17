@@ -25,6 +25,7 @@ import de.steamwar.plugins.SWAuthPrincipal
 import de.steamwar.plugins.SWPermissionCheck
 import de.steamwar.sql.SchematicType
 import de.steamwar.sql.SteamwarUser
+import de.steamwar.sql.SteamwarUserTable
 import de.steamwar.sql.Team
 import de.steamwar.sql.UserPerm
 import de.steamwar.sql.internal.useDb
@@ -36,6 +37,13 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.Serializable
 import org.bspfsystems.yamlconfiguration.file.YamlConfiguration
+import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.like
+import org.jetbrains.exposed.v1.jdbc.Query
+import org.jetbrains.exposed.v1.jdbc.andWhere
+import org.jetbrains.exposed.v1.jdbc.selectAll
 import java.io.File
 import java.net.InetSocketAddress
 import java.util.*
@@ -44,28 +52,39 @@ import java.util.*
 data class ResponseSchematicType(val name: String, val db: String)
 
 @Serializable
-data class ResponseUser(val name: String, val uuid: String, val prefix: String, val perms: List<String>) {
-    private constructor(user: SteamwarUser) : this(user.userName, user.uuid.toString(), user.prefix().chatPrefix, user.perms().filter { !it.name.startsWith("PREFIX_") }.map { it.name })
+data class ResponseUser(
+    val name: String, val uuid: String, val id: Int?, val perms: List<String>?, val prefix: String?
+) {
+    constructor(user: SteamwarUser, includeId: Boolean = false, includePerms: Boolean = false) : this(
+        user.userName,
+        user.uuid.toString(),
+        if (includeId) user.getId() else null,
+        if (includePerms) user.perms().map { it.name } else null,
+        if (includePerms) user.prefix().chatPrefix else null,
+    )
 
-    companion object {
-        private val cache = mutableMapOf<Int, ResponseUser>()
+    constructor(row: ResultRow, includeId: Boolean = false, includePerms: Boolean = false, prefixes: MutableSet<UserPerm> = mutableSetOf()) : this(
+        row[SteamwarUserTable.username],
+        row[SteamwarUserTable.uuid],
+        if (includeId) row[SteamwarUserTable.id].value else null,
+        if (includePerms) UserPerm.getPerms(row[SteamwarUserTable.id].value).also { prefixes.addAll(it) }.map { it.name } else null,
+        if (includePerms) prefixes.firstOrNull { UserPerm.prefixes.containsKey(it) }?.let { UserPerm.prefixes[it]!!.chatPrefix } else null
+    )
+}
 
-        fun get(id: Int): ResponseUser {
-            synchronized(cache) {
-                return cache[id] ?: ResponseUser(SteamwarUser.byId(id)!!).also { cache[id] = it }
-            }
-        }
+@Serializable
+data class ResponseUserList(val entries: List<ResponseUser>, val rows: Long)
 
-        fun get(user: SteamwarUser): ResponseUser = synchronized(cache) {
-            return cache[user.getId()] ?: ResponseUser(user).also { cache[user.getId()] = it }
-        }
+private fun Query.addUserFilter(
+    name: String? = null,
+    uuid: UUID? = null,
+    team: Set<Int>? = null,
+): Query {
+    name?.let { andWhere { (SteamwarUserTable.username like "%$it%") } }
+    uuid?.let { andWhere { (SteamwarUserTable.uuid eq it.toString()) } }
+    team?.let { andWhere { (SteamwarUserTable.team inList team) } }
 
-        fun clearCache() {
-            synchronized(cache) {
-                cache.clear()
-            }
-        }
-    }
+    return this
 }
 
 fun Route.configureDataRoutes() {
@@ -76,13 +95,33 @@ fun Route.configureDataRoutes() {
                 permission = UserPerm.MODERATION
             }
             get("/users") {
-                call.respond(useDb { SteamwarUser.all().map { ResponseUser.get(it) } })
+                val name = call.request.queryParameters["name"]
+                val uuid = call.request.queryParameters["uuid"]?.let { catchException { UUID.fromString(it) } }
+                val team = call.request.queryParameters.getAll("team")?.map { it.toInt() }?.toSet()
+
+                val limit = call.request.queryParameters["limit"]?.toIntOrNull() ?: 100
+                val page = call.request.queryParameters["page"]?.toIntOrNull() ?: 0
+
+                val includePerms = call.request.queryParameters["includePerms"]?.toBoolean() ?: false
+                val includeId = call.request.queryParameters["includeId"]?.toBoolean() ?: false
+
+                call.respond(
+                    useDb {
+                        ResponseUserList(
+                            SteamwarUserTable.selectAll().addUserFilter(name, uuid, team).limit(limit)
+                                .offset((page * limit).toLong())
+                                .map { ResponseUser(it, includeId, includePerms) },
+                            SteamwarUserTable.selectAll().addUserFilter(name, uuid, team).count()
+                        )
+                    }
+                )
             }
             get("/teams") {
                 call.respond(Team.getAll().map { ResponseTeam(it) })
             }
             get("/schematicTypes") {
-                call.respond(SchematicType.values().filter { !it.check() }.map { ResponseSchematicType(it.name(), it.toDB()) })
+                call.respond(SchematicType.values().filter { !it.check() }
+                    .map { ResponseSchematicType(it.name(), it.toDB()) })
             }
             get("/gamemodes") {
                 call.respond(
@@ -116,11 +155,14 @@ fun Route.configureDataRoutes() {
         }
         get("/team") {
             call.respond(
-                listOf(UserPerm.PREFIX_ADMIN, UserPerm.PREFIX_DEVELOPER, UserPerm.PREFIX_MODERATOR, UserPerm.PREFIX_SUPPORTER, UserPerm.PREFIX_BUILDER)
-                    .associateWith { SteamwarUser.getUsersWithPerm(it) }
-                    .mapKeys { UserPerm.prefixes[it.key]!!.chatPrefix }
-                    .mapValues { it.value.map { ResponseUser.get(it) } }
-            )
+                listOf(
+                    UserPerm.PREFIX_ADMIN,
+                    UserPerm.PREFIX_DEVELOPER,
+                    UserPerm.PREFIX_MODERATOR,
+                    UserPerm.PREFIX_SUPPORTER,
+                    UserPerm.PREFIX_BUILDER
+                ).associateWith { SteamwarUser.getUsersWithPerm(it) }.mapKeys { UserPerm.prefixes[it.key]!!.chatPrefix }
+                    .mapValues { it.value.map { ResponseUser(it) } })
         }
         get("/skin/{uuid}") {
             val uuid = call.parameters["uuid"]
@@ -138,7 +180,7 @@ fun Route.configureDataRoutes() {
         route("/me") {
             install(SWPermissionCheck)
             get {
-                call.respond(ResponseUser.get(call.principal<SWAuthPrincipal>()!!.user))
+                call.respond(ResponseUser(call.principal<SWAuthPrincipal>()!!.user, includePerms = true))
             }
         }
     }

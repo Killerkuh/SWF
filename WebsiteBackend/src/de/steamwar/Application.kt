@@ -20,12 +20,9 @@
 package de.steamwar
 
 import de.steamwar.plugins.configurePlugins
-import de.steamwar.routes.ResponseUser
-import de.steamwar.routes.SchematicCode
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import de.steamwar.routes.configureRoutes
-import de.steamwar.sql.SchematicType
 import de.steamwar.sql.SteamwarUser
 import io.ktor.server.netty.*
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -47,7 +44,6 @@ fun main() {
     Thread {
         while (true) {
             Thread.sleep(1000 * 10)
-            ResponseUser.clearCache()
             SteamwarUser.clear()
         }
     }.start()

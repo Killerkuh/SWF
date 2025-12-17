@@ -33,6 +33,7 @@ fun Application.configureRoutes() {
             configurePage()
             configureSchematic()
             configureAuth()
+            configureAuditLog()
         }
     }
 }
