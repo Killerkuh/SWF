@@ -1,0 +1,92 @@
+/*
+ *   This file is a part of the SteamWar software.
+ *
+ *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *
+ *   This program is free software: you can redistribute it and/or modify
+ *   it under the terms of the GNU Affero General Public License as published by
+ *   the Free Software Foundation, either version 3 of the License, or
+ *   (at your option) any later version.
+ *
+ *   This program is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *   GNU Affero General Public License for more details.
+ *
+ *   You should have received a copy of the GNU Affero General Public License
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package de.steamwar.bausystem.region.dynamic;
+
+import org.bukkit.Location;
+
+import java.util.Optional;
+
+public class Tile {
+
+    public static final int tileSize = 19;
+    public static final int maxTile = 1023;
+    public static final int minTile = -maxTile;
+    public static final int tilesPerAxis = maxTile * 2 + 1;
+
+    private final int tileX;
+    private final int tileZ;
+
+    private Tile(int tileX, int tileZ) {
+        this.tileX = tileX;
+        this.tileZ = tileZ;
+    }
+
+    public static Optional<Tile> fromTile(int tileX, int tileZ) {
+        if (tileX < minTile || tileZ < minTile) return Optional.empty();
+        if (tileX > maxTile || tileZ > maxTile) return Optional.empty();
+        return Optional.of(new Tile(tileX, tileZ));
+    }
+
+    public static Optional<Tile> fromLocation(Location location) {
+        return fromXZ(location.getBlockX(), location.getBlockZ());
+    }
+
+    public static Optional<Tile> fromXZ(int x, int z) {
+        x = (int) Math.floor((x + 9) / (double) tileSize);
+        z = (int) Math.floor((z + 9) / (double) tileSize);
+        return fromTile(x, z);
+    }
+
+    public static int getMinX(int tileX) {
+        return tileX * tileSize - 9;
+    }
+
+    public int getMinX() {
+        return getMinX(tileX);
+    }
+
+    public static int getMinZ(int tileZ) {
+        return tileZ * tileSize - 9;
+    }
+
+    public int getMinZ() {
+        return getMinZ(tileZ);
+    }
+
+    public static Location getMinLocation(int tileX, int tileZ) {
+        return new Location(null, getMinX(tileX), 0, getMinZ(tileZ));
+    }
+
+    public Location getMinLocation() {
+        return getMinLocation(tileX, tileZ);
+    }
+
+    public Optional<Tile> add(int offsetX, int offsetZ) {
+        return fromTile(tileX + offsetX, tileZ + offsetZ);
+    }
+
+    public static long getID(int tileX, int tileZ) {
+        return (tileX + maxTile) * tilesPerAxis + tileZ + maxTile;
+    }
+
+    public long getId() {
+        return getID(tileX, tileZ);
+    }
+}
