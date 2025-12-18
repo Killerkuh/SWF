@@ -25,6 +25,7 @@ import de.steamwar.bausystem.region.dynamic.DefaultFlagStorage;
 import de.steamwar.bausystem.region.dynamic.NonNormalFlagStorage;
 import de.steamwar.bausystem.region.dynamic.RegionDataRepository;
 import de.steamwar.bausystem.utils.PasteBuilder;
+import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
 import org.bukkit.Location;
 
@@ -39,8 +40,6 @@ public class GlobalRegion implements Region {
 
     private static final Point MIN_POINT = new Point(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
     private static final Point MAX_POINT = new Point(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE);
-
-    private static final UUID GLOBAL_REGION_ID = new UUID(0, 0);
 
     private static final Region.Area GLOBAL_AREA = new Region.Area() {
         @Override
@@ -104,7 +103,7 @@ public class GlobalRegion implements Region {
 
     @Override
     public @NonNull UUID getID() {
-        return GLOBAL_REGION_ID;
+        return RegionSystem.GLOBAL_REGION_ID;
     }
 
     @Override
