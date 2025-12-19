@@ -86,6 +86,8 @@ public class GlobalRegion implements Region {
         }
     };
 
+    private static final GlobalRegionData REGION_DATA = new GlobalRegionData();
+
     @Override
     public @NonNull UUID getID() {
         return RegionSystem.GLOBAL_REGION_ID;
@@ -98,7 +100,7 @@ public class GlobalRegion implements Region {
 
     @Override
     public @NonNull RegionData getRegionData() {
-        return null; // TODO: Implement!
+        return REGION_DATA;
     }
 
     @Override

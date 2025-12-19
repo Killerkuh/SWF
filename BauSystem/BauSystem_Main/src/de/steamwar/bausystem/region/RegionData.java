@@ -109,9 +109,14 @@ public abstract class RegionData {
 
     @Override
     public final String toString() {
-        return getClass().getSimpleName() + "{" +
-                "flagMap=" + flagMap +
-                '}';
+        StringBuilder st = new StringBuilder();
+        st.append(getClass().getSimpleName()).append("{");
+        st.append("flagMap=").append(flagMap);
+        for (Property<?, ?> p : properties) {
+            st.append(p);
+        }
+        st.append("}");
+        return st.toString();
     }
 
     private final class Property<T, K> {
@@ -147,6 +152,13 @@ public abstract class RegionData {
             } else {
                 flagData.put(field, writer.apply(value));
             }
+        }
+
+        @Override
+        public String toString() {
+            Object value = this.value;
+            if (value != null) value = writer.apply((T) value);
+            return ", " + field + "=" + value;
         }
     }
 }
