@@ -20,6 +20,7 @@
 package de.steamwar.bausystem.region;
 
 import de.steamwar.bausystem.region.dynamic.Tile;
+import de.steamwar.bausystem.region.dynamic.global.GlobalRegion;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -49,7 +50,6 @@ public class DynamicRegionSystem implements RegionSystem {
 
     @Override
     public void save() {
-
     }
 
     @Override
@@ -59,7 +59,7 @@ public class DynamicRegionSystem implements RegionSystem {
 
     @Override
     public @NonNull Region getGlobalRegion() {
-        return null;
+        return GlobalRegion.INSTANCE;
     }
 
     private Region get(int x, int z, boolean fastCache, Collection<Region> regions) {
