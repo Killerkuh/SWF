@@ -47,10 +47,6 @@ public class FixedRegionSystem implements RegionSystem {
     }
 
     @Override
-    public void save() {
-    }
-
-    @Override
     public @NonNull Location getWorldSpawn() {
         Location spawnLocation = Bukkit.getWorlds().get(0).getSpawnLocation();
         Location spawnPoint = Bukkit.getWorlds().get(0).getHighestBlockAt(spawnLocation).getLocation();

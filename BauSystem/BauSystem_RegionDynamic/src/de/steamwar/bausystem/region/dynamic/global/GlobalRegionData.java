@@ -33,6 +33,10 @@ public class GlobalRegionData extends RegionData {
 
     public GlobalRegionData() {
         super(new YAPIONObject(), () -> {}); // TODO: Implement loading of data and saving!
+    }
+
+    @Override
+    protected void initialize() {
         flagMap.put(Flag.TNT, TNTMode.DENY);
         flagMap.put(Flag.COLOR, ColorMode.YELLOW);
         flagMap.put(Flag.PROTECT, ProtectMode.INACTIVE);

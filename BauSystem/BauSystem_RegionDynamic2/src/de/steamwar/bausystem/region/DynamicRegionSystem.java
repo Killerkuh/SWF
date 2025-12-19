@@ -75,10 +75,6 @@ public class DynamicRegionSystem implements RegionSystem {
     }
 
     @Override
-    public void save() {
-    }
-
-    @Override
     public @NonNull Location getWorldSpawn() {
         if (SpawnResetter.isBigSpawn()) {
             return SpawnResetter.BIG_WORLD_SPAWN;
