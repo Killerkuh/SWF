@@ -54,3 +54,12 @@ tasks.register<DevServer>("DevBau21") {
     dependsOn(":SchematicSystem:shadowJar")
     template = "Bau21"
 }
+
+tasks.register<DevServer>("DevBau21Dynamic") {
+    group = "run"
+    description = "Run a 1.21 Dynamic Dev Bau"
+    dependsOn(":BauSystem:shadowJar")
+    dependsOn(":SchematicSystem:shadowJar")
+    template = "Bau21-Dynamic"
+    jar = "/jars/paper-1.21.6.jar"
+}

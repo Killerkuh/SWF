@@ -17,10 +17,22 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.region;
+package de.steamwar.bausystem.region.dynamic;
 
-public abstract class RegionConstructor<T extends Region> {
-    public abstract int getWidthX();
-    public abstract int getWidthZ();
-    public abstract T create(int tileX, int tileZ);
+import de.steamwar.bausystem.region.RegionData;
+import org.atteo.classindex.IndexAnnotated;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+@IndexAnnotated
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.TYPE)
+public @interface RegionConstructorData {
+    int widthX();
+    int widthZ();
+    boolean placeable() default true;
+    Class<? extends RegionData> regionDataClass();
 }
