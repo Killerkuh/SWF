@@ -482,7 +482,7 @@ public class SchematicCommandUtils {
                 SchematicSystem.MESSAGE.send("UTIL_TYPE_EXTEND", player);
             } else {
                 node.setSchemtype(type.checkType());
-                SchematicSystem.MESSAGE.send("UTIL_SUBMIT_DIRECT_DONE", player);
+                SchematicSystem.MESSAGE.send(type.getManualCheck() ? "UTIL_SUBMIT_DIRECT_DONE" : "UTIL_SUBMIT_DIRECT_PLAYABLE", player);
             }
         }
     }
@@ -499,7 +499,7 @@ public class SchematicCommandUtils {
         });
         inv.setItem(7, SWItem.getDye(7), (byte) 7, SchematicSystem.MESSAGE.parse("UTIL_SUBMIT_DIRECT", player), click -> {
             node.setSchemtype(type.checkType());
-            SchematicSystem.MESSAGE.send("UTIL_SUBMIT_DIRECT_DONE", player);
+            SchematicSystem.MESSAGE.send(type.getManualCheck() ? "UTIL_SUBMIT_DIRECT_DONE" : "UTIL_SUBMIT_DIRECT_PLAYABLE", player);
             player.closeInventory();
         });
         inv.setItem(8, SWItem.getDye(10), (byte) 10, SchematicSystem.MESSAGE.parse("UTIL_SUBMIT_EXTEND", player), click -> {
