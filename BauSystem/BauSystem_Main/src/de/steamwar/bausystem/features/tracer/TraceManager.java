@@ -45,8 +45,6 @@ public class TraceManager implements Listener {
         instance = this;
     }
 
-
-
     public void init() {
         if (!tracesFolder.exists())
             tracesFolder.mkdir();
