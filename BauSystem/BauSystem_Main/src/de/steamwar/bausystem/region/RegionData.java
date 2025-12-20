@@ -22,6 +22,7 @@ package de.steamwar.bausystem.region;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.sql.SchematicNode;
 import lombok.NonNull;
+import lombok.Setter;
 import yapion.hierarchy.types.YAPIONObject;
 
 import java.util.ArrayList;
@@ -31,6 +32,9 @@ import java.util.Map;
 import java.util.function.Function;
 
 public abstract class RegionData {
+
+    @Setter
+    protected RegionDataStore store;
 
     private final List<Property<?, ?>> properties = new ArrayList<>();
 
