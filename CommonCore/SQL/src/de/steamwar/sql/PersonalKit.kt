@@ -54,7 +54,7 @@ class InternalKit(id: EntityID<CompositeID>): CompositeEntity(id) {
 
         @JvmStatic
         fun get(userId: Int, gamemode: String, kitName: String) = useDb {
-            get(CompositeID {
+            findById(CompositeID {
                 it[PersonalKitTable.userId] = EntityID(userId, SteamwarUserTable)
                 it[PersonalKitTable.gamemode] = gamemode
                 it[PersonalKitTable.kitName] = kitName

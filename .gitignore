@@ -21,3 +21,4 @@ lib
 /WebsiteBackend/logs
 /WebsiteBackend/skins
 /WebsiteBackend/config.json
+/WebsiteBackend/sessions
