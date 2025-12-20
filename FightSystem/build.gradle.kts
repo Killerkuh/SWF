@@ -82,3 +82,13 @@ tasks.register<FightServer>("SpaceCraftDev20") {
     worldName = "arenas/AS_Horizon"
     config = "SpaceCraftDev20.yml"
 }
+
+tasks.register<FightServer>("QuickGear20") {
+    group = "run"
+    description = "Run a QuickGear 1.20 Fight Server"
+    dependsOn(":SpigotCore:shadowJar")
+    dependsOn(":FightSystem:shadowJar")
+    template = "QuickGear20"
+    worldName = "arenas/WarGearPark"
+    config = "QuickGear20.yml"
+}
