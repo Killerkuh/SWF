@@ -72,9 +72,8 @@ class InternalKit(id: EntityID<CompositeID>): CompositeEntity(id) {
             ) {
                 this.inventory = rawInventory
                 this.armor = rawArmor
-                this.inUse = true
             }
-        }
+        }.also { it.setDefault() }
 
         @JvmStatic
         fun getKitInUse(userId: Int, gamemode: String) = useDb {
