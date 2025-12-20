@@ -70,8 +70,8 @@ class InternalKit(id: EntityID<CompositeID>): CompositeEntity(id) {
                     it[PersonalKitTable.kitName] = kitName
                 }
             ) {
-                this.inventory = rawInventory
-                this.armor = rawArmor
+                this.rawInventory = rawInventory
+                this.rawArmor = rawArmor
                 this.inUse = false
             }
         }.also { it.setDefault() }

@@ -70,7 +70,6 @@ object KotlinDatabase {
 fun <T: Any?> useDb(statement: JdbcTransaction.() -> T): T {
     KotlinDatabase.ensureConnected()
     return TransactionManager.currentOrNull()?.statement() ?: transaction(KotlinDatabase.db) {
-        addLogger(StdOutSqlLogger)
         statement()
     }
 }
