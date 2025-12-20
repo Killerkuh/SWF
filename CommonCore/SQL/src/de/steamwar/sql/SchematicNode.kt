@@ -365,8 +365,6 @@ class SchematicNode(id: EntityID<Int>) : IntEntity(id) {
         }
     }
 
-    fun getElo(season: Int) = SchemElo.getElo(this, season)
-
     override fun delete() = useDb {
         super.delete()
     }

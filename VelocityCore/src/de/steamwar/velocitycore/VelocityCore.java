@@ -38,7 +38,6 @@ import de.steamwar.persistent.ReloadablePlugin;
 import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.Team;
-import de.steamwar.sql.UserElo;
 import de.steamwar.sql.internal.Statement;
 import de.steamwar.velocitycore.commands.PunishmentCommand;
 import de.steamwar.velocitycore.commands.ServerSwitchCommand;
@@ -184,7 +183,6 @@ public class VelocityCore implements ReloadablePlugin {
 
         schedule(() -> {
             SteamwarUser.clear();
-            UserElo.clear();
             Team.clear();
         }).repeat(1, TimeUnit.HOURS).schedule();
 
