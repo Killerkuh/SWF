@@ -40,6 +40,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.*;
 import java.util.Comparator;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
@@ -118,25 +119,14 @@ public class BoundingBoxLoader implements Enable {
                 List<Sink> sinks = interfaces.stream()
                         .map(this::getSetters)
                         .flatMap(Set::stream)
-                        .map(method -> {
-                            try {
-                                return getSink(method);
-                            } catch (UnsupportedOperationException e) {
-                                return null;
-                            }
-                        })
-                        .filter(Objects::nonNull)
+                        .map(this::getSinks)
+                        .flatMap(List::stream)
                         .collect(Collectors.toList());
+                sinks.add(last);
                 for (int i = 1; i < sinks.size(); i++) {
                     sinks.get(i - 1).next = sinks.get(i);
                 }
-
-                if (!sinks.isEmpty()) {
-                    sinks.get(sinks.size() - 1).next = last;
-                    sinks.get(0).sink(blockData);
-                } else {
-                    last.sink(blockData);
-                }
+                sinks.get(0).sink(blockData);
             }
 
             if (toBeCalculated.isEmpty()) {
@@ -145,10 +135,9 @@ public class BoundingBoxLoader implements Enable {
 
                 uniqueBoundinxBoxes.forEach((boundingBoxes, blockData) -> {
                     List<Cuboid> cuboidList = boundingBoxes.stream()
-                            .map(boundingBox -> {
-                                return new Cuboid(boundingBox.getMinX(), boundingBox.getMinY(), boundingBox.getMinZ(), boundingBox.getWidthX(), boundingBox.getHeight(), boundingBox.getWidthZ());
-                            })
+                            .map(Cuboid::new)
                             .collect(Collectors.toList());
+
                     Material material = blockData.getMaterial();
                     if (!material.isItem()) {
                         material = blockData.getPlacementMaterial();
@@ -194,11 +183,13 @@ public class BoundingBoxLoader implements Enable {
         protected abstract void sink(BlockData current);
     }
 
-    private Sink getSink(Method method) {
+    private List<Sink> getSinks(Method method) {
         if (method.getParameterCount() == 1) {
             Parameter parameter = method.getParameters()[0];
             Object[] values = getValues(parameter);
-            return new Sink() {
+            if (values == null) return Collections.emptyList();
+
+            return Collections.singletonList(new Sink() {
                 @Override
                 protected void sink(BlockData current) {
                     for (Object o : values) {
@@ -210,52 +201,32 @@ public class BoundingBoxLoader implements Enable {
                         next.sink(cloned);
                     }
                 }
-            };
+            });
         } else if (method.getParameterCount() == 2) {
             Parameter firstParameter = method.getParameters()[0];
             Parameter secondParameter = method.getParameters()[1];
             Object[] firstValues = getValues(firstParameter);
+            if (firstValues == null) return Collections.emptyList();
             Object[] secondValues = getValues(secondParameter);
-            return new Sink() {
+            if (secondValues == null) return Collections.emptyList();
 
-                private Sink outerThis = this;
-                private List<Sink> sinks = new ArrayList<>();
-
-                {
-                    for (int i = 0; i < firstValues.length; i++) {
-                        Object first = firstValues[i];
-                        boolean last = i == firstValues.length - 1;
-                        Sink current = new Sink() {
-                            @Override
-                            protected void sink(BlockData current) {
-                                for (Object second : secondValues) {
-                                    BlockData cloned = current.clone();
-                                    try {
-                                        method.invoke(cloned, first, second);
-                                    } catch (Exception e) {
-                                    }
-                                    if (last) {
-                                        outerThis.next.sink(cloned);
-                                    } else {
-                                        next.sink(cloned);
-                                    }
+            return Arrays.stream(firstValues)
+                    .map(first -> new Sink() {
+                        @Override
+                        protected void sink(BlockData current) {
+                            for (Object second : secondValues) {
+                                BlockData cloned = current.clone();
+                                try {
+                                    method.invoke(cloned, first, second);
+                                } catch (Exception e) {
                                 }
+                                next.sink(cloned);
                             }
-                        };
-                        if (!sinks.isEmpty()) {
-                            sinks.get(sinks.size() - 1).next = current;
                         }
-                        sinks.add(current);
-                    }
-                }
-
-                @Override
-                protected void sink(BlockData current) {
-                    sinks.get(0).sink(current);
-                }
-            };
+                    })
+                    .collect(Collectors.toList());
         } else {
-            throw new UnsupportedOperationException();
+            return Collections.emptyList();
         }
     }
 
@@ -277,7 +248,7 @@ public class BoundingBoxLoader implements Enable {
         } else if (parameter.getType() == int.class || parameter.getType() == Integer.class) {
             return new Object[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
         } else {
-            throw new UnsupportedOperationException();
+            return new Object[0];
         }
     }
 }
