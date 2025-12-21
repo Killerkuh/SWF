@@ -22,6 +22,7 @@ package de.steamwar.bausystem.features.slaves.laufbau;
 import de.steamwar.bausystem.region.Point;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.bukkit.util.BoundingBox;
 
 @Data
 @AllArgsConstructor
@@ -32,6 +33,15 @@ public class Cuboid {
     private double dx;
     private double dy;
     private double dz;
+
+    public Cuboid(BoundingBox boundingBox) {
+        this.x = boundingBox.getMinX();
+        this.y = boundingBox.getMinY();
+        this.z = boundingBox.getMinZ();
+        this.dx = boundingBox.getWidthX();
+        this.dy = boundingBox.getHeight();
+        this.dz = boundingBox.getWidthZ();
+    }
 
     public boolean intersects(Cuboid cuboid) {
         double minx = x - cuboid.dx;
