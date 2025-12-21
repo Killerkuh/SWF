@@ -108,7 +108,7 @@ dependencyResolutionManagement {
             library("hamcrest", "org.hamcrest:hamcrest:2.2")
             library("classindex", "org.atteo.classindex:classindex:3.13")
 
-            library("spigotapi", "org.spigotmc:spigot-api:1.20-R0.1-SNAPSHOT")
+            library("spigotapi", "org.spigotmc:spigot-api:1.21-R0.1-SNAPSHOT")
             library("spigotannotations", "org.spigotmc:plugin-annotations:1.2.3-SNAPSHOT")
             library("paperapi", "io.papermc.paper:paper-api:1.19.2-R0.1-SNAPSHOT")
             library("paperapi21", "io.papermc.paper:paper-api:1.21.6-R0.1-SNAPSHOT")

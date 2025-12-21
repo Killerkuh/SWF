@@ -21,6 +21,7 @@ package de.steamwar.bausystem.features.slaves.laufbau;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.core.Core;
+import de.steamwar.core.VersionDependent;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.MinVersion;
@@ -40,13 +41,18 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.*;
 import java.util.Comparator;
-import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 @MinVersion(20)
 @Linked
 public class BoundingBoxLoader implements Enable {
+
+    private static final IBoundingBoxLoader impl = VersionDependent.getVersionImpl(BauSystem.getInstance());
+
+    public interface IBoundingBoxLoader {
+        void init();
+    }
 
     private static final World world = Bukkit.getWorlds().get(0);
     private static long total = 0;
@@ -105,6 +111,7 @@ public class BoundingBoxLoader implements Enable {
             }
         };
 
+        impl.init();
         Bukkit.getScheduler().runTaskTimer(BauSystem.getInstance(), bukkitTask -> {
             BauSystem.getInstance().getLogger().log(Level.INFO, () -> "Loading Bounding Boxes: " + (total - toBeCalculated.size()) + "/" + total);
 
