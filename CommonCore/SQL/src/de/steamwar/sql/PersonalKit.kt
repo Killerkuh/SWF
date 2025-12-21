@@ -33,8 +33,8 @@ object PersonalKitTable: CompositeIdTable("PersonalKit") {
     val userId = reference("UserId", SteamwarUserTable)
     val gamemode = varchar("Gamemode", 64).entityId()
     val kitName = varchar("Name", 64).entityId()
-    val inventory = text("Inventory")
-    val armor = text("Armor")
+    val inventory = text("Inventory", eagerLoading = true)
+    val armor = text("Armor", eagerLoading = true)
     val inUse = bool("InUse")
 
     override val primaryKey = PrimaryKey(userId, gamemode, kitName)
@@ -54,7 +54,7 @@ class InternalKit(id: EntityID<CompositeID>): CompositeEntity(id) {
 
         @JvmStatic
         fun get(userId: Int, gamemode: String, kitName: String) = useDb {
-            get(CompositeID {
+            findById(CompositeID {
                 it[PersonalKitTable.userId] = EntityID(userId, SteamwarUserTable)
                 it[PersonalKitTable.gamemode] = gamemode
                 it[PersonalKitTable.kitName] = kitName
@@ -70,11 +70,11 @@ class InternalKit(id: EntityID<CompositeID>): CompositeEntity(id) {
                     it[PersonalKitTable.kitName] = kitName
                 }
             ) {
-                this.inventory = rawInventory
-                this.armor = rawArmor
-                this.inUse = true
+                this.rawInventory = rawInventory
+                this.rawArmor = rawArmor
+                this.inUse = false
             }
-        }
+        }.also { it.setDefault() }
 
         @JvmStatic
         fun getKitInUse(userId: Int, gamemode: String) = useDb {
