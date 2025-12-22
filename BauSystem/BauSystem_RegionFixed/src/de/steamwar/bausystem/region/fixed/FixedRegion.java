@@ -142,12 +142,20 @@ public class FixedRegion implements Region {
         public long getCreationTime() {
             return file.lastModified();
         }
+
+        @Override
+        public void saveRegionData(@NonNull RegionData regionData) {
+        }
+
+        @Override
+        public void loadRegionData(@NonNull RegionData regionData) {
+        }
     }
 
-    public FixedRegion(String name, FixedRegionData flagStorage, Prototype prototype, YAPIONObject regionConfig, YAPIONObject regionData) {
+    public FixedRegion(String name, Prototype prototype, YAPIONObject regionConfig) {
         this.name = name;
         uuid = UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8));
-        this.flagStorage = flagStorage;
+        this.flagStorage = new FixedRegionData(this);
         this.prototype = prototype;
         this.skin = prototype.getDefaultSkin();
 
@@ -391,5 +399,15 @@ public class FixedRegion implements Region {
     @Override
     public @NonNull RegionBackups getBackups() {
         return regionBackups;
+    }
+
+    @Override
+    public void saveRegionData(@NonNull RegionData regionData) {
+        FixedRegionDataUtils.saveRegionData(name, regionData);
+    }
+
+    @Override
+    public void loadRegionData(@NonNull RegionData regionData) {
+        FixedRegionDataUtils.loadRegionData(name, regionData);
     }
 }

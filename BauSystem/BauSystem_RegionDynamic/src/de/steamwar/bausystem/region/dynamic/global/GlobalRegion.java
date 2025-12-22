@@ -86,7 +86,7 @@ public class GlobalRegion implements Region {
         }
     };
 
-    private static final GlobalRegionData REGION_DATA = new GlobalRegionData();
+    private static final GlobalRegionData REGION_DATA = new GlobalRegionData(INSTANCE);
 
     @Override
     public @NonNull UUID getID() {
@@ -131,5 +131,15 @@ public class GlobalRegion implements Region {
     @Override
     public @NonNull RegionBackups getBackups() {
         return RegionBackups.EMPTY;
+    }
+
+    @Override
+    public void saveRegionData(@NonNull RegionData regionData) {
+
+    }
+
+    @Override
+    public void loadRegionData(@NonNull RegionData regionData) {
+
     }
 }

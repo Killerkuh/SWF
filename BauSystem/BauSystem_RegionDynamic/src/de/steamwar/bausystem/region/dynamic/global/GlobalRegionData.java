@@ -31,8 +31,8 @@ import yapion.hierarchy.types.YAPIONObject;
 
 public class GlobalRegionData extends RegionData {
 
-    public GlobalRegionData() {
-        super(new YAPIONObject(), () -> {}); // TODO: Implement loading of data and saving!
+    public GlobalRegionData(GlobalRegion globalRegion) {
+        super(globalRegion);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class GlobalRegionData extends RegionData {
 
     @Override
     public @NonNull <T extends Enum<T> & Flag.Value<T>> RegionFlagPolicy has(@NonNull Flag<T> flag) {
-        if (flag.oneOf(Flag.COLOR)) {
+        if (flag.oneOf(Flag.COLOR, Flag.PROTECT)) {
             return RegionFlagPolicy.READ_ONLY;
         }
         if (flag.oneOf(Flag.ITEMS) && Core.getVersion() >= 20) {
