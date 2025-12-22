@@ -210,14 +210,8 @@ public class Prototype {
         }
     }
 
-    public static void generateRegion(String name, YAPIONObject regionConfig, YAPIONObject regionData) {
-        Prototype prototype;
-        if (regionData.containsKey("prototype", String.class)) {
-            prototype = PROTOTYPE_MAP.get(regionData.getPlainValue("prototype"));
-        } else {
-            prototype = PROTOTYPE_MAP.get(regionConfig.getPlainValue("prototype"));
-        }
-        FixedRegionData flagStorage = new FixedRegionData(regionData, WorldData::write);
-        FixedRegionSystem.addRegion(new FixedRegion(name, flagStorage, prototype, regionConfig, regionData));
+    public static void generateRegion(String name, YAPIONObject regionConfig) {
+        Prototype prototype = PROTOTYPE_MAP.get(regionConfig.getPlainValue("prototype"));
+        FixedRegionSystem.addRegion(new FixedRegion(name, prototype, regionConfig));
     }
 }

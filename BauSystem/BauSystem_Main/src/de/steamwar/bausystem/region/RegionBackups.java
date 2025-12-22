@@ -41,7 +41,7 @@ public interface RegionBackups {
 
     @RequiredArgsConstructor
     @Getter
-    abstract class Backup implements Comparable<Backup> {
+    abstract class Backup implements RegionDataStore, Comparable<Backup> {
         @NonNull
         private final BackupType type;
 

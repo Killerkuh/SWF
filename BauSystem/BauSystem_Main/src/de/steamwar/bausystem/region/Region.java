@@ -33,7 +33,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
-public interface Region {
+public interface Region extends RegionDataStore {
 
     static Stream<Region> getRegions() {
         return RegionSystem.INSTANCE.getRegions();
