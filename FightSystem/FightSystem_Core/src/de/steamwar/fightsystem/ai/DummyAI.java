@@ -37,7 +37,6 @@ public class DummyAI extends AI {
     public DummyAI(FightTeam team) {
         super(team, SteamwarUser.get("public"));
 
-        FightStatistics.unrank();
         getEntity().setInvulnerable(true);
     }
 
