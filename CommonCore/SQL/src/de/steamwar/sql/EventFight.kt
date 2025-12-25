@@ -33,17 +33,17 @@ import java.time.Instant
 import java.util.*
 
 object EventFightTable : IntIdTable("EventFight", "FightID") {
-    val eventId = reference("EventID", EventTable)
-    val startTime = timestamp("StartTime")
+    val eventId = reference("EventID", EventTable).index()
+    val startTime = timestamp("StartTime").index()
     val gamemode = text("Spielmodus")
     val map = text("Map")
-    val groupId = optReference("GroupId", EventGroupTable)
-    val teamBlue = reference("TeamBlue", TeamTable)
-    val teamRed = reference("TeamRed", TeamTable)
+    val groupId = optReference("GroupId", EventGroupTable).index()
+    val teamBlue = reference("TeamBlue", TeamTable).index()
+    val teamRed = reference("TeamRed", TeamTable).index()
     val spectatePort = integer("SpectatePort").nullable()
     val bestOf = integer("BestOf")
     val ergebnis = integer("Ergebnis")
-    val fight = optReference("Fight", FightTable)
+    val fight = optReference("Fight", FightTable).index()
 }
 
 class EventFight(id: EntityID<Int>) : IntEntity(id), Comparable<EventFight> {

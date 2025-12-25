@@ -37,15 +37,15 @@ import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
 object SteamwarUserTable : IntIdTable("UserData", "id") {
-    val uuid = varchar("UUID", 36)
-    val username = varchar("UserName", 32)
-    val team = reference("Team", TeamTable)
+    val uuid = varchar("UUID", 36).uniqueIndex()
+    val username = varchar("UserName", 32).index()
+    val team = reference("Team", TeamTable).index()
     val leader = bool("Leader")
     val locale = varchar("Locale", 16).nullable()
     val manualLocale = bool("ManualLocale")
     val bedrock = bool("Bedrock")
     val password = text("Password").nullable()
-    val discordId = long("DiscordId").nullable()
+    val discordId = long("DiscordId").nullable().uniqueIndex()
 }
 
 class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
