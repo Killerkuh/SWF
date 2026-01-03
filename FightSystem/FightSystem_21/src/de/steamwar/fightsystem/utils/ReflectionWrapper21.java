@@ -47,6 +47,7 @@ public class ReflectionWrapper21 implements ReflectionWrapper {
 
     @Override
     public boolean hasItems(ItemStack stack) {
-        return stack.getDataTypes().stream().anyMatch(FORBIDDEN_TYPES::contains);
+        FORBIDDEN_TYPES.forEach(stack::resetData);
+        return false;
     }
 }
