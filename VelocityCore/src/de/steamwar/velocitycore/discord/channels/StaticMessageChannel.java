@@ -63,7 +63,14 @@ public class StaticMessageChannel extends DiscordChannel {
     }
 
     private void init() {
-        message = getChannel().getIterableHistory().onErrorMap(throwable -> Collections.emptyList()).complete().stream().filter(m -> m.getAuthor().isBot()).findFirst().orElse(null);
+        message = getChannel().getIterableHistory()
+                .onErrorMap(throwable -> Collections.emptyList())
+                .deadline(System.currentTimeMillis() + 5000)
+                .complete()
+                .stream()
+                .filter(m -> m.getAuthor().isBot())
+                .findFirst()
+                .orElse(null);
         VelocityCore.schedule(this::update);
     }
 
