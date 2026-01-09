@@ -63,24 +63,23 @@ public class StaticMessageChannel extends DiscordChannel {
     }
 
     private void init() {
-        message = getChannel().getIterableHistory()
-                .onErrorMap(throwable -> Collections.emptyList())
-                .deadline(System.currentTimeMillis() + 5000)
-                .complete()
-                .stream()
-                .filter(m -> m.getAuthor().isBot())
-                .findFirst()
-                .orElse(null);
-        System.out.println("Initialized " + getChannel());
-        VelocityCore.schedule(this::update);
+        if (getChannel().getLatestMessageIdLong() != 0) {
+            message = getChannel().getIterableHistory()
+                    .onErrorMap(throwable -> Collections.emptyList())
+                    .deadline(System.currentTimeMillis() + 5000)
+                    .complete()
+                    .stream()
+                    .filter(m -> m.getAuthor().isBot())
+                    .findFirst()
+                    .orElse(null);
+        }
+        VelocityCore.schedule(this::update).schedule();
     }
 
     public void update() {
         if (message == null) {
-            System.out.println("Sending message " + getChannel() + " " + message);
             getChannel().sendMessage(supplier.get().build()).queue(m -> message = m);
         } else {
-            System.out.println("Updating message: " + getChannel() + " " + message);
             message.editMessage(MessageEditData.fromCreateData(supplier.get().build())).queue();
         }
     }
