@@ -62,6 +62,7 @@ public class StaticMessageChannel extends DiscordChannel {
     }
 
     private void init() {
+        System.out.println("Initializing " + getChannel());
         if(getChannel().getLatestMessageIdLong() != 0)
             message = getChannel().getIterableHistory().complete().stream().filter(m -> m.getAuthor().isBot()).findFirst().orElse(null);
 
