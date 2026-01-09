@@ -159,7 +159,6 @@ public class DiscordBot {
         if (!list.isEmpty()) {
             actionRows.add(ActionRow.of(list.toArray(Button[]::new)));
         }
-        System.out.println("Initializing Ticket channel");
         new StaticMessageChannel(config.channel("ticket"), () -> new MessageCreateBuilder()
                 .setEmbeds(new EmbedBuilder()
                         .setDescription("Hier kannst du Tickets öffnen, welche nur von dir und Teammitgliedern eingesehen werden können.")
