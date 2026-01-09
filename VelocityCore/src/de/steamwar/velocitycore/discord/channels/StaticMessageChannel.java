@@ -70,8 +70,10 @@ public class StaticMessageChannel extends DiscordChannel {
 
     public void update() {
         if (message == null) {
+            System.out.println("Sending message " + getChannel() + " " + message);
             getChannel().sendMessage(supplier.get().build()).queue(m -> message = m);
         } else {
+            System.out.println("Updating message: " + getChannel() + " " + message);
             message.editMessage(MessageEditData.fromCreateData(supplier.get().build())).queue();
         }
     }
