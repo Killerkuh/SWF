@@ -89,7 +89,7 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
             switch (schemFormat) {
                 case SPONGE_V2:
                 case SPONGE_V3:
-                    return new SpongeSchematicReader(new NBTInputStream(is), this).read();
+                    return new ChaosSchematicReader(new DataInputStream(is), this).read();
                 case MCEDIT:
                     return new MCEditSchematicReader(new NBTInputStream(is)).read();
                 default:
@@ -576,8 +576,6 @@ public class WorldEditWrapper14 implements WorldEditWrapper {
                         values.putIfAbsent("z", new IntTag(pt.getBlockZ()));
                     }
                     values.putIfAbsent("id", values.get("Id"));
-                    values.remove("Id");
-                    values.remove("Pos");
                     if (fixer != null) {
                         tileEntity = wrapper.applyDataFixer(fixer, dataVersion, values);
                     } else {
