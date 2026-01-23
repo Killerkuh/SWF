@@ -27,6 +27,7 @@ import net.dv8tion.jda.api.events.interaction.component.GenericComponentInteract
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
 
+import java.util.Collections;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -62,10 +63,17 @@ public class StaticMessageChannel extends DiscordChannel {
     }
 
     private void init() {
-        if(getChannel().getLatestMessageIdLong() != 0)
-            message = getChannel().getIterableHistory().complete().stream().filter(m -> m.getAuthor().isBot()).findFirst().orElse(null);
-
-        VelocityCore.schedule(this::update);
+        if (getChannel().getLatestMessageIdLong() != 0) {
+            message = getChannel().getIterableHistory()
+                    .onErrorMap(throwable -> Collections.emptyList())
+                    .deadline(System.currentTimeMillis() + 5000)
+                    .complete()
+                    .stream()
+                    .filter(m -> m.getAuthor().isBot())
+                    .findFirst()
+                    .orElse(null);
+        }
+        VelocityCore.schedule(this::update).schedule();
     }
 
     public void update() {
