@@ -24,4 +24,5 @@ plugins {
 dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.hamcrest)
+    compileOnly(project(":CommonCore:SQL"))
 }

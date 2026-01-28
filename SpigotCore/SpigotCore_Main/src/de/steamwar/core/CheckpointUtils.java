@@ -19,8 +19,13 @@
 
 package de.steamwar.core;
 
+import lombok.Getter;
+
 public class CheckpointUtils {
     private CheckpointUtils() {}
+
+    @Getter
+    private static boolean restored = false;
 
     public static void signalHandler() {
         try {
@@ -33,6 +38,7 @@ public class CheckpointUtils {
     public static void freeze() {
         try {
             CheckpointUtilsJ9.freeze();
+            restored = true;
         } catch (NoClassDefFoundError e) {
             //ignore
         }

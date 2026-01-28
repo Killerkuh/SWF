@@ -36,6 +36,8 @@ object ExceptionTable: IntIdTable("Exception") {
 
 class SWException {
     companion object {
+        private val exceptionCache = HashSet<String>()
+
         val cwd = System.getProperty("user.dir")
         val serverName = File(cwd).name
 
@@ -43,7 +45,9 @@ class SWException {
         fun init() = Unit
 
         @JvmStatic
-        fun log(message: String, stacktrace: String) = useDb {
+        fun log(message: String, stacktrace: String) = if (exceptionCache.contains(stacktrace)) Unit else useDb {
+            exceptionCache.add(stacktrace)
+
             ExceptionTable.insert {
                 it[ExceptionTable.server] = serverName
                 it[ExceptionTable.message] = generateMessage(message)

@@ -20,6 +20,7 @@
 package de.steamwar.sql;
 
 import de.steamwar.ImplementationProvider;
+import de.steamwar.ServerInfo;
 
 import java.io.File;
 import java.util.Collections;
@@ -40,4 +41,6 @@ public interface SQLWrapper<M> {
     }
 
     void additionalExceptionMetadata(StringBuilder builder);
+
+    ServerInfo getServerInfo();
 }

@@ -19,6 +19,8 @@
 
 package de.steamwar.sql;
 
+import de.steamwar.ServerInfo;
+import de.steamwar.core.CheckpointUtils;
 import de.steamwar.core.Core;
 import de.steamwar.data.GameModeConfigUtils;
 import org.bukkit.Bukkit;
@@ -67,5 +69,10 @@ public class SQLWrapperImpl implements SQLWrapper<Material> {
         for (World world : Bukkit.getWorlds())
             builder.append(world.getName()).append(" ");
         builder.append("\nServer: ").append(SERVER_VERSION);
+    }
+
+    @Override
+    public ServerInfo getServerInfo() {
+        return new ServerInfo(Core.getServerName(), Core.getVersion(), CheckpointUtils.isRestored());
     }
 }
