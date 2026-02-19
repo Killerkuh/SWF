@@ -31,9 +31,9 @@ import java.util.stream.Stream;
 
 public interface RegionSystem {
 
-    RegionSystem INSTANCE = init();
-
     UUID GLOBAL_REGION_ID = new UUID(0, 0);
+
+    RegionSystem INSTANCE = init();
 
     /**
      * Loads and initializes the Regions and anything that should be loaded on startup.
