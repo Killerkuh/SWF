@@ -31,6 +31,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 public @interface RegionConstructorData {
+    String identifier();
     int widthX();
     int widthZ();
     boolean placeable() default true;

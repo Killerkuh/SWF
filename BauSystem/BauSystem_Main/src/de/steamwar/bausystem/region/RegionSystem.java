@@ -19,6 +19,7 @@
 
 package de.steamwar.bausystem.region;
 
+import de.steamwar.bausystem.BauSystem;
 import de.steamwar.core.Core;
 import lombok.NonNull;
 import org.bukkit.Location;
@@ -27,9 +28,12 @@ import javax.annotation.CheckReturnValue;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.logging.Logger;
 import java.util.stream.Stream;
 
 public interface RegionSystem {
+
+    Logger LOGGER = BauSystem.getInstance().getLogger();
 
     UUID GLOBAL_REGION_ID = new UUID(0, 0);
 
