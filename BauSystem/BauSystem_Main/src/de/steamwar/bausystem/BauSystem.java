@@ -142,14 +142,12 @@ public class BauSystem extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onCRIUSleep(CRIUSleepEvent event) {
-        RegionSystem.INSTANCE.save();
     }
 
     @Override
     public void onDisable() {
         linker.unlink();
         WorldData.write();
-        RegionSystem.INSTANCE.save();
         Config.getInstance().saveAll();
     }
 
