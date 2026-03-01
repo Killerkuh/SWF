@@ -27,7 +27,6 @@ import de.steamwar.bausystem.region.flags.ProtectMode;
 import de.steamwar.bausystem.region.flags.TNTMode;
 import de.steamwar.core.Core;
 import lombok.NonNull;
-import yapion.hierarchy.types.YAPIONObject;
 
 public class GlobalRegionData extends RegionData {
 

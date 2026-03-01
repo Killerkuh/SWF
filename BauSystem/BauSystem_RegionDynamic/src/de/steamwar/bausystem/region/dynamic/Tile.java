@@ -19,10 +19,13 @@
 
 package de.steamwar.bausystem.region.dynamic;
 
+import de.steamwar.bausystem.region.Point;
+import lombok.Getter;
 import org.bukkit.Location;
 
 import java.util.Optional;
 
+@Getter
 public class Tile {
 
     public static final int tileSize = 19;
@@ -47,6 +50,10 @@ public class Tile {
 
     public static Optional<Tile> fromLocation(Location location) {
         return fromXZ(location.getBlockX(), location.getBlockZ());
+    }
+
+    public static Optional<Tile> fromPoint(Point point) {
+        return fromXZ(point.getX(), point.getZ());
     }
 
     public static Optional<Tile> fromXZ(int x, int z) {
