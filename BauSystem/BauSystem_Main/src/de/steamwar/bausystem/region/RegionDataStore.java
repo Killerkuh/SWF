@@ -19,9 +19,9 @@
 
 package de.steamwar.bausystem.region;
 
-import lombok.NonNull;
-
 public interface RegionDataStore {
-    void saveRegionData(@NonNull RegionData regionData);
-    void loadRegionData(@NonNull RegionData regionData);
+    void saveRegion();
+    void loadRegion();
+    default void deleteRegion() {
+    }
 }

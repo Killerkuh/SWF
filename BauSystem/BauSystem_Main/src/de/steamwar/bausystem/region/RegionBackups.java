@@ -54,14 +54,16 @@ public interface RegionBackups {
         @CheckReturnValue
         public abstract boolean load();
 
-        public abstract void delete();
-
         public abstract long getCreationTime();
 
         @Override
         public int compareTo(Backup o) {
             return Long.compare(getCreationTime(), o.getCreationTime());
         }
+
+        @SuppressWarnings("java:S3038") // This forces everybody to implement 'deleteRegion' for Backups!
+        @Override
+        public abstract void deleteRegion();
     }
 
     @CheckReturnValue
