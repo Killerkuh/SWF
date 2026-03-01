@@ -34,6 +34,9 @@ public abstract class DynamicRegion implements Region {
     protected final int minX;
     protected final int minZ;
 
+    @Getter
+    protected RegionData regionData = null;
+
     protected DynamicRegion(UUID id, int minX, int minZ) {
         this.id = id;
         this.minX = minX;
@@ -45,7 +48,10 @@ public abstract class DynamicRegion implements Region {
     public void update(DynamicRegion updateFrom) {
     }
 
-    public abstract void setRegionData(@NonNull RegionData regionData);
+    public void setRegionData(@NonNull RegionData regionData) {
+        regionData.setStore(this);
+        this.regionData = regionData;
+    }
 
     public void delete() {
         if (getType().isCannotDelete()) return;

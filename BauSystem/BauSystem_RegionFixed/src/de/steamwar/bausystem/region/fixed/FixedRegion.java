@@ -134,21 +134,21 @@ public class FixedRegion implements Region {
         }
 
         @Override
-        public void delete() {
-            file.delete();
-        }
-
-        @Override
         public long getCreationTime() {
             return file.lastModified();
         }
 
         @Override
-        public void saveRegionData(@NonNull RegionData regionData) {
+        public void saveRegion() {
         }
 
         @Override
-        public void loadRegionData(@NonNull RegionData regionData) {
+        public void loadRegion() {
+        }
+
+        @Override
+        public void deleteRegion() {
+            file.delete();
         }
     }
 
@@ -402,12 +402,12 @@ public class FixedRegion implements Region {
     }
 
     @Override
-    public void saveRegionData(@NonNull RegionData regionData) {
-        FixedRegionDataUtils.saveRegionData(name, regionData);
+    public void saveRegion() {
+        FixedRegionDataUtils.saveRegionData(name, flagStorage);
     }
 
     @Override
-    public void loadRegionData(@NonNull RegionData regionData) {
-        FixedRegionDataUtils.loadRegionData(name, regionData);
+    public void loadRegion() {
+        FixedRegionDataUtils.loadRegionData(name, flagStorage);
     }
 }

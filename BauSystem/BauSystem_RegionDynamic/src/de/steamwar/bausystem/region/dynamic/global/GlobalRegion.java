@@ -134,12 +134,12 @@ public class GlobalRegion implements Region {
     }
 
     @Override
-    public void saveRegionData(@NonNull RegionData regionData) {
+    public void saveRegion() {
 
     }
 
     @Override
-    public void loadRegionData(@NonNull RegionData regionData) {
+    public void loadRegion() {
 
     }
 }
