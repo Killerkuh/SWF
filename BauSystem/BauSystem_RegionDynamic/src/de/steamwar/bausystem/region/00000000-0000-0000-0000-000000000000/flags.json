@@ -1,4 +1,9 @@
 {
-  "TNT": "DENY",
-  "FREEZE": "INACTIVE"
+  "flags": {
+    "TNT": "DENY",
+    "FREEZE": "INACTIVE"
+  },
+  "properties": {
+    "testblockSchematic": 0
+  }
 }

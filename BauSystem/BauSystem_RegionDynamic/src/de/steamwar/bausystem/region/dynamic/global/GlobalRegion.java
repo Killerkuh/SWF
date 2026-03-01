@@ -21,6 +21,7 @@ package de.steamwar.bausystem.region.dynamic.global;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.bausystem.region.*;
+import de.steamwar.bausystem.region.dynamic.DynamicRegionRepository;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
@@ -135,11 +136,11 @@ public class GlobalRegion implements Region {
 
     @Override
     public void saveRegion() {
-
+        DynamicRegionRepository.saveRegion(this);
     }
 
     @Override
     public void loadRegion() {
-
+        DynamicRegionRepository.loadRegionData(this);
     }
 }
