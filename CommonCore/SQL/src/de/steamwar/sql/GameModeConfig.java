@@ -403,6 +403,13 @@ public final class GameModeConfig<M, W> {
         public final int WaterDepth;
 
         /**
+         * If TNT should break blocks even underwater
+         *
+         * @implSpec {@code true} by default
+         */
+        public final boolean WaterDamage;
+
+        /**
          * The outer border of the arena, measured in blocks around the schematic areas
          */
         public final Schem2BorderConfig Schem2Border;
@@ -457,6 +464,7 @@ public final class GameModeConfig<M, W> {
         private ArenaConfig(YMLWrapper loader, SchematicConfig.SizeConfig Size, List<Integer> EnterStages) {
             loaded = loader.canLoad();
             WaterDepth = loader.getInt("WaterDepth", 0);
+            WaterDamage = loader.getBoolean("WaterDamage", true);
             Schem2Border = new Schem2BorderConfig(loader.with("Schem2Border"));
             SpawnOffset = new SpawnOffsetConfig(loader.with("SpawnOffset"), Size);
             BorderFromSchematic = loader.getInt("BorderFromSchematic", 21);
