@@ -95,7 +95,7 @@ public class DynamicRegionRepository {
                 RegionSystem.LOGGER.log(Level.WARNING, "Failed to resolve region id: " + region.getName());
                 continue;
             }
-            if (regionUUID == RegionSystem.GLOBAL_REGION_ID) {
+            if (regionUUID.equals(RegionSystem.GLOBAL_REGION_ID)) {
                 continue;
             }
 
