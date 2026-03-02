@@ -19,7 +19,7 @@
 
 import org.apache.tools.ant.taskdefs.condition.Os
 import java.net.URI
-import java.util.Properties
+import java.util.*
 
 rootProject.name = "SteamWar"
 
@@ -178,7 +178,7 @@ include(
     "BauSystem:BauSystem_21",
     "BauSystem:BauSystem_Main",
     "BauSystem:BauSystem_RegionDynamic",
-    "BauSystem:BauSystem_RegionDynamic2",
+    // "BauSystem:BauSystem_RegionDynamic2",
     "BauSystem:BauSystem_RegionFixed"
 )
 

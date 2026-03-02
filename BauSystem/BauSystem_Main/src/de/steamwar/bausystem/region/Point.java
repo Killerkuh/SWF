@@ -48,6 +48,10 @@ public class Point {
 		return new Point(blockVector3.getBlockX(), blockVector3.getBlockY(), blockVector3.getBlockZ());
 	}
 
+	public Point setY(int y) {
+		return new Point(this.x, y, this.z);
+	}
+
 	public Point add(int x, int y, int z) {
 		return new Point(this.x + x, this.y + y, this.z + z);
 	}

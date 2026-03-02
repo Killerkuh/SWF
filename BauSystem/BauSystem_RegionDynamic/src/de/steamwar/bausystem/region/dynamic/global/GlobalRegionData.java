@@ -21,7 +21,6 @@ package de.steamwar.bausystem.region.dynamic.global;
 
 import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.RegionFlagPolicy;
-import de.steamwar.bausystem.region.flags.ColorMode;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.ProtectMode;
 import de.steamwar.bausystem.region.flags.TNTMode;
@@ -37,13 +36,12 @@ public class GlobalRegionData extends RegionData {
     @Override
     protected void initialize() {
         flagMap.put(Flag.TNT, TNTMode.DENY);
-        flagMap.put(Flag.COLOR, ColorMode.YELLOW);
         flagMap.put(Flag.PROTECT, ProtectMode.INACTIVE);
     }
 
     @Override
     public @NonNull <T extends Enum<T> & Flag.Value<T>> RegionFlagPolicy has(@NonNull Flag<T> flag) {
-        if (flag.oneOf(Flag.COLOR, Flag.PROTECT)) {
+        if (flag.oneOf(Flag.PROTECT)) {
             return RegionFlagPolicy.READ_ONLY;
         }
         if (flag.oneOf(Flag.ITEMS) && Core.getVersion() >= 20) {

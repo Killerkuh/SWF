@@ -143,7 +143,7 @@ public class FixedRegion implements Region {
         }
 
         @Override
-        public void loadRegion() {
+        public void loadRegion(RegionData regionData) {
         }
 
         @Override
@@ -407,7 +407,7 @@ public class FixedRegion implements Region {
     }
 
     @Override
-    public void loadRegion() {
+    public void loadRegion(RegionData regionData) {
         FixedRegionDataUtils.loadRegionData(name, flagStorage);
     }
 }

@@ -140,7 +140,7 @@ public class GlobalRegion implements Region {
     }
 
     @Override
-    public void loadRegion() {
-        DynamicRegionRepository.loadRegionData(this);
+    public void loadRegion(RegionData regionData) {
+        DynamicRegionRepository.loadRegionData(this, regionData);
     }
 }
