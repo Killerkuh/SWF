@@ -28,7 +28,7 @@ import java.util.Optional;
 @Getter
 public class Tile {
 
-    public static final int tileSize = 19;
+    public static final int tileSize = 21;
     public static final int tileOffset = tileSize / 2;
     public static final int maxTile = 1023;
     public static final int minTile = -maxTile;
@@ -78,12 +78,44 @@ public class Tile {
         return getMinZ(tileZ);
     }
 
+    public static int getMaxX(int tileX) {
+        return tileX * tileSize + tileOffset;
+    }
+
+    public int getMaxX() {
+        return getMaxX(tileX);
+    }
+
+    public static int getMaxZ(int tileZ) {
+        return tileZ * tileSize + tileOffset;
+    }
+
+    public int getMaxZ() {
+        return getMaxZ(tileZ);
+    }
+
     public static Location getMinLocation(int tileX, int tileZ) {
         return new Location(null, getMinX(tileX), 0, getMinZ(tileZ));
     }
 
     public Location getMinLocation() {
         return getMinLocation(tileX, tileZ);
+    }
+
+    public static Location getMaxLocation(int tileX, int tileZ) {
+        return new Location(null, getMaxX(tileX), 0, getMaxZ(tileZ));
+    }
+
+    public Location getMaxLocation() {
+        return getMaxLocation(tileX, tileZ);
+    }
+
+    public static Location getCenterLocation(int tileX, int tileZ) {
+        return new Location(null, tileX * tileSize, 0, tileZ * tileSize);
+    }
+
+    public Location getCenterLocation() {
+        return getCenterLocation(tileX, tileZ);
     }
 
     public Optional<Tile> add(int offsetX, int offsetZ) {

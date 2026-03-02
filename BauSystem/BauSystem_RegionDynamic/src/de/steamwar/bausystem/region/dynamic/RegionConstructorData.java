@@ -19,7 +19,6 @@
 
 package de.steamwar.bausystem.region.dynamic;
 
-import de.steamwar.bausystem.region.RegionData;
 import org.atteo.classindex.IndexAnnotated;
 
 import java.lang.annotation.ElementType;
@@ -35,5 +34,4 @@ public @interface RegionConstructorData {
     int widthX();
     int widthZ();
     boolean placeable() default true;
-    Class<? extends RegionData> regionDataClass();
 }

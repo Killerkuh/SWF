@@ -41,7 +41,7 @@ public abstract class RegionData {
     protected RegionData(RegionDataStore store) {
         this.store = store;
         initialize();
-        store.loadRegion();
+        store.loadRegion(this);
     }
 
     public final void setStore(RegionDataStore store) {

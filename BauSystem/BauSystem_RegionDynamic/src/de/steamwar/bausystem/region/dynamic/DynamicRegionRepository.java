@@ -35,7 +35,6 @@ import org.bukkit.Location;
 import java.io.*;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Parameter;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -156,48 +155,22 @@ public class DynamicRegionRepository {
                 continue;
             }
 
-            Class<? extends RegionData> regionDataClass = constructorData.regionDataClass();
-            Constructor<? extends RegionData> regionDataConstructor = null;
-            for (Constructor<?> constructor : regionDataClass.getConstructors()) {
-                if (constructor.getParameters().length != 1) continue;
-                Parameter parameter = constructor.getParameters()[0];
-                if (parameter.getType().isAssignableFrom(regionClass)) {
-                    regionDataConstructor = (Constructor<? extends RegionData>) constructor;
-                    break;
-                }
-            }
-            if (regionDataConstructor == null) {
-                RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (region data constructor not found)");
-                continue;
-            }
-
-            DynamicRegion dynamicRegion;
             try {
-                dynamicRegion = regionConstructor.newInstance(regionUUID, minTileLocation.getBlockX(), minTileLocation.getBlockZ());
+                regionConstructor.newInstance(regionUUID, minTileLocation.getBlockX(), minTileLocation.getBlockZ());
             } catch (InstantiationException | IllegalAccessException | IllegalArgumentException |
                      InvocationTargetException e) {
                 RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (invalid data)");
-                continue;
             }
-
-            RegionData regionData;
-            try {
-                regionData = regionDataConstructor.newInstance(dynamicRegion);
-            } catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
-                RegionSystem.LOGGER.log(Level.SEVERE, "Failed to instantiate region data (invalid data)");
-                continue;
-            }
-            dynamicRegion.setRegionData(regionData);
         }
     }
 
-    public static void loadRegionData(Region region) {
+    public static void loadRegionData(Region region, RegionData regionData) {
         File regionDirectory = new File(REGION_DATA_FOLDER, region.getID().toString());
         if (!regionDirectory.exists()) return;
-        loadRegionData(regionDirectory, region.getRegionData());
+        loadRegionData(regionDirectory, regionData);
     }
 
-    public static void loadRegionData(Region region, RegionBackups.Backup backup) {
+    public static void loadRegionData(Region region, RegionBackups.Backup backup, RegionData regionData) {
         File regionDirectory = new File(REGION_DATA_FOLDER, region.getID().toString());
         if (!regionDirectory.exists()) return;
         File backupsDirectory = new File(regionDirectory, BACKUPS_DIR_NAME);
@@ -206,7 +179,7 @@ public class DynamicRegionRepository {
         if (!backupsTypeDirectory.exists()) return;
         File backupDirectory = new File(backupsTypeDirectory, backup.getName());
         if (!backupDirectory.exists()) return;
-        loadRegionData(backupDirectory, backup.getRegionData());
+        loadRegionData(backupDirectory, regionData);
     }
 
     private static void loadRegionData(File regionDirectory, RegionData regionData) {
@@ -281,27 +254,26 @@ public class DynamicRegionRepository {
 
     @SneakyThrows
     private static void writeFlagsFile(File regionDirectory, RegionData regionData) {
-        @Cleanup
         JsonWriter jsonWriter = new JsonWriter(new FileWriter(new File(regionDirectory, FLAG_FILE_NAME)));
         jsonWriter.setIndent("  ");
         jsonWriter.beginObject();
-        {
-            jsonWriter.name(FLAGS_KEY);
-            jsonWriter.beginObject();
-            for (Flag<?> flag : Flag.getFlags()) {
-                if (!regionData.has(flag).isApplicable()) continue;
-                jsonWriter.name(flag.name());
-                jsonWriter.value(regionData.get(flag).nameWithDefault());
-            }
-            jsonWriter.endObject();
-        }
-        {
-            jsonWriter.name(PROPERTIES_KEY);
-            jsonWriter.beginObject();
-            // TODO: Write out needed properties!
-            jsonWriter.endObject();
+
+        jsonWriter.name(FLAGS_KEY);
+        jsonWriter.beginObject();
+        for (Flag<?> flag : Flag.getFlags()) {
+            if (!regionData.has(flag).isApplicable()) continue;
+            jsonWriter.name(flag.name());
+            jsonWriter.value(regionData.get(flag).nameWithDefault());
         }
         jsonWriter.endObject();
+
+        jsonWriter.name(PROPERTIES_KEY);
+        jsonWriter.beginObject();
+        // TODO: Write out needed properties!
+        jsonWriter.endObject();
+
+        jsonWriter.endObject();
+        jsonWriter.close();
     }
 
     public static void deleteRegion(Region region) {

@@ -21,7 +21,7 @@ package de.steamwar.bausystem.region;
 
 public interface RegionDataStore {
     void saveRegion();
-    void loadRegion();
+    void loadRegion(RegionData regionData);
     default void deleteRegion() {
     }
 }

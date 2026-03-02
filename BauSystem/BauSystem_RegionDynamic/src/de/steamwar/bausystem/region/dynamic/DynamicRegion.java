@@ -19,17 +19,24 @@
 
 package de.steamwar.bausystem.region.dynamic;
 
+import com.sk89q.worldedit.EditSession;
+import com.sk89q.worldedit.WorldEdit;
+import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import com.sk89q.worldedit.regions.CuboidRegion;
+import com.sk89q.worldedit.world.block.BlockTypes;
 import de.steamwar.bausystem.region.DynamicRegionSystem;
+import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionData;
 import lombok.Getter;
 import lombok.NonNull;
+import org.bukkit.Bukkit;
 
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public abstract class DynamicRegion implements Region {
 
-    @Getter
     protected final UUID id;
     protected final int minX;
     protected final int minZ;
@@ -42,20 +49,42 @@ public abstract class DynamicRegion implements Region {
         this.minX = minX;
         this.minZ = minZ;
         DynamicRegionSystem.INSTANCE.add(this);
-        // TODO: Implement further
     }
 
     public void update(DynamicRegion updateFrom) {
+        // TODO: Implement further
     }
 
     public void setRegionData(@NonNull RegionData regionData) {
-        regionData.setStore(this);
         this.regionData = regionData;
+        regionData.setStore(this);
     }
 
     public void delete() {
         if (getType().isCannotDelete()) return;
         DynamicRegionSystem.INSTANCE.remove(this);
-        // TODO: Implement!
+        DynamicRegionRepository.deleteRegion(this);
+
+        Point minPoint = getArea().getMinPoint(false);
+        Point maxPoint = getArea().getMaxPoint(false);
+
+        EditSession editSession = WorldEdit.getInstance()
+                .newEditSessionBuilder()
+                .world(BukkitAdapter.adapt(Bukkit.getWorlds().get(0)))
+                .checkMemory(false)
+                .allowedRegionsEverywhere()
+                .limitUnlimited()
+                .changeSetNull()
+                .build();
+        editSession.setBlocks((com.sk89q.worldedit.regions.Region) new CuboidRegion(minPoint.toBlockVector3(), maxPoint.toBlockVector3()), BlockTypes.AIR.getDefaultState());
+        editSession.close();
+
+        DynamicRegionSystem.INSTANCE.getNeighbours(this).collect(Collectors.toList())
+                .forEach(r -> r.update(this));
+    }
+
+    @Override
+    public @NonNull UUID getID() {
+        return id;
     }
 }

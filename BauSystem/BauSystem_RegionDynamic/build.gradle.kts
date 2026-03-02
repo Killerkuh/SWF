@@ -32,6 +32,7 @@ java {
 
 dependencies {
     compileOnly(libs.classindex)
+    annotationProcessor(libs.classindex)
 
     compileOnly(project(":BauSystem:BauSystem_Main", "default"))
     compileOnly(project(":SpigotCore", "default"))

@@ -147,7 +147,7 @@ public final class FixedGlobalRegion implements Region {
     }
 
     @Override
-    public void loadRegion() {
+    public void loadRegion(RegionData regionData) {
         FixedRegionDataUtils.loadRegionData("global", FLAG_STORAGE);
     }
 }
