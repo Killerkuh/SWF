@@ -138,7 +138,7 @@ public class DynamicRegionRepository {
             }
             RegionConstructorData constructorData = DynamicRegionSystem.constructorDataMap.get(regionClass);
 
-            Tile tile = Tile.fromTile(tileX, tileZ).validOrNull();
+            Tile tile = Tile.fromTile(tileX, tileZ).orElse(null);
             if (tile == null) {
                 RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (tile is no longer in bounds)");
                 continue;
@@ -226,7 +226,7 @@ public class DynamicRegionRepository {
         if (!region.getType().isGlobal()) {
             RegionConstructorData constructorData = DynamicRegionSystem.constructorDataMap.get(region.getClass());
             Point point = region.getArea().getMinPoint(false);
-            Tile tile = Tile.fromPoint(point);
+            Tile tile = Tile.fromPoint(point).get();
 
             writeMetaFile(regionDirectory, constructorData, tile);
         }

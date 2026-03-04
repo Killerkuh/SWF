@@ -26,27 +26,36 @@ import lombok.RequiredArgsConstructor;
 @Getter
 public enum RegionType {
 
-    GLOBAL(true, false, true, ConnectionType.Global),
+    GLOBAL(ConnectionType.Global),
     /**
      * This should not be used by the DynamicRegionSystem
      */
-    NORMAL(false, true, false, ConnectionType.Closed),
+    NORMAL(ConnectionType.Closed),
 
-    SPAWN(false, false, true, ConnectionType.Closed),
-    SPAWN_PATH(false, false, true, ConnectionType.Path),
-    SPAWN_EXTENSION(false, false, false, ConnectionType.Closed),
-    PATH(false, false, false, ConnectionType.Path),
+    SPAWN(ConnectionType.Closed),
+    SPAWN_PATH(ConnectionType.Path),
+    SPAWN_EXTENSION(ConnectionType.Closed),
+    PATH(ConnectionType.Path),
 
-    DRY(false, true, false, ConnectionType.Closed),
-    DRY_SPECIAL(false, false, false, ConnectionType.Closed),
-    WET(false, true, false, ConnectionType.Water),
-    WET_SPECIAL(false, false, false, ConnectionType.Water),
+    DRY(ConnectionType.Closed),
+    DRY_SPECIAL(ConnectionType.Closed),
+    WET(ConnectionType.Water),
+    WET_SPECIAL(ConnectionType.Water),
     ;
 
-    private final boolean global;
-    private final boolean createBackup;
-    private final boolean cannotDelete;
     private final ConnectionType connectionType;
+
+    public boolean isGlobal() {
+        return this == GLOBAL;
+    }
+
+    public boolean isDeletable() {
+        return this == NORMAL || this == SPAWN_EXTENSION || this == PATH || this == DRY || this == DRY_SPECIAL || this == WET || this == WET_SPECIAL;
+    }
+
+    public boolean isSpecial() {
+        return this == DRY_SPECIAL || this == WET_SPECIAL;
+    }
 
     public boolean isSpawn() {
         return this == SPAWN || this == SPAWN_PATH || this == SPAWN_EXTENSION;
