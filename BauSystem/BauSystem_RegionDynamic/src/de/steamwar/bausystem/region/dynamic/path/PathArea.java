@@ -19,17 +19,13 @@
 
 package de.steamwar.bausystem.region.dynamic.path;
 
-import com.sk89q.worldedit.bukkit.BukkitAdapter;
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import com.sk89q.worldedit.math.BlockVector3;
-import com.sk89q.worldedit.math.transform.AffineTransform;
 import de.steamwar.bausystem.region.DynamicRegionSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionType;
+import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
-import de.steamwar.bausystem.utils.FlatteningWrapper;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -120,7 +116,7 @@ public class PathArea implements Region.Area {
 
         File resetFile = CENTER_NORMAL.select(regionIdentifier, 0).orElse(null);
         if (resetFile != null) {
-            paste(resetFile, minPoint.add(7, 0, 7), 0);
+            PasteUtils.paste(resetFile, minPoint.add(7, 0, 7), 0);
         }
 
         for (Side side : Side.values()) {
@@ -141,7 +137,7 @@ public class PathArea implements Region.Area {
                 continue;
             }
 
-            paste(resetFile, minPoint.add(side.pasteOffsetX, 0, side.pasteOffsetZ), side.rotate);
+            PasteUtils.paste(resetFile, minPoint.add(side.pasteOffsetX, 0, side.pasteOffsetZ), side.rotate);
         }
 
         for (Corner corner : Corner.values()) {
@@ -199,7 +195,7 @@ public class PathArea implements Region.Area {
                 continue;
             }
 
-            paste(resetFile, minPoint.add(corner.pasteOffsetX, 0, corner.pasteOffsetZ), rotate);
+            PasteUtils.paste(resetFile, minPoint.add(corner.pasteOffsetX, 0, corner.pasteOffsetZ), rotate);
         }
     }
 
@@ -227,12 +223,5 @@ public class PathArea implements Region.Area {
             if (optionalTile == null) return RegionType.ConnectionType.Global;
         }
         return DynamicRegionSystem.INSTANCE.get(tile).getType().getConnectionType();
-    }
-
-    private void paste(File file, Point minPoint, int rotate) {
-        Clipboard clipboard = FlatteningWrapper.impl.loadSchematic(file);
-        BlockVector3 offset = clipboard.getRegion().getMinimumPoint().subtract(clipboard.getOrigin());
-        BlockVector3 to = minPoint.toBlockVector3().subtract(offset);
-        clipboard.paste(BukkitAdapter.adapt(Bukkit.getWorlds().get(0)), to, false, true, new AffineTransform().rotateY(rotate));
     }
 }
