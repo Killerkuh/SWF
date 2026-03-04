@@ -48,8 +48,12 @@ public abstract class DynamicRegion implements Region {
         this.id = id;
         this.minX = minX;
         this.minZ = minZ;
+        init();
         DynamicRegionSystem.INSTANCE.add(this);
+        saveRegion();
     }
+
+    public abstract void init();
 
     public void update(DynamicRegion updateFrom) {
         // TODO: Implement further
@@ -61,7 +65,7 @@ public abstract class DynamicRegion implements Region {
     }
 
     public void delete() {
-        if (getType().isCannotDelete()) return;
+        if (!getType().isDeletable()) return;
         DynamicRegionSystem.INSTANCE.remove(this);
         DynamicRegionRepository.deleteRegion(this);
 

@@ -33,6 +33,7 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.Optional;
 import java.util.UUID;
 
 public class PathArea implements Region.Area {
@@ -46,8 +47,8 @@ public class PathArea implements Region.Area {
     private enum Side {
         North(0, -1, 7, 0, 0),
         South(0, 1, 7, 14, 180),
-        West(-1, 0,  0, 7, 90),
-        East(1, 0,  14, 7, 270),
+        West(-1, 0, 0, 7, 90),
+        East(1, 0, 14, 7, 270),
         ;
 
         private final int tileOffsetX;
@@ -203,7 +204,7 @@ public class PathArea implements Region.Area {
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
                 if (x == 0 && z == 0) continue;
-                Tile tile = this.tile.add(x, z).validOrNull();
+                Tile tile = this.tile.add(x, z).orElse(null);
                 if (tile == null) {
                     return false;
                 }
@@ -216,12 +217,11 @@ public class PathArea implements Region.Area {
     }
 
     private RegionType.ConnectionType getConnectionType(Side side, Side optionalSide) {
-        Tile optionalTile = this.tile.add(side.tileOffsetX, side.tileOffsetZ).validOrNull();
-        if (optionalTile == null) return RegionType.ConnectionType.Global;
+        Optional<Tile> optionalTile = this.tile.add(side.tileOffsetX, side.tileOffsetZ);
         if (optionalSide != null) {
-            optionalTile = optionalTile.add(optionalSide.tileOffsetX, optionalSide.tileOffsetZ);
-            if (optionalTile == null) return RegionType.ConnectionType.Global;
+            optionalTile = optionalTile.flatMap(tile -> tile.add(optionalSide.tileOffsetX, optionalSide.tileOffsetZ));
         }
-        return DynamicRegionSystem.INSTANCE.get(tile).getType().getConnectionType();
+        return optionalTile.map(tile -> DynamicRegionSystem.INSTANCE.get(tile.getCenterLocation()).getType().getConnectionType())
+                .orElse(RegionType.ConnectionType.Global);
     }
 }

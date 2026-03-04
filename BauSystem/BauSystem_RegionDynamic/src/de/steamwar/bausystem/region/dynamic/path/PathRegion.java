@@ -40,11 +40,15 @@ import java.util.UUID;
 )
 public class PathRegion extends DynamicRegion {
 
-    private final PathArea area;
+    private PathArea area;
 
     public PathRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
-        area = new PathArea(Tile.fromXZ(minX, minZ).valid().orElseThrow(), this);
+    }
+
+    @Override
+    public void init() {
+        area = new PathArea(Tile.fromXZ(minX, minZ).orElseThrow(), this);
         regionData = new PathRegionData(this);
     }
 

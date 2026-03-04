@@ -42,29 +42,21 @@ public class Tile {
         this.tileZ = tileZ;
     }
 
-    public Optional<Tile> valid() {
-        return Optional.ofNullable(validOrNull());
+    public static Optional<Tile> fromTile(int tileX, int tileZ) {
+        if (tileX < minTile || tileZ < minTile) return Optional.empty();
+        if (tileX > maxTile || tileZ > maxTile) return Optional.empty();
+        return Optional.of(new Tile(tileX, tileZ));
     }
 
-    public Tile validOrNull() {
-        if (tileX < minTile || tileZ < minTile) return null;
-        if (tileX > maxTile || tileZ > maxTile) return null;
-        return this;
-    }
-
-    public static Tile fromTile(int tileX, int tileZ) {
-        return new Tile(tileX, tileZ);
-    }
-
-    public static Tile fromLocation(Location location) {
+    public static Optional<Tile> fromLocation(Location location) {
         return fromXZ(location.getBlockX(), location.getBlockZ());
     }
 
-    public static Tile fromPoint(Point point) {
+    public static Optional<Tile> fromPoint(Point point) {
         return fromXZ(point.getX(), point.getZ());
     }
 
-    public static Tile fromXZ(int x, int z) {
+    public static Optional<Tile> fromXZ(int x, int z) {
         x = (int) Math.floor((x + tileOffset) / (double) tileSize);
         z = (int) Math.floor((z + tileOffset) / (double) tileSize);
         return fromTile(x, z);
@@ -126,7 +118,7 @@ public class Tile {
         return getCenterLocation(tileX, tileZ);
     }
 
-    public Tile add(int offsetX, int offsetZ) {
+    public Optional<Tile> add(int offsetX, int offsetZ) {
         return fromTile(tileX + offsetX, tileZ + offsetZ);
     }
 
