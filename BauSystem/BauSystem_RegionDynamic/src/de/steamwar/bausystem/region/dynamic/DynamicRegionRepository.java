@@ -40,7 +40,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -139,12 +138,11 @@ public class DynamicRegionRepository {
             }
             RegionConstructorData constructorData = DynamicRegionSystem.constructorDataMap.get(regionClass);
 
-            Optional<Tile> optionalTile = Tile.fromTile(tileX, tileZ);
-            if (optionalTile.isEmpty()) {
+            Tile tile = Tile.fromTile(tileX, tileZ).validOrNull();
+            if (tile == null) {
                 RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (tile is no longer in bounds)");
                 continue;
             }
-            Tile tile = optionalTile.get();
             Location minTileLocation = tile.getMinLocation();
 
             Constructor<? extends DynamicRegion> regionConstructor;
@@ -228,7 +226,7 @@ public class DynamicRegionRepository {
         if (!region.getType().isGlobal()) {
             RegionConstructorData constructorData = DynamicRegionSystem.constructorDataMap.get(region.getClass());
             Point point = region.getArea().getMinPoint(false);
-            Tile tile = Tile.fromPoint(point).get();
+            Tile tile = Tile.fromPoint(point);
 
             writeMetaFile(regionDirectory, constructorData, tile);
         }

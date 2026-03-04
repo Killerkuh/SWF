@@ -37,7 +37,6 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
-import java.util.Optional;
 import java.util.UUID;
 
 public class PathArea implements Region.Area {
@@ -115,7 +114,7 @@ public class PathArea implements Region.Area {
 
     @Override
     public void reset(PasteBuilder pasteBuilder, boolean extension) {
-        if (surroundedByPath()) {
+        if (isGarden()) {
             // TODO: Implement Garden case!
         }
 
@@ -204,15 +203,15 @@ public class PathArea implements Region.Area {
         }
     }
 
-    private boolean surroundedByPath() {
+    private boolean isGarden() {
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
                 if (x == 0 && z == 0) continue;
-                Optional<Tile> optionalTile = this.tile.add(x, z);
-                if (optionalTile.isEmpty()) {
+                Tile tile = this.tile.add(x, z).validOrNull();
+                if (tile == null) {
                     return false;
                 }
-                if (DynamicRegionSystem.INSTANCE.get(optionalTile.get().getCenterLocation()).getType() != RegionType.PATH) {
+                if (!DynamicRegionSystem.INSTANCE.get(tile).getType().isPath()) {
                     return false;
                 }
             }
@@ -221,12 +220,13 @@ public class PathArea implements Region.Area {
     }
 
     private RegionType.ConnectionType getConnectionType(Side side, Side optionalSide) {
-        Optional<Tile> optionalTile = this.tile.add(side.tileOffsetX, side.tileOffsetZ);
+        Tile optionalTile = this.tile.add(side.tileOffsetX, side.tileOffsetZ).validOrNull();
+        if (optionalTile == null) return RegionType.ConnectionType.Global;
         if (optionalSide != null) {
-            optionalTile = optionalTile.flatMap(tile -> tile.add(optionalSide.tileOffsetX, optionalSide.tileOffsetZ));
+            optionalTile = optionalTile.add(optionalSide.tileOffsetX, optionalSide.tileOffsetZ);
+            if (optionalTile == null) return RegionType.ConnectionType.Global;
         }
-        return optionalTile.map(tile -> DynamicRegionSystem.INSTANCE.get(tile.getCenterLocation()).getType().getConnectionType())
-                .orElse(RegionType.ConnectionType.Global);
+        return DynamicRegionSystem.INSTANCE.get(tile).getType().getConnectionType();
     }
 
     private void paste(File file, Point minPoint, int rotate) {
