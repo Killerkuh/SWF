@@ -49,7 +49,6 @@ public class PathRegion extends DynamicRegion {
         regionData = new PathRegionData(this);
     }
 
-    @Override
     public void update(DynamicRegion updateFrom, NeighbourDirection direction) {
         for (PathSide side : direction.getSideUpdates()) {
             area.reset(side);

@@ -25,6 +25,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.*;
+import de.steamwar.bausystem.region.dynamic.path.PathRegion;
 import de.steamwar.bausystem.region.flags.Flag;
 import lombok.Cleanup;
 import lombok.SneakyThrows;
@@ -136,7 +137,6 @@ public class DynamicRegionRepository {
                 RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (region no longer exists)");
                 continue;
             }
-            RegionConstructorData constructorData = DynamicRegionSystem.constructorDataMap.get(regionClass);
 
             Tile tile = Tile.fromTile(tileX, tileZ).orElse(null);
             if (tile == null) {
@@ -146,6 +146,12 @@ public class DynamicRegionRepository {
             Location minTileLocation = tile.getMinLocation();
             constructRegion(regionClass, regionUUID, minTileLocation.getBlockX(), minTileLocation.getBlockZ());
         }
+
+        // Calculate Garden State for all PathRegions
+        DynamicRegionSystem.INSTANCE.getRegionsByType(RegionType.PATH)
+                .forEach(region -> {
+                    ((PathRegion) region).calculateGardenState();
+                });
     }
 
     public static DynamicRegion constructRegion(Class<? extends DynamicRegion> clazz, UUID uuid, int minX, int minZ) {
