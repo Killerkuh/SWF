@@ -47,7 +47,7 @@ public class GlobalRegionData extends RegionData {
         if (flag.oneOf(Flag.ITEMS) && Core.getVersion() >= 20) {
             return RegionFlagPolicy.WRITABLE;
         }
-        if (flag.oneOf(Flag.TNT, Flag.FIRE, Flag.FREEZE)) {
+        if (flag.oneOf(Flag.TNT, Flag.FIRE, Flag.FREEZE, Flag.WATER_DESTROY)) {
             return RegionFlagPolicy.WRITABLE;
         }
         return RegionFlagPolicy.NOT_APPLICABLE;

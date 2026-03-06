@@ -82,6 +82,7 @@ public class TNTListener implements Listener, ScoreboardElement {
 
     @Override
     public String get(Region region, Player p) {
+        if (region.getRegionData().has(Flag.TNT).isNotApplicable()) return null;
         if (region.getRegionData().get(Flag.TNT).isWithDefault(TNTMode.ALLOW)) return null;
         return "§e" + BauSystem.MESSAGE.parse(Flag.TNT.getChatValue(), p) + "§8: " + BauSystem.MESSAGE.parse(region.getRegionData().get(Flag.TNT).getWithDefault().getChatValue(), p);
     }
