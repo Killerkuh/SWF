@@ -52,18 +52,18 @@ public abstract class DynamicRegion implements Region {
     public abstract void init();
 
     public final void updateNeighbours() {
-        List<Pair<DynamicRegion, NeighbourDirection>> list = DynamicRegionSystem.INSTANCE.getNeighbours(this).toList();
+        List<Pair<PathRegion, NeighbourDirection>> list = DynamicRegionSystem.INSTANCE.getNeighbours(this)
+                .filter(data -> data.getKey() instanceof PathRegion)
+                .map(data -> new Pair<>((PathRegion) data.getKey(), data.getValue()))
+                .toList();
+        // Calculate Garden State for all neighbouring PathRegions
         list.forEach(data -> {
-            if (data.getKey() instanceof PathRegion pathRegion) {
-                pathRegion.calculateGardenState();
-            }
+            data.getKey().calculateGardenState();
         });
+        // Updating world state for all neighbouring PathRegions
         list.forEach(data -> {
             data.getKey().update(this, data.getValue().opposite());
         });
-    }
-
-    public void update(DynamicRegion updateFrom, NeighbourDirection direction) {
     }
 
     public void setRegionData(@NonNull RegionData regionData) {
