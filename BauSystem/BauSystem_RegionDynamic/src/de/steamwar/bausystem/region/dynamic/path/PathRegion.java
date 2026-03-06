@@ -22,6 +22,7 @@ package de.steamwar.bausystem.region.dynamic.path;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.sql.GameModeConfig;
+import lombok.Getter;
 import lombok.NonNull;
 import org.bukkit.Material;
 
@@ -50,7 +51,6 @@ public class PathRegion extends DynamicRegion {
 
     @Override
     public void update(DynamicRegion updateFrom, NeighbourDirection direction) {
-        gardenCache = null;
         for (PathSide side : direction.getSideUpdates()) {
             area.reset(side);
         }
@@ -59,27 +59,24 @@ public class PathRegion extends DynamicRegion {
         }
     }
 
-    private Boolean gardenCache = null;
+    @Getter
+    private boolean garden = false;
 
-    public boolean isGarden() {
-        if (gardenCache == null) {
-            for (int x = -1; x <= 1; x++) {
-                for (int z = -1; z <= 1; z++) {
-                    if (x == 0 && z == 0) continue;
-                    Tile t = tile.add(x, z).orElse(null);
-                    if (t == null) {
-                        gardenCache = false;
-                        return false;
-                    }
-                    if (!DynamicRegionSystem.INSTANCE.get(t).getType().isPath()) {
-                        gardenCache = false;
-                        return false;
-                    }
+    public void calculateGardenState() {
+        garden = false;
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                if (x == 0 && z == 0) continue;
+                Tile t = tile.add(x, z).orElse(null);
+                if (t == null) {
+                    return;
+                }
+                if (!DynamicRegionSystem.INSTANCE.get(t).getType().isPath()) {
+                    return;
                 }
             }
-            gardenCache = true;
         }
-        return gardenCache;
+        garden = true;
     }
 
     @Override

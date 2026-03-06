@@ -23,9 +23,12 @@ import de.steamwar.bausystem.region.DynamicRegionSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionData;
+import de.steamwar.bausystem.region.dynamic.path.PathRegion;
+import de.steamwar.bausystem.shared.Pair;
 import lombok.Getter;
 import lombok.NonNull;
 
+import java.util.List;
 import java.util.UUID;
 
 public abstract class DynamicRegion implements Region {
@@ -49,14 +52,18 @@ public abstract class DynamicRegion implements Region {
     public abstract void init();
 
     public final void updateNeighbours() {
-        DynamicRegionSystem.INSTANCE.getNeighbours(this)
-                .forEach(data -> {
-                    data.getKey().update(this, data.getValue().opposite());
-                });
+        List<Pair<DynamicRegion, NeighbourDirection>> list = DynamicRegionSystem.INSTANCE.getNeighbours(this).toList();
+        list.forEach(data -> {
+            if (data.getKey() instanceof PathRegion pathRegion) {
+                pathRegion.calculateGardenState();
+            }
+        });
+        list.forEach(data -> {
+            data.getKey().update(this, data.getValue().opposite());
+        });
     }
 
     public void update(DynamicRegion updateFrom, NeighbourDirection direction) {
-        // TODO: Implement further
     }
 
     public void setRegionData(@NonNull RegionData regionData) {
