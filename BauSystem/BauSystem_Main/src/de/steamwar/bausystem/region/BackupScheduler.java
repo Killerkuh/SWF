@@ -28,6 +28,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Iterator;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Linked
 public class BackupScheduler implements Enable {
@@ -43,6 +44,7 @@ public class BackupScheduler implements Enable {
                 Iterator<Region> regionsToBackup = RegionSystem.INSTANCE.getRegions()
                         .filter(region -> region.getRegionData().has(Flag.CHANGED).isReadable())
                         .filter(region -> region.getRegionData().get(Flag.CHANGED).isWithDefault(ChangedMode.HAS_CHANGE))
+                        .collect(Collectors.toList())
                         .iterator();
                 if (!regionsToBackup.hasNext()) return;
                 doBackup(regionsToBackup);

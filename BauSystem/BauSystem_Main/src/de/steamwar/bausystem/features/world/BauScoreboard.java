@@ -119,11 +119,8 @@ public class BauScoreboard implements Listener {
             @Override
             public String getTitle() {
                 Region region = Region.getRegion(player.getLocation());
-                if (region.getType().isGlobal()) return "§eSteam§8War";
-                String colorCode = "§e";
-                if (region.getRegionData().has(Flag.COLOR).isReadable()) {
-                    colorCode = "§" + region.getRegionData().get(Flag.COLOR).getWithDefault().getColorCode();
-                }
+                if (region.getRegionData().has(Flag.COLOR).notVisibleInScoreboard()) return "§eSteam§8War";
+                String colorCode = "§" + region.getRegionData().get(Flag.COLOR).getWithDefault().getColorCode();
                 return colorCode + "■ §eSteam§8War " + colorCode + "■"; // ■
             }
         });
