@@ -118,7 +118,9 @@ public class DynamicRegionSystem implements RegionSystem {
                 .filter(rg -> rg.getArea().inRegion(x, z, false))
                 .findFirst()
                 .orElseGet(this::getGlobalRegion);
-        regionCache.put(tile.getId(), region);
+        if (fastCache || regions.contains(region)) {
+            regionCache.put(tile.getId(), region);
+        }
         return region;
     }
 

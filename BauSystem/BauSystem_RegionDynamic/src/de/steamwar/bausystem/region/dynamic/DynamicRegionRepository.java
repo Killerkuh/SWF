@@ -144,21 +144,25 @@ public class DynamicRegionRepository {
                 continue;
             }
             Location minTileLocation = tile.getMinLocation();
+            constructRegion(regionClass, regionUUID, minTileLocation.getBlockX(), minTileLocation.getBlockZ());
+        }
+    }
 
-            Constructor<? extends DynamicRegion> regionConstructor;
-            try {
-                regionConstructor = regionClass.getConstructor(UUID.class, int.class, int.class);
-            } catch (NoSuchMethodException e) {
-                RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (region constructor not found)");
-                continue;
-            }
+    public static DynamicRegion constructRegion(Class<? extends DynamicRegion> clazz, UUID uuid, int minX, int minZ) {
+        Constructor<? extends DynamicRegion> regionConstructor;
+        try {
+            regionConstructor = clazz.getConstructor(UUID.class, int.class, int.class);
+        } catch (NoSuchMethodException e) {
+            RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (region constructor not found)");
+            return null;
+        }
 
-            try {
-                regionConstructor.newInstance(regionUUID, minTileLocation.getBlockX(), minTileLocation.getBlockZ());
-            } catch (InstantiationException | IllegalAccessException | IllegalArgumentException |
-                     InvocationTargetException e) {
-                RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (invalid data)");
-            }
+        try {
+            return regionConstructor.newInstance(uuid, minX, minZ);
+        } catch (InstantiationException | IllegalAccessException | IllegalArgumentException |
+                 InvocationTargetException e) {
+            RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (invalid data)");
+            return null;
         }
     }
 

@@ -25,7 +25,6 @@ import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.bausystem.region.dynamic.special.SpecialArea;
-import de.steamwar.bausystem.region.dynamic.special.SpecialRegionData;
 import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
 import org.bukkit.Material;
@@ -53,7 +52,7 @@ public class WetRegion extends DynamicRegion {
     @Override
     public void init() {
         area = new SpecialArea(Tile.fromXZ(minX, minZ).orElseThrow(), this, WET);
-        regionData = new SpecialRegionData(this);
+        regionData = new WetRegionData(this);
     }
 
     @Override

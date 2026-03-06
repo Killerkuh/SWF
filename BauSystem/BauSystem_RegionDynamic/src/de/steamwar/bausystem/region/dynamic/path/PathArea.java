@@ -19,6 +19,7 @@
 
 package de.steamwar.bausystem.region.dynamic.path;
 
+import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.DynamicRegionSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
@@ -42,6 +43,7 @@ import static de.steamwar.bausystem.region.RegionType.ConnectionType.*;
 public class PathArea implements Region.Area {
 
     private static final File PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/path");
+    private static final File FALLBACK_SCHEM = new File(PATH_DIR, "Fallback.schem");
 
     private static final VariantSelector CENTER_NORMAL = VariantSelector.Get(new File(PATH_DIR, "center/normal"));
     private static final VariantSelector SIDE_GLOBAL = VariantSelector.Get(new File(PATH_DIR, "side/global"));
@@ -151,10 +153,11 @@ public class PathArea implements Region.Area {
 
         for (Side side : Side.values()) {
             VariantSelector selector = SELECTOR_SIDE.Select(tile, side);
-            if (selector == null) continue;
-
-            resetFile = selector.select(regionIdentifier, side.ordinal() + side.rotate).orElse(null);
-            if (resetFile == null) continue;
+            if (selector != null) resetFile = selector.select(regionIdentifier, side.ordinal() + side.rotate).orElse(null);
+            if (selector == null || resetFile == null) {
+                if (!BauSystem.DEV_SERVER) continue;
+                resetFile = FALLBACK_SCHEM;
+            }
 
             PasteUtils.paste(resetFile, minPoint.add(side.pasteOffsetX, 0, side.pasteOffsetZ), side.rotate);
         }
@@ -162,11 +165,13 @@ public class PathArea implements Region.Area {
         for (Corner corner : Corner.values()) {
             Pair<VariantSelector, RotationCorrection> pair = SELECTOR_CORNER.Select(tile, corner);
             VariantSelector selector = pair.getKey();
-            if (selector == null) continue;
             RotationCorrection rotationCorrection = pair.getValue();
-
-            resetFile = selector.select(regionIdentifier, corner.side1.ordinal() * corner.side2.ordinal() + corner.side1.rotate * corner.side2.rotate).orElse(null);
-            if (resetFile == null) continue;
+            if (selector != null) resetFile = selector.select(regionIdentifier, corner.side1.ordinal() * corner.side2.ordinal() + corner.side1.rotate * corner.side2.rotate).orElse(null);
+            if (selector == null || resetFile == null) {
+                if (!BauSystem.DEV_SERVER) continue;
+                resetFile = FALLBACK_SCHEM;
+                rotationCorrection = RotationCorrection.Unchanged;
+            }
 
             int rotate = corner.rotate;
             switch (rotationCorrection) {
