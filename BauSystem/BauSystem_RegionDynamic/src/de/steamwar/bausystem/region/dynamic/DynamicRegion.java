@@ -28,7 +28,9 @@ import de.steamwar.bausystem.shared.Pair;
 import lombok.Getter;
 import lombok.NonNull;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public abstract class DynamicRegion implements Region {
@@ -54,15 +56,36 @@ public abstract class DynamicRegion implements Region {
     public final void updateNeighbours() {
         List<Pair<PathRegion, NeighbourDirection>> list = DynamicRegionSystem.INSTANCE.getNeighbours(this)
                 .filter(data -> data.getKey() instanceof PathRegion)
-                .map(data -> (Pair<PathRegion, NeighbourDirection>)(Pair) data)
+                .map(data -> (Pair<PathRegion, NeighbourDirection>) (Pair) data)
                 .toList();
         // Calculate Garden State for all neighbouring PathRegions
+        Set<UUID> needsFullReset = new HashSet<>();
         list.forEach(data -> {
+            boolean previousGardenState = data.getKey().isGarden();
             data.getKey().calculateGardenState();
+            if (data.getKey().isGarden() != previousGardenState) {
+                needsFullReset.add(data.getKey().getID());
+            }
         });
         // Updating world state for all neighbouring PathRegions
         list.forEach(data -> {
-            data.getKey().update(this, data.getValue().opposite());
+            if (needsFullReset.contains(data.getKey().getID())) {
+                data.getKey().getArea().reset(null, false);
+            } else {
+                data.getKey().update(this, data.getValue().opposite());
+            }
+        });
+        // All full reset regions need to update their neighbours!
+        needsFullReset.forEach(uuid -> {
+            Region region = DynamicRegionSystem.INSTANCE.getRegion(uuid).orElse(null);
+            if (!(region instanceof DynamicRegion dynamicRegion)) return;
+            DynamicRegionSystem.INSTANCE.getNeighbours(dynamicRegion)
+                    .filter(data -> data.getKey() instanceof PathRegion)
+                    .map(data -> (Pair<PathRegion, NeighbourDirection>) (Pair) data)
+                    .forEach(data -> {
+                        if (data.getKey().isGarden()) return;
+                        data.getKey().update(dynamicRegion, data.getValue().opposite());
+                    });
         });
     }
 

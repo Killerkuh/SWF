@@ -44,6 +44,7 @@ public class PathArea implements Region.Area {
     private static final File PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/path");
     private static final File FALLBACK_SCHEM = new File(PATH_DIR, "Fallback.schem");
 
+    private static final VariantSelector GARDEN = VariantSelector.Get(new File(PATH_DIR, "garden"));
     private static final VariantSelector CENTER_NORMAL = VariantSelector.Get(new File(PATH_DIR, "center/normal"));
     private static final VariantSelector SIDE_GLOBAL = VariantSelector.Get(new File(PATH_DIR, "side/global"));
     private static final VariantSelector CORNER_INNER_GLOBAL = VariantSelector.Get(new File(PATH_DIR, "cinner/global"));
@@ -150,7 +151,11 @@ public class PathArea implements Region.Area {
     @Override
     public void reset(PasteBuilder pasteBuilder, boolean extension) {
         if (region.isGarden()) {
-            // TODO: Implement Garden case!
+            File resetFile = GARDEN.select(regionIdentifier, 0).orElse(null);
+            if (resetFile != null) {
+                PasteUtils.paste(resetFile, minPoint, 0);
+            }
+            return;
         }
 
         File resetFile = CENTER_NORMAL.select(regionIdentifier, 0).orElse(null);
