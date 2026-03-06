@@ -19,10 +19,7 @@
 
 package de.steamwar.bausystem.region.dynamic.path;
 
-import de.steamwar.bausystem.region.RegionBackups;
-import de.steamwar.bausystem.region.RegionData;
-import de.steamwar.bausystem.region.RegionHistory;
-import de.steamwar.bausystem.region.RegionType;
+import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.DynamicRegion;
 import de.steamwar.bausystem.region.dynamic.DynamicRegionRepository;
 import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
@@ -41,6 +38,7 @@ import java.util.UUID;
 public class PathRegion extends DynamicRegion {
 
     private PathArea area;
+    private Tile tile;
 
     public PathRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
@@ -48,14 +46,39 @@ public class PathRegion extends DynamicRegion {
 
     @Override
     public void init() {
-        area = new PathArea(Tile.fromXZ(minX, minZ).orElseThrow(), this);
+        tile = Tile.fromXZ(minX, minZ).orElseThrow();
+        area = new PathArea(tile, this);
         regionData = new PathRegionData(this);
     }
 
     @Override
     public void update(DynamicRegion updateFrom) {
+        gardenCache = null;
         // TODO: Improve
         area.reset(null, false);
+    }
+
+    private Boolean gardenCache = null;
+
+    public boolean isGarden() {
+        if (gardenCache == null) {
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (x == 0 && z == 0) continue;
+                    Tile t = tile.add(x, z).orElse(null);
+                    if (t == null) {
+                        gardenCache = false;
+                        return false;
+                    }
+                    if (!DynamicRegionSystem.INSTANCE.get(t).getType().isPath()) {
+                        gardenCache = false;
+                        return false;
+                    }
+                }
+            }
+            gardenCache = true;
+        }
+        return gardenCache;
     }
 
     @Override
