@@ -176,7 +176,7 @@ public class DynamicRegionSystem implements RegionSystem {
     public Stream<Pair<DynamicRegion, NeighbourDirection>> getNeighbours(Region region) {
         return getNeighbours(region, false, true, regionMap.values())
                 .filter(data -> data.getKey() instanceof DynamicRegion)
-                .map(data -> new Pair<>((DynamicRegion) data.getKey(), data.getValue()));
+                .map(data -> (Pair<DynamicRegion, NeighbourDirection>) (Pair) data);
     }
 
     @Override
