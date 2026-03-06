@@ -36,7 +36,7 @@ public enum RegionFlagPolicy {
         return readable || writable;
     }
 
-    public boolean isNotApplicable() {
-        return this == NOT_APPLICABLE;
+    public boolean notVisibleInScoreboard() {
+        return !writable;
     }
 }
