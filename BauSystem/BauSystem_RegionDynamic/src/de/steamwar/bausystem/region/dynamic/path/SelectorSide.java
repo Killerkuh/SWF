@@ -32,7 +32,7 @@ class SelectorSide {
         return this;
     }
 
-    public VariantSelector Select(Tile tile, PathArea.Side side) {
+    public VariantSelector Select(Tile tile, PathSide side) {
         RegionType.ConnectionType type = PathArea.getConnectionType(tile, side, null);
         return selectors[type.ordinal()];
     }

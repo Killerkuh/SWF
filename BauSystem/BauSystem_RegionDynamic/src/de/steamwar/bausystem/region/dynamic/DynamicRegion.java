@@ -19,21 +19,14 @@
 
 package de.steamwar.bausystem.region.dynamic;
 
-import com.sk89q.worldedit.EditSession;
-import com.sk89q.worldedit.WorldEdit;
-import com.sk89q.worldedit.bukkit.BukkitAdapter;
-import com.sk89q.worldedit.regions.CuboidRegion;
-import com.sk89q.worldedit.world.block.BlockTypes;
 import de.steamwar.bausystem.region.DynamicRegionSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionData;
 import lombok.Getter;
 import lombok.NonNull;
-import org.bukkit.Bukkit;
 
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 public abstract class DynamicRegion implements Region {
 
@@ -55,7 +48,14 @@ public abstract class DynamicRegion implements Region {
 
     public abstract void init();
 
-    public void update(DynamicRegion updateFrom) {
+    public final void updateNeighbours() {
+        DynamicRegionSystem.INSTANCE.getNeighbours(this)
+                .forEach(data -> {
+                    data.getKey().update(this, data.getValue().opposite());
+                });
+    }
+
+    public void update(DynamicRegion updateFrom, NeighbourDirection direction) {
         // TODO: Implement further
     }
 
@@ -73,8 +73,7 @@ public abstract class DynamicRegion implements Region {
         Point maxPoint = getArea().getMaxPoint(false);
         PasteUtils.reset(minPoint, maxPoint);
 
-        DynamicRegionSystem.INSTANCE.getNeighbours(this).collect(Collectors.toList())
-                .forEach(r -> r.update(this));
+        this.updateNeighbours();
     }
 
     @Override
