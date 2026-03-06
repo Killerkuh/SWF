@@ -56,6 +56,7 @@ public class FireListener implements Listener, ScoreboardElement {
 
     @Override
     public String get(Region region, Player p) {
+        if (region.getRegionData().has(Flag.FIRE).isNotApplicable()) return null;
         if (region.getRegionData().get(Flag.FIRE).isWithDefault(FireMode.DENY)) return null;
         return "§e" + BauSystem.MESSAGE.parse(Flag.FIRE.getChatValue(), p) + "§8: " + BauSystem.MESSAGE.parse(region.getRegionData().get(Flag.FIRE).getWithDefault().getChatValue(), p);
     }

@@ -51,6 +51,7 @@ public class WaterDestroyListener implements Listener, ScoreboardElement {
 
     @Override
     public String get(Region region, Player p) {
+        if (region.getRegionData().has(Flag.WATER_DESTROY).isNotApplicable()) return null;
         if (region.getRegionData().get(Flag.WATER_DESTROY).isWithDefault(WaterDestroyMode.ALLOW)) return null;
         return "§e" + BauSystem.MESSAGE.parse(Flag.WATER_DESTROY.getChatValue(), p) + "§8: " + BauSystem.MESSAGE.parse(region.getRegionData().get(Flag.WATER_DESTROY).getWithDefault().getChatValue(), p);
     }
