@@ -54,7 +54,7 @@ public abstract class DynamicRegion implements Region {
     public final void updateNeighbours() {
         List<Pair<PathRegion, NeighbourDirection>> list = DynamicRegionSystem.INSTANCE.getNeighbours(this)
                 .filter(data -> data.getKey() instanceof PathRegion)
-                .map(data -> new Pair<>((PathRegion) data.getKey(), data.getValue()))
+                .map(data -> (Pair<PathRegion, NeighbourDirection>)(Pair) data)
                 .toList();
         // Calculate Garden State for all neighbouring PathRegions
         list.forEach(data -> {
