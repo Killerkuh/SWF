@@ -40,6 +40,7 @@ public class PathRegion extends DynamicRegion {
 
     public PathRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
+        calculateGardenState();
     }
 
     @Override
@@ -121,5 +122,10 @@ public class PathRegion extends DynamicRegion {
     @Override
     public void loadRegion(RegionData regionData) {
         DynamicRegionRepository.loadRegionData(this, regionData);
+    }
+
+    @Override
+    public String toString() {
+        return tile + "=" + getID();
     }
 }
