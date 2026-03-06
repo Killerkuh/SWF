@@ -102,7 +102,7 @@ public class DynamicRegionSystem implements RegionSystem {
 
     public @NonNull Region get(@Nullable Tile tile) {
         if (tile == null) return getGlobalRegion();
-        return get(tile.getCenterLocation().getBlockX(), tile.getCenterLocation().getBlockZ(), true, Collections.emptySet());
+        return get(tile.getCenterLocation().getBlockX(), tile.getCenterLocation().getBlockZ(), true, regionMap.values());
     }
 
     private Region get(int x, int z, boolean fastCache, Collection<Region> regions) {
