@@ -71,17 +71,7 @@ public abstract class DynamicRegion implements Region {
 
         Point minPoint = getArea().getMinPoint(false);
         Point maxPoint = getArea().getMaxPoint(false);
-
-        EditSession editSession = WorldEdit.getInstance()
-                .newEditSessionBuilder()
-                .world(BukkitAdapter.adapt(Bukkit.getWorlds().get(0)))
-                .checkMemory(false)
-                .allowedRegionsEverywhere()
-                .limitUnlimited()
-                .changeSetNull()
-                .build();
-        editSession.setBlocks((com.sk89q.worldedit.regions.Region) new CuboidRegion(minPoint.toBlockVector3(), maxPoint.toBlockVector3()), BlockTypes.AIR.getDefaultState());
-        editSession.close();
+        PasteUtils.reset(minPoint, maxPoint);
 
         DynamicRegionSystem.INSTANCE.getNeighbours(this).collect(Collectors.toList())
                 .forEach(r -> r.update(this));
