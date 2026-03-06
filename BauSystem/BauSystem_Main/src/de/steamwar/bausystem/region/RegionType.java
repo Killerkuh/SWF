@@ -70,5 +70,6 @@ public enum RegionType {
         Path,
         Water,
         Global,
+        Garden,
     }
 }

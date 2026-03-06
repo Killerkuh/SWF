@@ -31,8 +31,8 @@ class SelectorCorner {
 
     static {
         int values = RegionType.ConnectionType.values().length;
-        BITS = (int) (Math.log(values) / Math.log(2));
-        SELECTOR_COUNT = (int) Math.pow(2, BITS * 3);
+        BITS = (int) Math.ceil(Math.log(values) / Math.log(2));
+        SELECTOR_COUNT = (int) Math.pow(2, BITS * 3D);
     }
 
     private VariantSelector[] selectors = new VariantSelector[SELECTOR_COUNT];
