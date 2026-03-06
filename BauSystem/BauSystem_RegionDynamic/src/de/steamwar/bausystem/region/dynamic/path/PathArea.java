@@ -30,7 +30,6 @@ import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.shared.Pair;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
 
@@ -65,37 +64,6 @@ public class PathArea implements Region.Area {
             .Case(Global, Global, Path, CORNER_OUTER_GLOBAL, RotationCorrection.UsingOrdinal)
             .Case(Path, Path, Global, CORNER_INNER_GLOBAL, RotationCorrection.UsingOrdinal)
             ;
-
-    @RequiredArgsConstructor
-    protected enum Side {
-        North(0, -1, 7, 0, 0),
-        South(0, 1, 7, 14, 180),
-        West(-1, 0, 0, 7, 90),
-        East(1, 0, 14, 7, 270),
-        ;
-
-        private final int tileOffsetX;
-        private final int tileOffsetZ;
-        private final int pasteOffsetX;
-        private final int pasteOffsetZ;
-        private final int rotate;
-    }
-
-    @RequiredArgsConstructor
-    protected enum Corner {
-        NorthEast(Side.North, Side.East, 14, 0, 0, -90),
-        NorthWest(Side.North, Side.West, 0, 0, 0, 90),
-        SouthWest(Side.South, Side.West, 0, 14, 180, -90),
-        SouthEast(Side.South, Side.East, 14, 14, 180, 90),
-        ;
-
-        protected final Side side1;
-        protected final Side side2;
-        private final int pasteOffsetX;
-        private final int pasteOffsetZ;
-        private final int rotate;
-        private final int rotateCorrection;
-    }
 
     protected enum RotationCorrection {
         Unchanged,
@@ -140,6 +108,45 @@ public class PathArea implements Region.Area {
         return null; // I know what I do!
     }
 
+    public void reset(PathSide side) {
+        File resetFile = null;
+        VariantSelector selector = SELECTOR_SIDE.Select(tile, side);
+        if (selector != null) resetFile = selector.select(regionIdentifier, side.ordinal() + side.rotate).orElse(null);
+        if (selector == null || resetFile == null) {
+            if (!BauSystem.DEV_SERVER) return;
+            resetFile = FALLBACK_SCHEM;
+        }
+
+        PasteUtils.paste(resetFile, minPoint.add(side.pasteOffsetX, 0, side.pasteOffsetZ), side.rotate);
+    }
+
+    public void reset(PathCorner corner) {
+        File resetFile = null;
+        Pair<VariantSelector, RotationCorrection> pair = SELECTOR_CORNER.Select(tile, corner);
+        VariantSelector selector = pair.getKey();
+        RotationCorrection rotationCorrection = pair.getValue();
+        if (selector != null) resetFile = selector.select(regionIdentifier, corner.side1.ordinal() * corner.side2.ordinal() + corner.side1.rotate * corner.side2.rotate).orElse(null);
+        if (selector == null || resetFile == null) {
+            if (!BauSystem.DEV_SERVER) return;
+            resetFile = FALLBACK_SCHEM;
+            rotationCorrection = RotationCorrection.Unchanged;
+        }
+
+        int rotate = corner.rotate;
+        switch (rotationCorrection) {
+            case Unchanged:
+                break;
+            case UsingOrdinal:
+                rotate = corner.ordinal() * 90;
+                break;
+            case WithCorrection:
+                rotate += corner.rotateCorrection;
+                break;
+        }
+
+        PasteUtils.paste(resetFile, minPoint.add(corner.pasteOffsetX, 0, corner.pasteOffsetZ), rotate);
+    }
+
     @Override
     public void reset(PasteBuilder pasteBuilder, boolean extension) {
         if (region.isGarden()) {
@@ -151,45 +158,16 @@ public class PathArea implements Region.Area {
             PasteUtils.paste(resetFile, minPoint.add(7, 0, 7), 0);
         }
 
-        for (Side side : Side.values()) {
-            VariantSelector selector = SELECTOR_SIDE.Select(tile, side);
-            if (selector != null) resetFile = selector.select(regionIdentifier, side.ordinal() + side.rotate).orElse(null);
-            if (selector == null || resetFile == null) {
-                if (!BauSystem.DEV_SERVER) continue;
-                resetFile = FALLBACK_SCHEM;
-            }
-
-            PasteUtils.paste(resetFile, minPoint.add(side.pasteOffsetX, 0, side.pasteOffsetZ), side.rotate);
+        for (PathSide side : PathSide.values()) {
+            reset(side);
         }
 
-        for (Corner corner : Corner.values()) {
-            Pair<VariantSelector, RotationCorrection> pair = SELECTOR_CORNER.Select(tile, corner);
-            VariantSelector selector = pair.getKey();
-            RotationCorrection rotationCorrection = pair.getValue();
-            if (selector != null) resetFile = selector.select(regionIdentifier, corner.side1.ordinal() * corner.side2.ordinal() + corner.side1.rotate * corner.side2.rotate).orElse(null);
-            if (selector == null || resetFile == null) {
-                if (!BauSystem.DEV_SERVER) continue;
-                resetFile = FALLBACK_SCHEM;
-                rotationCorrection = RotationCorrection.Unchanged;
-            }
-
-            int rotate = corner.rotate;
-            switch (rotationCorrection) {
-                case Unchanged:
-                    break;
-                case UsingOrdinal:
-                    rotate = corner.ordinal() * 90;
-                    break;
-                case WithCorrection:
-                    rotate += corner.rotateCorrection;
-                    break;
-            }
-
-            PasteUtils.paste(resetFile, minPoint.add(corner.pasteOffsetX, 0, corner.pasteOffsetZ), rotate);
+        for (PathCorner corner : PathCorner.values()) {
+            reset(corner);
         }
     }
 
-    protected static RegionType.ConnectionType getConnectionType(Tile tile, Side side, Side optionalSide) {
+    protected static RegionType.ConnectionType getConnectionType(Tile tile, PathSide side, PathSide optionalSide) {
         Optional<Tile> optionalTile = tile.add(side.tileOffsetX, side.tileOffsetZ);
         if (optionalSide != null) {
             optionalTile = optionalTile.flatMap(t -> t.add(optionalSide.tileOffsetX, optionalSide.tileOffsetZ));

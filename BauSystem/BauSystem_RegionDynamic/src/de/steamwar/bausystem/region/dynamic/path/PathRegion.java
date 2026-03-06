@@ -20,10 +20,7 @@
 package de.steamwar.bausystem.region.dynamic.path;
 
 import de.steamwar.bausystem.region.*;
-import de.steamwar.bausystem.region.dynamic.DynamicRegion;
-import de.steamwar.bausystem.region.dynamic.DynamicRegionRepository;
-import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
-import de.steamwar.bausystem.region.dynamic.Tile;
+import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
 import org.bukkit.Material;
@@ -52,10 +49,14 @@ public class PathRegion extends DynamicRegion {
     }
 
     @Override
-    public void update(DynamicRegion updateFrom) {
+    public void update(DynamicRegion updateFrom, NeighbourDirection direction) {
         gardenCache = null;
-        // TODO: Improve
-        area.reset(null, false);
+        for (PathSide side : direction.getSideUpdates()) {
+            area.reset(side);
+        }
+        for (PathCorner corner : direction.getCornerUpdates()) {
+            area.reset(corner);
+        }
     }
 
     private Boolean gardenCache = null;

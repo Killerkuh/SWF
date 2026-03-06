@@ -129,4 +129,9 @@ public class Tile {
     public long getId() {
         return getID(tileX, tileZ);
     }
+
+    @Override
+    public String toString() {
+        return tileX + ":" + tileZ;
+    }
 }
