@@ -164,6 +164,7 @@ public class DynamicRegionSystem implements RegionSystem {
                 .map(DynamicRegion.class::cast);
     }
 
+    @Override
     public Stream<Region> getConnectedRegions(Region region) {
         Set<Region> regions = regionTypeMap.get(region.getType());
 

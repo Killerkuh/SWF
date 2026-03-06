@@ -76,6 +76,12 @@ public interface RegionSystem {
     @NonNull
     Stream<Region> getRegions();
 
+    /**
+     * Only contains Regions of the same Type as the one you inputted.
+     */
+    @NonNull
+    Stream<Region> getConnectedRegions(Region region);
+
     private static RegionSystem init() {
         if (Core.getVersion() >= 21) {
             // TODO: Add some kind of detection if the DynamicRegionSystem should be used!
@@ -120,6 +126,11 @@ public interface RegionSystem {
 
             @Override
             public Stream<Region> getRegions() {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public @NonNull Stream<Region> getConnectedRegions(Region region) {
                 throw new UnsupportedOperationException();
             }
         };
