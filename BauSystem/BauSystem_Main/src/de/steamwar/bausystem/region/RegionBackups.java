@@ -63,7 +63,7 @@ public interface RegionBackups {
 
         @SuppressWarnings("java:S3038") // This forces everybody to implement 'deleteRegion' for Backups!
         @Override
-        public abstract void deleteRegion();
+        public abstract void delete();
     }
 
     @CheckReturnValue
