@@ -65,7 +65,7 @@ public class DynamicRegionCommand extends SWCommand {
     public void deleteRegion(Player player) {
         Region region = DynamicRegionSystem.INSTANCE.get(player.getLocation());
         if (!region.getType().isDeletable()) return;
-        ((DynamicRegion) region).delete();
+        region.deleteRegion();
     }
 
     @Mapper("regionType")

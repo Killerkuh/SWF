@@ -94,7 +94,8 @@ public abstract class DynamicRegion implements Region {
         regionData.setStore(this);
     }
 
-    public void delete() {
+    @Override
+    public void deleteRegion() {
         if (!getType().isDeletable()) return;
         DynamicRegionSystem.INSTANCE.remove(this);
         DynamicRegionRepository.deleteRegion(this);
