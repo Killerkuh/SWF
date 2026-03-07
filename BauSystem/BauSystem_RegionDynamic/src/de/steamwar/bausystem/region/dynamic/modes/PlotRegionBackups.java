@@ -20,6 +20,7 @@
 package de.steamwar.bausystem.region.dynamic.modes;
 
 import de.steamwar.bausystem.region.RegionBackups;
+import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.RegionDataStore;
 import de.steamwar.bausystem.region.dynamic.DynamicRegion;
 import lombok.NonNull;
@@ -27,11 +28,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class PlotRegionBackups implements RegionBackups {
 
-    public PlotRegionBackups(DynamicRegion region, Consumer<RegionDataStore> regionDataConstructor) {
+    public PlotRegionBackups(DynamicRegion region, Function<RegionDataStore, RegionData> regionDataConstructor) {
     }
 
     @Override
