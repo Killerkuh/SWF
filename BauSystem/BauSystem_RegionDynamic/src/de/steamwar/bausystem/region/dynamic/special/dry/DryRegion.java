@@ -92,12 +92,12 @@ public class DryRegion extends DynamicRegion {
     }
 
     @Override
-    public void saveRegion() {
+    public void save() {
         DynamicRegionRepository.saveRegion(this);
     }
 
     @Override
-    public void loadRegion(RegionData regionData) {
+    public void load(RegionData regionData) {
         DynamicRegionRepository.loadRegionData(this, regionData);
     }
 }

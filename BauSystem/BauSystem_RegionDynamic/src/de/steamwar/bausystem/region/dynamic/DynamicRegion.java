@@ -48,7 +48,7 @@ public abstract class DynamicRegion implements Region {
         this.minZ = minZ;
         init();
         DynamicRegionSystem.INSTANCE.add(this);
-        saveRegion();
+        save();
     }
 
     public abstract void init();
@@ -95,7 +95,7 @@ public abstract class DynamicRegion implements Region {
     }
 
     @Override
-    public void deleteRegion() {
+    public void delete() {
         if (!getType().isDeletable()) return;
         DynamicRegionSystem.INSTANCE.remove(this);
         DynamicRegionRepository.deleteRegion(this);
