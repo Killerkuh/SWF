@@ -19,6 +19,8 @@
 
 package de.steamwar.bausystem.region.dynamic.special;
 
+import de.steamwar.bausystem.BauSystem;
+import de.steamwar.bausystem.region.DynamicRegionSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.dynamic.DynamicRegion;
@@ -31,12 +33,14 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.List;
 import java.util.UUID;
 
 public class SpecialArea implements Region.Area {
 
     public static final File SPECIAL_PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/special");
 
+    private final DynamicRegion region;
     private final UUID regionIdentifier;
     private final Tile tile;
     private final Point minPoint;
@@ -45,6 +49,7 @@ public class SpecialArea implements Region.Area {
     private final VariantSelector resetFiles;
 
     public SpecialArea(Tile tile, DynamicRegion region, VariantSelector resetFiles) {
+        this.region = region;
         this.regionIdentifier = region.getID();
         this.tile = tile;
 
@@ -75,10 +80,33 @@ public class SpecialArea implements Region.Area {
         return null;
     }
 
+    private boolean reseting = false;
+
     @Override
     public void reset(PasteBuilder pasteBuilder, boolean extension) {
+        if (reseting) return;
+        List<Region> regions = DynamicRegionSystem.INSTANCE.getConnectedRegions(region).toList();
+        System.out.println(regions.size());
+        regions.forEach(region -> {
+            ((SpecialArea) region.getArea()).reseting = true;
+        });
+
+        for (int i = 0; i < regions.size(); i++) {
+            int offset = i / 10;
+            int finalI = i;
+            Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
+                SpecialArea specialArea = (SpecialArea) regions.get(finalI).getArea();
+                specialArea.place(null, false);
+                specialArea.reseting = false;
+            }, offset);
+        }
+    }
+
+    @Override
+    public void place(PasteBuilder pasteBuilder, boolean extension) {
         File resetFile = resetFiles.select(regionIdentifier, 0).orElse(null);
-        if (resetFile == null) return;
-        PasteUtils.paste(resetFile, minPoint, 0);
+        if (resetFile != null) {
+            PasteUtils.paste(resetFile, minPoint, 0);
+        }
     }
 }
