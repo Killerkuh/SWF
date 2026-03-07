@@ -20,8 +20,8 @@
 package de.steamwar.bausystem.region.dynamic.modes;
 
 import de.steamwar.bausystem.region.RegionData;
-import de.steamwar.bausystem.region.RegionDataStore;
 import de.steamwar.bausystem.region.RegionFlagPolicy;
+import de.steamwar.bausystem.region.dynamic.DynamicRegion;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.TNTMode;
 import de.steamwar.core.Core;
@@ -29,8 +29,8 @@ import lombok.NonNull;
 
 public class DisplayRegionData extends RegionData {
 
-    public DisplayRegionData(RegionDataStore store) {
-        super(store);
+    public DisplayRegionData(DynamicRegion region) {
+        super(region);
     }
 
     @Override
