@@ -190,7 +190,7 @@ public class FixedRegion implements Region {
             }
 
             @Override
-            public void reset(PasteBuilder pasteBuilder, boolean extension) {
+            public void place(PasteBuilder pasteBuilder, boolean extension) {
                 pasteBuilder.reset(extension)
                         .minPoint(getMinPoint(extension))
                         .maxPoint(getMaxPoint(extension))
@@ -243,7 +243,7 @@ public class FixedRegion implements Region {
                 }
 
                 @Override
-                public void reset(PasteBuilder pasteBuilder, boolean extension) {
+                public void place(PasteBuilder pasteBuilder, boolean extension) {
                     pasteBuilder.reset(extension)
                             .minPoint(getMinPoint(extension))
                             .maxPoint(getMaxPoint(extension))
@@ -297,7 +297,7 @@ public class FixedRegion implements Region {
                 }
 
                 @Override
-                public void reset(PasteBuilder pasteBuilder, boolean extension) {
+                public void place(PasteBuilder pasteBuilder, boolean extension) {
                     pasteBuilder.reset(extension)
                             .minPoint(getMinPoint(extension))
                             .maxPoint(getMaxPoint(extension))

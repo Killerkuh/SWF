@@ -80,7 +80,7 @@ public final class FixedGlobalRegion implements Region {
         }
 
         @Override
-        public void reset(PasteBuilder pasteBuilder, boolean extension) {
+        public void place(PasteBuilder pasteBuilder, boolean extension) {
         }
 
         @Override

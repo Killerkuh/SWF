@@ -123,7 +123,7 @@ public interface Region extends RegionDataStore {
             }
 
             @Override
-            public void reset(PasteBuilder pasteBuilder, boolean extension) {
+            public void place(PasteBuilder pasteBuilder, boolean extension) {
             }
 
             @Override
@@ -174,7 +174,11 @@ public interface Region extends RegionDataStore {
         @Nullable
         File getResetFile();
 
-        void reset(PasteBuilder pasteBuilder, boolean extension);
+        default void reset(PasteBuilder pasteBuilder, boolean extension) {
+            place(pasteBuilder, extension);
+        }
+
+        void place(PasteBuilder pasteBuilder, boolean extension);
 
         default void forEachChunk(BiConsumer<Integer, Integer> executor) {
             Point minPoint = getMinPoint(false);
