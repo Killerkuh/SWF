@@ -66,12 +66,6 @@ public interface Region extends RegionDataStore {
     @NonNull
     Area getTestblockArea();
 
-    default int getFloorLevel() {
-        Point p1 = getBuildArea().getMinPoint(true);
-        Point p2 = getTestblockArea().getMinPoint(true);
-        return Math.min(p1.getY(), p2.getY());
-    }
-
     @NonNull
     GameModeConfig<Material, String> getGameModeConfig();
 
