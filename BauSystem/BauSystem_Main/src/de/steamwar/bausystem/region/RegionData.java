@@ -34,6 +34,7 @@ public abstract class RegionData {
     private final List<Property<?, ?>> properties = new ArrayList<>();
 
     protected final Map<Flag<?>, Flag.Value<?>> flagMap = new HashMap<>();
+    // TODO: These should be turned into an ECS like System because not every Region has them or should have them!
     protected final Property<SchematicNode, Integer> testblockSchematic = new Property<>("testblockSchematic", SchematicNode::byId, SchematicNode::getId);
 
     protected RegionData(RegionDataStore store) {
@@ -101,6 +102,18 @@ public abstract class RegionData {
             region.getRegionData().properties.forEach(property -> property.set(null));
             region.save();
         });
+    }
+
+    /**
+     * This method only copies all flags and properties from this into other without saving other afterward.
+     */
+    public final void copyInto(RegionData other) {
+        if (this == other) return;
+        other.flagMap.clear();
+        other.flagMap.putAll(flagMap);
+        // TODO: This might not be correct, needs to be investigated
+        other.properties.clear();
+        other.properties.addAll(properties);
     }
 
     public final Map<Flag<?>, Flag.Value<?>> getBackedMap() {
