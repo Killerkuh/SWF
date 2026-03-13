@@ -33,7 +33,7 @@ public class PlotRegionBackups implements RegionBackups {
 
     private final DynamicRegion region;
     private final Function<Backup, RegionData> regionDataConstructor;
-    private final Map<BackupType, List<Backup>> backups = new HashMap<>();
+    private final Map<BackupType, List<Backup>> backups = new EnumMap<>(BackupType.class);
 
     /**
      * @param region
