@@ -58,7 +58,6 @@ public class DesignEndStone {
                 .filter(material -> !material.isLegacy())
                 .filter(material -> material.getBlastResistance() > region.getGameModeConfig().Schematic.MaxDesignBlastResistance)
                 .collect(Collectors.toSet());
-        System.out.println(limited);
         calculateFromBottom = region.getGameModeConfig().Arena.NoFloor;
 
         entityServer.setCallback((player, rEntity, entityAction) -> {
