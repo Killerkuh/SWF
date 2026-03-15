@@ -57,7 +57,6 @@ dependencies {
     implementation(libs.mysql)
 
     implementation(libs.msgpack)
-    implementation(libs.apolloprotos)
 
     implementation(libs.nbt)
 
