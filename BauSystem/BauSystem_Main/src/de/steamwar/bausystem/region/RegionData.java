@@ -106,6 +106,7 @@ public abstract class RegionData {
 
     /**
      * This method only copies all flags and properties from this into other without saving other afterward.
+     * TODO: If {@link #connectedRegions()} is overridden this method will not work correctly!
      */
     public final void copyInto(RegionData other) {
         if (this == other) return;

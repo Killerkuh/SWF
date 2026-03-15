@@ -50,10 +50,13 @@ public class PasteUtils {
         editSession.close();
     }
 
-    public static void paste(File file, Point minPoint, int rotate) {
-        Clipboard clipboard = FlatteningWrapper.impl.loadSchematic(file);
-        BlockVector3 offset = clipboard.getRegion().getMinimumPoint().subtract(clipboard.getOrigin());
-        BlockVector3 to = minPoint.toBlockVector3().subtract(offset);
-        clipboard.paste(BukkitAdapter.adapt(Bukkit.getWorlds().get(0)), to, false, true, new AffineTransform().rotateY(rotate));
+    public static EditSession paste(File file, Point minPoint, int rotate) {
+        try (Clipboard clipboard = FlatteningWrapper.impl.loadSchematic(file)) {
+            BlockVector3 offset = clipboard.getRegion().getMinimumPoint().subtract(clipboard.getOrigin());
+            BlockVector3 to = minPoint.toBlockVector3().subtract(offset);
+            return clipboard.paste(BukkitAdapter.adapt(Bukkit.getWorlds().get(0)), to, false, true, new AffineTransform().rotateY(rotate));
+        } catch (SecurityException exception) {
+            return null;
+        }
     }
 }

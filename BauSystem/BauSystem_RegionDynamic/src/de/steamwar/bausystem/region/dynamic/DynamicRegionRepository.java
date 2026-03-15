@@ -290,7 +290,7 @@ public class DynamicRegionRepository {
     }
 
     @SneakyThrows
-    private static void deleteDir(File file) {
+    public static void deleteDir(File file) {
         Files.walkFileTree(file.toPath(), new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
