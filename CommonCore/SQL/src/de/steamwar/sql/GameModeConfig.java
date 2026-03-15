@@ -605,18 +605,18 @@ public final class GameModeConfig<M, W> {
         public final boolean IgnorePublicOnly;
 
         /**
-         * If obsidian and bedrock should be replaced during PRE_RUNNING
+         * Replacements that should be done during PRE_RUNNING with no block updates
          *
-         * @implSpec {@code false} by default
+         * @implSpec {@code {}} by default
          */
-        public final boolean ReplaceObsidianBedrock;
+        public final Map<M, M> ReplacementsWithoutBlockUpdates;
 
         /**
-         * If the replacement should happen with block updates
+         * Replacements that should be done during PRE_RUNNING with block updates
          *
-         * @implSpec {@code false} by default
+         * @implSpec {@code {}} by default
          */
-        public final boolean ReplaceWithBlockupdates;
+        public final Map<M, M> ReplacementsWithBlockUpdates;
 
         /**
          * If the schematic perparation arena mode is time limited
@@ -673,8 +673,6 @@ public final class GameModeConfig<M, W> {
             PasteAligned = loader.getBoolean("PasteAligned", false);
             OnlyPublicSchematics = loader.getBoolean("OnlyPublicSchematics", false);
             IgnorePublicOnly = loader.getBoolean("IgnorePublicOnly", false);
-            ReplaceObsidianBedrock = loader.getBoolean("ReplaceObsidianBedrock", false);
-            ReplaceWithBlockupdates = loader.getBoolean("ReplaceWithBlockupdates", false);
             UnlimitedPrepare = loader.getBoolean("UnlimitedPrepare", false);
             MaxBlocks = loader.getInt("MaxBlocks", 0);
             MaxDispenserItems = loader.getInt("MaxDispenserItems", 128);
@@ -698,6 +696,9 @@ public final class GameModeConfig<M, W> {
                 Limited.put(Collections.singleton((M) material), 0);
             });
             this.Limited = Collections.unmodifiableMap(Limited);
+
+            this.ReplacementsWithoutBlockUpdates = loader.getMap("ReplacementsWithoutBlockUpdates", loader.materialMapper, loader.materialMapper);
+            this.ReplacementsWithBlockUpdates = loader.getMap("ReplacementsWithBlockUpdates", loader.materialMapper, loader.materialMapper);
         }
 
         @ToString

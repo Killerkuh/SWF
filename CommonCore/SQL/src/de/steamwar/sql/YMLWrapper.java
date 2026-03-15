@@ -24,10 +24,7 @@ import org.yaml.snakeyaml.Yaml;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -157,6 +154,22 @@ final class YMLWrapper<M, W> {
             return Collections.emptyList();
         } else {
             return Collections.unmodifiableList(list.stream().map(String::toUpperCase).map(materialMapper).collect(Collectors.toList()));
+        }
+    }
+
+    public <K, V> Map<K, V> getMap(String path, Function<String, K> keyFunction, Function<String, V> valueFunction) {
+        Object data = this.document.get(path);
+        if (data instanceof Map) {
+            Map<K, V> result = new HashMap<>();
+            ((Map<String, String>) data).forEach((keyString, valueString) -> {
+                K key = keyFunction.apply(keyString.toUpperCase());
+                V value = valueFunction.apply(valueString.toUpperCase());
+                if (key == null || value == null) return;
+                result.put(key, value);
+            });
+            return Collections.unmodifiableMap(result);
+        } else {
+            return Collections.emptyMap();
         }
     }
 
