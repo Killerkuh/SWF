@@ -514,11 +514,8 @@ public class PluginMessage extends BasicListener {
         Player player = event.getPlayer();
 
         String brand = event.getBrand();
-        boolean lunarclient = brand.startsWith("lunarclient:");
 
-        VelocityCore.getLogger().log(knownBrands.contains(brand) || lunarclient ? Level.INFO : Level.WARNING, () -> player.getUsername() + " joins with brand: " + brand);
-        if(lunarclient)
-            lunar.sendRestrictions(player);
+        VelocityCore.getLogger().log(knownBrands.contains(brand) ? Level.INFO : Level.WARNING, () -> player.getUsername() + " joins with brand: " + brand);
         if(brand.equals("badlion"))
             badlion.sendRestrictions(player);
     }
