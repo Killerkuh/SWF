@@ -43,10 +43,10 @@ public interface RegionBackups {
     @Getter
     abstract class Backup implements RegionDataStore, Comparable<Backup> {
         @NonNull
-        private final BackupType type;
+        protected final BackupType type;
 
         @NonNull
-        private final String name;
+        protected final String name;
 
         @NonNull
         protected final RegionData regionData;
