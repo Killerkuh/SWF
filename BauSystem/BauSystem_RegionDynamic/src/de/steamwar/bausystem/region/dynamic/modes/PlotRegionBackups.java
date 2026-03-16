@@ -20,17 +20,25 @@
 package de.steamwar.bausystem.region.dynamic.modes;
 
 import com.sk89q.worldedit.EditSession;
+import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.extent.clipboard.io.BuiltInClipboardFormat;
+import com.sk89q.worldedit.extent.clipboard.io.ClipboardWriter;
 import de.steamwar.bausystem.region.RegionBackups;
 import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.dynamic.DynamicRegion;
 import de.steamwar.bausystem.region.dynamic.DynamicRegionRepository;
 import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import lombok.NonNull;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
+import java.util.logging.Level;
 
 public class PlotRegionBackups implements RegionBackups {
 
@@ -46,7 +54,18 @@ public class PlotRegionBackups implements RegionBackups {
         this.region = region;
         this.regionDataConstructor = regionDataConstructor;
 
-        // DynamicRegionRepository.loadRegionData();
+        // Load all Backups of the Region
+        for (BackupType backupType : BackupType.values()) {
+            File backupsTypeDirectory = DynamicRegionRepository.getBackupsTypeDirectory(region, backupType);
+            if (!backupsTypeDirectory.exists()) continue;
+            File[] backupsDirectory = backupsTypeDirectory.listFiles();
+            if (backupsDirectory == null) continue;
+
+            List<Backup> backupList = backups.computeIfAbsent(backupType, __ -> new ArrayList<>());
+            for (File backupDirectory : backupsDirectory) {
+                backupList.add(new BackupImpl(backupType, region, backupDirectory));
+            }
+        }
     }
 
     @Override
@@ -60,11 +79,8 @@ public class PlotRegionBackups implements RegionBackups {
         }
 
         // Create backup and save!
-        Backup backup = new BackupImpl(this, backupType, "", regionDataConstructor, region);
-        // Create schematic and stuff?
-        backup.save();
+        Backup backup = new BackupImpl(backupType, region);
         backupList.add(backup);
-
         return Optional.of(backup);
     }
 
@@ -90,20 +106,34 @@ public class PlotRegionBackups implements RegionBackups {
 
         private static final String SCHEM_FILE = "backup.schem";
 
-        private final PlotRegionBackups parent;
-        private final File folder;
         private final DynamicRegion region;
 
-        public BackupImpl(PlotRegionBackups parent, @NonNull BackupType type, @NonNull String name, @NonNull Function<Backup, RegionData> regionDataConstructor, DynamicRegion region) {
-            super(type, name, regionDataConstructor);
-            this.parent = parent;
-            folder = new File("");
+        public BackupImpl(@NonNull BackupType type, DynamicRegion region) {
+            super(type, LocalDateTime.now().format(FORMATTER), regionDataConstructor);
+            region.getRegionData().copyInto(regionData);
             this.region = region;
+
+            File backupDirectory = DynamicRegionRepository.getBackupDirectory(region, this);
+            backupDirectory.mkdirs();
+
+            DynamicRegionRepository.saveBackup(region, this);
+            Clipboard clipboard = region.getArea().copy(false);
+            try (ClipboardWriter writer = BuiltInClipboardFormat.SPONGE_SCHEMATIC.getWriter(new FileOutputStream(new File(backupDirectory, SCHEM_FILE)))) {
+                writer.write(clipboard);
+            } catch (IOException e) {
+                Bukkit.getLogger().log(Level.SEVERE, e.getMessage(), e);
+            }
+        }
+
+        public BackupImpl(@NonNull BackupType type, DynamicRegion region, File backupDirectory) {
+            super(type, backupDirectory.getName(), regionDataConstructor);
+            this.region = region;
+            DynamicRegionRepository.loadRegionData(region, this, regionData);
         }
 
         @Override
         public boolean load() {
-            File file = new File(folder, SCHEM_FILE);
+            File file = new File(DynamicRegionRepository.getBackupDirectory(region, this), SCHEM_FILE);
             if (!file.exists()) return false;
             EditSession editSession = PasteUtils.paste(file, region.getArea().getMinPoint(false), 0);
             if (editSession == null) return false;
@@ -114,24 +144,14 @@ public class PlotRegionBackups implements RegionBackups {
 
         @Override
         public long getCreationTime() {
-            throw new UnsupportedOperationException();
+            return DynamicRegionRepository.getBackupDirectory(region, this).lastModified();
         }
 
         @Override
         public void delete() {
-            parent.backups.getOrDefault(type, Collections.emptyList())
+            backups.getOrDefault(type, Collections.emptyList())
                     .remove(this);
-            DynamicRegionRepository.deleteDir(folder);
-        }
-
-        @Override
-        public void save() {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public void load(RegionData regionData) {
-            throw new UnsupportedOperationException();
+            DynamicRegionRepository.deleteBackup(region, this);
         }
     }
 }

@@ -25,11 +25,14 @@ import lombok.RequiredArgsConstructor;
 
 import javax.annotation.CheckReturnValue;
 import javax.annotation.Nullable;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
 public interface RegionBackups {
+
+    DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy.MM.dd' 'HH:mm:ss");
 
     @RequiredArgsConstructor
     enum BackupType {
@@ -60,11 +63,19 @@ public interface RegionBackups {
         @CheckReturnValue
         public abstract boolean load();
 
+        @Override
+        public final void save() {
+        }
+
         public abstract long getCreationTime();
 
         @Override
         public int compareTo(Backup o) {
             return Long.compare(getCreationTime(), o.getCreationTime());
+        }
+
+        @Override
+        public final void load(RegionData regionData) {
         }
 
         @SuppressWarnings("java:S3038") // This forces everybody to implement 'deleteRegion' for Backups!
