@@ -20,13 +20,17 @@
 package de.steamwar.bausystem.region.dynamic;
 
 import de.steamwar.bausystem.region.Point;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.bukkit.Location;
 
 import java.util.Optional;
 
 @Getter
+@EqualsAndHashCode
 public class Tile {
+
+    public static final Tile ZERO = new Tile(0, 0);
 
     public static final int tileSize = 21;
     public static final int tileOffset = tileSize / 2;
@@ -122,12 +126,12 @@ public class Tile {
         return fromTile(tileX + offsetX, tileZ + offsetZ);
     }
 
-    public static long getID(int tileX, int tileZ) {
+    public static long getId(int tileX, int tileZ) {
         return (tileX + maxTile) * tilesPerAxis + tileZ + maxTile;
     }
 
     public long getId() {
-        return getID(tileX, tileZ);
+        return getId(tileX, tileZ);
     }
 
     @Override
