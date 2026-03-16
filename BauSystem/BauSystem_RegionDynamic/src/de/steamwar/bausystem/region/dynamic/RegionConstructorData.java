@@ -31,6 +31,7 @@ import java.lang.annotation.Target;
 @Target(ElementType.TYPE)
 public @interface RegionConstructorData {
     String identifier();
+    String name();
     int widthX();
     int widthZ();
     boolean placeable() default true;

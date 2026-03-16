@@ -132,7 +132,7 @@ public class DynamicRegionRepository {
             }
 
             // TODO: Maybe add static method to DynamicRegionSystem
-            Class<? extends DynamicRegion> regionClass = DynamicRegionSystem.getRegionClassByIdentifier(identifier);
+            Class<? extends DynamicRegion> regionClass = DynamicRegionSystem.identifierDataMap.get(identifier);
             if (regionClass == null) {
                 RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (region no longer exists)");
                 continue;
@@ -242,7 +242,7 @@ public class DynamicRegionRepository {
         }
 
         if (!region.getType().isGlobal()) {
-            RegionConstructorData constructorData = DynamicRegionSystem.getRegionConstructorByRegionClass(region.getClass());
+            RegionConstructorData constructorData = DynamicRegionSystem.constructorDataMap.get(region.getClass());
             Point point = region.getArea().getMinPoint(false);
             Tile tile = Tile.fromPoint(point).get();
 

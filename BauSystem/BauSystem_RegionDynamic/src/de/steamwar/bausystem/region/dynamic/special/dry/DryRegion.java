@@ -37,6 +37,7 @@ import static de.steamwar.bausystem.region.dynamic.special.SpecialArea.SPECIAL_P
 
 @RegionConstructorData(
         identifier = "special_dry",
+        name = "Dry",
         widthX = Tile.tileSize,
         widthZ = Tile.tileSize
 )
