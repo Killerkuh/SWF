@@ -37,6 +37,7 @@ import java.util.UUID;
 
 @RegionConstructorData(
         identifier = "microwargear_display",
+        name = "MicoWarGearDisplay",
         widthX = Tile.tileSize,
         widthZ = Tile.tileSize
 )
