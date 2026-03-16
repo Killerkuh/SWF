@@ -132,7 +132,7 @@ public class DynamicRegionRepository {
             }
 
             // TODO: Maybe add static method to DynamicRegionSystem
-            Class<? extends DynamicRegion> regionClass = DynamicRegionSystem.identifierDataMap.get(identifier);
+            Class<? extends DynamicRegion> regionClass = DynamicRegionSystem.getRegionClassByIdentifier(identifier);
             if (regionClass == null) {
                 RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (region no longer exists)");
                 continue;
@@ -172,20 +172,28 @@ public class DynamicRegionRepository {
         }
     }
 
+    public static File getRegionDirectory(Region region) {
+        return new File(REGION_DATA_FOLDER, region.getID().toString());
+    }
+
+    public static File getBackupsTypeDirectory(Region region, RegionBackups.BackupType backupType) {
+        File regionDirectory = getRegionDirectory(region);
+        File backupsDirectory = new File(regionDirectory, BACKUPS_DIR_NAME);
+        return new File(backupsDirectory, backupType.name());
+    }
+
+    public static File getBackupDirectory(Region region, RegionBackups.Backup backup) {
+        return new File(getBackupsTypeDirectory(region, backup.getType()), backup.getName());
+    }
+
     public static void loadRegionData(Region region, RegionData regionData) {
-        File regionDirectory = new File(REGION_DATA_FOLDER, region.getID().toString());
+        File regionDirectory = getRegionDirectory(region);
         if (!regionDirectory.exists()) return;
         loadRegionData(regionDirectory, regionData);
     }
 
     public static void loadRegionData(Region region, RegionBackups.Backup backup, RegionData regionData) {
-        File regionDirectory = new File(REGION_DATA_FOLDER, region.getID().toString());
-        if (!regionDirectory.exists()) return;
-        File backupsDirectory = new File(regionDirectory, BACKUPS_DIR_NAME);
-        if (!backupsDirectory.exists()) return;
-        File backupsTypeDirectory = new File(backupsDirectory, backup.getType().name());
-        if (!backupsTypeDirectory.exists()) return;
-        File backupDirectory = new File(backupsTypeDirectory, backup.getName());
+        File backupDirectory = getBackupDirectory(region, backup);
         if (!backupDirectory.exists()) return;
         loadRegionData(backupDirectory, regionData);
     }
@@ -234,7 +242,7 @@ public class DynamicRegionRepository {
         }
 
         if (!region.getType().isGlobal()) {
-            RegionConstructorData constructorData = DynamicRegionSystem.constructorDataMap.get(region.getClass());
+            RegionConstructorData constructorData = DynamicRegionSystem.getRegionConstructorByRegionClass(region.getClass());
             Point point = region.getArea().getMinPoint(false);
             Tile tile = Tile.fromPoint(point).get();
 
@@ -242,7 +250,14 @@ public class DynamicRegionRepository {
         }
 
         writeFlagsFile(regionDirectory, region.getRegionData());
-        // TODO: Write backups -> Directly on create!
+    }
+
+    public static void saveBackup(Region region, RegionBackups.Backup backup) {
+        File backupDirectory = getBackupDirectory(region, backup);
+        if (!backupDirectory.exists()) {
+            backupDirectory.mkdirs();
+        }
+        writeFlagsFile(backupDirectory, backup.getRegionData());
     }
 
     @SneakyThrows
@@ -261,8 +276,8 @@ public class DynamicRegionRepository {
     }
 
     @SneakyThrows
-    private static void writeFlagsFile(File regionDirectory, RegionData regionData) {
-        JsonWriter jsonWriter = new JsonWriter(new FileWriter(new File(regionDirectory, FLAG_FILE_NAME)));
+    private static void writeFlagsFile(File directory, RegionData regionData) {
+        JsonWriter jsonWriter = new JsonWriter(new FileWriter(new File(directory, FLAG_FILE_NAME)));
         jsonWriter.setIndent("  ");
         jsonWriter.beginObject();
 
@@ -285,12 +300,15 @@ public class DynamicRegionRepository {
     }
 
     public static void deleteRegion(Region region) {
-        File regionDirectory = new File(REGION_DATA_FOLDER, region.getID().toString());
-        deleteDir(regionDirectory);
+        deleteDir(getRegionDirectory(region));
+    }
+
+    public static void deleteBackup(Region region, RegionBackups.Backup backup) {
+        deleteDir(getBackupDirectory(region, backup));
     }
 
     @SneakyThrows
-    public static void deleteDir(File file) {
+    private static void deleteDir(File file) {
         Files.walkFileTree(file.toPath(), new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
