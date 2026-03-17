@@ -67,9 +67,10 @@ tasks.register<FightServer>("WarGear21") {
     description = "Run a WarGear 1.21 Fight Server"
     dependsOn(":SpigotCore:shadowJar")
     dependsOn(":FightSystem:shadowJar")
+    dependsOn(":KotlinCore:shadowJar")
     template = "WarGear21"
-    worldName = "arenas/Pentraki"
-    config = "WarGear20.yml"
+    worldName = "arenas/Colosso"
+    config = "WarGear21.yml"
     jar = "/jars/paper-1.21.6.jar"
 }
 

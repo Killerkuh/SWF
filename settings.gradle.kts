@@ -255,3 +255,9 @@ include(
 
 include("TNTLeague")
 include("WebsiteBackend")
+
+include(
+    "ModularFightSystem",
+    "ModularFightSystem:GameCore",
+    "ModularFightSystem:FightSystem"
+)
