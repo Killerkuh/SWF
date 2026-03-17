@@ -37,6 +37,7 @@ import static de.steamwar.bausystem.region.dynamic.special.SpecialArea.SPECIAL_P
 @RegionConstructorData(
         identifier = "special_wet",
         name = "Wet",
+        material = Material.LIGHT_BLUE_CONCRETE_POWDER,
         widthX = Tile.tileSize,
         widthZ = Tile.tileSize
 )

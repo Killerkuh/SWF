@@ -138,4 +138,20 @@ public class Tile {
     public String toString() {
         return tileX + ":" + tileZ;
     }
+
+    public String display() {
+        StringBuilder st = new StringBuilder();
+        if (tileX >= 0) {
+            st.append("+");
+        }
+        st.append(tileX);
+
+        st.append(" / ");
+
+        if (tileZ >= 0) {
+            st.append("+");
+        }
+        st.append(tileZ);
+        return st.toString();
+    }
 }

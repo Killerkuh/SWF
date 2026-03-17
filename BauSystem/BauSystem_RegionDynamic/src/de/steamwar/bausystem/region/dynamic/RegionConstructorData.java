@@ -20,6 +20,7 @@
 package de.steamwar.bausystem.region.dynamic;
 
 import org.atteo.classindex.IndexAnnotated;
+import org.bukkit.Material;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -32,6 +33,7 @@ import java.lang.annotation.Target;
 public @interface RegionConstructorData {
     String identifier();
     String name();
+    Material material();
     int widthX();
     int widthZ();
     boolean placeable() default true;

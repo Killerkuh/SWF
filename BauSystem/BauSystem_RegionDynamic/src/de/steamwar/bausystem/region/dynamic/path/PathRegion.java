@@ -31,6 +31,7 @@ import java.util.UUID;
 @RegionConstructorData(
         identifier = "path",
         name = "Path",
+        material = Material.DIRT_PATH,
         widthX = Tile.tileSize,
         widthZ = Tile.tileSize
 )
