@@ -17,36 +17,36 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.region.dynamic.modes.microwargear_7.display;
+package de.steamwar.bausystem.region.dynamic.modes;
 
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.region.dynamic.PasteUtils;
-import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
-import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.UUID;
 
-public class MiWG7DisplayArea implements Region.Area {
-
-    private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/microwargear_7/display");
-    private static final VariantSelector SELECTOR = VariantSelector.Get(DIRECTORY);
+public class AreaBlock implements Region.Area {
 
     private final UUID regionIdentifier;
     private final Point minPoint;
     private final Point maxPoint;
     private final Point copyPoint;
+    private VariantSelector selector = null;
 
-    public MiWG7DisplayArea(Tile tile, MiWG7DisplayRegion region) {
+    public AreaBlock(@NonNull Region region, @NonNull Point minPoint, @NonNull Point maxPoint, @NonNull Point copyPoint) {
         this.regionIdentifier = region.getID();
-        minPoint = Point.fromLocation(tile.getMinLocation()).setY(WORLD_MIN_Y);
-        maxPoint = Point.fromLocation(tile.getMaxLocation()).setY(WORLD_MAX_Y);
-        copyPoint = Point.fromLocation(tile.getCenterLocation());
+        this.minPoint = minPoint;
+        this.maxPoint = maxPoint;
+        this.copyPoint = copyPoint;
+    }
+
+    public AreaBlock withSelector(VariantSelector selector) {
+        this.selector = selector;
+        return this;
     }
 
     @Override
@@ -66,14 +66,12 @@ public class MiWG7DisplayArea implements Region.Area {
 
     @Override
     public @Nullable File getResetFile() {
-        return null;
+        if (selector == null) return null;
+        return selector.select(regionIdentifier, 0).orElse(null);
     }
 
     @Override
     public void place(PasteBuilder pasteBuilder, boolean extension) {
-        File resetFile = SELECTOR.select(regionIdentifier, 0).orElse(null);
-        if (resetFile != null) {
-            PasteUtils.paste(resetFile, minPoint, 0);
-        }
+        // TODO: Implement placing!
     }
 }

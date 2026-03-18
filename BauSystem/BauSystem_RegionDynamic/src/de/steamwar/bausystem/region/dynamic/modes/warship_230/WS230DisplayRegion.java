@@ -17,50 +17,55 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.region.dynamic.modes.microwargear_7.display;
+package de.steamwar.bausystem.region.dynamic.modes.warship_230;
 
 import de.steamwar.bausystem.region.RegionBackups;
 import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
-import de.steamwar.bausystem.region.dynamic.DynamicRegion;
-import de.steamwar.bausystem.region.dynamic.DynamicRegionRepository;
-import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
-import de.steamwar.bausystem.region.dynamic.Tile;
+import de.steamwar.bausystem.region.dynamic.*;
+import de.steamwar.bausystem.region.dynamic.modes.AreaTile;
 import de.steamwar.bausystem.region.dynamic.modes.DisplayRegionData;
-import de.steamwar.bausystem.region.dynamic.modes.microwargear_7.MiWG7Utils;
 import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 
+import java.io.File;
 import java.util.UUID;
 
 @RegionConstructorData(
-        identifier = "microwargear_display",
-        name = "MicoWarGearDisplay",
-        material = Material.STONE_BUTTON,
-        widthX = Tile.tileSize,
-        widthZ = Tile.tileSize
+        identifier = "warship_display_230",
+        name = "WarShipDisplay 230",
+        material = Material.BIRCH_BOAT,
+        widthX = WS230DisplayRegion.TILE_X * Tile.tileSize,
+        widthZ = WS230DisplayRegion.TILE_Z * Tile.tileSize
 )
-public class MiWG7DisplayRegion extends DynamicRegion {
+public class WS230DisplayRegion extends DynamicRegion {
 
-    private MiWG7DisplayArea area;
+    protected static final int TILE_X = 13;
+    protected static final int TILE_Z = 3;
+
+    private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/warship_230/display");
+    private static final VariantSelector SELECTOR = VariantSelector.Get(DIRECTORY);
+
+    private Area area;
     private Tile tile;
 
-    public MiWG7DisplayRegion(UUID id, int minX, int minZ) {
+    public WS230DisplayRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
     }
 
     @Override
     public void init() {
         tile = Tile.fromXZ(minX, minZ).orElseThrow();
-        area = new MiWG7DisplayArea(tile, this);
+        area = new AreaTile(tile, TILE_X, TILE_Z, this, SELECTOR);
         regionData = new DisplayRegionData(this);
     }
 
     @Override
     public @NonNull RegionType getType() {
-        return RegionType.DRY;
+        return RegionType.WET;
     }
 
     @Override
@@ -80,7 +85,7 @@ public class MiWG7DisplayRegion extends DynamicRegion {
 
     @Override
     public @NonNull GameModeConfig<Material, String> getGameModeConfig() {
-        return MiWG7Utils.GAME_MODE_CONFIG;
+        return WS230Utils.GAME_MODE_CONFIG;
     }
 
     @Override
