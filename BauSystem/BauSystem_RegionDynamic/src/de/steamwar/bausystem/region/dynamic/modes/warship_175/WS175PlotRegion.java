@@ -79,7 +79,7 @@ public class WS175PlotRegion extends DynamicRegion {
 
     @Override
     public @NonNull RegionType getType() {
-        return RegionType.DRY;
+        return RegionType.WET;
     }
 
     @Override
@@ -107,7 +107,7 @@ public class WS175PlotRegion extends DynamicRegion {
 
     @Override
     public @NonNull GameModeConfig<Material, String> getGameModeConfig() {
-        return MWGUtils.GAME_MODE_CONFIG;
+        return WS175Utils.GAME_MODE_CONFIG;
     }
 
     @Override

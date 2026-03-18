@@ -28,6 +28,7 @@ import de.steamwar.bausystem.region.dynamic.modes.AreaTile;
 import de.steamwar.bausystem.region.dynamic.modes.PlotRegionBackups;
 import de.steamwar.bausystem.region.dynamic.modes.PlotRegionData;
 import de.steamwar.bausystem.region.dynamic.modes.miniwargear.MWGUtils;
+import de.steamwar.bausystem.region.dynamic.modes.warship_230.WS230Utils;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
@@ -107,7 +108,7 @@ public class WG45PlotRegion extends DynamicRegion {
 
     @Override
     public @NonNull GameModeConfig<Material, String> getGameModeConfig() {
-        return MWGUtils.GAME_MODE_CONFIG;
+        return WG45Utils.GAME_MODE_CONFIG;
     }
 
     @Override
