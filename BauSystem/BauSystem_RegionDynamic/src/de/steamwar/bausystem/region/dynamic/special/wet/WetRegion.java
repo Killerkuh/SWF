@@ -49,7 +49,8 @@ public class WetRegion extends DynamicRegion {
 
     public WetRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
-        area = new SpecialArea(Tile.fromXZ(minX, minZ).orElseThrow(), this, WET);
+        Tile tile = Tile.fromXZ(minX, minZ).orElseThrow();
+        area = new SpecialArea(tile, this, WET);
         regionData = new WetRegionData(this);
         finishInit();
     }

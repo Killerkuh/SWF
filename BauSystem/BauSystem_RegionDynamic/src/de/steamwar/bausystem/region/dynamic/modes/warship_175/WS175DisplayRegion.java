@@ -50,11 +50,10 @@ public class WS175DisplayRegion extends DynamicRegion {
     private static final VariantSelector SELECTOR = VariantSelector.Get(DIRECTORY);
 
     private final Area area;
-    private final Tile tile;
 
     public WS175DisplayRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
-        tile = Tile.fromXZ(minX, minZ).orElseThrow();
+        Tile tile = Tile.fromXZ(minX, minZ).orElseThrow();
         area = new AreaTile(tile, TILE_X, TILE_Z, this, SELECTOR);
         regionData = new DisplayRegionData(this);
         finishInit();

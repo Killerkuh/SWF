@@ -50,7 +50,8 @@ public class DryRegion extends DynamicRegion {
 
     public DryRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
-        area = new SpecialArea(Tile.fromXZ(minX, minZ).orElseThrow(), this, DRY);
+        Tile tile = Tile.fromXZ(minX, minZ).orElseThrow();
+        area = new SpecialArea(tile, this, DRY);
         regionData = new SpecialRegionData(this);
         finishInit();
     }
