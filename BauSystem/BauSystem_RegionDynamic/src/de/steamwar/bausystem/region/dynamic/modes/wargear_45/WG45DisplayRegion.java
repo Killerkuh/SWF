@@ -49,18 +49,15 @@ public class WG45DisplayRegion extends DynamicRegion {
     private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/wargear_45/display");
     private static final VariantSelector SELECTOR = VariantSelector.Get(DIRECTORY);
 
-    private Area area;
-    private Tile tile;
+    private final Area area;
+    private final Tile tile;
 
     public WG45DisplayRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
-    }
-
-    @Override
-    public void init() {
         tile = Tile.fromXZ(minX, minZ).orElseThrow();
         area = new AreaTile(tile, TILE_X, TILE_Z, this, SELECTOR);
         regionData = new DisplayRegionData(this);
+        finishInit();
     }
 
     @Override

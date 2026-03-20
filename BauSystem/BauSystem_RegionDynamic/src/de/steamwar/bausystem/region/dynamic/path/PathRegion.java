@@ -37,19 +37,16 @@ import java.util.UUID;
 )
 public class PathRegion extends DynamicRegion {
 
-    private PathArea area;
-    private Tile tile;
+    private final PathArea area;
+    private final Tile tile;
 
     public PathRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
-        calculateGardenState();
-    }
-
-    @Override
-    public void init() {
         tile = Tile.fromXZ(minX, minZ).orElseThrow();
         area = new PathArea(tile, this);
         regionData = new PathRegionData(this);
+        finishInit();
+        calculateGardenState();
     }
 
     public void update(DynamicRegion updateFrom, NeighbourDirection direction) {

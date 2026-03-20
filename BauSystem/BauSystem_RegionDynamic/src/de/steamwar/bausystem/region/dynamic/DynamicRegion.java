@@ -46,12 +46,15 @@ public abstract class DynamicRegion implements Region {
         this.id = id;
         this.minX = minX;
         this.minZ = minZ;
-        init();
+    }
+
+    /**
+     * This method must be called from the super constructor in a way that everything is already initialized.
+     */
+    protected final void finishInit() {
         DynamicRegionSystem.INSTANCE.add(this);
         save();
     }
-
-    public abstract void init();
 
     public final void updateNeighbours() {
         List<Pair<PathRegion, NeighbourDirection>> list = DynamicRegionSystem.INSTANCE.getNeighbours(this)

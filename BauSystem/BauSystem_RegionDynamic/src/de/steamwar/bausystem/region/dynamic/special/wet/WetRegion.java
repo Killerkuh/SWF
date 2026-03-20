@@ -45,16 +45,13 @@ public class WetRegion extends DynamicRegion {
 
     private static final VariantSelector WET = VariantSelector.Get(new File(SPECIAL_PATH_DIR, "wet"));
 
-    private SpecialArea area;
+    private final SpecialArea area;
 
     public WetRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
-    }
-
-    @Override
-    public void init() {
         area = new SpecialArea(Tile.fromXZ(minX, minZ).orElseThrow(), this, WET);
         regionData = new WetRegionData(this);
+        finishInit();
     }
 
     @Override

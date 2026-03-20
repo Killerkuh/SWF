@@ -46,16 +46,13 @@ public class DryRegion extends DynamicRegion {
 
     private static final VariantSelector DRY = VariantSelector.Get(new File(SPECIAL_PATH_DIR, "dry"));
 
-    private SpecialArea area;
+    private final SpecialArea area;
 
     public DryRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
-    }
-
-    @Override
-    public void init() {
         area = new SpecialArea(Tile.fromXZ(minX, minZ).orElseThrow(), this, DRY);
         regionData = new SpecialRegionData(this);
+        finishInit();
     }
 
     @Override
