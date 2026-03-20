@@ -54,20 +54,14 @@ public class WS230PlotRegion extends DynamicRegion {
     private static final VariantSelector TESTBLOCK = VariantSelector.Get(new File(DIRECTORY, "testblock"));
     private static final VariantSelector WIREFRAME = VariantSelector.Get(new File(DIRECTORY, "wireframe"));
 
-    private AreaTile area;
-    private Area northArea;
-    private Area southArea;
+    private final AreaTile area;
+    private final Area northArea;
+    private final Area southArea;
     private final RegionHistory history;
     private final RegionBackups backups;
 
     public WS230PlotRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
-        history = new RegionHistory.Impl(10);
-        backups = new PlotRegionBackups(this, PlotRegionData::new);
-    }
-
-    @Override
-    public void init() {
         Tile tile = Tile.fromXZ(minX, minZ).orElseThrow();
         area = new AreaTile(tile, TILE_X, TILE_Z, this, REGION);
         // northArea = new AreaBlock();
@@ -75,6 +69,9 @@ public class WS230PlotRegion extends DynamicRegion {
         northArea = Area.EMPTY; // TODO: Replace!
         southArea = Area.EMPTY; // TODO: Replace!
         regionData = new PlotRegionData(this);
+        history = new RegionHistory.Impl(10);
+        backups = new PlotRegionBackups(this, PlotRegionData::new);
+        finishInit();
     }
 
     @Override
