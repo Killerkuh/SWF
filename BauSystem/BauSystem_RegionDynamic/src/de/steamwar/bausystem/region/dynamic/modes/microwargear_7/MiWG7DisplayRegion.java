@@ -47,11 +47,10 @@ public class MiWG7DisplayRegion extends DynamicRegion {
     private static final VariantSelector SELECTOR = VariantSelector.Get(DIRECTORY);
 
     private final Area area;
-    private final Tile tile;
 
     public MiWG7DisplayRegion(UUID id, int minX, int minZ) {
         super(id, minX, minZ);
-        tile = Tile.fromXZ(minX, minZ).orElseThrow();
+        Tile tile = Tile.fromXZ(minX, minZ).orElseThrow();
         area = new AreaTile(tile, 1, 1, this, SELECTOR);
         regionData = new DisplayRegionData(this);
         finishInit();
