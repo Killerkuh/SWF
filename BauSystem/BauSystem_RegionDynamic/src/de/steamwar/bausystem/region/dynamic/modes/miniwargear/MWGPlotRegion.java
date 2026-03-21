@@ -19,15 +19,14 @@
 
 package de.steamwar.bausystem.region.dynamic.modes.miniwargear;
 
-import de.steamwar.bausystem.region.RegionBackups;
-import de.steamwar.bausystem.region.RegionData;
-import de.steamwar.bausystem.region.RegionHistory;
-import de.steamwar.bausystem.region.RegionType;
+import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.*;
+import de.steamwar.bausystem.region.dynamic.modes.AreaBlock;
 import de.steamwar.bausystem.region.dynamic.modes.AreaTile;
 import de.steamwar.bausystem.region.dynamic.modes.PlotRegionBackups;
 import de.steamwar.bausystem.region.dynamic.modes.PlotRegionData;
 import de.steamwar.bausystem.region.flags.Flag;
+import de.steamwar.bausystem.shared.Pair;
 import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
@@ -45,7 +44,7 @@ import java.util.UUID;
 )
 public class MWGPlotRegion extends DynamicRegion {
 
-    protected static final int TILE_X = 4;
+    protected static final int TILE_X = 3;
     protected static final int TILE_Z = 6;
 
     private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/miniwargear/plot");
@@ -54,8 +53,8 @@ public class MWGPlotRegion extends DynamicRegion {
     private static final VariantSelector WIREFRAME = VariantSelector.Get(new File(DIRECTORY, "wireframe"));
 
     private final AreaTile area;
-    private final Area northArea;
-    private final Area southArea;
+    private final AreaBlock northArea;
+    private final AreaBlock southArea;
     private final RegionHistory history;
     private final RegionBackups backups;
 
@@ -65,10 +64,11 @@ public class MWGPlotRegion extends DynamicRegion {
         backups = new PlotRegionBackups(this, PlotRegionData::new);
         Tile tile = Tile.fromXZ(minX, minZ).orElseThrow();
         area = new AreaTile(tile, TILE_X, TILE_Z, this, REGION);
-        // northArea = new AreaBlock();
-        // southArea = new AreaBlock();
-        northArea = Area.EMPTY; // TODO: Replace!
-        southArea = Area.EMPTY; // TODO: Replace!
+
+        Pair<AreaBlock, AreaBlock> pair = AreaBlock.create(this, 36, new Point(37, 26, 22), new Point(7, 0, 7), new Point(7, 7, 7), AreaBlock.CopyLocation.CENTER, 50);
+        northArea = pair.getKey();
+        southArea = pair.getValue();
+
         regionData = new PlotRegionData(this);
         finishInit();
     }
@@ -87,8 +87,8 @@ public class MWGPlotRegion extends DynamicRegion {
     public @NonNull Area getBuildArea() {
         return switch (regionData.get(Flag.TESTBLOCK).getWithDefault()) {
             case NO_VALUE -> Area.EMPTY;
-            case NORTH -> northArea;//.withSelector(WIREFRAME);
-            case SOUTH -> southArea;//.withSelector(WIREFRAME);
+            case NORTH -> southArea.withSelector(WIREFRAME);
+            case SOUTH -> northArea.withSelector(WIREFRAME);
         };
     }
 
@@ -96,8 +96,8 @@ public class MWGPlotRegion extends DynamicRegion {
     public @NonNull Area getTestblockArea() {
         return switch (regionData.get(Flag.TESTBLOCK).getWithDefault()) {
             case NO_VALUE -> Area.EMPTY;
-            case NORTH -> southArea;//.withSelector(TESTBLOCK);
-            case SOUTH -> northArea;//.withSelector(TESTBLOCK);
+            case NORTH -> northArea.withSelector(TESTBLOCK);
+            case SOUTH -> southArea.withSelector(TESTBLOCK);
         };
     }
 
