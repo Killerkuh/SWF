@@ -58,7 +58,7 @@ public class AreaBlock implements Region.Area {
 
         int tempSizeZ = switch (copyLocation) {
             case CENTER -> size.getZ() * 2 + distance;
-            case SIDE -> size.getZ() + distance - 1;
+            case SIDE -> size.getZ() + distance;
         };
 
         // Calculate Offset Region to North
@@ -81,7 +81,10 @@ public class AreaBlock implements Region.Area {
 
         // Calculate Offset North to South
         minOffsetZ += distance;
-        if (copyLocation == CopyLocation.CENTER) minOffsetZ += size.getZ();
+        switch (copyLocation) {
+            case CENTER -> minOffsetZ += size.getZ();
+            case SIDE -> minOffsetZ -= 1;
+        }
 
         // Calculate South Points
         Point southMinPoint = regionMinPoint.add(minOffsetX, yOffset, minOffsetZ);

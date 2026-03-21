@@ -43,8 +43,7 @@ import java.util.UUID;
 )
 public class WS175DisplayRegion extends DynamicRegion {
 
-    // TODO: X +/- 1
-    protected static final int TILE_X = 10;
+    protected static final int TILE_X = 11;
     protected static final int TILE_Z = 3;
 
     private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/warship_175/display");
