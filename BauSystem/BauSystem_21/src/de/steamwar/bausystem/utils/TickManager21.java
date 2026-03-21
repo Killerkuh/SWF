@@ -100,7 +100,6 @@ public class TickManager21 implements TickManager {
             manager.setFrozen(true);
             bukkitTask.cancel();
         }, 1, 1);
-        manager.tick();
     }
 
     @Override
