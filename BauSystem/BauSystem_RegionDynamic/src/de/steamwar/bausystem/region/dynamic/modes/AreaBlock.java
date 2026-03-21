@@ -58,7 +58,7 @@ public class AreaBlock implements Region.Area {
 
         int tempSizeZ = switch (copyLocation) {
             case CENTER -> size.getZ() * 2 + distance;
-            case SIDE -> size.getZ() + distance;
+            case SIDE -> size.getZ() + distance - 1;
         };
 
         // Calculate Offset Region to North
