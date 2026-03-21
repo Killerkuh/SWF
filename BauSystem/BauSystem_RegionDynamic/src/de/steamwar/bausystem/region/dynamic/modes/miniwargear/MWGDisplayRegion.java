@@ -44,7 +44,7 @@ import java.util.UUID;
 public class MWGDisplayRegion extends DynamicRegion {
 
     protected static final int TILE_X = 3;
-    protected static final int TILE_Z = 2;
+    protected static final int TILE_Z = 3;
 
     private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/miniwargear/display");
     private static final VariantSelector SELECTOR = VariantSelector.Get(DIRECTORY);

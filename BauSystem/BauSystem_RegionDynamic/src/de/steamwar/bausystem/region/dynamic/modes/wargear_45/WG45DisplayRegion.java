@@ -44,7 +44,7 @@ import java.util.UUID;
 public class WG45DisplayRegion extends DynamicRegion {
 
     protected static final int TILE_X = 5;
-    protected static final int TILE_Z = 4;
+    protected static final int TILE_Z = 5;
 
     private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/wargear_45/display");
     private static final VariantSelector SELECTOR = VariantSelector.Get(DIRECTORY);

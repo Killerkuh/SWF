@@ -44,9 +44,8 @@ import java.util.UUID;
 )
 public class WS175PlotRegion extends DynamicRegion {
 
-    // TODO: X +/- 1
-    protected static final int TILE_X = 10;
-    protected static final int TILE_Z = 9;
+    protected static final int TILE_X = 11;
+    protected static final int TILE_Z = 10;
 
     private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/warship_175/plot");
     private static final VariantSelector REGION = VariantSelector.Get(new File(DIRECTORY, "region"));
@@ -64,7 +63,7 @@ public class WS175PlotRegion extends DynamicRegion {
         Tile tile = Tile.fromXZ(minX, minZ).orElseThrow();
         area = new AreaTile(tile, TILE_X, TILE_Z, this, REGION);
 
-        Pair<AreaBlock, AreaBlock> pair = AreaBlock.create(this, 36, new Point(175, 58, 39), new Point(0, 0, 0), new Point(0, 0, 0), AreaBlock.CopyLocation.SIDE, 132);
+        Pair<AreaBlock, AreaBlock> pair = AreaBlock.create(this, 36, new Point(175, 58, 39), new Point(12, 0, 8), new Point(12, 0, 8), AreaBlock.CopyLocation.SIDE, 132);
         northArea = pair.getKey();
         southArea = pair.getValue();
 
