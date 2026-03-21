@@ -466,11 +466,11 @@ public class TeamCommand extends SWCommand {
         return new TypeMapper<>() {
             @Override
             public Event map(Chatter sender, PreviousArguments previousArguments, String s) {
-                try {
-                    return Event.byId(Integer.parseInt(s));
-                } catch (NumberFormatException e) {
-                    return null;
-                }
+                return Event.getComing()
+                        .stream()
+                        .filter(event -> event.getEventName().replace(" ", "").equalsIgnoreCase(s))
+                        .findFirst()
+                        .orElse(null);
             }
 
             @Override
@@ -485,7 +485,7 @@ public class TeamCommand extends SWCommand {
 
             @Override
             public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
-                return Event.getComing().stream().map(Event::getEventID).map(i -> i + "").toList();
+                return Event.getComing().stream().map(Event::getEventName).map(e -> e.replace(" ", "")).toList();
             }
         };
     }
