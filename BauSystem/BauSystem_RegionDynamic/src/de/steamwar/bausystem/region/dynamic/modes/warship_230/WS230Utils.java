@@ -29,7 +29,7 @@ public class WS230Utils {
     public static final GameModeConfig<Material, String> GAME_MODE_CONFIG;
 
     static {
-        GameModeConfig<Material, String> config = GameModeConfig.getByGameName("WarShip");
+        GameModeConfig<Material, String> config = GameModeConfig.getByGameName("WarShip20");
         GAME_MODE_CONFIG = config != null ? config : GameModeConfig.getDefaults();
     }
 }
