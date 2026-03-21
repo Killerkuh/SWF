@@ -56,8 +56,16 @@ public class Point {
 		return new Point(this.x + x, this.y + y, this.z + z);
 	}
 
+	public Point add(Point point) {
+		return add(point.x, point.y, point.z);
+	}
+
 	public Point subtract(int x, int y, int z) {
 		return new Point(this.x - x, this.y - y, this.z - z);
+	}
+
+	public Point subtract(Point point) {
+		return subtract(point.x, point.y, point.z);
 	}
 
 	public Point divide(int factor) {
