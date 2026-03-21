@@ -43,6 +43,7 @@ import java.util.UUID;
 )
 public class WS175DisplayRegion extends DynamicRegion {
 
+    // TODO: X +/- 1
     protected static final int TILE_X = 10;
     protected static final int TILE_Z = 3;
 

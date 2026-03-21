@@ -38,10 +38,13 @@ import java.util.UUID;
         identifier = "microwargear_display_7",
         name = "MicroWarGearDisplay",
         material = Material.STONE_BUTTON,
-        widthX = Tile.tileSize,
-        widthZ = Tile.tileSize
+        widthX = MiWG7DisplayRegion.TILE_X * Tile.tileSize,
+        widthZ = MiWG7DisplayRegion.TILE_Z * Tile.tileSize
 )
 public class MiWG7DisplayRegion extends DynamicRegion {
+
+    protected static final int TILE_X = 1;
+    protected static final int TILE_Z = 1;
 
     private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/microwargear_7/display");
     private static final VariantSelector SELECTOR = VariantSelector.Get(DIRECTORY);

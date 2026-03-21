@@ -45,6 +45,7 @@ import java.util.UUID;
 )
 public class MiWG7PlotRegion extends DynamicRegion {
 
+    // TODO: X +/- 1
     protected static final int TILE_X = 2;
     protected static final int TILE_Z = 5;
 

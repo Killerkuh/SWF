@@ -27,7 +27,6 @@ import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.bausystem.region.dynamic.modes.AreaTile;
 import de.steamwar.bausystem.region.dynamic.modes.PlotRegionBackups;
 import de.steamwar.bausystem.region.dynamic.modes.PlotRegionData;
-import de.steamwar.bausystem.region.dynamic.modes.miniwargear.MWGUtils;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
