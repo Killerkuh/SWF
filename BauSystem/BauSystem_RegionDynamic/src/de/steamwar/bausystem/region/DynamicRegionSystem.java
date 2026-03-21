@@ -155,7 +155,7 @@ public class DynamicRegionSystem implements RegionSystem {
     }
 
     public @NonNull Stream<Region> getRegionsByType(RegionType type) {
-        return regionTypeMap.get(type).stream();
+        return regionTypeMap.getOrDefault(type, Collections.emptySet()).stream();
     }
 
     private Stream<Pair<Region, NeighbourDirection>> getNeighbours(Region region, boolean noCorners, boolean fastCache, Collection<Region> regions) {
