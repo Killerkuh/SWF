@@ -33,12 +33,12 @@ public class StabFinalizer extends StabStep {
     @Override
     protected void start() {
         try {
-            PasteBuilder.ClipboardProvider clipboardProvider = new PasteBuilder.ClipboardProviderImpl(data.clipboard);
+            PasteBuilder.ClipboardProvider clipboardProvider = PasteBuilder.ClipboardProvider.clipboard(data.clipboard);
             PasteBuilder pasteBuilder = new PasteBuilder(clipboardProvider);
             if (data.region.getRegionData().has(Flag.COLOR).isReadable()) {
                 pasteBuilder.color(data.region.getRegionData().get(Flag.COLOR).getWithDefault());
             }
-            data.region.getTestblockArea().reset(pasteBuilder, true);
+            data.region.getTestblockArea().reset(null, pasteBuilder, true);
         } catch (SecurityException e) {
             stop();
             throw e;

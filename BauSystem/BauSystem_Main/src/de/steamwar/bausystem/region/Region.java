@@ -29,7 +29,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
@@ -112,12 +111,7 @@ public interface Region extends RegionDataStore {
             }
 
             @Override
-            public File getResetFile() {
-                return null;
-            }
-
-            @Override
-            public void place(PasteBuilder pasteBuilder, boolean extension) {
+            public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
             }
 
             @Override
@@ -165,14 +159,11 @@ public interface Region extends RegionDataStore {
             return FlatteningWrapper.impl.copy(getMinPoint(extension), getMaxPoint(extension), getCopyPoint());
         }
 
-        @Nullable
-        File getResetFile();
-
-        default void reset(PasteBuilder pasteBuilder, boolean extension) {
-            place(pasteBuilder, extension);
+        default void reset(Location location, PasteBuilder pasteBuilder, boolean extension) {
+            place(location, pasteBuilder, extension);
         }
 
-        void place(PasteBuilder pasteBuilder, boolean extension);
+        void place(Location location, PasteBuilder pasteBuilder, boolean extension);
 
         default void forEachChunk(BiConsumer<Integer, Integer> executor) {
             Point minPoint = getMinPoint(false);

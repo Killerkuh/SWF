@@ -67,14 +67,8 @@ public class GlobalRegion implements Region {
             return null;
         }
 
-        @Nullable
         @Override
-        public File getResetFile() {
-            return null;
-        }
-
-        @Override
-        public void place(PasteBuilder pasteBuilder, boolean extension) {
+        public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
         }
 
         @Override

@@ -30,6 +30,7 @@ import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
@@ -76,15 +77,10 @@ public class SpecialArea implements Region.Area {
         return copyPoint;
     }
 
-    @Override
-    public @Nullable File getResetFile() {
-        return null;
-    }
-
     private boolean resetting = false;
 
     @Override
-    public void reset(PasteBuilder pasteBuilder, boolean extension) {
+    public void reset(Location location, PasteBuilder pasteBuilder, boolean extension) {
         if (resetting) return;
         AtomicBoolean hasResetting = new AtomicBoolean(false);
         List<Region> regions = DynamicRegionSystem.INSTANCE.getConnectedRegions(region)
@@ -102,13 +98,13 @@ public class SpecialArea implements Region.Area {
             final int offset = i / 10;
             final Region region = regions.get(i);
             Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
-                region.getArea().place(null, false);
+                region.getArea().place(null, null, false); // TODO: Fix this!
             }, offset);
         }
     }
 
     @Override
-    public void place(PasteBuilder pasteBuilder, boolean extension) {
+    public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
         File resetFile = resetFiles.select(regionIdentifier, 0).orElse(null);
         if (resetFile != null) PasteUtils.paste(resetFile, minPoint, 0);
         resetting = false;

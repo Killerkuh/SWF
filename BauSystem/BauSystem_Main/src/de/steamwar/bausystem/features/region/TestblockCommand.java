@@ -108,13 +108,7 @@ public class TestblockCommand extends SWCommand {
             region.getRegionData().setTestblockSchematic(node);
         }
 
-        PasteBuilder.ClipboardProvider clipboardProvider;
-        if (node == null) {
-            clipboardProvider = new PasteBuilder.FileProvider(region.getTestblockArea().getResetFile());
-        } else {
-            clipboardProvider = new PasteBuilder.SchematicProvider(node);
-        }
-
+        PasteBuilder.ClipboardProvider clipboardProvider = node == null ? PasteBuilder.ClipboardProvider.EMPTY : PasteBuilder.ClipboardProvider.schematic(node);
         try {
             PasteBuilder pasteBuilder = new PasteBuilder(clipboardProvider)
                     .ignoreAir(ignoreAir)
@@ -122,7 +116,7 @@ public class TestblockCommand extends SWCommand {
                     .removeTNT(removeTNT)
                     .removeWater(removeWater)
                     .color(region.getRegionData().get(Flag.COLOR).getWithDefault());
-            region.getTestblockArea().reset(pasteBuilder, regionExtensionType == RegionExtensionType.EXTENSION);
+            region.getTestblockArea().reset(p.getLocation(), pasteBuilder, regionExtensionType == RegionExtensionType.EXTENSION);
             RegionUtils.message(region, "REGION_TB_DONE");
         } catch (SecurityException e) {
             BauSystem.MESSAGE.send("REGION_TB_ERROR", p);

@@ -28,9 +28,7 @@ import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.io.File;
+import org.bukkit.Location;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class AreaBlock implements Region.Area {
@@ -162,14 +160,10 @@ public class AreaBlock implements Region.Area {
     }
 
     @Override
-    public @Nullable File getResetFile() {
-        if (selector == null) return null;
-        return selector.select(region.getID(), 0).orElse(null);
-    }
-
-    @Override
-    public void place(PasteBuilder pasteBuilder, boolean extension) {
-        EditSession editSession = pasteBuilder.pastePoint(copyPoint)
+    public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
+        EditSession editSession = pasteBuilder
+                .with(PasteBuilder.ClipboardProvider.file(selector.select(region.getID(), 0).orElse(null)))
+                .pastePoint(copyPoint)
                 .run();
         region.getHistory()
                 .remember(editSession);

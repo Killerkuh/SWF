@@ -312,7 +312,7 @@ public class DynamicRegionVisualizer implements SWPlayer.Component, Listener {
                 return;
             }
 
-            dynamicRegion.getArea().place(new PasteBuilder(new PasteBuilder.FileProvider(dynamicRegion.getArea().getResetFile())), false);
+            dynamicRegion.getArea().place(sourceTile.getCenterLocation(), new PasteBuilder(), false);
             dynamicRegion.updateNeighbours();
 
             placement = null;
