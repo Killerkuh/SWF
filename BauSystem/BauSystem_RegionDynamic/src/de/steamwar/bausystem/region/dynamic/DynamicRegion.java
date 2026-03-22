@@ -19,6 +19,10 @@
 
 package de.steamwar.bausystem.region.dynamic;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.DynamicRegionSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
@@ -29,33 +33,120 @@ import lombok.Getter;
 import lombok.NonNull;
 import org.bukkit.Location;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.io.IOException;
+import java.util.*;
 
 public abstract class DynamicRegion implements Region {
 
     protected final UUID id;
-    protected final int minX;
-    protected final int minZ;
 
     @Getter
     protected RegionData regionData = null;
 
-    protected DynamicRegion(UUID id, int minX, int minZ) {
-        this.id = id;
-        this.minX = minX;
-        this.minZ = minZ;
+    /**
+     * This Constructor should be used if a Region is placed newly onto the world!
+     *
+     * @param tile this parameter is never used but forces the implementor to have it as a parameter
+     */
+    protected DynamicRegion(Tile tile) {
+        this.id = UUID.randomUUID();
     }
 
     /**
-     * This method must be called from the super constructor in a way that everything is already initialized.
+     * This constructor is used for loading the Region from a file
+     *
+     * @param id
+     * @param tileData this parameter is never used but forces the implementor to have it as a parameter
      */
-    protected final void finishInit() {
-        DynamicRegionSystem.INSTANCE.add(this);
+    protected DynamicRegion(UUID id, JsonArray tileData) {
+        this.id = id;
+    }
+
+    private static Tile readTile(JsonObject tileData, String prefix) {
+        JsonPrimitive xData = tileData.getAsJsonPrimitive(prefix + "_x");
+        JsonPrimitive zData = tileData.getAsJsonPrimitive(prefix + "_z");
+        if (xData == null || zData == null) return null;
+        return Tile.fromTile(xData.getAsInt(), zData.getAsInt())
+                .orElse(null);
+    }
+
+    protected static Tile readTile(JsonArray tileData) {
+        if (tileData.size() != 1) return null;
+        try {
+            return readTile(tileData.get(0).getAsJsonObject(), "tile");
+        } catch (IllegalStateException e) {
+            return null;
+        }
+    }
+
+    protected static List<Pair<Tile, Tile>> readQuantizedTiles(JsonArray tileData) {
+        List<Pair<Tile, Tile>> list = new ArrayList<>();
+        for (int i = 0; i < tileData.size(); i++) {
+            JsonObject tileObject;
+            try {
+                tileObject = tileData.get(i).getAsJsonObject();
+            } catch (IllegalArgumentException e) {
+                return Collections.emptyList();
+            }
+
+            Tile tile = readTile(tileObject, "tile");
+            if (tile != null) {
+                list.add(new Pair<>(tile, null));
+                continue;
+            }
+
+            Tile minTile = readTile(tileObject, "min");
+            Tile maxTile = readTile(tileObject, "max");
+            if (minTile == null || maxTile == null) {
+                return Collections.emptyList();
+            }
+            list.add(new Pair<>(minTile, maxTile));
+        }
+        return list;
+    }
+
+    private static void writeTile(JsonWriter writer, Tile tile, String prefix) throws IOException {
+        writer.name(prefix + "_x");
+        writer.value(tile.getTileX());
+        writer.name(prefix + "_z");
+        writer.value(tile.getTileZ());
+    }
+
+    protected static void writeTile(JsonWriter writer, Tile tile) throws IOException {
+        writer.beginObject();
+        writeTile(writer, tile, "tile");
+        writer.endObject();
+    }
+
+    protected static void writeQuantizedTiles(JsonWriter writer, List<Pair<Tile, Tile>> list) throws IOException {
+        for (Pair<Tile, Tile> pair : list) {
+            writer.beginObject();
+            if (pair.getValue() == null) {
+                writeTile(writer, pair.getKey(), "tile");
+            } else {
+                writeTile(writer, pair.getKey(), "min");
+                writeTile(writer, pair.getValue(), "max");
+            }
+            writer.endObject();
+        }
+    }
+
+    /**
+     * This method should be called when a Region is created and needs to be saved afterward
+     */
+    protected final void finishCreate() {
+        finishLoad();
         save();
     }
+
+    /**
+     * This method should be called when a Region is loaded from file!
+     */
+    protected final void finishLoad() {
+        DynamicRegionSystem.INSTANCE.add(this);
+    }
+
+    public abstract void writeData(JsonWriter writer) throws IOException;
 
     public final void updateNeighbours() {
         List<Pair<PathRegion, NeighbourDirection>> list = DynamicRegionSystem.INSTANCE.getNeighbours(this)
@@ -74,7 +165,7 @@ public abstract class DynamicRegion implements Region {
         // Updating world state for all neighbouring PathRegions
         list.forEach(data -> {
             if (needsFullReset.contains(data.getKey().getID())) {
-                data.getKey().getArea().reset(null,null, false); // TODO: Implement!
+                data.getKey().getArea().reset(null, null, false); // TODO: Implement!
             } else {
                 data.getKey().update(this, data.getValue().opposite());
             }

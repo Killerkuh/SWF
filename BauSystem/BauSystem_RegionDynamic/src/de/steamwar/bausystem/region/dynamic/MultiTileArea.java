@@ -29,31 +29,44 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.BiConsumer;
+import java.util.logging.Logger;
 
 public abstract class MultiTileArea implements Region.Area {
+
+    private final Logger LOGGER = Logger.getLogger(this.getClass().getTypeName());
 
     protected final Set<Tile> tiles = new HashSet<>();
 
     protected MultiTileArea() {
     }
 
-    protected MultiTileArea(Set<Tile> initialTiles) {
-        tiles.addAll(initialTiles);
+    protected MultiTileArea(List<Pair<Tile, Tile>> list) {
+        for (Pair<Tile, Tile> pair : list) {
+            Tile from = pair.getKey();
+            Tile to = pair.getValue();
+            if (to == null) {
+                tiles.add(from);
+                continue;
+            }
+
+            for (int x = from.getTileX(); x <= to.getTileX(); x++) {
+                for (int z = from.getTileZ(); z <= to.getTileZ(); z++) {
+                    tiles.add(Tile.fromTile(x, z).orElseThrow());
+                }
+            }
+        }
     }
 
-    public boolean addTile(Tile tile) {
-        boolean result = tiles.add(tile);
-        quantize();
-        return result;
+    public void addTile(Tile tile) {
+        tiles.add(tile);
     }
 
     public boolean removeTile(Tile tile) {
-        boolean result = tiles.remove(tile);
-        quantize();
-        return result;
+        tiles.remove(tile);
+        return tiles.isEmpty();
     }
 
-    public void quantize() {
+    public List<Pair<Tile, Tile>> quantize() {
         long time = System.currentTimeMillis();
         Quantizer quantizer = new Quantizer(tiles);
         List<Pair<Tile, Tile>> results = new ArrayList<>();
@@ -62,9 +75,9 @@ public abstract class MultiTileArea implements Region.Area {
             if (pair == null) break;
             results.add(pair);
         }
-        // [{"min_tile_x":0,"min_tile_z":0,"max_tile_x":0,"max_tile_z":0}]
         time = System.currentTimeMillis() - time;
-        System.out.println(tiles.size() + ": " + results.size() + " in " + time + "ms");
+        LOGGER.info(tiles.size() + ": " + results.size() + " in " + time + "ms");
+        return results;
     }
 
     @Override
