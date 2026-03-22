@@ -30,6 +30,7 @@ import de.steamwar.bausystem.region.dynamic.DynamicRegionRepository;
 import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
@@ -75,7 +76,7 @@ public class PlotRegionBackups implements RegionBackups {
         // Cleanup backups if there are too many!
         backupList.sort(Backup::compareTo);
         while (backupList.size() >= backupType.maxBackups) {
-            backupList.removeFirst().delete();
+            backupList.removeFirst().delete(null);
         }
 
         // Create backup and save!
@@ -148,7 +149,7 @@ public class PlotRegionBackups implements RegionBackups {
         }
 
         @Override
-        public void delete() {
+        public void delete(Location location) {
             backups.getOrDefault(type, Collections.emptyList())
                     .remove(this);
             DynamicRegionRepository.deleteBackup(region, this);

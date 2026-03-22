@@ -111,12 +111,6 @@ public class PathArea implements Region.Area {
             .Case(Path, Path, Garden, CORNER_INNER_GARDEN, RotationCorrection.UsingOrdinal)
             ;
 
-    protected enum RotationCorrection {
-        Unchanged,
-        WithCorrection,
-        UsingOrdinal,
-    }
-
     private final PathRegion region;
     private final UUID regionIdentifier;
     private final Tile tile;
@@ -177,7 +171,7 @@ public class PathArea implements Region.Area {
     public void reset(PathSide side) {
         File resetFile = null;
         VariantSelector selector = SELECTOR_SIDE.Select(tile, side);
-        if (selector != null) resetFile = selector.select(regionIdentifier, side.ordinal() + side.rotate).orElse(null);
+        if (selector != null) resetFile = selector.select().orElse(null);
         if (selector == null || resetFile == null) {
             if (!BauSystem.DEV_SERVER) return;
             resetFile = FALLBACK_SCHEM;
@@ -191,7 +185,7 @@ public class PathArea implements Region.Area {
         Pair<VariantSelector, RotationCorrection> pair = SELECTOR_CORNER.Select(tile, corner);
         VariantSelector selector = pair.getKey();
         RotationCorrection rotationCorrection = pair.getValue();
-        if (selector != null) resetFile = selector.select(regionIdentifier, corner.side1.ordinal() * corner.side2.ordinal() + corner.side1.rotate * corner.side2.rotate).orElse(null);
+        if (selector != null) resetFile = selector.select().orElse(null);
         if (selector == null || resetFile == null) {
             if (!BauSystem.DEV_SERVER) return;
             resetFile = FALLBACK_SCHEM;
@@ -216,14 +210,14 @@ public class PathArea implements Region.Area {
     @Override
     public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
         if (region.isGarden()) {
-            File resetFile = GARDEN.select(regionIdentifier, 0).orElse(null);
+            File resetFile = GARDEN.select().orElse(null);
             if (resetFile != null) {
                 PasteUtils.paste(resetFile, minPoint, 0);
             }
             return;
         }
 
-        File resetFile = CENTER_NORMAL.select(regionIdentifier, 0).orElse(null);
+        File resetFile = CENTER_NORMAL.select().orElse(null);
         if (resetFile != null) {
             PasteUtils.paste(resetFile, minPoint.add(7, 0, 7), 0);
         }

@@ -32,7 +32,14 @@ import java.util.function.BiConsumer;
 
 public abstract class MultiTileArea implements Region.Area {
 
-    private final Set<Tile> tiles = new HashSet<>();
+    protected final Set<Tile> tiles = new HashSet<>();
+
+    protected MultiTileArea() {
+    }
+
+    protected MultiTileArea(Set<Tile> initialTiles) {
+        tiles.addAll(initialTiles);
+    }
 
     public boolean addTile(Tile tile) {
         boolean result = tiles.add(tile);

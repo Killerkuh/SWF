@@ -24,7 +24,7 @@ import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.shared.Pair;
 
-class SelectorCorner {
+public class SelectorCorner {
 
     private static final int BITS;
     private static final int SELECTOR_COUNT;
@@ -36,7 +36,7 @@ class SelectorCorner {
     }
 
     private VariantSelector[] selectors = new VariantSelector[SELECTOR_COUNT];
-    private PathArea.RotationCorrection[] rotationCorrections = new PathArea.RotationCorrection[SELECTOR_COUNT];
+    private RotationCorrection[] rotationCorrections = new RotationCorrection[SELECTOR_COUNT];
 
     private int getIndex(RegionType.ConnectionType left, RegionType.ConnectionType right, RegionType.ConnectionType diagonal) {
         int index = left.ordinal();
@@ -47,18 +47,18 @@ class SelectorCorner {
     public SelectorCorner Case(RegionType.ConnectionType left, RegionType.ConnectionType right, RegionType.ConnectionType diagonal, VariantSelector selector) {
         int index = getIndex(left, right, diagonal);
         selectors[index] = selector;
-        rotationCorrections[index] = PathArea.RotationCorrection.Unchanged;
+        rotationCorrections[index] = RotationCorrection.Unchanged;
         return this;
     }
 
-    public SelectorCorner Case(RegionType.ConnectionType left, RegionType.ConnectionType right, RegionType.ConnectionType diagonal, VariantSelector selector, PathArea.RotationCorrection rotationCorrection) {
+    public SelectorCorner Case(RegionType.ConnectionType left, RegionType.ConnectionType right, RegionType.ConnectionType diagonal, VariantSelector selector, RotationCorrection rotationCorrection) {
         int index = getIndex(left, right, diagonal);
         selectors[index] = selector;
         rotationCorrections[index] = rotationCorrection;
         return this;
     }
 
-    public Pair<VariantSelector, PathArea.RotationCorrection> Select(Tile tile, PathCorner corner) {
+    public Pair<VariantSelector, RotationCorrection> Select(Tile tile, PathCorner corner) {
         RegionType.ConnectionType left = PathArea.getConnectionType(tile, corner.side1, null);
         RegionType.ConnectionType right = PathArea.getConnectionType(tile, corner.side2, null);
         RegionType.ConnectionType diagonal = PathArea.getConnectionType(tile, corner.side1, corner.side2);

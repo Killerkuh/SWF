@@ -174,7 +174,7 @@ public class DynamicRegionVisualizer implements SWPlayer.Component, Listener {
                         player.closeInventory();
                         Region region = DynamicRegionSystem.INSTANCE.get(tile);
                         Set<Tile> tiles = DynamicRegionSystem.INSTANCE.getTilesOfRegion(region);
-                        region.delete();
+                        region.delete(tile.getCenterLocation());
 
                         SWPlayer.allWithSingleComponent(DynamicRegionVisualizer.class)
                                 .forEach(pair -> {

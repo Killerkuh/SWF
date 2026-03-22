@@ -67,7 +67,7 @@ public class AreaTile implements Region.Area {
 
     @Override
     public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
-        File resetFile = selector.select(regionIdentifier, 0).orElse(null);
+        File resetFile = selector.select().orElse(null);
         if (resetFile != null) PasteUtils.paste(resetFile, minPoint, 0);
     }
 }

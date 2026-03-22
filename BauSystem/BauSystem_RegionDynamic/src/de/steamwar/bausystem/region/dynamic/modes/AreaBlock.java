@@ -162,7 +162,7 @@ public class AreaBlock implements Region.Area {
     @Override
     public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
         EditSession editSession = pasteBuilder
-                .with(PasteBuilder.ClipboardProvider.file(selector.select(region.getID(), 0).orElse(null)))
+                .with(PasteBuilder.ClipboardProvider.file(selector.select().orElse(null)))
                 .pastePoint(copyPoint)
                 .run();
         region.getHistory()

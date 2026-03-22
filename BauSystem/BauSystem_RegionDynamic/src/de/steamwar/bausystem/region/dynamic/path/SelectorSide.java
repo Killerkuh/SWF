@@ -23,11 +23,11 @@ import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
 
-class SelectorSide {
+public class SelectorSide {
 
     private VariantSelector[] selectors = new VariantSelector[RegionType.ConnectionType.values().length];
 
-    protected SelectorSide Case(RegionType.ConnectionType type, VariantSelector selector) {
+    public SelectorSide Case(RegionType.ConnectionType type, VariantSelector selector) {
         selectors[type.ordinal()] = selector;
         return this;
     }

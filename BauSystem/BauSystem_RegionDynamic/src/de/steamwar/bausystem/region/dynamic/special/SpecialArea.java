@@ -105,7 +105,7 @@ public class SpecialArea implements Region.Area {
 
     @Override
     public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
-        File resetFile = resetFiles.select(regionIdentifier, 0).orElse(null);
+        File resetFile = resetFiles.select().orElse(null);
         if (resetFile != null) PasteUtils.paste(resetFile, minPoint, 0);
         resetting = false;
     }

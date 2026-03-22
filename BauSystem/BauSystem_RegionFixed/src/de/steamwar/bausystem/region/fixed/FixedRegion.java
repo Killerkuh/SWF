@@ -139,7 +139,7 @@ public class FixedRegion implements Region {
         }
 
         @Override
-        public void delete() {
+        public void delete(Location location) {
             file.delete();
         }
     }

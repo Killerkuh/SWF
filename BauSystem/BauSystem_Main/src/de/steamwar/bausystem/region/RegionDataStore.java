@@ -19,9 +19,11 @@
 
 package de.steamwar.bausystem.region;
 
+import org.bukkit.Location;
+
 public interface RegionDataStore {
     void save();
     void load(RegionData regionData);
-    default void delete() {
+    default void delete(Location location) {
     }
 }

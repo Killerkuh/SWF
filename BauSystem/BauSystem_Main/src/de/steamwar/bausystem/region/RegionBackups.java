@@ -22,6 +22,7 @@ package de.steamwar.bausystem.region;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Location;
 
 import javax.annotation.CheckReturnValue;
 import javax.annotation.Nullable;
@@ -78,9 +79,9 @@ public interface RegionBackups {
         public final void load(RegionData regionData) {
         }
 
-        @SuppressWarnings("java:S3038") // This forces everybody to implement 'deleteRegion' for Backups!
+        @SuppressWarnings("java:S3038") // This forces everybody to implement 'delete' for Backups!
         @Override
-        public abstract void delete();
+        public abstract void delete(Location location);
     }
 
     @CheckReturnValue

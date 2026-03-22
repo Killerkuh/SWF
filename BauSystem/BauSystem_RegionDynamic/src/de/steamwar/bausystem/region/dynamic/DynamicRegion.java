@@ -27,6 +27,7 @@ import de.steamwar.bausystem.region.dynamic.path.PathRegion;
 import de.steamwar.bausystem.shared.Pair;
 import lombok.Getter;
 import lombok.NonNull;
+import org.bukkit.Location;
 
 import java.util.HashSet;
 import java.util.List;
@@ -98,7 +99,7 @@ public abstract class DynamicRegion implements Region {
     }
 
     @Override
-    public void delete() {
+    public void delete(Location location) {
         if (!getType().isDeletable()) return;
         DynamicRegionSystem.INSTANCE.remove(this);
         DynamicRegionRepository.deleteRegion(this);
