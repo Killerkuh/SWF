@@ -24,7 +24,10 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.bukkit.Location;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Getter
 @EqualsAndHashCode
@@ -132,6 +135,28 @@ public class Tile {
 
     public long getId() {
         return getId(tileX, tileZ);
+    }
+
+    public Stream<Tile> neighboursPlus() {
+        List<Tile> tiles = new ArrayList<>();
+        add(-1, 0).ifPresent(tiles::add);
+        add(1, 0).ifPresent(tiles::add);
+        add(0, -1).ifPresent(tiles::add);
+        add(0, 1).ifPresent(tiles::add);
+        return tiles.stream();
+    }
+
+    public Stream<Tile> neighboursRing() {
+        List<Tile> tiles = new ArrayList<>();
+        add(-1, -1).ifPresent(tiles::add);
+        add(-1, 0).ifPresent(tiles::add);
+        add(-1, 1).ifPresent(tiles::add);
+        add(0, -1).ifPresent(tiles::add);
+        add(0, 1).ifPresent(tiles::add);
+        add(1, -1).ifPresent(tiles::add);
+        add(1, 0).ifPresent(tiles::add);
+        add(1, 1).ifPresent(tiles::add);
+        return tiles.stream();
     }
 
     @Override

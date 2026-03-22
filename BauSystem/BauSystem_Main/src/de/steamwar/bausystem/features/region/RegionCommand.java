@@ -105,32 +105,10 @@ public class RegionCommand extends SWCommand {
         if(checkGlobalRegion(region, p)) return;
 
         try {
-            PasteBuilder pasteBuilder = new PasteBuilder(new PasteBuilder.FileProvider(region.getArea().getResetFile()))
+            PasteBuilder pasteBuilder = new PasteBuilder(PasteBuilder.ClipboardProvider.EMPTY)
                     .ignoreAir(true)
                     .color(region.getRegionData().get(Flag.COLOR).getWithDefault());
-            region.getArea().reset(pasteBuilder, false);
-            RegionUtils.message(region, "REGION_REGION_RESTORED");
-        } catch (SecurityException e) {
-            BauSystem.MESSAGE.send("REGION_REGION_FAILED_RESTORE", p);
-            Bukkit.getLogger().log(Level.WARNING, "Failed restore", e);
-        }
-    }
-
-    @Register(value = "restore", description = "REGION_REGION_HELP_RESTORE_SCHEMATIC")
-    public void schematicRestoreCommand(@Validator Player p, SchematicNode node) {
-        Region region = Region.getRegion(p.getLocation());
-        if (checkGlobalRegion(region, p)) return;
-
-        if(node.isDir()) {
-            BauSystem.MESSAGE.send("ONLY_SCHEMS", p);
-            return;
-        }
-
-        try {
-            PasteBuilder pasteBuilder = new PasteBuilder(new PasteBuilder.SchematicProvider(node))
-                    .ignoreAir(true)
-                    .color(region.getRegionData().get(Flag.COLOR).getWithDefault());
-            region.getArea().reset(pasteBuilder, false);
+            region.getArea().reset(p.getLocation(), pasteBuilder, false);
             RegionUtils.message(region, "REGION_REGION_RESTORED");
         } catch (SecurityException e) {
             BauSystem.MESSAGE.send("REGION_REGION_FAILED_RESTORE", p);

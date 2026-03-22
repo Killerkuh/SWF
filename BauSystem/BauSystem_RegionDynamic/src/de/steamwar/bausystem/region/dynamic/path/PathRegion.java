@@ -38,6 +38,7 @@ import java.util.UUID;
 public class PathRegion extends DynamicRegion {
 
     private final PathArea area;
+    @Getter
     private final Tile tile;
 
     public PathRegion(UUID id, int minX, int minZ) {

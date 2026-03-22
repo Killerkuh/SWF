@@ -26,6 +26,7 @@ import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
+import org.bukkit.Location;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
@@ -65,12 +66,7 @@ public class AreaTile implements Region.Area {
     }
 
     @Override
-    public @Nullable File getResetFile() {
-        return null;
-    }
-
-    @Override
-    public void place(PasteBuilder pasteBuilder, boolean extension) {
+    public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
         File resetFile = selector.select(regionIdentifier, 0).orElse(null);
         if (resetFile != null) PasteUtils.paste(resetFile, minPoint, 0);
     }

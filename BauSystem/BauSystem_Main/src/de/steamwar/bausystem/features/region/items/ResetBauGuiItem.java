@@ -50,16 +50,8 @@ public class ResetBauGuiItem extends BauGuiItem {
 
     @Override
     public boolean click(ClickType click, Player p) {
-        if (click == ClickType.LEFT) {
-            p.closeInventory();
-            resetCommand.genericResetCommand(p);
-        } else {
-            SchematicSelector selector = new SchematicSelector(p, SchematicSelector.selectSchematic(), node -> {
-                p.closeInventory();
-                resetCommand.schematicResetCommand(p, node);
-            });
-            selector.open();
-        }
+        p.closeInventory();
+        resetCommand.genericResetCommand(p);
         return false;
     }
 

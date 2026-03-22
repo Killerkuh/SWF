@@ -19,6 +19,7 @@
 
 package de.steamwar.bausystem.region.dynamic.path;
 
+import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.DynamicRegionSystem;
 import de.steamwar.bausystem.region.Point;
@@ -31,11 +32,13 @@ import de.steamwar.bausystem.shared.Pair;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 import static de.steamwar.bausystem.region.RegionType.ConnectionType.*;
 
@@ -143,12 +146,32 @@ public class PathArea implements Region.Area {
 
     @Override
     public @NonNull Point getCopyPoint() {
-        return copyPoint;
+        return Point.ZERO;
     }
 
     @Override
-    public @Nullable File getResetFile() {
-        return null; // I know what I do!
+    public boolean inRegion(Location location, boolean extension) {
+        return inRegion(location.getBlockX(), location.getBlockZ(), extension);
+    }
+
+    @Override
+    public boolean inRegion(int x, int z, boolean extension) {
+        // TODO: Implement further!
+        return Region.Area.super.inRegion(x, z, extension);
+    }
+
+    @Override
+    public @Nullable Clipboard copy(boolean extension) {
+        return null;
+    }
+
+    @Override
+    public void forEachChunk(BiConsumer<Integer, Integer> executor) {
+    }
+
+    @Override
+    public boolean isChunkOutside(int chunkX, int chunkZ) {
+        return true;
     }
 
     public void reset(PathSide side) {
@@ -191,7 +214,7 @@ public class PathArea implements Region.Area {
     }
 
     @Override
-    public void place(PasteBuilder pasteBuilder, boolean extension) {
+    public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
         if (region.isGarden()) {
             File resetFile = GARDEN.select(regionIdentifier, 0).orElse(null);
             if (resetFile != null) {

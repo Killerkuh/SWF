@@ -29,9 +29,6 @@ import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.LinkedInstance;
-import de.steamwar.sql.Punishment;
-import de.steamwar.sql.SchematicNode;
-import de.steamwar.sql.SteamwarUser;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -52,43 +49,14 @@ public class ResetCommand extends SWCommand {
         Region region = regionCheck(p);
         if (region == null) return;
         try {
-            PasteBuilder pasteBuilder = new PasteBuilder(new PasteBuilder.FileProvider(region.getArea().getResetFile()))
+            PasteBuilder pasteBuilder = new PasteBuilder(PasteBuilder.ClipboardProvider.EMPTY)
                     .color(region.getRegionData().get(Flag.COLOR).getWithDefault());
-            region.getArea().reset(pasteBuilder, false);
+            region.getArea().reset(p.getLocation(), pasteBuilder, false);
             region.getRegionData().clear();
             RegionUtils.message(region, "REGION_RESET_RESETED");
         } catch (SecurityException e) {
             BauSystem.MESSAGE.send("REGION_RESET_ERROR", p);
             Bukkit.getLogger().log(Level.WARNING, "Failed testblock", e);
-        }
-    }
-
-    @Register(description = "REGION_RESET_HELP_SCHEMATIC")
-    public void schematicResetCommand(@Validator Player p, SchematicNode node) {
-        Region region = regionCheck(p);
-        if (region == null) return;
-
-        if (!p.getUniqueId().equals(bauServer.getOwner())) {
-            if (Punishment.isPunished(SteamwarUser.get(bauServer.getOwner()), Punishment.PunishmentType.NoSchemReceiving, punishment -> BauSystem.MESSAGE.send("REGION_TB_NO_SCHEMRECEIVING", p, punishment.getEndTime()))) {
-                return;
-            }
-            if (Punishment.isPunished(SteamwarUser.get(p.getUniqueId()), Punishment.PunishmentType.NoSchemSharing, punishment -> BauSystem.MESSAGE.send("REGION_TB_NO_SCHEMSHARING", p, punishment.getEndTime()))) {
-                return;
-            }
-        }
-
-        if (node.isDir()) {
-            BauSystem.MESSAGE.send("ONLY_SCHEMS", p);
-            return;
-        }
-        try {
-            PasteBuilder pasteBuilder = new PasteBuilder(new PasteBuilder.SchematicProvider(node))
-                    .color(region.getRegionData().get(Flag.COLOR).getWithDefault());
-            region.getArea().reset(pasteBuilder, true);
-            RegionUtils.message(region, "REGION_RESET_RESETED");
-        } catch (SecurityException e) {
-            BauSystem.MESSAGE.send("REGION_RESET_ERROR", p);
-            Bukkit.getLogger().log(Level.WARNING, "Failed reset", e);
         }
     }
 
