@@ -19,12 +19,12 @@
 
 package de.steamwar.bausystem.region.dynamic.path;
 
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.DynamicRegionSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionType;
+import de.steamwar.bausystem.region.dynamic.MultiTileArea;
 import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
@@ -33,16 +33,14 @@ import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
-import java.util.function.BiConsumer;
 
 import static de.steamwar.bausystem.region.RegionType.ConnectionType.*;
 
-public class PathArea implements Region.Area {
+public class PathArea extends MultiTileArea {
 
     private static final File PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/path");
     private static final File FALLBACK_SCHEM = new File(PATH_DIR, "Fallback.schem");
@@ -111,64 +109,15 @@ public class PathArea implements Region.Area {
             .Case(Path, Path, Garden, CORNER_INNER_GARDEN, RotationCorrection.UsingOrdinal)
             ;
 
-    private final PathRegion region;
-    private final UUID regionIdentifier;
-    private final Tile tile;
-    private final Point minPoint;
-    private final Point maxPoint;
-    private final Point copyPoint;
-
-    public PathArea(Tile tile, PathRegion region) {
-        this.region = region;
-        this.regionIdentifier = region.getID();
-        this.tile = tile;
-
-        minPoint = Point.fromLocation(tile.getMinLocation()).setY(WORLD_MIN_Y);
-        maxPoint = Point.fromLocation(tile.getMaxLocation()).setY(WORLD_MAX_Y);
-        copyPoint = Point.fromLocation(tile.getCenterLocation());
+    public PathArea() {
     }
 
-    @Override
-    public @NonNull Point getMinPoint(boolean extension) {
-        return minPoint;
+    public PathArea(List<Pair<Tile, Tile>> list) {
+        super(list);
     }
 
-    @Override
-    public @NonNull Point getMaxPoint(boolean extension) {
-        return maxPoint;
-    }
-
-    @Override
-    public @NonNull Point getCopyPoint() {
-        return Point.ZERO;
-    }
-
-    @Override
-    public boolean inRegion(Location location, boolean extension) {
-        return inRegion(location.getBlockX(), location.getBlockZ(), extension);
-    }
-
-    @Override
-    public boolean inRegion(int x, int z, boolean extension) {
-        // TODO: Implement further!
-        return Region.Area.super.inRegion(x, z, extension);
-    }
-
-    @Override
-    public @Nullable Clipboard copy(boolean extension) {
-        return null;
-    }
-
-    @Override
-    public void forEachChunk(BiConsumer<Integer, Integer> executor) {
-    }
-
-    @Override
-    public boolean isChunkOutside(int chunkX, int chunkZ) {
-        return true;
-    }
-
-    public void reset(PathSide side) {
+    public void reset(@NonNull Tile tile, PathSide side) {
+        if (!tiles.contains(tile)) return;
         File resetFile = null;
         VariantSelector selector = SELECTOR_SIDE.Select(tile, side);
         if (selector != null) resetFile = selector.select().orElse(null);
@@ -177,10 +126,12 @@ public class PathArea implements Region.Area {
             resetFile = FALLBACK_SCHEM;
         }
 
+        Point minPoint = Point.fromLocation(tile.getMinLocation());
         PasteUtils.paste(resetFile, minPoint.add(side.pasteOffsetX, 0, side.pasteOffsetZ), side.rotate);
     }
 
-    public void reset(PathCorner corner) {
+    public void reset(@NonNull Tile tile, PathCorner corner) {
+        if (!tiles.contains(tile)) return;
         File resetFile = null;
         Pair<VariantSelector, RotationCorrection> pair = SELECTOR_CORNER.Select(tile, corner);
         VariantSelector selector = pair.getKey();
@@ -204,12 +155,17 @@ public class PathArea implements Region.Area {
                 break;
         }
 
+        Point minPoint = Point.fromLocation(tile.getMinLocation());
         PasteUtils.paste(resetFile, minPoint.add(corner.pasteOffsetX, 0, corner.pasteOffsetZ), rotate);
     }
 
     @Override
     public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
-        if (region.isGarden()) {
+        Tile tile = Tile.fromLocation(location).orElse(null);
+        if (tile == null || !tiles.contains(tile)) return;
+        Point minPoint = Point.fromLocation(tile.getMinLocation());
+
+        if (isGarden(tile)) {
             File resetFile = GARDEN.select().orElse(null);
             if (resetFile != null) {
                 PasteUtils.paste(resetFile, minPoint, 0);
@@ -223,12 +179,28 @@ public class PathArea implements Region.Area {
         }
 
         for (PathSide side : PathSide.values()) {
-            reset(side);
+            reset(tile, side);
         }
 
         for (PathCorner corner : PathCorner.values()) {
-            reset(corner);
+            reset(tile, corner);
         }
+    }
+
+    public static boolean isGarden(Tile tile) {
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                if (x == 0 && z == 0) continue;
+                Tile t = tile.add(x, z).orElse(null);
+                if (t == null) {
+                    return false;
+                }
+                if (!DynamicRegionSystem.INSTANCE.get(t).getType().isPath()) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     protected static RegionType.ConnectionType getConnectionType(Tile tile, PathSide side, PathSide optionalSide) {
@@ -241,8 +213,8 @@ public class PathArea implements Region.Area {
         }
         tile = optionalTile.get();
         Region region = DynamicRegionSystem.INSTANCE.get(tile.getCenterLocation());
-        if (region instanceof PathRegion pathRegion) {
-            return pathRegion.isGarden() ? Garden : Path;
+        if (region instanceof PathRegion) {
+            return isGarden(tile) ? Garden : Path;
         }
         return region.getType().getConnectionType();
     }

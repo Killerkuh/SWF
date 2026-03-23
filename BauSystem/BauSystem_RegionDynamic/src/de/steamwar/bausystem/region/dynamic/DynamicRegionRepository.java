@@ -136,12 +136,6 @@ public class DynamicRegionRepository {
             }
             constructRegion(regionClass, regionUUID, tileData);
         }
-
-        // Calculate Garden State for all PathRegions
-        DynamicRegionSystem.INSTANCE.getRegionsByType(RegionType.PATH)
-                .forEach(region -> {
-                    ((PathRegion) region).calculateGardenState();
-                });
     }
 
     public static DynamicRegion constructRegion(Class<? extends DynamicRegion> clazz, Tile tile) {

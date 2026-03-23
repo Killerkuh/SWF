@@ -19,13 +19,16 @@
 
 package de.steamwar.bausystem.region.dynamic.path;
 
+import com.google.gson.JsonArray;
+import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.sql.GameModeConfig;
-import lombok.Getter;
 import lombok.NonNull;
+import org.bukkit.Location;
 import org.bukkit.Material;
 
+import java.io.IOException;
 import java.util.UUID;
 
 @RegionConstructorData(
@@ -38,45 +41,39 @@ import java.util.UUID;
 public class PathRegion extends DynamicRegion {
 
     private final PathArea area;
-    @Getter
-    private final Tile tile;
 
-    public PathRegion(UUID id, int minX, int minZ) {
-        super(id, minX, minZ);
-        tile = Tile.fromXZ(minX, minZ).orElseThrow();
-        area = new PathArea(tile, this);
+    public PathRegion(Tile minTile, PathArea area) {
+        super(minTile);
+        this.area = new PathArea();
         regionData = new PathRegionData(this);
-        finishInit();
-        calculateGardenState();
+        finishCreate();
     }
 
-    public void update(DynamicRegion updateFrom, NeighbourDirection direction) {
-        for (PathSide side : direction.getSideUpdates()) {
-            area.reset(side);
-        }
-        for (PathCorner corner : direction.getCornerUpdates()) {
-            area.reset(corner);
+    public PathRegion(UUID id, JsonArray tileData) {
+        super(id, tileData);
+        area = new PathArea(readQuantizedTiles(tileData));
+        regionData = new PathRegionData(this);
+        finishLoad();
+    }
+
+    @Override
+    public void writeData(JsonWriter writer) throws IOException {
+        writeQuantizedTiles(writer, area.quantize());
+    }
+
+    public void add(Tile tile) {
+        if (area.addTile(tile)) {
+            save();
         }
     }
 
-    @Getter
-    private boolean garden = false;
-
-    public void calculateGardenState() {
-        garden = false;
-        for (int x = -1; x <= 1; x++) {
-            for (int z = -1; z <= 1; z++) {
-                if (x == 0 && z == 0) continue;
-                Tile t = tile.add(x, z).orElse(null);
-                if (t == null) {
-                    return;
-                }
-                if (!DynamicRegionSystem.INSTANCE.get(t).getType().isPath()) {
-                    return;
-                }
-            }
+    public void update(Tile toUpdate, NeighbourDirection toDirection) {
+        for (PathSide side : toDirection.getSideUpdates()) {
+            area.reset(toUpdate, side);
         }
-        garden = true;
+        for (PathCorner corner : toDirection.getCornerUpdates()) {
+            area.reset(toUpdate, corner);
+        }
     }
 
     @Override
@@ -125,7 +122,22 @@ public class PathRegion extends DynamicRegion {
     }
 
     @Override
-    public String toString() {
-        return tile + "=" + getID();
+    public void delete(Location location) {
+        Tile tile = Tile.fromLocation(location).orElse(null);
+        if (tile == null) return;
+        boolean delete = area.removeTile(tile);
+        if (delete) {
+            DynamicRegionSystem.INSTANCE.remove(this);
+            DynamicRegionRepository.deleteRegion(this);
+        }
+
+        Point minPoint = Point.fromLocation(tile.getMinLocation());
+        Point maxPoint = Point.fromLocation(tile.getMaxLocation());
+        PasteUtils.reset(minPoint, maxPoint);
+
+        this.updateNeighbours();
+        if (!delete) {
+            save();
+        }
     }
 }
