@@ -57,10 +57,23 @@ public abstract class MultiTileArea implements Region.Area {
         }
     }
 
-    public void addTile(Tile tile) {
-        tiles.add(tile);
+    /**
+     * @return {@code true} if the {@link MultiTileArea} did not already contain the {@link Tile}.
+     */
+    public boolean addTile(Tile tile) {
+        return tiles.add(tile);
     }
 
+    /**
+     * @return {@code true} if the {@link MultiTileArea} did not already contain any {@link Tile} passed as argument.
+     */
+    public boolean addTiles(Set<Tile> tiles) {
+        return this.tiles.addAll(tiles);
+    }
+
+    /**
+     * @return {@code true} if the {@link MultiTileArea} no longer has any {@link Tile}'s associated with it.
+     */
     public boolean removeTile(Tile tile) {
         tiles.remove(tile);
         return tiles.isEmpty();

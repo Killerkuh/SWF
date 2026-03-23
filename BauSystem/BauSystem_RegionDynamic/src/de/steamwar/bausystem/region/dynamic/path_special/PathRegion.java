@@ -57,8 +57,9 @@ public class PathRegion extends DynamicRegion {
     }
 
     public void add(Tile tile) {
-        area.addTile(tile);
-        save();
+        if (area.addTile(tile)) {
+            save();
+        }
     }
 
     public void update(Tile toUpdate, NeighbourDirection toDirection) {

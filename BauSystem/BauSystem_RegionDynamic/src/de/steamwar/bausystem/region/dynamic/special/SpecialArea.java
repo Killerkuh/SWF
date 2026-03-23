@@ -28,6 +28,7 @@ import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.utils.PasteBuilder;
+import lombok.Getter;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -43,7 +44,8 @@ public class SpecialArea implements Region.Area {
     public static final File SPECIAL_PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/special");
 
     private final DynamicRegion region;
-    private final UUID regionIdentifier;
+
+    @Getter
     private final Tile tile;
     private final Point minPoint;
     private final Point maxPoint;
@@ -52,7 +54,6 @@ public class SpecialArea implements Region.Area {
 
     public SpecialArea(Tile tile, DynamicRegion region, VariantSelector resetFiles) {
         this.region = region;
-        this.regionIdentifier = region.getID();
         this.tile = tile;
 
         minPoint = Point.fromLocation(tile.getMinLocation()).setY(WORLD_MIN_Y);

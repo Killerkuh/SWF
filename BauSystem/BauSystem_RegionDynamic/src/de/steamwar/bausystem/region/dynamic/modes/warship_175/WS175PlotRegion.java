@@ -19,6 +19,8 @@
 
 package de.steamwar.bausystem.region.dynamic.modes.warship_175;
 
+import com.google.gson.JsonArray;
+import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.bausystem.region.dynamic.modes.AreaBlock;
@@ -33,6 +35,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.UUID;
 
 @RegionConstructorData(
@@ -58,10 +61,19 @@ public class WS175PlotRegion extends DynamicRegion {
     private final RegionHistory history;
     private final RegionBackups backups;
 
-    public WS175PlotRegion(UUID id, int minX, int minZ) {
-        super(id, minX, minZ);
-        Tile tile = Tile.fromXZ(minX, minZ).orElseThrow();
-        area = new AreaTile(tile, TILE_X, TILE_Z, this, REGION);
+    public WS175PlotRegion(Tile tile) {
+        this(UUID.randomUUID(), tile);
+        finishCreate();
+    }
+
+    public WS175PlotRegion(UUID id, JsonArray tileData) {
+        this(id, readTile(tileData));
+        finishLoad();
+    }
+
+    private WS175PlotRegion(UUID id, Tile tile) {
+        super(id, null);
+        area = new AreaTile(tile, TILE_X, TILE_Z, REGION);
 
         Pair<AreaBlock, AreaBlock> pair = AreaBlock.create(this, 25, new Point(175, 58, 39), new Point(12, 0, 8), new Point(12, 0, 8), AreaBlock.CopyLocation.SIDE, 132);
         northArea = pair.getKey();
@@ -70,7 +82,11 @@ public class WS175PlotRegion extends DynamicRegion {
         regionData = new PlotRegionData(this);
         history = new RegionHistory.Impl(10);
         backups = new PlotRegionBackups(this, PlotRegionData::new);
-        finishInit();
+    }
+
+    @Override
+    public void writeData(JsonWriter writer) throws IOException {
+        writeTile(writer, area.getTile());
     }
 
     @Override

@@ -19,6 +19,8 @@
 
 package de.steamwar.bausystem.region.dynamic.modes.microwargear_7;
 
+import com.google.gson.JsonArray;
+import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.bausystem.region.dynamic.modes.AreaBlock;
@@ -33,6 +35,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.UUID;
 
 @RegionConstructorData(
@@ -58,10 +61,19 @@ public class MiWG7PlotRegion extends DynamicRegion {
     private final RegionHistory history;
     private final RegionBackups backups;
 
-    public MiWG7PlotRegion(UUID id, int minX, int minZ) {
-        super(id, minX, minZ);
-        Tile tile = Tile.fromXZ(minX, minZ).orElseThrow();
-        area = new AreaTile(tile, TILE_X, TILE_Z, this, REGION);
+    public MiWG7PlotRegion(Tile tile) {
+        this(UUID.randomUUID(), tile);
+        finishCreate();
+    }
+
+    public MiWG7PlotRegion(UUID id, JsonArray tileData) {
+        this(id, readTile(tileData));
+        finishLoad();
+    }
+
+    private MiWG7PlotRegion(UUID id, Tile tile) {
+        super(id, null);
+        area = new AreaTile(tile, TILE_X, TILE_Z, REGION);
 
         Pair<AreaBlock, AreaBlock> pair = AreaBlock.create(this, 36, new Point(7, 7, 7), new Point(7, 0, 7), new Point(7, 7, 7), AreaBlock.CopyLocation.CENTER, 50);
         northArea = pair.getKey();
@@ -70,7 +82,11 @@ public class MiWG7PlotRegion extends DynamicRegion {
         regionData = new PlotRegionData(this);
         history = new RegionHistory.Impl(10);
         backups = new PlotRegionBackups(this, PlotRegionData::new);
-        finishInit();
+    }
+
+    @Override
+    public void writeData(JsonWriter writer) throws IOException {
+        writeTile(writer, area.getTile());
     }
 
     @Override

@@ -19,11 +19,15 @@
 
 package de.steamwar.bausystem.region.dynamic.special.dry;
 
+import com.google.gson.JsonArray;
+import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.RegionBackups;
 import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.*;
+import de.steamwar.bausystem.region.dynamic.modes.AreaTile;
+import de.steamwar.bausystem.region.dynamic.modes.DisplayRegionData;
 import de.steamwar.bausystem.region.dynamic.special.SpecialArea;
 import de.steamwar.bausystem.region.dynamic.special.SpecialRegionData;
 import de.steamwar.sql.GameModeConfig;
@@ -31,6 +35,7 @@ import lombok.NonNull;
 import org.bukkit.Material;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.UUID;
 
 import static de.steamwar.bausystem.region.dynamic.special.SpecialArea.SPECIAL_PATH_DIR;
@@ -48,12 +53,25 @@ public class DryRegion extends DynamicRegion {
 
     private final SpecialArea area;
 
-    public DryRegion(UUID id, int minX, int minZ) {
-        super(id, minX, minZ);
-        Tile tile = Tile.fromXZ(minX, minZ).orElseThrow();
+    public DryRegion(Tile tile) {
+        this(UUID.randomUUID(), tile);
+        finishCreate();
+    }
+
+    public DryRegion(UUID id, JsonArray tileData) {
+        this(id, readTile(tileData));
+        finishLoad();
+    }
+
+    private DryRegion(UUID id, Tile tile) {
+        super(id, null);
         area = new SpecialArea(tile, this, DRY);
         regionData = new SpecialRegionData(this);
-        finishInit();
+    }
+
+    @Override
+    public void writeData(JsonWriter writer) throws IOException {
+        writeTile(writer, area.getTile());
     }
 
     @Override
