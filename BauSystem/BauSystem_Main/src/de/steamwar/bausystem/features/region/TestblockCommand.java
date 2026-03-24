@@ -116,7 +116,7 @@ public class TestblockCommand extends SWCommand {
                     .removeTNT(removeTNT)
                     .removeWater(removeWater)
                     .color(region.getRegionData().get(Flag.COLOR).getWithDefault());
-            region.getTestblockArea().reset(p.getLocation(), pasteBuilder, regionExtensionType == RegionExtensionType.EXTENSION);
+            region.getTestblockArea().reset(pasteBuilder, regionExtensionType == RegionExtensionType.EXTENSION);
             RegionUtils.message(region, "REGION_TB_DONE");
         } catch (SecurityException e) {
             BauSystem.MESSAGE.send("REGION_TB_ERROR", p);

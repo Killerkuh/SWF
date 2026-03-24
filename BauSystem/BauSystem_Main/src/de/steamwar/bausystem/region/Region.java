@@ -111,7 +111,7 @@ public interface Region extends RegionDataStore {
             }
 
             @Override
-            public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
+            public void place(PasteBuilder pasteBuilder, boolean extension) {
             }
 
             @Override
@@ -159,11 +159,11 @@ public interface Region extends RegionDataStore {
             return FlatteningWrapper.impl.copy(getMinPoint(extension), getMaxPoint(extension), getCopyPoint());
         }
 
-        default void reset(Location location, PasteBuilder pasteBuilder, boolean extension) {
-            place(location, pasteBuilder, extension);
+        default void reset(PasteBuilder pasteBuilder, boolean extension) {
+            place(pasteBuilder, extension);
         }
 
-        void place(Location location, PasteBuilder pasteBuilder, boolean extension);
+        void place(PasteBuilder pasteBuilder, boolean extension);
 
         default void forEachChunk(BiConsumer<Integer, Integer> executor) {
             Point minPoint = getMinPoint(false);

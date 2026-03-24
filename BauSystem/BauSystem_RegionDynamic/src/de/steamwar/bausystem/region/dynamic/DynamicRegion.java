@@ -73,7 +73,7 @@ public abstract class DynamicRegion implements Region {
         // Updating world state for all neighbouring PathRegions
         list.forEach(data -> {
             if (needsFullReset.contains(data.getKey().getID())) {
-                data.getKey().getArea().reset(null,null, false); // TODO: Implement!
+                data.getKey().getArea().reset(null, false); // TODO: Implement!
             } else {
                 data.getKey().update(this, data.getValue().opposite());
             }

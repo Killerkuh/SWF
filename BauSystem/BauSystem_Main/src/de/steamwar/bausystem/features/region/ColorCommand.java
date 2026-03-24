@@ -63,11 +63,11 @@ public class ColorCommand extends SWCommand {
         }
         region.getRegionData().set(Flag.COLOR, color);
         try {
-            PasteBuilder pasteBuilder = new PasteBuilder(PasteBuilder.ClipboardProvider.EMPTY)
+            PasteBuilder pasteBuilder = new PasteBuilder()
                     .ignoreAir(true)
                     .onlyColors(true)
                     .color(color);
-            region.getArea().reset(p.getLocation(), pasteBuilder, false);
+            region.getArea().reset(pasteBuilder, false);
             RegionUtils.message(region, "REGION_REGION_COLORED");
             RegionUtils.message(region, "REGION_REGION_COLORED_FAILED");
         } catch (SecurityException e) {

@@ -38,7 +38,7 @@ public class StabFinalizer extends StabStep {
             if (data.region.getRegionData().has(Flag.COLOR).isReadable()) {
                 pasteBuilder.color(data.region.getRegionData().get(Flag.COLOR).getWithDefault());
             }
-            data.region.getTestblockArea().reset(null, pasteBuilder, true);
+            data.region.getTestblockArea().reset(pasteBuilder, true);
         } catch (SecurityException e) {
             stop();
             throw e;

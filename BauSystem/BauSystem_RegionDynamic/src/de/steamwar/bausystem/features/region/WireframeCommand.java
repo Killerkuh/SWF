@@ -44,10 +44,10 @@ public class WireframeCommand extends SWCommand {
         if (region == null) return;
 
         try {
-            PasteBuilder pasteBuilder = new PasteBuilder(PasteBuilder.ClipboardProvider.EMPTY)
+            PasteBuilder pasteBuilder = new PasteBuilder()
                     .ignoreAir(true)
                     .color(region.getRegionData().get(Flag.COLOR).getWithDefault());
-            region.getBuildArea().reset(p.getLocation(), pasteBuilder, false);
+            region.getBuildArea().reset(pasteBuilder, false);
             RegionUtils.message(region, "REGION_TB_DONE");
         } catch (SecurityException e) {
             BauSystem.MESSAGE.send("REGION_TB_ERROR", p);

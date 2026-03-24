@@ -49,9 +49,9 @@ public class ResetCommand extends SWCommand {
         Region region = regionCheck(p);
         if (region == null) return;
         try {
-            PasteBuilder pasteBuilder = new PasteBuilder(PasteBuilder.ClipboardProvider.EMPTY)
+            PasteBuilder pasteBuilder = new PasteBuilder()
                     .color(region.getRegionData().get(Flag.COLOR).getWithDefault());
-            region.getArea().reset(p.getLocation(), pasteBuilder, false);
+            region.getArea().reset(pasteBuilder, false);
             region.getRegionData().clear();
             RegionUtils.message(region, "REGION_RESET_RESETED");
         } catch (SecurityException e) {

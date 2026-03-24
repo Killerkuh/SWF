@@ -80,7 +80,7 @@ public class SpecialArea implements Region.Area {
     private boolean resetting = false;
 
     @Override
-    public void reset(Location location, PasteBuilder pasteBuilder, boolean extension) {
+    public void reset(PasteBuilder pasteBuilder, boolean extension) {
         if (resetting) return;
         AtomicBoolean hasResetting = new AtomicBoolean(false);
         List<Region> regions = DynamicRegionSystem.INSTANCE.getConnectedRegions(region)
@@ -98,13 +98,13 @@ public class SpecialArea implements Region.Area {
             final int offset = i / 10;
             final Region region = regions.get(i);
             Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
-                region.getArea().place(null, null, false); // TODO: Fix this!
+                region.getArea().place(null, false); // TODO: Fix this!
             }, offset);
         }
     }
 
     @Override
-    public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
+    public void place(PasteBuilder pasteBuilder, boolean extension) {
         File resetFile = resetFiles.select(regionIdentifier, 0).orElse(null);
         if (resetFile != null) PasteUtils.paste(resetFile, minPoint, 0);
         resetting = false;

@@ -214,7 +214,7 @@ public class PathArea implements Region.Area {
     }
 
     @Override
-    public void place(Location location, PasteBuilder pasteBuilder, boolean extension) {
+    public void place(PasteBuilder pasteBuilder, boolean extension) {
         if (region.isGarden()) {
             File resetFile = GARDEN.select(regionIdentifier, 0).orElse(null);
             if (resetFile != null) {
