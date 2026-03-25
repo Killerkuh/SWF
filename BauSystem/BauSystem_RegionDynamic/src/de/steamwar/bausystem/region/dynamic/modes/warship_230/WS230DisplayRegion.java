@@ -19,6 +19,8 @@
 
 package de.steamwar.bausystem.region.dynamic.modes.warship_230;
 
+import com.google.gson.JsonArray;
+import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.RegionBackups;
 import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.RegionHistory;
@@ -32,6 +34,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.UUID;
 
 @RegionConstructorData(
@@ -49,14 +52,27 @@ public class WS230DisplayRegion extends DynamicRegion {
     private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/warship_230/display");
     private static final VariantSelector SELECTOR = VariantSelector.Get(DIRECTORY);
 
-    private final Area area;
+    private final AreaTile area;
 
-    public WS230DisplayRegion(UUID id, int minX, int minZ) {
-        super(id, minX, minZ);
-        Tile tile = Tile.fromXZ(minX, minZ).orElseThrow();
-        area = new AreaTile(tile, TILE_X, TILE_Z, this, SELECTOR);
+    public WS230DisplayRegion(Tile tile) {
+        this(UUID.randomUUID(), tile);
+        finishCreate();
+    }
+
+    public WS230DisplayRegion(UUID id, JsonArray tileData) {
+        this(id, TileUtils.readTile(tileData));
+        finishLoad();
+    }
+
+    private WS230DisplayRegion(UUID id, Tile tile) {
+        super(id, null);
+        area = new AreaTile(tile, TILE_X, TILE_Z, SELECTOR);
         regionData = new DisplayRegionData(this);
-        finishInit();
+    }
+
+    @Override
+    public void writeTileData(JsonWriter writer) throws IOException {
+        TileUtils.writeTile(writer, area.getTile());
     }
 
     @Override

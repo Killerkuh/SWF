@@ -19,6 +19,8 @@
 
 package de.steamwar.bausystem.region.dynamic.path;
 
+import com.google.gson.JsonArray;
+import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.sql.GameModeConfig;
@@ -26,6 +28,7 @@ import lombok.Getter;
 import lombok.NonNull;
 import org.bukkit.Material;
 
+import java.io.IOException;
 import java.util.UUID;
 
 @RegionConstructorData(
@@ -41,13 +44,27 @@ public class PathRegion extends DynamicRegion {
     @Getter
     private final Tile tile;
 
-    public PathRegion(UUID id, int minX, int minZ) {
-        super(id, minX, minZ);
-        tile = Tile.fromXZ(minX, minZ).orElseThrow();
+    public PathRegion(Tile tile) {
+        this(UUID.randomUUID(), tile);
+        finishCreate();
+    }
+
+    public PathRegion(UUID id, JsonArray tileData) {
+        this(id, TileUtils.readTile(tileData));
+        finishLoad();
+    }
+
+    private PathRegion(UUID id, Tile tile) {
+        super(id, null);
+        this.tile = tile;
         area = new PathArea(tile, this);
         regionData = new PathRegionData(this);
-        finishInit();
         calculateGardenState();
+    }
+
+    @Override
+    public void writeTileData(JsonWriter writer) throws IOException {
+        TileUtils.writeTile(writer, tile);
     }
 
     public void update(DynamicRegion updateFrom, NeighbourDirection direction) {

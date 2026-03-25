@@ -1,5 +1,6 @@
 {
   "region_identifier": "SpawnRegion",
-  "tile_x": 0,
-  "tile_z": 0
+  "tiles": [
+    { "tile_x": 0, "tile_z": 0 }
+  ]
 }

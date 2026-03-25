@@ -19,6 +19,8 @@
 
 package de.steamwar.bausystem.region.dynamic;
 
+import com.google.gson.JsonArray;
+import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.DynamicRegionSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
@@ -28,6 +30,7 @@ import de.steamwar.bausystem.shared.Pair;
 import lombok.Getter;
 import lombok.NonNull;
 
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -36,25 +39,45 @@ import java.util.UUID;
 public abstract class DynamicRegion implements Region {
 
     protected final UUID id;
-    protected final int minX;
-    protected final int minZ;
 
     @Getter
     protected RegionData regionData = null;
 
-    protected DynamicRegion(UUID id, int minX, int minZ) {
-        this.id = id;
-        this.minX = minX;
-        this.minZ = minZ;
+    /**
+     * This Constructor should be used if a Region is placed newly onto the world!
+     *
+     * @param tile this parameter is never used but forces the implementor to have it as a parameter
+     */
+    protected DynamicRegion(Tile tile) {
+        this.id = UUID.randomUUID();
     }
 
     /**
-     * This method must be called from the super constructor in a way that everything is already initialized.
+     * This constructor is used for loading the Region from a file
+     *
+     * @param id
+     * @param tileData this parameter is never used but forces the implementor to have it as a parameter
      */
-    protected final void finishInit() {
-        DynamicRegionSystem.INSTANCE.add(this);
+    protected DynamicRegion(UUID id, JsonArray tileData) {
+        this.id = id;
+    }
+
+    /**
+     * This method should be called when a Region is created and needs to be saved afterward
+     */
+    protected final void finishCreate() {
+        finishLoad();
         save();
     }
+
+    /**
+     * This method should be called when a Region is loaded from file!
+     */
+    protected final void finishLoad() {
+        DynamicRegionSystem.INSTANCE.add(this);
+    }
+
+    public abstract void writeTileData(JsonWriter writer) throws IOException;
 
     public final void updateNeighbours() {
         List<Pair<PathRegion, NeighbourDirection>> list = DynamicRegionSystem.INSTANCE.getNeighbours(this)

@@ -24,14 +24,17 @@ import lombok.NonNull;
 import java.io.File;
 import java.time.LocalDate;
 import java.time.Month;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.Random;
 
 public abstract class VariantSelector {
 
     private static final Random RANDOM = new Random();
     public static final VariantSelector EMPTY = new VariantSelector() {
         @Override
-        public Optional<File> select(UUID regionID, int drift) {
+        public Optional<File> select() {
             return Optional.empty();
         }
     };
@@ -39,15 +42,15 @@ public abstract class VariantSelector {
     private VariantSelector() {
     }
 
-    public abstract Optional<File> select(UUID regionID, int drift);
+    public abstract Optional<File> select();
 
     public final VariantSelector or(VariantSelector other) {
         if (this == EMPTY) return other;
         VariantSelector self = this;
         return new VariantSelector() {
             @Override
-            public Optional<File> select(UUID regionID, int drift) {
-                return self.select(regionID, drift).or(() -> other.select(regionID, drift));
+            public Optional<File> select() {
+                return self.select().or(() -> other.select());
             }
         };
     }
@@ -57,10 +60,10 @@ public abstract class VariantSelector {
         VariantSelector self = this;
         return new VariantSelector() {
             @Override
-            public Optional<File> select(UUID regionID, int drift) {
+            public Optional<File> select() {
                 LocalDate date = LocalDate.now();
                 if (date.getDayOfMonth() == day && date.getMonth() == month) {
-                    return self.select(regionID, drift);
+                    return self.select();
                 } else {
                     return Optional.empty();
                 }
@@ -75,7 +78,7 @@ public abstract class VariantSelector {
             final File file = files[0];
             return new VariantSelector() {
                 @Override
-                public Optional<File> select(UUID regionID, int drift) {
+                public Optional<File> select() {
                     return Optional.of(file);
                 }
             };
@@ -85,8 +88,7 @@ public abstract class VariantSelector {
         final int filesCount = files.length;
         return new VariantSelector() {
             @Override
-            public Optional<File> select(UUID regionID, int drift) {
-                RANDOM.setSeed(regionID.getLeastSignificantBits() ^ regionID.getMostSignificantBits() ^ drift);
+            public Optional<File> select() {
                 return Optional.of(files[RANDOM.nextInt(filesCount)]);
             }
         };

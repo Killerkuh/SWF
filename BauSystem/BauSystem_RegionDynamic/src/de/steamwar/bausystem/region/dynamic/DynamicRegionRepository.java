@@ -19,10 +19,7 @@
 
 package de.steamwar.bausystem.region.dynamic;
 
-import com.google.gson.JsonIOException;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.google.gson.JsonSyntaxException;
+import com.google.gson.*;
 import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.path.PathRegion;
@@ -31,7 +28,6 @@ import lombok.Cleanup;
 import lombok.SneakyThrows;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 
 import java.io.*;
 import java.lang.reflect.Constructor;
@@ -71,8 +67,11 @@ public class DynamicRegionRepository {
 
     public static final String META_FILE_NAME = "meta.json";
     public static final String META_FILE_REGION_IDENTIFIER = "region_identifier";
-    public static final String META_FILE_TILE_X = "tile_x";
-    public static final String META_FILE_TILE_Z = "tile_z";
+    @Deprecated
+    private static final String META_FILE_TILE_X = "tile_x";
+    @Deprecated
+    private static final String META_FILE_TILE_Z = "tile_z";
+    public static final String META_FILES_TILES = "tiles";
 
     public static final String FLAG_FILE_NAME = "flags.json";
     public static final String BACKUPS_DIR_NAME = "backups";
@@ -119,12 +118,8 @@ public class DynamicRegionRepository {
                 continue;
             }
 
-            int tileX;
-            int tileZ;
             String identifier;
             try {
-                tileX = metaData.getAsJsonPrimitive(META_FILE_TILE_X).getAsInt();
-                tileZ = metaData.getAsJsonPrimitive(META_FILE_TILE_Z).getAsInt();
                 identifier = metaData.getAsJsonPrimitive(META_FILE_REGION_IDENTIFIER).getAsString();
             } catch (ClassCastException | NumberFormatException e) {
                 RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (invalid json)");
@@ -138,13 +133,12 @@ public class DynamicRegionRepository {
                 continue;
             }
 
-            Tile tile = Tile.fromTile(tileX, tileZ).orElse(null);
-            if (tile == null) {
+            JsonArray tileData = metaData.getAsJsonArray(META_FILES_TILES);
+            if (tileData == null) {
                 RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (tile is no longer in bounds)");
                 continue;
             }
-            Location minTileLocation = tile.getMinLocation();
-            constructRegion(regionClass, regionUUID, minTileLocation.getBlockX(), minTileLocation.getBlockZ());
+            constructRegion(regionClass, regionUUID, tileData);
         }
 
         // Calculate Garden State for all PathRegions
@@ -154,17 +148,35 @@ public class DynamicRegionRepository {
                 });
     }
 
-    public static DynamicRegion constructRegion(Class<? extends DynamicRegion> clazz, UUID uuid, int minX, int minZ) {
+    public static DynamicRegion constructRegion(Class<? extends DynamicRegion> clazz, Tile tile) {
         Constructor<? extends DynamicRegion> regionConstructor;
         try {
-            regionConstructor = clazz.getConstructor(UUID.class, int.class, int.class);
+            regionConstructor = clazz.getConstructor(Tile.class);
+        } catch (NoSuchMethodException e) {
+            RegionSystem.LOGGER.log(Level.SEVERE, "Failed to create region (region constructor not found)");
+            return null;
+        }
+
+        try {
+            return regionConstructor.newInstance(tile);
+        } catch (InstantiationException | IllegalAccessException | IllegalArgumentException |
+                 InvocationTargetException e) {
+            RegionSystem.LOGGER.log(Level.SEVERE, "Failed to create region (invalid data)");
+            return null;
+        }
+    }
+
+    public static DynamicRegion constructRegion(Class<? extends DynamicRegion> clazz, UUID uuid, JsonArray tileData) {
+        Constructor<? extends DynamicRegion> regionConstructor;
+        try {
+            regionConstructor = clazz.getConstructor(UUID.class, JsonArray.class);
         } catch (NoSuchMethodException e) {
             RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (region constructor not found)");
             return null;
         }
 
         try {
-            return regionConstructor.newInstance(uuid, minX, minZ);
+            return regionConstructor.newInstance(uuid, tileData);
         } catch (InstantiationException | IllegalAccessException | IllegalArgumentException |
                  InvocationTargetException e) {
             RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (invalid data)");
@@ -236,17 +248,18 @@ public class DynamicRegionRepository {
     }
 
     public static void saveRegion(Region region) {
+        if (!(region.getType().isGlobal() || region instanceof DynamicRegion)) {
+            throw new IllegalArgumentException();
+        }
+
         File regionDirectory = new File(REGION_DATA_FOLDER, region.getID().toString());
         if (!regionDirectory.exists()) {
             regionDirectory.mkdir();
         }
 
-        if (!region.getType().isGlobal()) {
+        if (region instanceof DynamicRegion dynamicRegion) {
             RegionConstructorData constructorData = DynamicRegionSystem.constructorDataMap.get(region.getClass());
-            Point point = region.getArea().getMinPoint(false);
-            Tile tile = Tile.fromPoint(point).get();
-
-            writeMetaFile(regionDirectory, constructorData, tile);
+            writeMetaFile(regionDirectory, constructorData, dynamicRegion);
         }
 
         writeFlagsFile(regionDirectory, region.getRegionData());
@@ -261,17 +274,17 @@ public class DynamicRegionRepository {
     }
 
     @SneakyThrows
-    private static void writeMetaFile(File regionDirectory, RegionConstructorData constructorData, Tile tile) {
+    private static void writeMetaFile(File regionDirectory, RegionConstructorData constructorData, DynamicRegion dynamicRegion) {
         @Cleanup
         JsonWriter jsonWriter = new JsonWriter(new FileWriter(new File(regionDirectory, META_FILE_NAME)));
         jsonWriter.setIndent("  ");
         jsonWriter.beginObject();
         jsonWriter.name(META_FILE_REGION_IDENTIFIER);
         jsonWriter.value(constructorData.identifier());
-        jsonWriter.name(META_FILE_TILE_X);
-        jsonWriter.value(tile.getTileX());
-        jsonWriter.name(META_FILE_TILE_Z);
-        jsonWriter.value(tile.getTileZ());
+        jsonWriter.name(META_FILES_TILES);
+        jsonWriter.beginArray();
+        dynamicRegion.writeTileData(jsonWriter);
+        jsonWriter.endArray();
         jsonWriter.endObject();
     }
 

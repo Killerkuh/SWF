@@ -104,8 +104,6 @@ public class PlotRegionBackups implements RegionBackups {
 
     private final class BackupImpl extends Backup {
 
-        private static final String SCHEM_FILE = "backup.schem";
-
         private final DynamicRegion region;
 
         public BackupImpl(@NonNull BackupType type, DynamicRegion region) {
@@ -118,7 +116,7 @@ public class PlotRegionBackups implements RegionBackups {
 
             DynamicRegionRepository.saveBackup(region, this);
             Clipboard clipboard = region.getArea().copy(false);
-            try (ClipboardWriter writer = BuiltInClipboardFormat.SPONGE_SCHEMATIC.getWriter(new FileOutputStream(new File(backupDirectory, SCHEM_FILE)))) {
+            try (ClipboardWriter writer = BuiltInClipboardFormat.SPONGE_SCHEMATIC.getWriter(new FileOutputStream(new File(backupDirectory, DynamicRegionRepository.BACKUP_FILE_NAME)))) {
                 writer.write(clipboard);
             } catch (IOException e) {
                 Bukkit.getLogger().log(Level.SEVERE, e.getMessage(), e);
@@ -133,7 +131,7 @@ public class PlotRegionBackups implements RegionBackups {
 
         @Override
         public boolean load() {
-            File file = new File(DynamicRegionRepository.getBackupDirectory(region, this), SCHEM_FILE);
+            File file = new File(DynamicRegionRepository.getBackupDirectory(region, this), DynamicRegionRepository.BACKUP_FILE_NAME);
             if (!file.exists()) return false;
             EditSession editSession = PasteUtils.paste(file, region.getArea().getMinPoint(false), 0);
             if (editSession == null) return false;

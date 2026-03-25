@@ -25,23 +25,22 @@ import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.utils.PasteBuilder;
+import lombok.Getter;
 import lombok.NonNull;
-import org.bukkit.Location;
-import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
-import java.util.UUID;
 
 public class AreaTile implements Region.Area {
 
-    private final UUID regionIdentifier;
+    @Getter
+    private final Tile tile;
     private final Point minPoint;
     private final Point maxPoint;
     private final Point copyPoint;
     private final VariantSelector selector;
 
-    public AreaTile(Tile tile, int tileX, int tileZ, Region region, VariantSelector selector) {
-        regionIdentifier = region.getID();
+    public AreaTile(Tile tile, int tileX, int tileZ, VariantSelector selector) {
+        this.tile = tile;
         minPoint = Point.fromLocation(tile.getMinLocation()).setY(WORLD_MIN_Y);
         maxPoint = Point.fromLocation(tile.add(tileX - 1, tileZ - 1).orElseThrow().getMaxLocation()).setY(WORLD_MAX_Y);
         int x = minPoint.getX() + (maxPoint.getX() - minPoint.getX()) / 2;
@@ -67,7 +66,7 @@ public class AreaTile implements Region.Area {
 
     @Override
     public void place(PasteBuilder pasteBuilder, boolean extension) {
-        File resetFile = selector.select(regionIdentifier, 0).orElse(null);
+        File resetFile = selector.select().orElse(null);
         if (resetFile != null) PasteUtils.paste(resetFile, minPoint, 0);
     }
 }
