@@ -38,7 +38,7 @@ public class WireframeCommand extends SWCommand {
         super("wireframe");
     }
 
-    @Register
+    @Register(description = "REGION_WIREFRAME_HELP_RESET")
     public void wireframeCommand(@Validator Player p) {
         Region region = regionCheck(p);
         if (region == null) return;
@@ -48,10 +48,10 @@ public class WireframeCommand extends SWCommand {
                     .ignoreAir(true)
                     .color(region.getRegionData().get(Flag.COLOR).getWithDefault());
             region.getBuildArea().reset(pasteBuilder, false);
-            RegionUtils.message(region, "REGION_TB_DONE");
+            RegionUtils.message(region, "REGION_WIREFRAME_DONE");
         } catch (SecurityException e) {
-            BauSystem.MESSAGE.send("REGION_TB_ERROR", p);
-            Bukkit.getLogger().log(Level.WARNING, "Failed testblock", e);
+            BauSystem.MESSAGE.send("REGION_WIREFRAME_ERROR", p);
+            Bukkit.getLogger().log(Level.WARNING, "Failed wireframe", e);
         }
     }
 
@@ -69,7 +69,7 @@ public class WireframeCommand extends SWCommand {
             }
         }
         if (region.getTestblockArea().isEmpty()) {
-            BauSystem.MESSAGE.send("REGION_TB_NO_REGION", player);
+            BauSystem.MESSAGE.send("REGION_WIREFRAME_NO_REGION", player);
             return null;
         }
         return region;

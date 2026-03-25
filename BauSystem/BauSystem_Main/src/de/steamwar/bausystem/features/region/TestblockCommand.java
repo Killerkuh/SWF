@@ -57,12 +57,12 @@ public class TestblockCommand extends SWCommand {
         super("testblock", "tb", "dummy");
     }
 
-    @Register
+    @Register(description = {"REGION_TB_HELP_RESET", "REGION_TB_HELP_RESET_EXTENSION"})
     public void schematicTestblockCommand(@Validator Player p, TestblockParameterType... testblockParameterTypes) {
         schematicTestblockCommand(p, null, testblockParameterTypes);
     }
 
-    @Register
+    @Register(description = {"REGION_TB_HELP_SCHEMATIC", "REGION_TB_HELP_SCHEMATIC_EXTENSION"})
     public void schematicTestblockCommand(@Validator Player p, @Mapper("withPublic") SchematicNode node, TestblockParameterType... testblockParameterTypes) {
         Set<TestblockParameterType> testblockParameterTypesSet = new HashSet<>(Arrays.asList(testblockParameterTypes));
         boolean isExtension = testblockParameterTypesSet.contains(TestblockParameterType.EXTENSION);
