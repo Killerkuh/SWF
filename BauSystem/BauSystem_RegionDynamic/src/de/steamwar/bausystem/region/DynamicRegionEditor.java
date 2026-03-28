@@ -156,6 +156,7 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
 
         DynamicRegionSystem.constructorDataMap.values()
                 .stream()
+                .filter(RegionConstructorData::placeable)
                 .sorted(Comparator.comparing(RegionConstructorData::name))
                 .forEach(data -> {
                     list.add(new SWListInv.SWListEntry<>(new SWItem(data.material(), "§f" + data.name()), new Place(data)));
