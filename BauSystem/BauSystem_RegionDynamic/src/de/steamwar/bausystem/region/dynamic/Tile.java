@@ -33,11 +33,9 @@ import java.util.stream.Stream;
 @EqualsAndHashCode
 public class Tile {
 
-    public static final Tile ZERO = new Tile(0, 0);
-
     public static final int tileSize = 21;
     public static final int tileOffset = tileSize / 2;
-    public static final int maxTile = 255;
+    public static final int maxTile = 127;
     public static final int minTile = -maxTile;
     public static final int tilesPerAxis = maxTile * 2 + 1;
 

@@ -41,9 +41,9 @@ import java.util.UUID;
 @RegionConstructorData(
         identifier = "warship_plot_175",
         name = "WarShipPlot 175",
-        material = Material.BIRCH_BOAT,
-        widthX = Tile.tileSize * WS175PlotRegion.TILE_X,
-        widthZ = Tile.tileSize * WS175PlotRegion.TILE_Z
+        material = Material.BLUE_CONCRETE,
+        widthX = WS175PlotRegion.TILE_X,
+        widthZ = WS175PlotRegion.TILE_Z
 )
 public class WS175PlotRegion extends DynamicRegion {
 

@@ -41,9 +41,9 @@ import java.util.UUID;
 @RegionConstructorData(
         identifier = "wargear_plot_45",
         name = "WarGearPlot 45",
-        material = Material.END_STONE_BRICKS,
-        widthX = Tile.tileSize * WG45PlotRegion.TILE_X,
-        widthZ = Tile.tileSize * WG45PlotRegion.TILE_Z
+        material = Material.YELLOW_CONCRETE,
+        widthX = WG45PlotRegion.TILE_X,
+        widthZ = WG45PlotRegion.TILE_Z
 )
 public class WG45PlotRegion extends DynamicRegion {
 

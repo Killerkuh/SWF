@@ -26,8 +26,6 @@ import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.*;
-import de.steamwar.bausystem.region.dynamic.modes.AreaTile;
-import de.steamwar.bausystem.region.dynamic.modes.DisplayRegionData;
 import de.steamwar.bausystem.region.dynamic.special.SpecialArea;
 import de.steamwar.bausystem.region.dynamic.special.SpecialRegionData;
 import de.steamwar.sql.GameModeConfig;
@@ -43,11 +41,14 @@ import static de.steamwar.bausystem.region.dynamic.special.SpecialArea.SPECIAL_P
 @RegionConstructorData(
         identifier = "special_dry",
         name = "Dry",
-        material = Material.SAND,
-        widthX = Tile.tileSize,
-        widthZ = Tile.tileSize
+        material = Material.IRON_BLOCK,
+        widthX = DryRegion.TILE_X,
+        widthZ = DryRegion.TILE_Z
 )
 public class DryRegion extends DynamicRegion {
+
+    protected static final int TILE_X = 1;
+    protected static final int TILE_Z = 1;
 
     private static final VariantSelector DRY = VariantSelector.Get(new File(SPECIAL_PATH_DIR, "dry"));
 

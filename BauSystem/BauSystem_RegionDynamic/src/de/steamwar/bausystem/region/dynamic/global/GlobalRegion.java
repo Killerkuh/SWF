@@ -29,7 +29,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 

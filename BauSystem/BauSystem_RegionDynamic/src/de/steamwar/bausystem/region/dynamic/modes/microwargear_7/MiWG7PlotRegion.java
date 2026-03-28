@@ -41,9 +41,9 @@ import java.util.UUID;
 @RegionConstructorData(
         identifier = "microwargear_plot_7",
         name = "MicroWarGearPlot",
-        material = Material.STONE_BUTTON,
-        widthX = Tile.tileSize * MiWG7PlotRegion.TILE_X,
-        widthZ = Tile.tileSize * MiWG7PlotRegion.TILE_Z
+        material = Material.GRAY_CONCRETE,
+        widthX = MiWG7PlotRegion.TILE_X,
+        widthZ = MiWG7PlotRegion.TILE_Z
 )
 public class MiWG7PlotRegion extends DynamicRegion {
 

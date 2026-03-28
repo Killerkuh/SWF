@@ -27,7 +27,6 @@ import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.bausystem.region.dynamic.special.SpecialArea;
-import de.steamwar.bausystem.region.dynamic.special.SpecialRegionData;
 import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
 import org.bukkit.Material;
@@ -41,11 +40,14 @@ import static de.steamwar.bausystem.region.dynamic.special.SpecialArea.SPECIAL_P
 @RegionConstructorData(
         identifier = "special_wet",
         name = "Wet",
-        material = Material.LIGHT_BLUE_CONCRETE_POWDER,
-        widthX = Tile.tileSize,
-        widthZ = Tile.tileSize
+        material = Material.LAPIS_BLOCK,
+        widthX = WetRegion.TILE_X,
+        widthZ = WetRegion.TILE_Z
 )
 public class WetRegion extends DynamicRegion {
+
+    protected static final int TILE_X = 1;
+    protected static final int TILE_Z = 1;
 
     private static final VariantSelector WET = VariantSelector.Get(new File(SPECIAL_PATH_DIR, "wet"));
 

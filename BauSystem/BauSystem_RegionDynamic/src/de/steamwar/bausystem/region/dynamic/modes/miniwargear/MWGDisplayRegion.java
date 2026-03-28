@@ -40,9 +40,9 @@ import java.util.UUID;
 @RegionConstructorData(
         identifier = "miniwargear_display",
         name = "MiniWarGearDisplay",
-        material = Material.END_STONE_BRICK_SLAB,
-        widthX = MWGDisplayRegion.TILE_X * Tile.tileSize,
-        widthZ = MWGDisplayRegion.TILE_Z * Tile.tileSize
+        material = Material.YELLOW_CONCRETE,
+        widthX = MWGDisplayRegion.TILE_X,
+        widthZ = MWGDisplayRegion.TILE_Z
 )
 public class MWGDisplayRegion extends DynamicRegion {
 

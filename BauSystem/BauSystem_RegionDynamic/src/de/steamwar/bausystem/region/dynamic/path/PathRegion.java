@@ -37,10 +37,13 @@ import java.util.stream.Collectors;
         identifier = "path",
         name = "Path",
         material = Material.DIRT_PATH,
-        widthX = Tile.tileSize,
-        widthZ = Tile.tileSize
+        widthX = PathRegion.TILE_X,
+        widthZ = PathRegion.TILE_Z
 )
 public class PathRegion extends DynamicRegion {
+
+    protected static final int TILE_X = 1;
+    protected static final int TILE_Z = 1;
 
     private final PathArea area;
     @Getter

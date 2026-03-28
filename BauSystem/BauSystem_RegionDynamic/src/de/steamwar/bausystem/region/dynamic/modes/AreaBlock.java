@@ -28,7 +28,6 @@ import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
-import org.bukkit.Location;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class AreaBlock implements Region.Area {

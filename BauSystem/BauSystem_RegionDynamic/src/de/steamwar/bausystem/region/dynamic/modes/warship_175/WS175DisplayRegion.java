@@ -40,9 +40,9 @@ import java.util.UUID;
 @RegionConstructorData(
         identifier = "warship_display_175",
         name = "WarShipDisplay 175",
-        material = Material.BIRCH_BOAT,
-        widthX = WS175DisplayRegion.TILE_X * Tile.tileSize,
-        widthZ = WS175DisplayRegion.TILE_Z * Tile.tileSize
+        material = Material.BLUE_CONCRETE,
+        widthX = WS175DisplayRegion.TILE_X,
+        widthZ = WS175DisplayRegion.TILE_Z
 )
 public class WS175DisplayRegion extends DynamicRegion {
 
