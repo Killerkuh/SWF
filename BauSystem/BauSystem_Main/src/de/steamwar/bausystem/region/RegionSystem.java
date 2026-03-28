@@ -80,7 +80,7 @@ public interface RegionSystem {
      * Only contains Regions of the same Type as the one you inputted.
      */
     @NonNull
-    Stream<Region> getConnectedRegions(Region region);
+    Stream<Region> getConnectedRegions(@NonNull Region region);
 
     private static RegionSystem init() {
         if (Core.getVersion() >= 21) {
@@ -130,7 +130,7 @@ public interface RegionSystem {
             }
 
             @Override
-            public @NonNull Stream<Region> getConnectedRegions(Region region) {
+            public @NonNull Stream<Region> getConnectedRegions(@NonNull Region region) {
                 throw new UnsupportedOperationException();
             }
         };

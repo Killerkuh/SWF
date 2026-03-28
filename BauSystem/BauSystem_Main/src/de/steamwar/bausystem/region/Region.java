@@ -106,6 +106,11 @@ public interface Region extends RegionDataStore {
             }
 
             @Override
+            public boolean inRegion(int x, int z, boolean extension) {
+                return false;
+            }
+
+            @Override
             public Clipboard copy(boolean extension) {
                 return null;
             }

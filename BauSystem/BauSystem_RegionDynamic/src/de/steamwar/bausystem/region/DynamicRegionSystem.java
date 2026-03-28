@@ -40,7 +40,6 @@ import java.util.stream.Stream;
 
 public class DynamicRegionSystem implements RegionSystem {
 
-    private static final int TILE_SIZE_ADJUSTED = Tile.tileSize - 1;
     public static DynamicRegionSystem INSTANCE;
 
     private static final Map<Long, Region> regionCache = new LinkedHashMap<>(16, 0.75f, true) {
@@ -138,11 +137,6 @@ public class DynamicRegionSystem implements RegionSystem {
             regionCache.put(tile.getId(), region);
         }
         return region;
-    }
-
-    private Region get(int x, int z, boolean fastCache, Collection<Region> regions) {
-        Tile tile = Tile.fromXZ(x, z).orElse(null);
-        return get(tile, fastCache, regions);
     }
 
     @Override
@@ -244,7 +238,7 @@ public class DynamicRegionSystem implements RegionSystem {
 
     @Override
     @NotNull
-    public Stream<Region> getConnectedRegions(Region region) {
+    public Stream<Region> getConnectedRegions(@NonNull Region region) {
         Set<Region> regions = regionTypeMap.get(region.getType());
 
         Set<Region> connected = new HashSet<>();

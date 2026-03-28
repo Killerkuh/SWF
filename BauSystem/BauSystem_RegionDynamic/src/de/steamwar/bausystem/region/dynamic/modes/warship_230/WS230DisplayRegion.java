@@ -109,14 +109,4 @@ public class WS230DisplayRegion extends DynamicRegion {
     public @NonNull RegionBackups getBackups() {
         return RegionBackups.EMPTY;
     }
-
-    @Override
-    public void save() {
-        DynamicRegionRepository.saveRegion(this);
-    }
-
-    @Override
-    public void load(RegionData regionData) {
-        DynamicRegionRepository.loadRegionData(this, regionData);
-    }
 }

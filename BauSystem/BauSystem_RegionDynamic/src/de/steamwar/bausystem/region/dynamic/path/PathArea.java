@@ -32,7 +32,6 @@ import de.steamwar.bausystem.shared.Pair;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
@@ -142,17 +141,6 @@ public class PathArea implements Region.Area {
     @Override
     public @NonNull Point getCopyPoint() {
         return Point.ZERO;
-    }
-
-    @Override
-    public boolean inRegion(Location location, boolean extension) {
-        return inRegion(location.getBlockX(), location.getBlockZ(), extension);
-    }
-
-    @Override
-    public boolean inRegion(int x, int z, boolean extension) {
-        // TODO: Implement further!
-        return Region.Area.super.inRegion(x, z, extension);
     }
 
     @Override

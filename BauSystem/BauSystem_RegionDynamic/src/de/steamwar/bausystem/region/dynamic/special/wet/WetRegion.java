@@ -22,7 +22,6 @@ package de.steamwar.bausystem.region.dynamic.special.wet;
 import com.google.gson.JsonArray;
 import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.RegionBackups;
-import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.*;
@@ -107,15 +106,5 @@ public class WetRegion extends DynamicRegion {
     @Override
     public @NonNull RegionBackups getBackups() {
         return RegionBackups.EMPTY;
-    }
-
-    @Override
-    public void save() {
-        DynamicRegionRepository.saveRegion(this);
-    }
-
-    @Override
-    public void load(RegionData regionData) {
-        DynamicRegionRepository.loadRegionData(this, regionData);
     }
 }

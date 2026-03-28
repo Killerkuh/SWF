@@ -131,14 +131,4 @@ public class MiWG7PlotRegion extends DynamicRegion {
     public @NonNull RegionBackups getBackups() {
         return backups;
     }
-
-    @Override
-    public void save() {
-        DynamicRegionRepository.saveRegion(this);
-    }
-
-    @Override
-    public void load(RegionData regionData) {
-        DynamicRegionRepository.loadRegionData(this, regionData);
-    }
 }

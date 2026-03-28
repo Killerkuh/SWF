@@ -26,6 +26,7 @@ import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.dynamic.path.PathRegion;
+import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.Getter;
 import lombok.NonNull;
 
@@ -92,7 +93,7 @@ public abstract class DynamicRegion implements Region {
         // Updating world state for all neighbouring PathRegions
         list.forEach(data -> {
             if (needsFullReset.contains(data.region.getID())) {
-                data.region.getArea().reset(null, false); // TODO: Implement!
+                data.region.getArea().reset(new PasteBuilder(), false);
             } else {
                 data.region.update(this, data.direction.opposite());
             }
@@ -130,7 +131,17 @@ public abstract class DynamicRegion implements Region {
     }
 
     @Override
-    public @NonNull UUID getID() {
+    public final @NonNull UUID getID() {
         return id;
+    }
+
+    @Override
+    public final void save() {
+        DynamicRegionRepository.saveRegion(this);
+    }
+
+    @Override
+    public final void load(RegionData regionData) {
+        DynamicRegionRepository.loadRegionData(this, regionData);
     }
 }

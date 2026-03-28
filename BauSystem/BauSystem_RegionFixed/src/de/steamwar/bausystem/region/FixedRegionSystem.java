@@ -77,7 +77,7 @@ public class FixedRegionSystem implements RegionSystem {
     }
 
     @Override
-    public @NonNull Stream<Region> getConnectedRegions(Region region) {
+    public @NonNull Stream<Region> getConnectedRegions(@NonNull Region region) {
         return Stream.empty();
     }
 }
