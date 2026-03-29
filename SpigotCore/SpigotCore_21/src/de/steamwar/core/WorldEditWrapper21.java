@@ -81,7 +81,9 @@ public class WorldEditWrapper21 implements WorldEditWrapper {
     }
 
     private static final Function<InputStream, ClipboardReader> FastV3 = FastSchematicReaderV3::new;
+    @SuppressWarnings("removal")
     private static final Function<InputStream, ClipboardReader> FastV2 = inputStream -> new FastSchematicReaderV2(new NBTInputStream(inputStream));
+    @SuppressWarnings("removal")
     private static final Function<InputStream, ClipboardReader> McEdit = inputStream -> new MCEditSchematicReader(new NBTInputStream(inputStream));
     private static final Function<InputStream, ClipboardReader> SpongeV3 = inputStream -> new SpongeSchematicV3Reader(LinBinaryIO.read(new DataInputStream(inputStream)));
     private static final Function<InputStream, ClipboardReader> SpongeV2 = inputStream -> new SpongeSchematicV2Reader(LinBinaryIO.read(new DataInputStream(inputStream)));
