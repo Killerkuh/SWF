@@ -23,6 +23,7 @@ import com.google.gson.*;
 import com.google.gson.stream.JsonWriter;
 import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.path.PathRegion;
+import de.steamwar.bausystem.region.dynamic.path.PathRegionData;
 import de.steamwar.bausystem.region.flags.Flag;
 import lombok.Cleanup;
 import lombok.SneakyThrows;
@@ -94,7 +95,7 @@ public class DynamicRegionRepository {
                 RegionSystem.LOGGER.log(Level.WARNING, "Failed to resolve region id: " + region.getName());
                 continue;
             }
-            if (regionUUID.equals(RegionSystem.GLOBAL_REGION_ID)) {
+            if (regionUUID.equals(RegionSystem.GLOBAL_REGION_ID) || regionUUID.equals(PathRegionData.PATH_REGION_ID)) {
                 continue;
             }
 
@@ -179,13 +180,18 @@ public class DynamicRegionRepository {
             return regionConstructor.newInstance(uuid, tileData);
         } catch (InstantiationException | IllegalAccessException | IllegalArgumentException |
                  InvocationTargetException e) {
+            e.printStackTrace();
             RegionSystem.LOGGER.log(Level.SEVERE, "Failed to read region metadata file (invalid data)");
             return null;
         }
     }
 
+    private static File getRegionDirectory(UUID uuid) {
+        return new File(REGION_DATA_FOLDER, uuid.toString());
+    }
+
     public static File getRegionDirectory(Region region) {
-        return new File(REGION_DATA_FOLDER, region.getID().toString());
+        return getRegionDirectory(region.getID());
     }
 
     public static File getBackupsTypeDirectory(Region region, RegionBackups.BackupType backupType) {
@@ -198,7 +204,17 @@ public class DynamicRegionRepository {
         return new File(getBackupsTypeDirectory(region, backup.getType()), backup.getName());
     }
 
+    public static void loadRegionData(UUID uuid, RegionData regionData) {
+        File regionDirectory = getRegionDirectory(uuid);
+        if (!regionDirectory.exists()) return;
+        loadRegionData(regionDirectory, regionData);
+    }
+
     public static void loadRegionData(Region region, RegionData regionData) {
+        if (region.getRegionData() instanceof PathRegionData) {
+            return;
+        }
+
         File regionDirectory = getRegionDirectory(region);
         if (!regionDirectory.exists()) return;
         loadRegionData(regionDirectory, regionData);
@@ -252,16 +268,17 @@ public class DynamicRegionRepository {
             throw new IllegalArgumentException();
         }
 
-        File regionDirectory = new File(REGION_DATA_FOLDER, region.getID().toString());
-        if (!regionDirectory.exists()) {
-            regionDirectory.mkdir();
-        }
+        File regionDirectory = getRegionDirectory(region);
+        if (!regionDirectory.exists()) regionDirectory.mkdir();
 
         if (region instanceof DynamicRegion dynamicRegion) {
             RegionConstructorData constructorData = DynamicRegionSystem.constructorDataMap.get(region.getClass());
             writeMetaFile(regionDirectory, constructorData, dynamicRegion);
         }
 
+        if (region.getRegionData() instanceof PathRegionData) {
+            return;
+        }
         writeFlagsFile(regionDirectory, region.getRegionData());
     }
 
@@ -271,6 +288,11 @@ public class DynamicRegionRepository {
             backupDirectory.mkdirs();
         }
         writeFlagsFile(backupDirectory, backup.getRegionData());
+    }
+
+    public static void saveData(UUID uuid, RegionData regionData) {
+        File regionDirectory = getRegionDirectory(uuid);
+        writeFlagsFile(regionDirectory, regionData);
     }
 
     @SneakyThrows

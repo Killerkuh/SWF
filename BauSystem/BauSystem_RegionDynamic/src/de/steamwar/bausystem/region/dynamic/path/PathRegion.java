@@ -63,7 +63,7 @@ public class PathRegion extends DynamicRegion {
         super(id, null);
         this.tile = tile;
         area = new PathArea(tile, this);
-        regionData = new PathRegionData(this);
+        regionData = PathRegionData.INSTANCE;
         calculateGardenState();
     }
 

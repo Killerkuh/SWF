@@ -20,7 +20,9 @@
 package de.steamwar.bausystem.region.dynamic.path;
 
 import de.steamwar.bausystem.region.RegionData;
+import de.steamwar.bausystem.region.RegionDataStore;
 import de.steamwar.bausystem.region.RegionFlagPolicy;
+import de.steamwar.bausystem.region.dynamic.DynamicRegionRepository;
 import de.steamwar.bausystem.region.flags.FireMode;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.ProtectMode;
@@ -28,10 +30,26 @@ import de.steamwar.bausystem.region.flags.TNTMode;
 import de.steamwar.core.Core;
 import lombok.NonNull;
 
+import java.util.UUID;
+
 public class PathRegionData extends RegionData {
 
-    public PathRegionData(PathRegion pathRegion) {
-        super(pathRegion);
+    public static final UUID PATH_REGION_ID = new UUID(Long.MAX_VALUE, Long.MAX_VALUE);
+
+    public static final PathRegionData INSTANCE = new PathRegionData();
+
+    private PathRegionData() {
+        super(new RegionDataStore() {
+            @Override
+            public void save() {
+                DynamicRegionRepository.saveData(PATH_REGION_ID, INSTANCE);
+            }
+
+            @Override
+            public void load(RegionData regionData) {
+                DynamicRegionRepository.loadRegionData(PATH_REGION_ID, regionData);
+            }
+        });
     }
 
     @Override
