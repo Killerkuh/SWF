@@ -27,6 +27,7 @@ import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.DynamicRegion;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.TileUtils;
+import de.steamwar.bausystem.region.dynamic.path.PathRegionData;
 import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
 import org.bukkit.Material;
@@ -51,6 +52,7 @@ public class SpawnRegion extends DynamicRegion {
     private SpawnRegion(UUID id, Tile tile) {
         super(id, null);
         this.tile = tile;
+        regionData = PathRegionData.INSTANCE;
         // TODO: Initialize
     }
 

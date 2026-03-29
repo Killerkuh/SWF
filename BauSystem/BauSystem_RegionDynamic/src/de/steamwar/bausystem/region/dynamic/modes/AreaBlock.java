@@ -30,7 +30,7 @@ import lombok.AllArgsConstructor;
 import lombok.NonNull;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class AreaBlock implements Region.Area {
+public class AreaBlock extends Region.Area {
 
     public enum CopyLocation {
         /**

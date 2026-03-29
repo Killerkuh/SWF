@@ -40,7 +40,7 @@ import java.util.function.BiConsumer;
 
 import static de.steamwar.bausystem.region.RegionType.ConnectionType.*;
 
-public class PathArea implements Region.Area {
+public class PathArea extends Region.Area {
 
     private static final File PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/path");
     private static final File FALLBACK_SCHEM = new File(PATH_DIR, "Fallback.schem");

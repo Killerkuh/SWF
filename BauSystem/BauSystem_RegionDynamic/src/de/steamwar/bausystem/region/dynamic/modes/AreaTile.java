@@ -30,7 +30,7 @@ import lombok.NonNull;
 
 import java.io.File;
 
-public class AreaTile implements Region.Area {
+public class AreaTile extends Region.Area {
 
     @Getter
     private final Tile tile;

@@ -24,7 +24,7 @@ import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 
-public class SpawnArea implements Region.Area {
+public class SpawnArea extends Region.Area {
 
     @Override
     public @NonNull Point getMinPoint(boolean extension) {
@@ -44,7 +44,7 @@ public class SpawnArea implements Region.Area {
     @Override
     public void reset(PasteBuilder pasteBuilder, boolean extension) {
         // TODO: Implement!
-        Region.Area.super.reset(pasteBuilder, extension);
+        super.reset(pasteBuilder, extension);
     }
 
     @Override

@@ -36,7 +36,7 @@ import java.io.File;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class SpecialArea implements Region.Area {
+public class SpecialArea extends Region.Area {
 
     public static final File SPECIAL_PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/special");
 
