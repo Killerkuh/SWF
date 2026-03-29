@@ -37,7 +37,7 @@ public class SpawnArea extends Region.Area {
     }
 
     @Override
-    public @NonNull Point getCopyPoint() {
+    public @NonNull Point getCopyPoint(boolean extension) {
         return null;
     }
 

@@ -139,7 +139,7 @@ public class PathArea extends Region.Area {
     }
 
     @Override
-    public @NonNull Point getCopyPoint() {
+    public @NonNull Point getCopyPoint(boolean extension) {
         return Point.ZERO;
     }
 

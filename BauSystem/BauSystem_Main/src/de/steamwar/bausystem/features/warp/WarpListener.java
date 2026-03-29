@@ -99,10 +99,10 @@ public class WarpListener implements Listener {
             });
             Region region = Region.getRegion(p.getLocation());
             if (!region.getBuildArea().isEmpty()) {
-                locations.put("Copy", region.getBuildArea().getCopyPoint().toLocation(p).add(0.5, 0, 0.5));
+                locations.put("Copy", region.getBuildArea().getCopyPoint(false).toLocation(p).add(0.5, 0, 0.5));
             }
             if (!region.getTestblockArea().isEmpty()) {
-                locations.put("TestBlock", region.getTestblockArea().getCopyPoint().toLocation(p).add(0.5, 0, 0.5));
+                locations.put("TestBlock", region.getTestblockArea().getCopyPoint(false).toLocation(p).add(0.5, 0, 0.5));
             }
         }
 

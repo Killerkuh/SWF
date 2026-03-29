@@ -58,7 +58,7 @@ public final class FixedGlobalRegion implements Region {
         }
 
         @Override
-        public @NonNull Point getCopyPoint() {
+        public @NonNull Point getCopyPoint(boolean extension) {
             return Point.ZERO;
         }
 

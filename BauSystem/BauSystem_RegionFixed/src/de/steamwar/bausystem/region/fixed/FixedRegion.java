@@ -169,7 +169,7 @@ public class FixedRegion implements Region {
             }
 
             @Override
-            public @NonNull Point getCopyPoint() {
+            public @NonNull Point getCopyPoint(boolean extension) {
                 return minPoint;
             }
 
@@ -217,7 +217,7 @@ public class FixedRegion implements Region {
                 }
 
                 @Override
-                public @NonNull Point getCopyPoint() {
+                public @NonNull Point getCopyPoint(boolean extension) {
                     return copyPoint;
                 }
 
@@ -266,7 +266,7 @@ public class FixedRegion implements Region {
                 }
 
                 @Override
-                public @NonNull Point getCopyPoint() {
+                public @NonNull Point getCopyPoint(boolean extension) {
                     return copyPoint;
                 }
 

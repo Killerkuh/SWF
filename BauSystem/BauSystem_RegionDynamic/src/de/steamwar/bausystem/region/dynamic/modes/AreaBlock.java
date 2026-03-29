@@ -154,8 +154,8 @@ public class AreaBlock extends Region.Area {
     }
 
     @Override
-    public @NonNull Point getCopyPoint() {
-        return copyPoint;
+    public @NonNull Point getCopyPoint(boolean extension) {
+        return extension ? minPointExtension : copyPoint;
     }
 
     @Override

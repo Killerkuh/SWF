@@ -71,7 +71,7 @@ public class SpecialArea extends Region.Area {
     }
 
     @Override
-    public @NonNull Point getCopyPoint() {
+    public @NonNull Point getCopyPoint(boolean extension) {
         return copyPoint;
     }
 
