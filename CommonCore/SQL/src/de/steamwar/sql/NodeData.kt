@@ -88,8 +88,6 @@ class NodeData(id: EntityID<CompositeID>): CompositeEntity(id) {
         schemData.inputStream.let { if(decompress) GZIPInputStream(it) else it }
     }
 
-    fun schemData() = schemData(true)
-
     override fun delete() = useDb { super.delete() }
 
     enum class SchematicFormat(val fileEnding: String) {
