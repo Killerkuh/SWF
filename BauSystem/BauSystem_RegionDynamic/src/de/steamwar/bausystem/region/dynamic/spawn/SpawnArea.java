@@ -19,32 +19,56 @@
 
 package de.steamwar.bausystem.region.dynamic.spawn;
 
+import de.steamwar.bausystem.region.DynamicRegionSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.RegionType;
+import de.steamwar.bausystem.region.dynamic.DynamicRegion;
+import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 
+import java.util.List;
+
 public class SpawnArea extends Region.Area {
+
+    private final Tile tile;
+
+    public SpawnArea(Tile tile) {
+        this.tile = tile;
+    }
 
     @Override
     public @NonNull Point getMinPoint(boolean extension) {
-        return null;
+        return Point.fromLocation(tile.getMinLocation());
     }
 
     @Override
     public @NonNull Point getMaxPoint(boolean extension) {
-        return null;
+        return Point.fromLocation(tile.getMaxLocation());
     }
 
     @Override
     public @NonNull Point getCopyPoint(boolean extension) {
-        return null;
+        return Point.ZERO;
     }
 
     @Override
     public void reset(PasteBuilder pasteBuilder, boolean extension) {
-        // TODO: Implement!
-        super.reset(pasteBuilder, extension);
+        List<DynamicRegion> regions = DynamicRegionSystem.INSTANCE.getNeighbours(DynamicRegionSystem.INSTANCE.get(Tile.ZERO))
+                .map(DynamicRegionSystem.Neighbour::region)
+                .toList();
+
+        if (regions.stream().map(DynamicRegion::getType).allMatch(RegionType::isSpawn)) {
+            // TODO: Implement big spawn!
+            return;
+        }
+
+        for (DynamicRegion region : regions) {
+            if (region.getArea() instanceof SpawnArea spawnArea) {
+                spawnArea.place(new PasteBuilder(), false);
+            }
+        }
     }
 
     @Override

@@ -178,7 +178,6 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
         Vector direction = player.getLocation().getDirection();
 
         RayAabIntersection intersection = new RayAabIntersection((float) startPos.getX(), (float) startPos.getY(), (float) startPos.getZ(), (float) direction.getX(), (float) direction.getY(), (float) direction.getZ());
-        boolean hide = true;
         for (RInteraction interaction : entityServer.getEntitiesByType(RInteraction.class)) {
             float x = (float) (interaction.getX() - 0.5);
             float z = (float) (interaction.getZ() - 0.5);
@@ -186,12 +185,14 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
                 int tileX = (int) x;
                 int tileZ = (int) z;
                 if (type.visualize(area, tileX, tileZ)) {
-                    hide = false;
+                    area.hide(false);
+                    return;
+                } else {
                     break;
                 }
             }
         }
-        area.hide(hide);
+        area.hide(true);
     }
 
     @EventHandler
@@ -243,7 +244,7 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
                 return false;
             }
             Region region = DynamicRegionSystem.INSTANCE.get(tile);
-            if (region.getType().isGlobal()) {
+            if (region.getType().isGlobal() || region.getType().isSpawn()) {
                 valid = false;
                 return false;
             }
@@ -267,7 +268,7 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
             Tile tile = Tile.fromTile(tileX, tileZ).orElse(null);
             if (tile == null) return;
             Region region = DynamicRegionSystem.INSTANCE.get(tile);
-            if (region.getType().isGlobal()) return;
+            if (region.getType().isGlobal() || region.getType().isSpawn()) return;
 
             if (region.getType().isPath()) {
                 region.delete();

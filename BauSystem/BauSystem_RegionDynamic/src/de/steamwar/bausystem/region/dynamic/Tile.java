@@ -33,6 +33,18 @@ import java.util.stream.Stream;
 @EqualsAndHashCode
 public class Tile {
 
+    public static final Tile ZERO = new Tile(0, 0);
+
+    public static final Tile TILE_PZ = new Tile(1, 0);
+    public static final Tile TILE_NZ = new Tile(-1, 0);
+    public static final Tile TILE_ZP = new Tile(0, 1);
+    public static final Tile TILE_ZN = new Tile(0, -1);
+
+    public static final Tile TILE_PP = new Tile(1, 1);
+    public static final Tile TILE_PN = new Tile(1, -1);
+    public static final Tile TILE_NP = new Tile(-1, 1);
+    public static final Tile TILE_NN = new Tile(-1, -1);
+
     public static final int tileSize = 21;
     public static final int tileOffset = tileSize / 2;
     public static final int maxTile = 127;

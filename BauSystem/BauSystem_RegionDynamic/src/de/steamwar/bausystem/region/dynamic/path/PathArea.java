@@ -28,6 +28,7 @@ import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
+import de.steamwar.bausystem.region.dynamic.spawn.SpawnRegion;
 import de.steamwar.bausystem.shared.Pair;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
@@ -220,19 +221,30 @@ public class PathArea extends Region.Area {
         }
     }
 
-    protected static RegionType.ConnectionType getConnectionType(Tile tile, PathSide side, PathSide optionalSide) {
+    protected static RegionType.ConnectionType getConnectionType(Tile tile, PathSide side, PathSide optionalSide, RegionType.ConnectionType spawnPathConnection) {
         Optional<Tile> optionalTile = tile.add(side.tileOffsetX, side.tileOffsetZ);
         if (optionalSide != null) {
             optionalTile = optionalTile.flatMap(t -> t.add(optionalSide.tileOffsetX, optionalSide.tileOffsetZ));
         }
         if (optionalTile.isEmpty()) {
-            return RegionType.ConnectionType.Global;
+            return Global;
         }
         tile = optionalTile.get();
-        Region region = DynamicRegionSystem.INSTANCE.get(tile.getCenterLocation());
+        Region region = DynamicRegionSystem.INSTANCE.get(tile);
         if (region instanceof PathRegion pathRegion) {
             return pathRegion.isGarden() ? Garden : Path;
         }
+        if (region instanceof SpawnRegion spawnRegion) {
+            if (optionalSide == null && side.opposite().equals(spawnRegion.getPathSide())) {
+                return spawnPathConnection;
+            } else {
+                return Closed;
+            }
+        }
         return region.getType().getConnectionType();
+    }
+
+    protected static RegionType.ConnectionType getConnectionType(Tile tile, PathSide side, PathSide optionalSide) {
+        return getConnectionType(tile, side, optionalSide, Path);
     }
 }

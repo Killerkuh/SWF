@@ -25,19 +25,38 @@ import de.steamwar.bausystem.region.RegionBackups;
 import de.steamwar.bausystem.region.RegionHistory;
 import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.DynamicRegion;
+import de.steamwar.bausystem.region.dynamic.RegionConstructorData;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.TileUtils;
 import de.steamwar.bausystem.region.dynamic.path.PathRegionData;
+import de.steamwar.bausystem.region.dynamic.path.PathSide;
 import de.steamwar.sql.GameModeConfig;
+import lombok.Getter;
 import lombok.NonNull;
 import org.bukkit.Material;
 
 import java.io.IOException;
 import java.util.UUID;
 
+@RegionConstructorData(
+        identifier = "spawn",
+        name = "Spawn",
+        widthX = SpawnRegion.TILE_X,
+        widthZ = SpawnRegion.TILE_Z,
+        material = Material.LODESTONE,
+        placeable = false
+)
 public class SpawnRegion extends DynamicRegion {
 
+    protected static final int TILE_X = 1;
+    protected static final int TILE_Z = 1;
+
+    @Getter
     private final Tile tile;
+
+    @Getter
+    private final PathSide pathSide;
+    private final SpawnArea area;
 
     public SpawnRegion(Tile tile) {
         this(UUID.randomUUID(), tile);
@@ -52,8 +71,19 @@ public class SpawnRegion extends DynamicRegion {
     private SpawnRegion(UUID id, Tile tile) {
         super(id, null);
         this.tile = tile;
+        if (tile.equals(Tile.TILE_PZ)) {
+            pathSide = PathSide.East;
+        } else if (tile.equals(Tile.TILE_NZ)) {
+            pathSide = PathSide.West;
+        } else if (tile.equals(Tile.TILE_ZP)) {
+            pathSide = PathSide.South;
+        } else if (tile.equals(Tile.TILE_ZN)) {
+            pathSide = PathSide.North;
+        } else {
+            pathSide = null;
+        }
+        area = new SpawnArea(tile);
         regionData = PathRegionData.INSTANCE;
-        // TODO: Initialize
     }
 
     @Override
@@ -63,12 +93,18 @@ public class SpawnRegion extends DynamicRegion {
 
     @Override
     public @NonNull RegionType getType() {
-        return RegionType.SPAWN;
+        if (tile.equals(Tile.ZERO)) {
+            return RegionType.SPAWN;
+        } else if (pathSide != null) {
+            return RegionType.SPAWN_PATH;
+        } else {
+            return RegionType.SPAWN_EXTENSION;
+        }
     }
 
     @Override
     public @NonNull Area getArea() {
-        return null;
+        return area;
     }
 
     @Override

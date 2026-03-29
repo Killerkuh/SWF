@@ -34,4 +34,13 @@ public enum PathSide {
     public final int pasteOffsetX;
     public final int pasteOffsetZ;
     public final int rotate;
+
+    public PathSide opposite() {
+        return switch (this) {
+            case North -> South;
+            case South -> North;
+            case East -> West;
+            case West -> East;
+        };
+    }
 }

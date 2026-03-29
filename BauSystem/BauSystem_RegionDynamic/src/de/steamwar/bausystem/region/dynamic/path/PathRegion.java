@@ -86,12 +86,15 @@ public class PathRegion extends DynamicRegion {
 
     public void calculateGardenState() {
         garden = false;
-        Set<Tile> neighbours = tile.neighboursRing().collect(Collectors.toSet());
-        if (neighbours.size() != 8) return;
-        garden = neighbours.stream()
-                .map(DynamicRegionSystem.INSTANCE::get)
-                .map(Region::getType)
-                .allMatch(RegionType::isPath);
+        for (PathSide pathSide : PathSide.values()) {
+            RegionType.ConnectionType connectionType = PathArea.getConnectionType(tile, pathSide, null, null);
+            if (connectionType != RegionType.ConnectionType.Path && connectionType != RegionType.ConnectionType.Garden) return;
+        }
+        for (PathCorner pathCorner : PathCorner.values()) {
+            RegionType.ConnectionType connectionType = PathArea.getConnectionType(tile, pathCorner.side1, pathCorner.side2, null);
+            if (connectionType != RegionType.ConnectionType.Path && connectionType != RegionType.ConnectionType.Garden) return;
+        }
+        garden = true;
     }
 
     @Override

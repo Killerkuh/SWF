@@ -84,18 +84,18 @@ public abstract class DynamicRegion implements Region {
         // Calculate Garden State for all neighbouring PathRegions
         Set<UUID> needsFullReset = new HashSet<>();
         list.forEach(data -> {
-            boolean previousGardenState = data.region.isGarden();
-            data.region.calculateGardenState();
-            if (data.region.isGarden() != previousGardenState) {
-                needsFullReset.add(data.region.getID());
+            boolean previousGardenState = data.region().isGarden();
+            data.region().calculateGardenState();
+            if (data.region().isGarden() != previousGardenState) {
+                needsFullReset.add(data.region().getID());
             }
         });
         // Updating world state for all neighbouring PathRegions
         list.forEach(data -> {
-            if (needsFullReset.contains(data.region.getID())) {
-                data.region.getArea().reset(new PasteBuilder(), false);
+            if (needsFullReset.contains(data.region().getID())) {
+                data.region().getArea().reset(new PasteBuilder(), false);
             } else {
-                data.region.update(this, data.direction.opposite());
+                data.region().update(this, data.direction().opposite());
             }
         });
         // All full reset regions need to update their neighbours!
@@ -106,8 +106,8 @@ public abstract class DynamicRegion implements Region {
                     .map(neighbour -> neighbour.as(PathRegion.class))
                     .filter(Objects::nonNull)
                     .forEach(data -> {
-                        if (data.region.isGarden()) return;
-                        data.region.update(dynamicRegion, data.direction.opposite());
+                        if (data.region().isGarden()) return;
+                        data.region().update(dynamicRegion, data.direction().opposite());
                     });
         });
     }
