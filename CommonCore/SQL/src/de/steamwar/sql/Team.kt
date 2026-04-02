@@ -36,6 +36,8 @@ object TeamTable : IntIdTable("Team", "TeamID") {
 
 class Team(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<Team>(TeamTable) {
+        const val PUBLIC: Int = 0
+
         private val teamCache = mutableMapOf<Int, Team>()
 
         @JvmStatic

@@ -36,7 +36,7 @@ public class SettingsChangedListener extends BasicListener {
         VelocityCore.schedule(() -> {
             Player player = event.getPlayer();
             SteamwarUser user = SteamwarUser.get(player.getUniqueId());
-            user.setLocale(event.getPlayerSettings().getLocale(), false);
+            user.setJoinLocale(event.getPlayerSettings().getLocale());
             NetworkSender.send(player, new LocaleInvalidationPacket(user.getId()));
         }).schedule();
     }

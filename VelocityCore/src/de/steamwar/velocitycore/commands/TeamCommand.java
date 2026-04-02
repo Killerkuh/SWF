@@ -60,7 +60,7 @@ public class TeamCommand extends SWCommand {
         helpMessages(sender, "TEAM_HELP_HEADER", "TEAM_HELP_LIST", "TEAM_HELP_INFO");
 
         SteamwarUser user = sender.user();
-        if(user.getTeam() == 0) {
+        if(user.getTeam() == Team.PUBLIC) {
             helpMessages(sender, "TEAM_HELP_CREATE", "TEAM_HELP_JOIN");
         }else{
             helpMessages(sender, "TEAM_HELP_CHAT", "TEAM_HELP_EVENT", "TEAM_HELP_LEAVE");
@@ -162,7 +162,7 @@ public class TeamCommand extends SWCommand {
             return;
         }
 
-        user.setTeam(0);
+        user.setTeam(Team.PUBLIC);
 
         if(teamSize == 1)
             team.disband(user);
@@ -182,7 +182,7 @@ public class TeamCommand extends SWCommand {
         if(notDuringEvent(sender))
             return;
 
-        if(target.getTeam() != 0){
+        if(target.getTeam() != Team.PUBLIC){
             sender.system("TEAM_INVITE_IN_TEAM");
             return;
         }
@@ -218,7 +218,7 @@ public class TeamCommand extends SWCommand {
             return;
         }
 
-        target.setTeam(0);
+        target.setTeam(Team.PUBLIC);
 
         sender.system("TEAM_REMOVE_REMOVED");
         Chatter.of(target).system("TEAM_REMOVE_REMOVED_TARGET");
@@ -493,7 +493,7 @@ public class TeamCommand extends SWCommand {
     @Validator(value = "isNotInTeam", local = true)
     public TypeValidator<Chatter> isNotInTeamValidator() {
         return (sender, value, messageSender) -> {
-            if (sender.user().getTeam() != 0) {
+            if (sender.user().getTeam() != Team.PUBLIC) {
                 messageSender.send("TEAM_IN_TEAM");
                 return false;
             }
@@ -504,7 +504,7 @@ public class TeamCommand extends SWCommand {
     @Validator(value = "isInTeam", local = true)
     public TypeValidator<Chatter> isInTeamValidator() {
         return (sender, value, messageSender) -> {
-            if (sender.user().getTeam() == 0) {
+            if (sender.user().getTeam() == Team.PUBLIC) {
                 messageSender.send("TEAM_NOT_IN_TEAM");
                 return false;
             }
@@ -516,7 +516,7 @@ public class TeamCommand extends SWCommand {
     public TypeValidator<Chatter> isLeaderValidator() {
         return (sender, value, messageSender) -> {
             SteamwarUser user = sender.user();
-            if (user.getTeam() == 0) {
+            if (user.getTeam() == Team.PUBLIC) {
                 messageSender.send("TEAM_NOT_IN_TEAM");
                 return false;
             }
