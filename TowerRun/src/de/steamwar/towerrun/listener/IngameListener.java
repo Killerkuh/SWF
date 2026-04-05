@@ -42,6 +42,7 @@ import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.*;
@@ -158,10 +159,16 @@ public class IngameListener extends GameStateBukkitListener {
     public void onKeyUse(PlayerInteractEvent event) {
         if (!event.hasItem()) return;
         if (event.getItem().getType() != Material.LEVER) return;
-        event.setCancelled(true);
         if (!event.hasBlock()) return;
         if (event.getClickedBlock().getType() != Material.IRON_DOOR) return;
-        event.getPlayer().getInventory().remove(event.getItem());
+        if (event.getHand() == null) return;
+        event.setCancelled(true);
+        ItemStack itemStack = event.getItem();
+        itemStack.setAmount(event.getItem().getAmount() - 1);
+        switch (event.getHand()) {
+            case OFF_HAND -> event.getPlayer().getInventory().setItemInOffHand(itemStack);
+            case HAND -> event.getPlayer().getInventory().setItemInMainHand(itemStack);
+        }
         event.getClickedBlock().breakNaturally();
     }
 
