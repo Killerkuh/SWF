@@ -161,7 +161,7 @@ public class IngameListener extends GameStateBukkitListener {
         event.setCancelled(true);
         if (!event.hasBlock()) return;
         if (event.getClickedBlock().getType() != Material.IRON_DOOR) return;
-        event.getPlayer().getInventory().setItemInMainHand(null);
+        event.getPlayer().getInventory().remove(event.getItem());
         event.getClickedBlock().breakNaturally();
     }
 
@@ -223,6 +223,8 @@ public class IngameListener extends GameStateBukkitListener {
         shouldMelt(block.getRelative(0, 0, -1));
     }
 
+    private static final Random RANDOM = new Random();
+
     private void shouldMelt(Block block) {
         if (block.getType().isBurnable()) return;
         if (block.getType().isAir()) return;
@@ -269,7 +271,9 @@ public class IngameListener extends GameStateBukkitListener {
                 break;
         }
         Pos pos = new Pos(block.getLocation().getBlockX(), block.getLocation().getBlockY(), block.getLocation().getBlockZ());
-        blocksToMelt.putIfAbsent(pos, time + meltingTime + 1);
+        int delay = meltingTime + 1 + RANDOM.nextInt(30*20)-30*10;
+        if (delay < 0) delay = meltingTime + 1;
+        blocksToMelt.putIfAbsent(pos, time + delay);
     }
 
     @EventHandler
