@@ -37,7 +37,7 @@ public class BlockFormListener implements Listener {
 
     @EventHandler
     public void onBlockForm(BlockFormEvent event) {
-        if (Config.ArenaRegion.inRegion(event.getBlock()) && event.getBlock().getType() == Material.ICE) {
+        if (Config.ArenaRegion.inRegion(event.getBlock()) && event.getNewState().getType() == Material.ICE) {
             event.setCancelled(true);
         }
     }
