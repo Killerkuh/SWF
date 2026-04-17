@@ -47,61 +47,67 @@ data class UsernamePassword(val name: String, val password: String, val keepLogg
 
 fun Route.configureAuth() {
     route("/auth") {
-        val client = HttpClient(Java) {
-            install(ContentNegotiation) {
-                json()
-            }
-        }
-
-        post {
-            val request = call.receive<UsernamePassword>()
-
-            SteamwarUser.clear()
-            val user = SteamwarUser.get(request.name)
-            val valid = user?.verifyPassword(request.password) ?: false
-
-            if (!valid) {
-                call.respond(HttpStatusCode.Forbidden, ResponseError("Invalid username or password", "invalid"))
-                return@post
-            }
-
-            call.sessions.set(SWUserSession(user.getId()))
-            call.respond(ResponseUser(user))
-        }
 
         delete {
             call.sessions.clear<SWUserSession>()
             call.respond(HttpStatusCode.NoContent)
         }
 
-        route("/discord") {
-            post {
-                val token = call.receiveText()
+        configureDiscordAuth()
+        configurePasswordAuth()
+    }
+}
 
-                val res = client.get("https://discord.com/api/v10/oauth2/@me") {
-                    headers {
-                        append("Authorization", "Bearer $token")
-                    }
-                }
-                val resJson = Json.parseToJsonElement(res.bodyAsText()).jsonObject
-                val discordId = resJson["user"]?.jsonObject["id"]?.jsonPrimitive?.content
+fun Route.configurePasswordAuth() {
+    post {
+        val request = call.receive<UsernamePassword>()
 
-                if (discordId == null) {
-                    call.respond(HttpStatusCode.Forbidden, ResponseError("Invalid Discord token", "invalid"))
-                    return@post
-                }
+        SteamwarUser.clear()
+        val user = SteamwarUser.get(request.name)
+        val valid = user?.verifyPassword(request.password) ?: false
 
-                SteamwarUser.clear()
-                val user = SteamwarUser.get(discordId.toLong())
+        if (!valid) {
+            call.respond(HttpStatusCode.Forbidden, ResponseError("Invalid username or password", "invalid"))
+            return@post
+        }
 
-                if (user == null) {
-                    call.respond(HttpStatusCode.Forbidden, ResponseError("Discord account not linked", "not_linked"))
-                    return@post
-                }
+        call.sessions.set(SWUserSession(user.getId()))
+        call.respond(ResponseUser(user))
+    }
+}
 
-                call.sessions.set(SWUserSession(user.getId()))
-                call.respond(ResponseUser(user))
+fun Route.configureDiscordAuth() {
+    val client = HttpClient(Java) {
+        install(ContentNegotiation) {
+            json()
+        }
+    }
+
+    post("/discord") {
+        val token = call.receiveText()
+
+        val res = client.get("https://discord.com/api/v10/oauth2/@me") {
+            headers {
+                append("Authorization", "Bearer $token")
             }
         }
+        val resJson = Json.parseToJsonElement(res.bodyAsText()).jsonObject
+        val discordId = resJson["user"]?.jsonObject["id"]?.jsonPrimitive?.content
+
+        if (discordId == null) {
+            call.respond(HttpStatusCode.Forbidden, ResponseError("Invalid Discord token", "invalid"))
+            return@post
+        }
+
+        SteamwarUser.clear()
+        val user = SteamwarUser.get(discordId.toLong())
+
+        if (user == null) {
+            call.respond(HttpStatusCode.Forbidden, ResponseError("Discord account not linked", "not_linked"))
+            return@post
+        }
+
+        call.sessions.set(SWUserSession(user.getId()))
+        call.respond(ResponseUser(user))
     }
 }

@@ -19,6 +19,12 @@
 
 package de.steamwar.routes
 
+import de.steamwar.routes.v2.configureAuthV2
+import de.steamwar.routes.v2.configureGameModeRoutes
+import de.steamwar.routes.v2.configureSchematicsV2Route
+import de.steamwar.routes.v2.configureSteamWarRoute
+import de.steamwar.routes.v2.configureTeamRoutes
+import de.steamwar.routes.v2.configureUsersRouteV2
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.routing.*
@@ -34,6 +40,17 @@ fun Application.configureRoutes() {
             configureSchematic()
             configureAuth()
             configureAuditLog()
+            route("/v2") {
+                configureAuditLog()
+                configurePage()
+                configureEventsRoute()
+                configureAuthV2()
+                configureTeamRoutes()
+                configureSteamWarRoute()
+                configureUsersRouteV2()
+                configureSchematicsV2Route()
+                configureGameModeRoutes()
+            }
         }
     }
 }

@@ -75,7 +75,7 @@ data class ResponseUser(
 @Serializable
 data class ResponseUserList(val entries: List<ResponseUser>, val rows: Long)
 
-private fun Query.addUserFilter(
+fun Query.addUserFilter(
     name: String? = null,
     uuid: UUID? = null,
     team: Set<Int>? = null,
