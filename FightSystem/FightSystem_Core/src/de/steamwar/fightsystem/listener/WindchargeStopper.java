@@ -25,13 +25,11 @@ import de.steamwar.linkage.Linked;
 
 @Linked
 public class WindchargeStopper {
-    private static final IWindchargeStopper impl = VersionDependent.getVersionImpl(FightSystem.getPlugin());
 
-    public WindchargeStopper() {
-        impl.init();
+    static {
+        VersionDependent.getVersionImpl(FightSystem.getPlugin());
     }
 
     public interface IWindchargeStopper {
-        void init();
     }
 }

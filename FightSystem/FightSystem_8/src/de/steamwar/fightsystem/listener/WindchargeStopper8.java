@@ -20,8 +20,4 @@
 package de.steamwar.fightsystem.listener;
 
 public class WindchargeStopper8 implements WindchargeStopper.IWindchargeStopper {
-    @Override
-    public void init() {
-
-    }
 }
