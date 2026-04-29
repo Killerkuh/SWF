@@ -687,6 +687,9 @@ public final class GameModeConfig<M, W> {
          */
         public final Map<Set<M>, Integer> Limited;
 
+        /** */
+        public final List<AllowedItemsConfig<M>> AllowedItems;
+
         private SchematicConfig(YMLWrapper<M, ?> loader) {
             loaded = loader.canLoad();
             Size = new SizeConfig(loader.with("Size"));
@@ -706,6 +709,7 @@ public final class GameModeConfig<M, W> {
             MaxDispenserItems = loader.getInt("MaxDispenserItems", 128);
             MaxBlastResistance = loader.getDouble("MaxBlastResistance", Double.MAX_VALUE);
             MaxDesignBlastResistance = loader.getDouble("MaxDesignBlastResistance", MaxBlastResistance);
+            AllowedItems = loader.withEvery("AllowedItems").stream().map(AllowedItemsConfig::new).collect(Collectors.toList());
 
             Map<Set<M>, Integer> Limited = new HashMap<>();
             for (Map<?, ?> entry : loader.getMapList("Limited")) {
@@ -788,6 +792,32 @@ public final class GameModeConfig<M, W> {
                 z = loader.getInt("z", 0);
                 top = loader.getInt("top", 0);
                 bottom = loader.getInt("bottom", 0);
+            }
+        }
+    
+        public static final class AllowedItemsConfig<M>  {
+            /**
+             * The materials of the items that may be included in inventories
+             */
+            public final List<M> AllowedMaterials;
+            /**
+             * The materials of inventory blocks that may contain the listed items
+             */
+            public final List<M> AllowedIn;
+            /**
+             * The maximum amount of items of the listed items contained per inventory
+             */
+            public final Integer MaxPerInventory;
+            /**
+             * The maximum amount of items of the listed items contained in total within all inventories
+             */
+            public final Integer TotalMax;
+
+            private AllowedItemsConfig(YMLWrapper<M, ?> loader) {
+                AllowedMaterials = loader.getMaterialList("AllowedMaterials");
+                AllowedIn = loader.getMaterialList("AllowedIn");
+                MaxPerInventory = loader.getInt("MaxPerInventory", Integer.MAX_VALUE);
+                TotalMax = loader.getInt("TotalMax", Integer.MAX_VALUE);
             }
         }
     }

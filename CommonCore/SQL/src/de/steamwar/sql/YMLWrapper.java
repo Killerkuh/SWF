@@ -76,6 +76,20 @@ final class YMLWrapper<M, W> {
         return new YMLWrapper<>(false, Collections.emptyMap(), materialMapper, winconditionMapper);
     }
 
+    public List<YMLWrapper<M, W>> withEvery(String path) {
+        if (document.containsKey(path)) {
+            Object value = document.get(path);
+            if(value instanceof List<?>) {
+                List<Object> list = (List<Object>) value;
+                return list.stream().map(o -> new YMLWrapper<>(true, Collections.singletonMap("value", o), materialMapper, winconditionMapper)).collect(Collectors.toList());
+            }
+        }
+
+        return Collections.emptyList();
+    }
+
+
+
     public <T> T get(String path, T defaultValue, Function<Object, T> mapper) {
         Object value = this.document.get(path);
         if (value == null) return defaultValue;
