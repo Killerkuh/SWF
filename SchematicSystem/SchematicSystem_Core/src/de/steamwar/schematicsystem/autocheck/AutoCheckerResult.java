@@ -62,9 +62,11 @@ public class AutoCheckerResult {
                 !type.isAfterDeadline();
     }
 
-    public boolean isDispenserItemsOK() {
-        return blockScanResult.getDispenserItems().values().stream().allMatch(i -> i <= type.Schematic.MaxDispenserItems);
+
+    public boolean doInventoriesOnlyContainAllowedItems() {
     }
+
+
 
     public boolean hasWarnings() {
         return blockScanResult.getDefunctNbt().isEmpty();

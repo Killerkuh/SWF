@@ -30,6 +30,7 @@ import lombok.ToString;
 import org.bukkit.Material;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class AutoChecker {
 
@@ -65,5 +66,11 @@ public class AutoChecker {
         private final Map<Material, List<BlockPos>> designBlocks = new EnumMap<>(Material.class);
         private final Map<BlockPos, InventoryScanResult> inventoryScans = new HashMap<>();
         private final Map<BlockPos, Set<Material>> forbiddenNbt = new HashMap<>();
+
+        public Map<Material, Integer> getItemCounts() {
+            return inventoryScans.values().stream()
+                    .flatMap(i -> i.getItemCounts().entrySet().stream())
+                    .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, Integer::sum));
+        }
     }
 }
