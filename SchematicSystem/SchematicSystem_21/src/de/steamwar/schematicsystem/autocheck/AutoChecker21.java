@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
 
 public class AutoChecker21 implements AutoChecker.IAutoChecker {
 
-    public AutoChecker.BlockScanResult scan(Clipboard clipboard) {
+    public AutoChecker.BlockScanResult scan(Clipboard clipboard, GameModeConfig<Material, String> type) {
         AutoChecker.BlockScanResult result = new AutoChecker.BlockScanResult();
         BlockVector3 min = clipboard.getMinimumPoint();
         BlockVector3 max = clipboard.getMaximumPoint();
@@ -49,7 +49,7 @@ public class AutoChecker21 implements AutoChecker.IAutoChecker {
                     result.getBlockCounts().merge(material, 1, Integer::sum);
 
                     if (AutoCheckerItems.impl.getInventoryMaterials().contains(material)) {
-                        checkInventory(result, block, material, new BlockPos(x, y, z));
+                        checkInventory(result, block, material, new BlockPos(x, y, z), type);
                     }
 
                     if (x == min.getBlockX() || x == max.getBlockX() || y == max.getBlockY() || z == min.getBlockZ() || z == max.getBlockZ()) {
@@ -71,11 +71,10 @@ public class AutoChecker21 implements AutoChecker.IAutoChecker {
                 Material.PINK_SHULKER_BOX, Material.PURPLE_SHULKER_BOX, Material.RED_SHULKER_BOX, Material.WHITE_SHULKER_BOX, Material.YELLOW_SHULKER_BOX));
         itemsInInv.put(Material.FIRE_CHARGE, EnumSet.of(Material.DISPENSER));
         itemsInInv.put(Material.ARROW, EnumSet.of(Material.DISPENSER));
-        itemsInInv.put(Material.WIND_CHARGE, EnumSet.of(Material.DISPENSER));
         AutoCheckerItems.impl.getAllowedMaterialsInInventory().forEach(material -> itemsInInv.put(material, AutoCheckerItems.impl.getInventoryMaterials()));
     }
 
-    private void checkInventory(AutoChecker.BlockScanResult result, BaseBlock block, Material material, BlockPos pos) {
+    private void checkInventory(AutoChecker.BlockScanResult result, BaseBlock block, Material material, BlockPos pos, GameModeConfig<Material, String> type) {
         CompoundTag nbt = block.getNbtData();
         if (nbt == null) {
             result.getDefunctNbt().add(pos);
@@ -93,6 +92,7 @@ public class AutoChecker21 implements AutoChecker.IAutoChecker {
             return; // Leeres Inventar
 
         int counter = 0;
+        int windChargeCount = 0;
         for (CompoundTag item : items) {
             if (!item.containsKey("id")) {
                 result.getDefunctNbt().add(pos);
@@ -103,7 +103,10 @@ public class AutoChecker21 implements AutoChecker.IAutoChecker {
             if (itemType == null) // Leere Slots
                 continue;
 
-            if (!itemsInInv.getOrDefault(itemType, EnumSet.noneOf(Material.class)).contains(material)) {
+            if(type.Schematic.Type.equals("wargearseason26") && material == Material.DISPENSER && itemType == Material.WIND_CHARGE) {
+                windChargeCount += item.getInt("count");
+            }
+            else if (!itemsInInv.getOrDefault(itemType, EnumSet.noneOf(Material.class)).contains(material)) {
                 result.getForbiddenItems().computeIfAbsent(pos, blockVector3 -> new HashSet<>()).add(itemType);
             } else if (material == Material.DISPENSER && (itemType == Material.ARROW || itemType == Material.FIRE_CHARGE)) {
                 counter += Core.getVersion() >= 21 ? item.getInt("count") : item.getByte("Count");
@@ -113,12 +116,13 @@ public class AutoChecker21 implements AutoChecker.IAutoChecker {
             }
         }
         result.getDispenserItems().put(pos, counter);
+        result.getWindChargeCount().put(pos, windChargeCount);
     }
 
     @Override
     public AutoCheckerResult check(Clipboard clipboard, GameModeConfig<Material, String> type) {
         return AutoCheckerResult.builder().type(type).height(clipboard.getDimensions().getBlockY()).width(clipboard.getDimensions().getBlockX())
-                .depth(clipboard.getDimensions().getBlockZ()).blockScanResult(scan(clipboard))
+                .depth(clipboard.getDimensions().getBlockZ()).blockScanResult(scan(clipboard, type))
                 .entities(clipboard.getEntities().stream().map(Entity::getLocation)
                         .map(blockVector3 -> new BlockPos(blockVector3.getBlockX(), blockVector3.getBlockY(), blockVector3.getBlockZ()))
                         .collect(Collectors.toList()))
