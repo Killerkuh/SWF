@@ -25,7 +25,7 @@ dependencies {
     compileOnly(project(":SpigotCore", "default"))
     compileOnly(project(":SchematicSystem:SchematicSystem_Core", "default"))
 
-    compileOnly(libs.paperapi21)
+    compileOnly(libs.spigotapi21)
 
     compileOnly(libs.nms21)
     compileOnly(libs.fawe21)
