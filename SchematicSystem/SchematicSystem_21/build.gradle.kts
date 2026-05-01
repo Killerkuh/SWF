@@ -25,7 +25,12 @@ dependencies {
     compileOnly(project(":SpigotCore", "default"))
     compileOnly(project(":SchematicSystem:SchematicSystem_Core", "default"))
 
-    compileOnly(libs.spigotapi21)
+    compileOnly(libs.paperapi21) {
+        attributes {
+            // Very Hacky, but it works
+            attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
+        }
+    }
 
     compileOnly(libs.nms21)
     compileOnly(libs.fawe21)
