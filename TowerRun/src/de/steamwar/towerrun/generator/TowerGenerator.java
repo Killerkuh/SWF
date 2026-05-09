@@ -159,8 +159,8 @@ public class TowerGenerator {
                     noKeyFloors--;
                     if (!chestBlocks.isEmpty() && noKeyFloors < 0 && random.nextDouble() < config.keyChance) {
                         noKeyFloors = random.nextInt(config.maxNoKeyFloors - config.minNoKeyFloors) + config.minNoKeyFloors;
-                        for (int i = 0; i < 2; i++) {
-                            Container container = chestBlocks.get(random.nextInt(chestBlocks.size()));
+                        for (int i = 0; i < 2 && !chestBlocks.isEmpty(); i++) {
+                            Container container = chestBlocks.remove(random.nextInt(chestBlocks.size()));
                             keys.add(container.getLocation());
                         }
 

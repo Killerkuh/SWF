@@ -19,12 +19,6 @@
 
 package de.steamwar.velocitycore.commands;
 
-import com.velocitypowered.api.proxy.ConnectionRequestBuilder;
-import com.velocitypowered.api.proxy.server.RegisteredServer;
-import com.velocitypowered.api.proxy.server.ServerInfo;
-import com.velocitypowered.api.proxy.server.ServerPing;
-import com.viaversion.viaversion.api.Via;
-import com.viaversion.viaversion.velocity.platform.VelocityViaConfig;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
@@ -33,19 +27,19 @@ import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
-import de.steamwar.persistent.Storage;
-import de.steamwar.sql.*;
+import de.steamwar.sql.Event;
+import de.steamwar.sql.SteamwarUser;
+import de.steamwar.sql.Team;
+import de.steamwar.sql.TeamTeilnahme;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.inventory.SWItem;
 import de.steamwar.velocitycore.inventory.SWListInv;
-import lombok.val;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 
-import java.net.*;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -63,7 +57,7 @@ public class TeamCommand extends SWCommand {
 
     @Register(noTabComplete = true)
     public void help(Chatter sender, String... args){
-        helpMessages(sender, "TEAM_HELP_HEADER", "TEAM_HELP_LIST", "TEAM_HELP_INFO", "TEAM_HELP_TP");
+        helpMessages(sender, "TEAM_HELP_HEADER", "TEAM_HELP_LIST", "TEAM_HELP_INFO");
 
         SteamwarUser user = sender.user();
         if(user.getTeam() == 0) {
@@ -430,83 +424,6 @@ public class TeamCommand extends SWCommand {
         DiscordBot.withBot(bot -> bot.getEventChannel().update());
     }
 
-    @Register("tp")
-    public void tp(@Validator("isInTeam") PlayerChatter sender) {
-        Team team = Team.byId(sender.user().getTeam());
-        tp(sender, team);
-    }
-
-    @Register("tp")
-    public void tp(PlayerChatter sender, @ErrorMessage("TEAM_TP_NO_TEAM") Team targetTeam) {
-        if (targetTeam.getAddress() == null || targetTeam.getAddress().isEmpty()) {
-            sender.system("TEAM_NO_ADDRESS");
-            return;
-        }
-
-        InetSocketAddress address;
-        ServerInfo serverInfo;
-        try {
-            address = new InetSocketAddress(targetTeam.getAddress(), targetTeam.getPort());
-            serverInfo = Storage.teamServers.computeIfAbsent(targetTeam.getTeamId(), integer -> {
-                ServerInfo info = new ServerInfo("Team " + targetTeam.getTeamKuerzel(), address);
-                RegisteredServer server = VelocityCore.getProxy().registerServer(info);
-                ServerPing serverPing = server.ping().join();
-                ((VelocityViaConfig) Via.getConfig()).getVelocityServerProtocols().put(info.getName(), serverPing.getVersion().getProtocol());
-                return info;
-            });
-        } catch (Exception e) {
-            sender.system("TEAM_NO_ADDRESS");
-            return;
-        }
-
-        if (!address.equals(serverInfo.getAddress())) {
-            VelocityCore.getProxy().unregisterServer(Storage.teamServers.remove(targetTeam.getTeamId()));
-            tp(sender, targetTeam);
-            return;
-        }
-
-        sender.getPlayer().createConnectionRequest(VelocityCore.getProxy().getServer(serverInfo.getName()).orElseThrow()).connect().whenComplete((result, throwable) -> {
-            if(result.getStatus() != ConnectionRequestBuilder.Status.SUCCESS || throwable != null)
-                sender.system("TEAM_OFFLINE");
-        });
-    }
-
-    @Register(value = "server", description = "TEAM_SERVER_USAGE")
-    public void server(@Validator("isLeader") Chatter sender, String server, @Min(intValue = 1) @Max(intValue = 65535) @ErrorMessage("TEAM_SERVER_PORT_INVALID") int port){
-        Team team = Team.byId(sender.user().getTeam());
-        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoTeamServer)) {
-            return;
-        }
-
-        try {
-            if (isLocalhost(InetAddress.getByName(server))) {
-                sender.system("TEAM_SERVER_ADDRESS_INVALID");
-                return;
-            }
-        } catch (UnknownHostException e) {
-            sender.system("TEAM_SERVER_ADDRESS_INVALID");
-            return;
-        }
-
-        team.setAddress(server);
-        team.setPort(port);
-        Storage.teamServers.remove(team.getTeamId());
-        sender.system("TEAM_SERVER_SET");
-    }
-
-    public static boolean isLocalhost(InetAddress addr) {
-        // Check if the address is a valid special local or loop back
-        if (addr.isAnyLocalAddress() || addr.isLoopbackAddress())
-            return true;
-
-        // Check if the address is defined on any interface
-        try {
-            return NetworkInterface.getByInetAddress(addr) != null;
-        } catch (SocketException e) {
-            return false;
-        }
-    }
-
     private static final Map<String, Integer> COLOR_CODES = new HashMap<>();
 
     static {
@@ -546,10 +463,14 @@ public class TeamCommand extends SWCommand {
 
     @ClassMapper(Event.class)
     public TypeMapper<Event> eventTypeMapper() {
-        return new TypeMapper<Event>() {
+        return new TypeMapper<>() {
             @Override
             public Event map(Chatter sender, PreviousArguments previousArguments, String s) {
-                return Event.get(s);
+                return Event.getComing()
+                        .stream()
+                        .filter(event -> event.getEventName().replace(" ", "").equalsIgnoreCase(s))
+                        .findFirst()
+                        .orElse(null);
             }
 
             @Override
@@ -564,7 +485,7 @@ public class TeamCommand extends SWCommand {
 
             @Override
             public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
-                return Event.getComing().stream().map(Event::getEventName).toList();
+                return Event.getComing().stream().map(Event::getEventName).map(e -> e.replace(" ", "")).toList();
             }
         };
     }

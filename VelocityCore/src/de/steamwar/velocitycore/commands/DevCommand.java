@@ -128,8 +128,10 @@ public class DevCommand extends SWCommand {
         if (serverFiles != null) {
             for (String serverFile : serverFiles) {
                 String[] server = serverFile.split("\\.");
+                int version = Integer.parseInt(server[2]);
+                if (version == 0) continue;
                 devServerPorts.put(server[0], Integer.parseInt(server[1]));
-                devServerVersions.put(server[0], Integer.parseInt(server[2]));
+                devServerVersions.put(server[0], version);
             }
         }
 

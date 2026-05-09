@@ -158,7 +158,6 @@ public class Tablist extends ChannelInboundHandlerAdapter {
 
     public void disable() {
         sendTabPacket(new ArrayList<>(directTabItems.values()), null);
-        directTabItems.clear();
         sendTabPacket(current, null);
         current.clear();
 

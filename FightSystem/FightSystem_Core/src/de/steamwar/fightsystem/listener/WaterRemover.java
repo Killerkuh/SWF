@@ -73,7 +73,7 @@ public class WaterRemover implements Listener {
         event.setYield(0); //No drops (additionally to world config)
 
         FightTeam spawn = tnt.remove(event.getEntity().getEntityId());
-        if(spawn != null && !spawn.getExtendRegion().inRegion(event.getLocation())) {
+        if(Config.GameModeConfig.Arena.WaterDamage && spawn != null && !spawn.getExtendRegion().inRegion(event.getLocation())) {
             Block b = event.getLocation().getBlock();
             for(int y = -1; y <= 1; y++) {
                 for(int z = -1; z <= 1; z++) {

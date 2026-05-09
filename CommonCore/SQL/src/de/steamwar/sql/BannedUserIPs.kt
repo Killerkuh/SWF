@@ -35,7 +35,11 @@ import java.time.Instant
 object BannedUserIPsTable: CompositeIdTable("BannedUserIPs") {
     val userId = reference("UserID", SteamwarUserTable).index()
     val timestamp = timestamp("Timestamp").index()
-    val ip = varchar("IP", 45).index()
+    val ip = varchar("IP", 45).entityId()
+
+    init {
+        addIdColumn(userId)
+    }
 
     override val primaryKey = PrimaryKey(userId, ip)
 }
