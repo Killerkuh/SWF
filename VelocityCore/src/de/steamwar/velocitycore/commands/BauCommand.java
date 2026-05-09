@@ -34,6 +34,7 @@ import de.steamwar.network.packets.server.BaumemberUpdatePacket;
 import de.steamwar.persistent.Bauserver;
 import de.steamwar.sql.BauweltMember;
 import de.steamwar.sql.SteamwarUser;
+import de.steamwar.sql.SteamwarWorld;
 import de.steamwar.velocitycore.*;
 import de.steamwar.velocitycore.inventory.SWInventory;
 import de.steamwar.velocitycore.inventory.SWItem;
@@ -41,6 +42,7 @@ import de.steamwar.velocitycore.network.NetworkSender;
 import de.steamwar.velocitycore.util.BauLock;
 import de.steamwar.data.BauLockState;
 
+import java.io.File;
 import java.util.Collection;
 import java.util.function.Consumer;
 
@@ -220,14 +222,20 @@ public class BauCommand extends SWCommand {
     public void delete(PlayerChatter sender, ServerVersion version) {
         SWInventory inventory = new SWInventory(sender, 9, new Message("BAU_DELETE_GUI_NAME"));
         inventory.addItem(0, new SWItem(new Message("BAU_DELETE_GUI_DELETE"), 10), click -> {
-            String world = version.getWorldFolder(ServerStarter.WORLDS_BASE_PATH) + sender.user().getId();
+            SteamwarWorld world = SteamwarWorld.getBauWorld(sender.user(), version.getVersionSuffix());
 
             VelocityCore.schedule(() -> {
                 Bauserver subserver = Bauserver.get(sender.user().getUUID());
                 if(subserver != null)
                     subserver.stop();
 
-                SubserverSystem.deleteFolder(VelocityCore.local, world);
+                if(world != null) {
+                    world.markDeleted();
+                    SubserverSystem.deleteFolder(VelocityCore.local, world.getStorageDirectory().getPath());
+                } else {
+                    File legacyWorld = new File(version.getWorldFolder(ServerStarter.LEGACY_WORLDS_BASE_PATH), String.valueOf(sender.user().getId()));
+                    SubserverSystem.deleteFolder(VelocityCore.local, legacyWorld.getPath());
+                }
                 sender.system("BAU_DELETE_DELETED");
             }).schedule();
 

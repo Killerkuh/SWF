@@ -52,11 +52,9 @@ public class ServerStarter {
     private static final String EVENT_PATH = TMP_DATA + "event/";
     public static final String TEMP_WORLD_PATH =  TMP_DATA + "arenaserver/";
 
-    private static final String WORLDS_FOLDER = "/worlds";
-    public static final String WORLDS_BASE_PATH = WORLDS_FOLDER + "/userworlds";
-    public static final String BUILDER_BASE_PATH = WORLDS_FOLDER + "/builder";
-
-    private static final String WORLDS_STORAGE_BASE_PATH = "/mnt/storage/worlds/userworlds";
+    public static final String WORLDS_BASE_PATH = SteamwarWorld.WORLD_STORAGE + "/";
+    public static final String LEGACY_WORLDS_BASE_PATH = "/worlds/userworlds";
+    public static final String LEGACY_BUILDER_BASE_PATH = "/worlds/builder";
 
     private File directory = null;
     private String worldDir = null;
@@ -152,23 +150,15 @@ public class ServerStarter {
     public ServerStarter build(ServerVersion version, UUID owner) {
         this.version = version;
         directory = version.getServerDirectory("Bau");
-        worldDir = version.getWorldFolder(WORLDS_BASE_PATH);
-        worldName = String.valueOf(SteamwarUser.get(owner).getId());
+        SteamwarUser user = SteamwarUser.get(owner);
+        SteamwarWorld world = SteamwarWorld.getOrCreateBauWorld(user, version.getVersionSuffix());
+        worldDir = WORLDS_BASE_PATH;
+        worldName = world.getUuid().toString();
         checkpoint = true;
 
         build(owner);
 
-        worldSetup = () -> {
-            File world = new File(worldDir, worldName);
-            if (!world.exists()) {
-                File storage = new File(version.getWorldFolder(WORLDS_STORAGE_BASE_PATH), worldName);
-
-                if(storage.exists())
-                    node.execute("mv", storage.getPath(), world.getPath());
-                else
-                    copyWorld(node, new File(directory, "Bauwelt").getPath(), world.getPath());
-            }
-        };
+        worldSetup = () -> world.setupAndGetStoragePath(new File(directory, "Bauwelt"));
 
         // Send players to existing server
         startCondition = () -> {
@@ -224,8 +214,9 @@ public class ServerStarter {
     public ServerStarter builder(ServerVersion version, String map, File generator) {
         this.version = version;
         directory = version.getServerDirectory("Builder");
-        worldDir = version.getWorldFolder(BUILDER_BASE_PATH);
-        worldName = map;
+        SteamwarWorld world = SteamwarWorld.getOrCreateBuilderWorld(map, version.getVersionSuffix());
+        worldDir = WORLDS_BASE_PATH;
+        worldName = world.getUuid().toString();
         serverNameProvider = port -> "*" + map;
         checkpoint = true;
         constructor = (serverName, port, builder, shutdownCallback, failureCallback) -> new Builderserver(serverName, worldName, port, builder, shutdownCallback, failureCallback);
@@ -243,13 +234,15 @@ public class ServerStarter {
 
         if(generator != null) {
             worldSetup = () -> {
-                File leveldat = new File(new File(worldDir, worldName), "level.dat");
+                File leveldat = new File(world.setupAndGetStoragePath(), "level.dat");
                 try {
                     Files.copy(generator.toPath(), leveldat.toPath());
                 } catch (IOException e) {
                     throw new SecurityException(e);
                 }
             };
+        } else {
+            worldSetup = () -> world.setupAndGetStoragePath(legacyBuilderWorld(version, map));
         }
 
         return this;
@@ -348,6 +341,22 @@ public class ServerStarter {
 
     public static void copyWorld(Node node, String template, String target) {
         node.execute("cp", "-r", template, target);
+    }
+
+    private static File legacyBauWorld(ServerVersion version, SteamwarUser user) {
+        File legacyIdWorld = new File(version.getWorldFolder(LEGACY_WORLDS_BASE_PATH), String.valueOf(user.getId()));
+        if(legacyIdWorld.exists())
+            return legacyIdWorld;
+
+        File legacyUuidWorld = new File(version.getWorldFolder(LEGACY_WORLDS_BASE_PATH), user.getUUID().toString());
+        if(legacyUuidWorld.exists())
+            return legacyUuidWorld;
+
+        return new File(version.getServerDirectory("Bau"), "Bauwelt");
+    }
+
+    public static File legacyBuilderWorld(ServerVersion version, String map) {
+        return new File(version.getWorldFolder(LEGACY_BUILDER_BASE_PATH), map);
     }
 
     private interface ServerConstructor {
