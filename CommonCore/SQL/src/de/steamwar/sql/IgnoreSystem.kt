@@ -30,8 +30,8 @@ import org.jetbrains.exposed.v1.dao.CompositeEntityClass
 import java.util.*
 
 object IgnoreSystemTable: CompositeIdTable("IgnoredPlayers") {
-    val ignorer = reference("Ignorer", SteamwarUserTable)
-    val ignored = reference("Ignored", SteamwarUserTable)
+    val ignorer = reference("Ignorer", SteamwarUserTable).index()
+    val ignored = reference("Ignored", SteamwarUserTable).index()
 
     override val primaryKey = PrimaryKey(ignorer, ignored)
 

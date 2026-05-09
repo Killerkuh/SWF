@@ -33,10 +33,10 @@ import java.sql.Timestamp
 import java.util.*
 
 object TokenTable: IntIdTable("Token") {
-    val name = varchar("Name", 64)
-    val owner = reference("Owner", SteamwarUserTable)
+    val name = varchar("Name", 64).uniqueIndex()
+    val owner = reference("Owner", SteamwarUserTable).index()
     val created = timestamp("Created").defaultExpression(CurrentTimestamp)
-    val hash = varchar("Hash", 88)
+    val hash = varchar("Hash", 88).uniqueIndex()
 }
 
 class Token(id: EntityID<Int>): IntEntity(id) {
