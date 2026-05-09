@@ -29,14 +29,6 @@ import java.io.InputStream;
 
 public class SchematicData {
 
-    public static Clipboard clipboardFromStream(InputStream is, NodeData.SchematicFormat schemFormat) {
-        try {
-            return WorldEditWrapper.impl.getClipboard(is, schemFormat);
-        } catch (IOException e) {
-            throw new SecurityException("Could not read schem", e);
-        }
-    }
-
     private final NodeData data;
 
     public SchematicData(SchematicNode node) {
@@ -60,11 +52,11 @@ public class SchematicData {
     }
 
     public Clipboard load() throws IOException, NoClipboardException {
-        return WorldEditWrapper.impl.getClipboard(data.schemData(), data.getNodeFormat());
+        return WorldEditWrapper.impl.getClipboard(data);
     }
 
     public void loadToPlayer(Player player) throws IOException, NoClipboardException {
-        WorldEditWrapper.impl.setPlayerClipboard(player, data.schemData(), data.getNodeFormat());
+        WorldEditWrapper.impl.setPlayerClipboard(player, WorldEditWrapper.impl.getClipboard(data));
     }
 
     public static void saveFromPlayer(Player player, SchematicNode node) throws IOException, NoClipboardException {

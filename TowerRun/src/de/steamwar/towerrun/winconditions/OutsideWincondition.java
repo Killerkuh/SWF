@@ -42,6 +42,10 @@ public abstract class OutsideWincondition extends WinCondition {
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         if (event.getTo().getY() > WorldConfig.ESCAPE_HEIGHT) {
+            if (event.getTo().getY() > WorldConfig.ESCAPE_HEIGHT + 10 && Arrays.stream(WorldConfig.REGIONS).noneMatch(region -> region.contains(event.getTo().toVector()))) {
+                TowerRunPlayer tPlayer = TowerRunPlayer.get(event.getPlayer());
+                tPlayer.player().damage(Integer.MAX_VALUE);
+            }
             return;
         }
 

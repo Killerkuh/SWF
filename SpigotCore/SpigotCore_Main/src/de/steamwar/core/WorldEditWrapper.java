@@ -22,10 +22,10 @@ package de.steamwar.core;
 import com.sk89q.worldedit.EmptyClipboardException;
 import com.sk89q.worldedit.bukkit.WorldEditPlugin;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import com.sk89q.worldedit.session.ClipboardHolder;
-import de.steamwar.sql.NoClipboardException;
 import com.sk89q.worldedit.math.transform.Transform;
 import com.sk89q.worldedit.regions.Region;
+import com.sk89q.worldedit.session.ClipboardHolder;
+import de.steamwar.sql.NoClipboardException;
 import de.steamwar.sql.NodeData;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -38,8 +38,10 @@ public interface WorldEditWrapper {
     WorldEditWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
 
     InputStream getPlayerClipboard(Player player);
-    void setPlayerClipboard(Player player, InputStream is, NodeData.SchematicFormat schemFormat);
-    Clipboard getClipboard(InputStream is, NodeData.SchematicFormat schemFormat) throws IOException;
+
+    void setPlayerClipboard(Player player, Clipboard clipboard);
+    Clipboard getClipboard(NodeData data) throws IOException;
+    Clipboard getClipboard(InputStream inputStream) throws IOException;
 
     Vector getOrigin(Clipboard clipboard);
     Vector getMinimum(Region region);
