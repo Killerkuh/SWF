@@ -25,16 +25,20 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.util.SimpleBitStorage;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.IntUnaryOperator;
 import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 public class ChunkHider21 implements ChunkHider {
+    private static final int DIRECT_BLOCK_BITS = Math.max(9, Integer.SIZE - Integer.numberOfLeadingZeros(Block.BLOCK_STATE_REGISTRY.size() - 1));
+
     @Override
     public Class<?> mapChunkPacket() {
         return ClientboundLevelChunkWithLightPacket.class;
@@ -96,33 +100,70 @@ public class ChunkHider21 implements ChunkHider {
     private static final Reflection.Method getKey = Reflection.getTypedMethod(registry, "getKey", resourceLocation, Object.class);
     private static final Reflection.Method getName = Reflection.getTypedMethod(resourceLocation, "getPath", String.class);
     protected boolean tileEntityVisible(Set<String> hiddenBlockEntities, Object tile) {
-        return !hiddenBlockEntities.contains(getName.invoke(getKey.invoke(nameField.get(null), entityType.get(tile))));
+        return !hiddenBlockEntities.contains(TechHider.normalizeBlockEntityId((String) getName.invoke(getKey.invoke(nameField.get(null), entityType.get(tile)))));
     }
 
     private void blocks(SectionHider section) {
-        section.copyBitsPerBlock();
+        int sourceBitsPerBlock = section.readBitsPerBlock();
 
-        boolean singleValued = section.getBitsPerBlock() == 0;
+        if(section.isSkipSection()) {
+            section.writeBitsPerBlock(sourceBitsPerBlock);
+            copyBlockStorage(section);
+            return;
+        }
+
+        boolean singleValued = sourceBitsPerBlock == 0;
         if (singleValued) {
             int value = ProtocolUtils.readVarInt(section.getIn());
-            ProtocolUtils.writeVarInt(section.getOut(), !section.isSkipSection() && section.getObfuscate().contains(value) ? section.getTarget() : value);
+            if(section.blockPrecise()) {
+                writeDirectBlocks(section, DIRECT_BLOCK_BITS, ignored -> value);
+            } else {
+                section.writeBitsPerBlock(sourceBitsPerBlock);
+                ProtocolUtils.writeVarInt(section.getOut(), section.getObfuscate().contains(value) ? section.getTarget() : value);
+            }
             return;
-        } else if (section.getBitsPerBlock() < 9) {
+        } else if (sourceBitsPerBlock < 9) {
+            if(section.blockPrecise()) {
+                int[] palette = section.readPalette();
+                SimpleBitStorage values = new SimpleBitStorage(sourceBitsPerBlock, 4096, section.readNewDataArray(4096));
+                writeDirectBlocks(section, DIRECT_BLOCK_BITS, pos -> palette[values.get(pos)]);
+                return;
+            }
+
+            section.writeBitsPerBlock(sourceBitsPerBlock);
             // Indirect (paletted) storage – only present when bitsPerBlock < 9 in 1.21+
             section.processPalette();
         }
 
-        if (section.isSkipSection() || (!section.blockPrecise() && section.isPaletted())) {
+        if (!section.blockPrecise() && section.isPaletted()) {
             section.skipNewDataArray(4096);
             return;
         }
 
-        SimpleBitStorage values = new SimpleBitStorage(section.getBitsPerBlock(), 4096, section.readNewDataArray(4096));
+        SimpleBitStorage values = new SimpleBitStorage(sourceBitsPerBlock, 4096, section.readNewDataArray(4096));
+        writeDirectBlocks(section, sourceBitsPerBlock, values::get);
+    }
+
+    private void copyBlockStorage(SectionHider section) {
+        if(section.getBitsPerBlock() == 0) {
+            section.copyVarInt();
+        } else {
+            if(section.getBitsPerBlock() < 9)
+                section.skipPalette();
+
+            section.skipNewDataArray(4096);
+        }
+    }
+
+    private void writeDirectBlocks(SectionHider section, int bitsPerBlock, IntUnaryOperator source) {
+        section.writeBitsPerBlock(bitsPerBlock);
+        SimpleBitStorage values = new SimpleBitStorage(bitsPerBlock, 4096);
 
         for (int y = 0; y < 16; y++) {
             for (int z = 0; z < 16; z++) {
                 for (int x = 0; x < 16; x++) {
                     int pos = (((y * 16) + z) * 16) + x;
+                    int value = source.applyAsInt(pos);
 
                     TechHider.State test = section.test(x, y, z);
 
@@ -130,15 +171,17 @@ public class ChunkHider21 implements ChunkHider {
                         case SKIP:
                             break;
                         case CHECK:
-                            if (!section.getObfuscate().contains(values.get(pos)))
+                            if (!section.getObfuscate().contains(value))
                                 break;
                         case HIDE:
-                            values.set(pos, section.getTarget());
+                            value = section.getTarget();
                             break;
                         case HIDE_AIR:
                         default:
-                            values.set(pos, section.getAir());
+                            value = section.getAir();
                     }
+
+                    values.set(pos, value);
                 }
             }
         }

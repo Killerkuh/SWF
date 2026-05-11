@@ -98,10 +98,7 @@ public class ProtocolUtils {
     }
 
     public static int posToChunk(int c){
-        int chunk = c / 16;
-        if(c < 0)
-            chunk--;
-        return chunk;
+        return Math.floorDiv(c, 16);
     }
 
     @Deprecated

@@ -23,6 +23,7 @@ import de.steamwar.Reflection;
 import de.steamwar.Reflection.Field;
 import de.steamwar.core.Core;
 import io.netty.channel.*;
+import io.netty.util.ReferenceCountUtil;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -37,6 +38,7 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.logging.Level;
 
@@ -57,17 +59,29 @@ public class TinyProtocol implements Listener {
 	public static final Field<List> networkManagers = Reflection.getField(serverConnection, List.class, 0, networkManager);
 
 	private static final String HANDLER_NAME = "tiny-steamwar";
+	private static final Class<?> bundlePacket = getOptionalClass("net.minecraft.network.protocol.BundlePacket");
+	private static final Class<?> clientboundBundlePacket = getOptionalClass("net.minecraft.network.protocol.game.ClientboundBundlePacket");
+	private static final Reflection.Method bundleSubPackets = bundlePacket == null ? null : Reflection.getTypedMethod(bundlePacket, null, Iterable.class);
+	private static final Reflection.Constructor clientboundBundleConstructor = clientboundBundlePacket == null ? null : Reflection.getConstructor(clientboundBundlePacket, Iterable.class);
 	public static final TinyProtocol instance = new TinyProtocol(Core.getInstance());
 
 	public static void init() {
 		//enforce init
 	}
 
+	private static Class<?> getOptionalClass(String className) {
+		try {
+			return Reflection.getClass(className);
+		} catch (IllegalArgumentException ignored) {
+			return null;
+		}
+	}
+
 	private final Plugin plugin;
 	private final List<?> connections;
 	private boolean closed;
 
-	private final Map<Class<?>, List<BiFunction<Player, Object, Object>>> packetFilters = new HashMap<>();
+	private final Map<Class<?>, List<BiFunction<Player, Object, Object>>> packetFilters = new ConcurrentHashMap<>();
 	@Getter
 	private final Map<Player, PacketInterceptor> playerInterceptors = new HashMap<>();
 
@@ -207,31 +221,51 @@ public class TinyProtocol implements Listener {
 
 		@Override
 		public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
+			Object originalMsg = msg;
 			try {
 				msg = filterPacket(player, msg);
 			} catch (Exception e) {
 				plugin.getLogger().log(Level.SEVERE, "Error during incoming packet processing", e);
+				msg = null;
 			}
 
 			if (msg != null) {
 				super.channelRead(ctx, msg);
+			} else {
+				ReferenceCountUtil.release(originalMsg);
 			}
 		}
 
 		@Override
 		public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
+			Object originalMsg = msg;
 			try {
 				msg = filterPacket(player, msg);
 			} catch (Exception e) {
 				plugin.getLogger().log(Level.SEVERE, "Error during outgoing packet processing", e);
+				msg = null;
 			}
 
 			if (msg != null) {
 				super.write(ctx, msg, promise);
+			} else {
+				ReferenceCountUtil.release(originalMsg);
+				promise.trySuccess();
 			}
 		}
 
 		private Object filterPacket(Player player, Object packet) {
+			packet = filterSinglePacket(player, packet);
+			if(packet == null)
+				return null;
+
+			if(clientboundBundlePacket != null && clientboundBundlePacket.isInstance(packet))
+				return filterBundlePacket(player, packet);
+
+			return packet;
+		}
+
+		private Object filterSinglePacket(Player player, Object packet) {
 			List<BiFunction<Player, Object, Object>> filters = packetFilters.getOrDefault(packet.getClass(), Collections.emptyList());
 
 			for(BiFunction<Player, Object, Object> filter : filters) {
@@ -242,6 +276,34 @@ public class TinyProtocol implements Listener {
 			}
 
 			return packet;
+		}
+
+		private Object filterBundlePacket(Player player, Object packet) {
+			if(bundleSubPackets == null || clientboundBundleConstructor == null)
+				throw new IllegalStateException("Cannot filter bundled packet " + packet.getClass().getName());
+
+			ArrayList<Object> filteredPackets = new ArrayList<>();
+			boolean changed = false;
+			for(Object subPacket : (Iterable<?>) bundleSubPackets.invoke(packet)) {
+				Object filteredPacket = filterPacket(player, subPacket);
+				if(filteredPacket == null) {
+					changed = true;
+					continue;
+				}
+
+				if(filteredPacket != subPacket)
+					changed = true;
+
+				filteredPackets.add(filteredPacket);
+			}
+
+			if(!changed)
+				return packet;
+
+			if(filteredPackets.isEmpty())
+				return null;
+
+			return clientboundBundleConstructor.invoke(filteredPackets);
 		}
 	}
 }

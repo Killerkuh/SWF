@@ -92,7 +92,17 @@ public interface ChunkHider {
         }
 
         public void copyBitsPerBlock() {
-            bitsPerBlock = in.readByte();
+            bitsPerBlock = in.readUnsignedByte();
+            out.writeByte(bitsPerBlock);
+        }
+
+        public int readBitsPerBlock() {
+            bitsPerBlock = in.readUnsignedByte();
+            return bitsPerBlock;
+        }
+
+        public void writeBitsPerBlock(int bitsPerBlock) {
+            this.bitsPerBlock = bitsPerBlock;
             out.writeByte(bitsPerBlock);
         }
 
@@ -106,6 +116,15 @@ public interface ChunkHider {
             int paletteLength = copyVarInt();
             for(int i = 0; i < paletteLength; i++)
                 copyVarInt();
+        }
+
+        public int[] readPalette() {
+            int paletteLength = ProtocolUtils.readVarInt(in);
+            int[] palette = new int[paletteLength];
+            for(int i = 0; i < paletteLength; i++)
+                palette[i] = ProtocolUtils.readVarInt(in);
+
+            return palette;
         }
 
         public void processPalette() {

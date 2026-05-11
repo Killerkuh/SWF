@@ -54,7 +54,7 @@ public class ChunkHider9 extends ChunkHider8 {
             packet = mapChunkCloner.apply(packet);
             Set<String> hiddenBlockEntities = techHider.getHiddenBlockEntities();
             mapChunkBlockEntities.set(packet, ((List<?>)mapChunkBlockEntities.get(packet)).stream().filter(
-                    nbttag -> !hiddenBlockEntities.contains((String) nbtTagGetString.invoke(nbttag, "id"))
+                    nbttag -> !hiddenBlockEntities.contains(TechHider.normalizeBlockEntityId((String) nbtTagGetString.invoke(nbttag, "id")))
             ).collect(Collectors.toList()));
 
             int primaryBitMask = mapChunkBitMask.get(packet);
