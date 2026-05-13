@@ -38,6 +38,7 @@ dependencies {
     compileOnly(libs.netty)
     compileOnly(libs.authlib)
     compileOnly(libs.fastutil)
+    compileOnly(libs.nms21)
 
     implementation(libs.anvilgui)
 }
