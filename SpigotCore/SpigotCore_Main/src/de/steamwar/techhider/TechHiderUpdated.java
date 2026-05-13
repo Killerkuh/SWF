@@ -67,11 +67,13 @@ public class TechHiderUpdated {
     private final Map<Class<? extends Packet<? extends PacketListener>>, BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>>> packetProcessors;
     private final TinyProtocol interceptor;
     private final Set<Integer> blockIdsToObfuscate;
+    private final Set<String> blockEntitiesToHide;
     private final BlockState blockToObfuscateTo;
 
-    public TechHiderUpdated(Plugin plugin, Set<Integer> blockIdsToObfuscate, BlockState blockToObfuscateTo) {
+    public TechHiderUpdated(Plugin plugin, Set<Integer> blockIdsToObfuscate, BlockState blockToObfuscateTo, Set<String> blockEntitiesToHide) {
         this.blockIdsToObfuscate = blockIdsToObfuscate;
         this.blockToObfuscateTo = blockToObfuscateTo;
+        this.blockEntitiesToHide = blockEntitiesToHide;
         this.bypassingPackets = Set.of(
                 // --- Handshake & Login Protocol ---
                 // These must be whitelisted to allow the player to actually reach the 'Play'
@@ -112,8 +114,7 @@ public class TechHiderUpdated {
                 ClientboundCommandsPacket.class // Command tree for tab-complete
         );
 
-        BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>> tossPacket = (p,
-                packet) -> null;
+        BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>> tossPacket = (p, packet) -> null;
 
         this.packetProcessors = Map.of(
                 ClientboundBlockEventPacket.class,
@@ -122,8 +123,11 @@ public class TechHiderUpdated {
                 (p, packet) -> processBlockUpdatePacket(p, (ClientboundBlockUpdatePacket) packet),
                 ClientboundBlockEntityDataPacket.class,
                 (p, packet) -> processBlockEntityDataPacket(p, (ClientboundBlockEntityDataPacket) packet),
-                ClientboundSectionBlocksUpdatePacket.class, tossPacket,
-                ClientboundLevelChunkWithLightPacket.class, tossPacket);
+                ClientboundSectionBlocksUpdatePacket.class,
+                (p, packet) -> processSectionUpdate(p, (ClientboundSectionBlocksUpdatePacket) packet),
+                ClientboundLevelChunkWithLightPacket.class,
+                (p, packet) -> processChunkWithLight(p, (ClientboundLevelChunkWithLightPacket) packet)
+        );
 
         this.interceptor = new TinyProtocol(plugin) {
             @Override
@@ -131,8 +135,7 @@ public class TechHiderUpdated {
                 if (bypassingPackets.stream().anyMatch(clazz -> clazz.isInstance(packet))) {
                     return packet;
                 } else if (packetProcessors.containsKey(packet.getClass())) {
-                    return packetProcessors.get(packet.getClass()).apply(receiver,
-                            (Packet<? extends PacketListener>) packet);
+                    return packetProcessors.get(packet.getClass()).apply(receiver, (Packet<? extends PacketListener>) packet);
                 } else {
                     return null;
                 }
@@ -144,29 +147,32 @@ public class TechHiderUpdated {
     private ClientboundBlockEventPacket processBlockEventPacket(Player player, ClientboundBlockEventPacket packet) {
         BlockPos blockPos = packet.getPos();
 
-        if (isPlayerPrivilegedToAccessBlockPos(player, blockPos)) {
+        if (isPlayerPrivilegedToAccessBlockPos(player, blockPos.getX(), blockPos.getY(), blockPos.getZ())) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private ClientboundBlockUpdatePacket processBlockUpdatePacket(Player p, ClientboundBlockUpdatePacket packet) {
+    private ClientboundBlockUpdatePacket processBlockUpdatePacket(Player player, ClientboundBlockUpdatePacket packet) {
+        BlockPos blockPos = packet.getPos();
         int id = BlockIds.impl.getCombinedId(packet.getBlockState());
 
-        if (blockIdsToObfuscate.contains(id)) {
-            // Return a modified copy of the packet with the obfuscated block state
-            ClientboundBlockUpdatePacket modifiedPacket = new ClientboundBlockUpdatePacket(packet.getPos(),
-                    blockToObfuscateTo);
+        if(isPlayerPrivilegedToAccessBlockPos(player, blockPos.getX(), blockPos.getY(), blockPos.getZ())) {
+            return packet;
+        }
+        else if (blockIdsToObfuscate.contains(id)) {
+            ClientboundBlockUpdatePacket modifiedPacket = new ClientboundBlockUpdatePacket(packet.getPos(), blockToObfuscateTo);
             return modifiedPacket;
         } else {
             return packet;
         }
     }
 
-    private ClientboundBlockEntityDataPacket processBlockEntityDataPacket(Player p,
-            ClientboundBlockEntityDataPacket packet) {
-        if (isPlayerPrivilegedToAccessBlockPos(p, packet.getPos())) {
+    private ClientboundBlockEntityDataPacket processBlockEntityDataPacket(Player p, ClientboundBlockEntityDataPacket packet) {
+        BlockPos blockPos = packet.getPos();
+
+        if (isPlayerPrivilegedToAccessBlockPos(p, blockPos.getX(), blockPos.getY(), blockPos.getZ())) {
             return packet;
         } else if (ProtocolWrapper.impl.unfilteredTileEntityDataAction(packet)) {
             return packet;
@@ -175,8 +181,7 @@ public class TechHiderUpdated {
         }
     }
 
-    private ClientboundSectionBlocksUpdatePacket processSectionUpdate(Player p,
-            ClientboundSectionBlocksUpdatePacket packet) {
+    private ClientboundSectionBlocksUpdatePacket processSectionUpdate(Player p, ClientboundSectionBlocksUpdatePacket packet) {
         SectionPos sectionPos = packet.sectionPos;
         short[] oldPos = packet.positions;
         BlockState[] oldStates = packet.states;
@@ -195,7 +200,7 @@ public class TechHiderUpdated {
 
             BlockPos pos = new BlockPos(worldX, worldY, worldZ);
 
-            if (isPlayerPrivilegedToAccessBlockPos(p, pos)) {
+            if (isPlayerPrivilegedToAccessBlockPos(p, pos.getX(), pos.getY(), pos.getZ())) {
                 filteredPos.add(posShort);
                 filteredStates.add(state);
             } else {
@@ -211,14 +216,19 @@ public class TechHiderUpdated {
             }
         }
 
-        if (filteredStates.isEmpty())
+        if (filteredStates.isEmpty()) {
             return null;
-        if (!modified)
+        }
+        if (!modified) {
             return packet;
+        }
+
 
         short[] newPos = new short[filteredPos.size()];
-        for (int i = 0; i < newPos.length; i++)
+        for (int i = 0; i < newPos.length; i++) {
             newPos[i] = filteredPos.get(i);
+        }
+
         BlockState[] newStates = filteredStates.toArray(new BlockState[0]);
 
         return new ClientboundSectionBlocksUpdatePacket(
@@ -228,10 +238,12 @@ public class TechHiderUpdated {
                 newStates);
     }
 
-   private  ClientboundLevelChunkWithLightPacket  processChunkWithLight(Player p, ClientboundLevelChunkWithLightPacket packet) {
-   }
+    private final ChunkHider chunkHider = new ChunkHider();
+    private  ClientboundLevelChunkWithLightPacket  processChunkWithLight(Player p, ClientboundLevelChunkWithLightPacket packet) {
+        return chunkHider.processLevelChunkWithLightPacket(p, blockEntitiesToHide,  this::isPlayerPrivilegedToAccessBlockPos,blockToObfuscateTo, blockIdsToObfuscate, packet);
+    }
 
-    private boolean isPlayerPrivilegedToAccessBlockPos(Player p, BlockPos pos) {
+    private boolean isPlayerPrivilegedToAccessBlockPos(Player p, int blockX, int blockY, int blockZ) {
         return false;
     }
 

@@ -31,7 +31,6 @@ import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependent;
 import de.steamwar.fightsystem.states.StateDependentListener;
 import de.steamwar.sql.SteamwarUser;
-import de.steamwar.techhider.TechHider;
 import lombok.Getter;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;

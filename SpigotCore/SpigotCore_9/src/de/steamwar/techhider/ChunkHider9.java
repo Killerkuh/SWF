@@ -100,7 +100,7 @@ public class ChunkHider9 extends ChunkHider8 {
                         case SKIP:
                             break;
                         case CHECK:
-                            if(!section.getObfuscate().contains(values.get(pos)))
+                            if(!section.getBlockIdsToObfuscate().contains(values.get(pos)))
                                 break;
                         case HIDE:
                             values.set(pos, section.getTarget());
