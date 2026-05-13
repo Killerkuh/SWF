@@ -10,13 +10,12 @@ import org.bukkit.plugin.Plugin;
 import com.comphenix.tinyprotocol.TinyProtocol;
 
 import io.netty.channel.Channel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.common.ClientCommonPacketListener;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ClientboundPingPacket;
-import net.minecraft.network.protocol.game.ClientboundBlockChangedAckPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -45,6 +44,8 @@ import net.minecraft.network.protocol.login.ClientboundCustomQueryPacket;
 import net.minecraft.network.protocol.login.ClientboundHelloPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginFinishedPacket;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The TechHider follows the default-deny security principle,
@@ -55,9 +56,13 @@ public class TechHiderUpdated {
     private final Set<Class<? extends Packet<? extends PacketListener>>> bypassingPackets;
     private final Map<Class<? extends Packet<? extends PacketListener>>, BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>>> packetProcessors;
     private final TinyProtocol interceptor;
+    private final Set<Integer> blockIdsToObfuscate;
+    private final BlockState blockToObfuscateTo; 
 
 
-    public TechHiderUpdated(Plugin plugin) {
+    public TechHiderUpdated(Plugin plugin, Set<Integer> blockIdsToObfuscate, BlockState blockToObfuscateTo) {
+        this.blockIdsToObfuscate = blockIdsToObfuscate;
+        this.blockToObfuscateTo = blockToObfuscateTo;
         this.bypassingPackets = Set.of(
                 // --- Handshake & Login Protocol ---
                 // These must be whitelisted to allow the player to actually reach the 'Play'
@@ -101,9 +106,9 @@ public class TechHiderUpdated {
         BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>> tossPacket = (p, packet) -> null;
 
         this.packetProcessors = Map.of(
-            ClientboundBlockEventPacket.class, tossPacket,
-            ClientboundBlockUpdatePacket.class, tossPacket,
-            ClientboundBlockEntityDataPacket.class, tossPacket,
+            ClientboundBlockEventPacket.class, (p, packet) -> processBlockEventPacket(p, (ClientboundBlockEventPacket) packet),
+            ClientboundBlockUpdatePacket.class, (p, packet) -> processBlockUpdatePacket(p, (ClientboundBlockUpdatePacket) packet),
+            ClientboundBlockEntityDataPacket.class, (p, packet) -> processBlockEntityDataPacket(p, (ClientboundBlockEntityDataPacket) packet),
             ClientboundSectionBlocksUpdatePacket.class, tossPacket,
             ClientboundLevelChunkWithLightPacket.class, tossPacket
         );
@@ -123,5 +128,46 @@ public class TechHiderUpdated {
 
             }
         };
+    }
+
+    private ClientboundBlockEventPacket processBlockEventPacket(Player player, ClientboundBlockEventPacket packet) {
+        BlockPos blockPos = packet.getPos();
+
+
+        if(isPlayerPrivilegedToAccessBlockPos(player, blockPos)) {
+            return packet;
+        }
+        else {
+            return null;
+        }
+    }
+
+    private ClientboundBlockUpdatePacket processBlockUpdatePacket(Player p, ClientboundBlockUpdatePacket packet) {
+        int id = BlockIds.impl.getCombinedId(packet.getBlockState());
+
+        if(blockIdsToObfuscate.contains(id)) {
+            // Return a modified copy of the packet with the obfuscated block state
+            ClientboundBlockUpdatePacket modifiedPacket = new ClientboundBlockUpdatePacket(packet.getPos(), blockToObfuscateTo);
+            return modifiedPacket;
+        }
+        else {
+            return packet;
+        }
+    }
+
+    private ClientboundBlockEntityDataPacket processBlockEntityDataPacket(Player p, ClientboundBlockEntityDataPacket packet) {
+        if(isPlayerPrivilegedToAccessBlockPos(p, packet.getPos()) ) {
+            return packet;
+        }
+        else if(ProtocolWrapper.impl.unfilteredTileEntityDataAction(packet)){
+            return packet;
+        }
+        else {
+            return null;
+        }
+    }
+
+    public boolean isPlayerPrivilegedToAccessBlockPos(Player p, BlockPos block) {
+        return false;
     }
 }
