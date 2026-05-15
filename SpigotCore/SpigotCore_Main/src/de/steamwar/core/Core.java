@@ -21,16 +21,11 @@ package de.steamwar.core;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.Reflection;
-import de.steamwar.command.*;
-import de.steamwar.core.authlib.SteamwarGameProfileRepository;
-import de.steamwar.core.events.AntiNocom;
-import de.steamwar.core.events.ChattingEvent;
-import de.steamwar.core.events.PlayerJoinedEvent;
-import de.steamwar.core.events.WorldLoadEvent;
 import de.steamwar.command.SWCommandUtils;
 import de.steamwar.command.SWTypeMapperCreator;
 import de.steamwar.command.TabCompletionCache;
 import de.steamwar.command.TypeMapper;
+import de.steamwar.core.authlib.SteamwarGameProfileRepository;
 import de.steamwar.linkage.AbstractLinker;
 import de.steamwar.linkage.SpigotLinker;
 import de.steamwar.message.Message;
@@ -54,6 +49,7 @@ public class Core extends JavaPlugin {
 
 	public static final Message MESSAGE = new Message("SpigotCore", Core.class.getClassLoader());
 
+	@Deprecated
 	public static int getVersion(){
 		return Reflection.MAJOR_VERSION;
 	}
@@ -108,9 +104,8 @@ public class Core extends JavaPlugin {
             return;
         }
 
-        Bukkit.getServer().getPluginManager().registerEvents(RecipeDiscoverWrapper.impl, this);
 		if(!Statement.productionDatabase()) {
-			getServer().getPluginManager().registerEvents(LocaleChangeWrapper.impl, this);
+			getServer().getPluginManager().registerEvents(new LocaleChangeWrapper(), this);
 		}
 
 		getServer().getMessenger().registerIncomingPluginChannel(this, "sw:bridge", new NetworkReceiver());

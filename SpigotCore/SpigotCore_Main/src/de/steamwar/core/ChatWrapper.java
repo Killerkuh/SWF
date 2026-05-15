@@ -19,11 +19,26 @@
 
 package de.steamwar.core;
 
-public interface ChatWrapper {
-    ChatWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.PlainTextContents;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
 
+import java.util.ArrayList;
 
-    Object stringToChatComponent(String text);
+public class ChatWrapper {
+    public static final ChatWrapper impl = new ChatWrapper();
 
-    Object getDataWatcherPacket(int entityId, Object... dataWatcherKeyValues);
+    public Object stringToChatComponent(String text) {
+        return MutableComponent.create(PlainTextContents.create(text));
+    }
+
+    public Object getDataWatcherPacket(int entityId, Object... dataWatcherKeyValues) {
+        ArrayList<SynchedEntityData.DataValue<?>> nativeWatchers = new ArrayList<>(1);
+        for(int i = 0; i < dataWatcherKeyValues.length; i+=2) {
+            nativeWatchers.add(((SynchedEntityData.DataItem<?>) BountifulWrapper.impl.getDataWatcherItem(dataWatcherKeyValues[i], dataWatcherKeyValues[i+1])).value());
+        }
+
+        return new ClientboundSetEntityDataPacket(entityId, nativeWatchers);
+    }
 }

@@ -19,8 +19,6 @@
 
 package de.steamwar.fightsystem.utils;
 
-import de.steamwar.core.VersionDependent;
-import de.steamwar.fightsystem.FightSystem;
 import org.bukkit.Sound;
 
 public enum SWSound {
@@ -29,13 +27,18 @@ public enum SWSound {
     BLOCK_NOTE_BASS,
     ENTITY_GENERIC_EXPLODE;
 
-    private static final ISWSound impl = VersionDependent.getVersionImpl(FightSystem.getPlugin());
-
     public Sound getSound() {
-        return impl.getSound(this);
-    }
-
-    public interface ISWSound {
-        Sound getSound(SWSound sound);
+        switch(this){
+            case ENTITY_WITHER_DEATH:
+                return Sound.ENTITY_WITHER_DEATH;
+            case BLOCK_NOTE_BASS:
+                return Sound.BLOCK_NOTE_BLOCK_BASS;
+            case BLOCK_NOTE_PLING:
+                return Sound.BLOCK_NOTE_BLOCK_PLING;
+            case ENTITY_GENERIC_EXPLODE:
+                return Sound.ENTITY_GENERIC_EXPLODE;
+            default:
+                return null;
+        }
     }
 }

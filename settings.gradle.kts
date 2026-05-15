@@ -19,7 +19,7 @@
 
 import org.apache.tools.ant.taskdefs.condition.Os
 import java.net.URI
-import java.util.Properties
+import java.util.*
 
 rootProject.name = "SteamWar"
 
@@ -172,11 +172,6 @@ dependencyResolutionManagement {
 
 include(
     "BauSystem",
-    "BauSystem:BauSystem_15",
-    "BauSystem:BauSystem_18",
-    "BauSystem:BauSystem_19",
-    "BauSystem:BauSystem_20",
-    "BauSystem:BauSystem_21",
     "BauSystem:BauSystem_Main",
     "BauSystem:BauSystem_RegionFixed"
 )
@@ -195,23 +190,11 @@ include(
 
 include(
     "FightSystem",
-    "FightSystem:FightSystem_8",
-    "FightSystem:FightSystem_9",
-    "FightSystem:FightSystem_10",
-    "FightSystem:FightSystem_12",
-    "FightSystem:FightSystem_14",
-    "FightSystem:FightSystem_15",
-    "FightSystem:FightSystem_18",
-    "FightSystem:FightSystem_19",
-    "FightSystem:FightSystem_20",
-    "FightSystem:FightSystem_21",
     "FightSystem:FightSystem_Core",
     "FightSystem:FightSystem_Standalone"
 )
 
 include("KotlinCore")
-
-include("LegacyBauSystem")
 
 include("LobbySystem")
 
@@ -219,29 +202,11 @@ include("MissileWars")
 
 include("Realtime")
 
-include(
-    "SchematicSystem",
-    "SchematicSystem:SchematicSystem_8",
-    "SchematicSystem:SchematicSystem_15",
-    "SchematicSystem:SchematicSystem_19",
-    "SchematicSystem:SchematicSystem_20",
-    "SchematicSystem:SchematicSystem_21",
-    "SchematicSystem:SchematicSystem_Core"
-)
+include("SchematicSystem")
 
 include(
     "SpigotCore",
     "SpigotCore:CRIUDummy",
-    "SpigotCore:SpigotCore_8",
-    "SpigotCore:SpigotCore_9",
-    "SpigotCore:SpigotCore_10",
-    "SpigotCore:SpigotCore_12",
-    "SpigotCore:SpigotCore_14",
-    "SpigotCore:SpigotCore_15",
-    "SpigotCore:SpigotCore_18",
-    "SpigotCore:SpigotCore_19",
-    "SpigotCore:SpigotCore_20",
-    "SpigotCore:SpigotCore_21",
     "SpigotCore:SpigotCore_Main"
 )
 

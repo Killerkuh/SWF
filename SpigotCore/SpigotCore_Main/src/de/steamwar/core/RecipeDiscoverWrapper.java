@@ -19,8 +19,15 @@
 
 package de.steamwar.core;
 
+import de.steamwar.linkage.Linked;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerRecipeDiscoverEvent;
 
-public interface RecipeDiscoverWrapper extends Listener {
-    RecipeDiscoverWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
+@Linked
+public class RecipeDiscoverWrapper implements Listener {
+    @EventHandler
+    public void onRecipeDiscover(PlayerRecipeDiscoverEvent e) {
+        e.setCancelled(true);
+    }
 }

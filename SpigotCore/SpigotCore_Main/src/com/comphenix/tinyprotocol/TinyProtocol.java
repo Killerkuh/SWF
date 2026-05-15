@@ -22,7 +22,10 @@ package com.comphenix.tinyprotocol;
 import de.steamwar.Reflection;
 import de.steamwar.Reflection.Field;
 import de.steamwar.core.Core;
-import io.netty.channel.*;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelDuplexHandler;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelPromise;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -111,6 +114,10 @@ public class TinyProtocol implements Listener {
 		if (e.getPlugin().equals(plugin)) {
 			close();
 		}
+	}
+
+	public <T> void addTypedFilter(Class<T> packetType, BiFunction<Player, T, Object> filter) {
+		packetFilters.computeIfAbsent(packetType, c -> new CopyOnWriteArrayList<>()).add((BiFunction) filter);
 	}
 
 	public void addFilter(Class<?> packetType, BiFunction<Player, Object, Object> filter) {
