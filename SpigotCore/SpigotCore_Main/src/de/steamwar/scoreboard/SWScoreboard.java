@@ -20,7 +20,6 @@
 package de.steamwar.scoreboard;
 
 import de.steamwar.core.Core;
-import de.steamwar.core.VersionDependent;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
