@@ -47,6 +47,7 @@ jobs:
     if: ${{ startsWith(github.event.pull_request.base.ref, 'version/') && startsWith(github.event.pull_request.head.ref, 'backport/pr-') }}
     permissions:
       contents: write
+      issues: write
       pull-requests: write
     steps:
       - name: Merge successful backport PR
