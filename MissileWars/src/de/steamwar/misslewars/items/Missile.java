@@ -75,7 +75,6 @@ public class Missile extends SpecialItem {
 		lore(lore, strings, 3, "§7Size");
 
 		EditSession e = WorldEdit.getInstance().getEditSessionFactory().getEditSession(world, -1);
-		e.setSideEffectApplier(e.getSideEffectApplier().with(SideEffect.NEIGHBORS, SideEffect.State.DELAYED));
 		BlockTypeMask blockTypeMask = new BlockTypeMask(clipboard, BlockTypes.TNT);
 		lore.add("§7TNT §8: §e" + e.countBlocks(clipboard.getRegion(), blockTypeMask));
 
