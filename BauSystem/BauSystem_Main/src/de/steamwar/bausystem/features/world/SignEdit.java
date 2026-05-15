@@ -19,13 +19,14 @@
 
 package de.steamwar.bausystem.features.world;
 
-import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.Permission;
 import de.steamwar.bausystem.utils.PlaceItemUtils;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
+import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
+import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
+import net.minecraft.server.level.ServerLevel;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -37,6 +38,8 @@ import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.Rotatable;
 import org.bukkit.block.sign.Side;
 import org.bukkit.block.sign.SignSide;
+import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.craftbukkit.block.CraftBlock;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -45,24 +48,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.util.Vector;
 
 @Linked
-@MinVersion(20)
-public class SignEditFrom20 implements Listener {
-
-    private static final Class<?> blockPosition = Reflection.getClass("net.minecraft.core.BlockPos");
-    private static final Class<?> craftBlock = Reflection.getClass("org.bukkit.craftbukkit.block.CraftBlock");
-    private static final Class<?> craftWorld = Reflection.getClass("org.bukkit.craftbukkit.CraftWorld");
-    private static final Class<?> generatorAccess = Reflection.getClass("net.minecraft.world.level.LevelAccessor");
-    private static final Reflection.Method getPosition = Reflection.getTypedMethod(craftBlock, "getPosition", blockPosition);
-    private static final Reflection.Method getWorldHandle = Reflection.getTypedMethod(craftWorld, "getHandle", null);
-    private static final Reflection.Method at = Reflection.getTypedMethod(craftBlock, "at", craftBlock, generatorAccess, blockPosition);
-
-    private static final Class<?> openSign = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket");
-    private static final Reflection.Field<?> blockPositionFieldAccessor = Reflection.getField(openSign, blockPosition, 0);
-    private static final Reflection.Field<?> sideFieldAccessor = Reflection.getField(openSign, boolean.class, 0);
-
-    private static final Class<?> updateSign = Reflection.getClass("net.minecraft.network.protocol.game.ServerboundSignUpdatePacket");
-    private static final Reflection.Field<?> getBlockPositionFieldAccessor = Reflection.getField(updateSign, blockPosition, 0);
-    private static final Reflection.Field<String[]> stringFieldAccessor = Reflection.getField(updateSign, String[].class, 0);
+public class SignEdit implements Listener {
 
     @EventHandler
     public void editSign(PlayerInteractEvent event) {
@@ -93,10 +79,8 @@ public class SignEditFrom20 implements Listener {
         sign.update(true);
 
         Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
-            Object openSignObject = Reflection.newInstance(openSign);
-            blockPositionFieldAccessor.set(openSignObject, getPosition.invoke(block));
-            sideFieldAccessor.set(openSignObject, side == Side.FRONT);
-            TinyProtocol.instance.sendPacket(player, openSignObject);
+            ClientboundOpenSignEditorPacket packet = new ClientboundOpenSignEditorPacket(((CraftBlock) block).getPosition(), side == Side.FRONT);
+            TinyProtocol.instance.sendPacket(player, packet);
         }, 1);
 
     }
@@ -117,14 +101,14 @@ public class SignEditFrom20 implements Listener {
     }
 
     {
-        TinyProtocol.instance.addFilter(updateSign, (player, o) -> {
+        TinyProtocol.instance.addTypedFilter(ServerboundSignUpdatePacket.class, (player, o) -> {
             Bukkit.getScheduler().runTask(BauSystem.getInstance(), () -> {
-                String[] lines = stringFieldAccessor.get(o);
-
-                Block signLoc = (Block) at.invoke(null, getWorldHandle.invoke(player.getWorld()), getBlockPositionFieldAccessor.get(o));
+                ServerLevel serverLevel = ((CraftWorld) player.getWorld()).getHandle();
+                Block signLoc = CraftBlock.at(serverLevel, o.getPos());
                 if (!signLoc.getType().name().contains("SIGN"))
                     return;
 
+                String[] lines = o.getLines();
                 Sign sign = ((Sign) signLoc.getState());
                 SignSide signSide = sign.getSide(signSide(player, signLoc));
                 for (int i = 0; i < lines.length; i++) {

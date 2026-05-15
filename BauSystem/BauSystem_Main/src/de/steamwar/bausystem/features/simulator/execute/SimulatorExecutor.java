@@ -19,14 +19,15 @@
 
 package de.steamwar.bausystem.features.simulator.execute;
 
+import com.destroystokyo.paper.event.server.ServerTickEndEvent;
+import com.destroystokyo.paper.event.server.ServerTickStartEvent;
 import de.steamwar.bausystem.features.simulator.data.Simulator;
 import de.steamwar.bausystem.features.simulator.data.SimulatorElement;
 import de.steamwar.bausystem.features.simulator.data.SimulatorGroup;
 import de.steamwar.bausystem.features.tpslimit.TPSUtils;
 import de.steamwar.bausystem.features.tracer.TraceRecorder;
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.utils.TickEndEvent;
-import de.steamwar.bausystem.utils.TickStartEvent;
+import de.steamwar.bausystem.utils.TickManager;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.MinVersion;
 import org.bukkit.Bukkit;
@@ -109,8 +110,13 @@ public class SimulatorExecutor implements Listener {
         return true;
     }
 
+    private boolean tickStartRan = false;
+
     @EventHandler
-    public void onTickStart(TickStartEvent event) {
+    public void onServerTickStart(ServerTickStartEvent event) {
+        if (TickManager.impl.isFrozen()) return;
+        tickStartRan = true;
+
         long currentTick = TPSUtils.currentRealTick.get();
         Map<Integer, List<SimulatorAction>> actionsToRun = tickStartActions.remove(currentTick);
         if (actionsToRun == null) return;
@@ -123,7 +129,10 @@ public class SimulatorExecutor implements Listener {
     }
 
     @EventHandler
-    public void onTickEnd(TickEndEvent event) {
+    public void onServerTickEnd(ServerTickEndEvent event) {
+        if (!tickStartRan) return;
+        tickStartRan = false;
+
         long currentTick = TPSUtils.currentRealTick.get() - 1;
         List<SimulatorAction> actionsToRun = tickEndActions.remove(currentTick);
         if (actionsToRun == null) return;
