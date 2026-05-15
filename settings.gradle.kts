@@ -219,16 +219,6 @@ include("SchematicSystem")
 include(
     "SpigotCore",
     "SpigotCore:CRIUDummy",
-    "SpigotCore:SpigotCore_8",
-    "SpigotCore:SpigotCore_9",
-    "SpigotCore:SpigotCore_10",
-    "SpigotCore:SpigotCore_12",
-    "SpigotCore:SpigotCore_14",
-    "SpigotCore:SpigotCore_15",
-    "SpigotCore:SpigotCore_18",
-    "SpigotCore:SpigotCore_19",
-    "SpigotCore:SpigotCore_20",
-    "SpigotCore:SpigotCore_21",
     "SpigotCore:SpigotCore_Main"
 )
 

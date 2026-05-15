@@ -21,8 +21,10 @@ package de.steamwar.core;
 
 import org.bukkit.Particle;
 
-public interface TrickyParticleWrapper {
-    public TrickyParticleWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
+public class TrickyParticleWrapper {
+    public static final TrickyParticleWrapper impl = new TrickyParticleWrapper();
 
-    Particle getVillagerHappy();
+    public Particle getVillagerHappy() {
+        return Particle.HAPPY_VILLAGER;
+    }
 }

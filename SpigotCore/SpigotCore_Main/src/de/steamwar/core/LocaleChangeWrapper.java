@@ -19,8 +19,17 @@
 
 package de.steamwar.core;
 
+import de.steamwar.sql.SteamwarUser;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerLocaleChangeEvent;
 
-public interface LocaleChangeWrapper extends Listener {
-    LocaleChangeWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
+import java.util.Locale;
+
+public class LocaleChangeWrapper implements Listener {
+
+    @EventHandler
+    private void onLocale(PlayerLocaleChangeEvent event) {
+        SteamwarUser.get(event.getPlayer().getUniqueId()).setLocale(Locale.forLanguageTag(event.getLocale()), false);
+    }
 }

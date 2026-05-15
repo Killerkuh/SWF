@@ -19,12 +19,35 @@
 
 package de.steamwar.entity;
 
-import de.steamwar.core.Core;
-import de.steamwar.core.VersionDependent;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.phys.Vec3;
 
-public interface PacketConstructor {
-    PacketConstructor impl = VersionDependent.getVersionImpl(Core.getInstance());
+import java.util.Collections;
 
-    Object teleportPacket(int entityId, double x, double y, double z, float yaw, float pitch);
-    Object createRPlayerSpawn(RPlayer player);
+public class PacketConstructor {
+    public static final PacketConstructor impl = new PacketConstructor();
+
+    public Object teleportPacket(int entityId, double x, double y, double z, float yaw, float pitch) {
+        PositionMoveRotation rot = new PositionMoveRotation(new Vec3(x, y, z), Vec3.ZERO, pitch, yaw);
+        return new ClientboundTeleportEntityPacket(entityId, rot, Collections.emptySet(), false);
+    }
+
+    public Object createRPlayerSpawn(RPlayer player) {
+        return new ClientboundAddEntityPacket(
+                player.entityId,
+                player.uuid,
+                player.x,
+                player.y,
+                player.z,
+                player.yaw,
+                player.pitch,
+                EntityType.PLAYER,
+                0,
+                Vec3.ZERO,
+                player.headYaw
+        );
+    }
 }

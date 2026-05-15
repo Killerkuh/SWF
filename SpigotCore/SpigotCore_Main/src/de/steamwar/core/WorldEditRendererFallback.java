@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -24,7 +24,7 @@ import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-public class WorldEditRendererWrapper9 implements WorldEditRendererWrapper {
+public class WorldEditRendererFallback {
 
     private static final int VIEW_DISTANCE = 64;
     private static final int SQ_VIEW_DISTANCE = VIEW_DISTANCE * VIEW_DISTANCE;
@@ -33,7 +33,6 @@ public class WorldEditRendererWrapper9 implements WorldEditRendererWrapper {
     private static final Vector ONES = new Vector(1, 1, 1);
     private static final Vector STEPS = new Vector(STEP_SIZE, STEP_SIZE, STEP_SIZE);
 
-    @Override
     public void draw(Player player, boolean scheduled, boolean clipboard, Vector min, Vector max) {
         if (!scheduled) return;
 
@@ -76,17 +75,5 @@ public class WorldEditRendererWrapper9 implements WorldEditRendererWrapper {
             player.spawnParticle(particle, min.getX(), min.getY(), min.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
             min.add(stepSize);
         }
-    }
-
-    @Override
-    public void tick(Player player) {
-    }
-
-    @Override
-    public void hide(Player player, boolean clipboard, boolean hide) {
-    }
-
-    @Override
-    public void remove(Player player) {
     }
 }
