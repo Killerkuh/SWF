@@ -214,15 +214,7 @@ include("MissileWars")
 
 include("Realtime")
 
-include(
-    "SchematicSystem",
-    "SchematicSystem:SchematicSystem_8",
-    "SchematicSystem:SchematicSystem_15",
-    "SchematicSystem:SchematicSystem_19",
-    "SchematicSystem:SchematicSystem_20",
-    "SchematicSystem:SchematicSystem_21",
-    "SchematicSystem:SchematicSystem_Core"
-)
+include("SchematicSystem")
 
 include(
     "SpigotCore",

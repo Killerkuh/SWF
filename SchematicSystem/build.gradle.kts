@@ -19,6 +19,7 @@
 
 plugins {
     `java-library`
+    steamwar.java
     alias(libs.plugins.shadow)
 }
 
@@ -26,11 +27,16 @@ tasks.build {
     finalizedBy(tasks.shadowJar)
 }
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
 dependencies {
-    implementation(project(":SchematicSystem:SchematicSystem_Core"))
-    implementation(project(":SchematicSystem:SchematicSystem_8"))
-    implementation(project(":SchematicSystem:SchematicSystem_15"))
-    implementation(project(":SchematicSystem:SchematicSystem_19"))
-    implementation(project(":SchematicSystem:SchematicSystem_20"))
-    implementation(project(":SchematicSystem:SchematicSystem_21"))
+    compileOnly(libs.classindex)
+    annotationProcessor(libs.classindex)
+    compileOnly(project(":SpigotCore", "default"))
+
+    compileOnly(libs.paperapi21)
+    compileOnly(libs.worldedit15)
 }
