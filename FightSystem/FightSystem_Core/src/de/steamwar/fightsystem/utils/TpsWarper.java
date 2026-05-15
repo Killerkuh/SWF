@@ -1,10 +1,11 @@
 package de.steamwar.fightsystem.utils;
 
-import de.steamwar.core.VersionDependent;
-import de.steamwar.fightsystem.FightSystem;
+import net.minecraft.server.MinecraftServer;
 
-public interface TpsWarper {
-  TpsWarper impl = VersionDependent.getVersionImpl(FightSystem.getPlugin());
+public class TpsWarper {
+    public static final TpsWarper impl = new TpsWarper();
 
-  void warp(float tps);
+    public void warp(float tps) {
+        MinecraftServer.getServer().tickRateManager().setTickRate(tps);
+    }
 }

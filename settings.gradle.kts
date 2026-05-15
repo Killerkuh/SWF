@@ -190,16 +190,6 @@ include(
 
 include(
     "FightSystem",
-    "FightSystem:FightSystem_8",
-    "FightSystem:FightSystem_9",
-    "FightSystem:FightSystem_10",
-    "FightSystem:FightSystem_12",
-    "FightSystem:FightSystem_14",
-    "FightSystem:FightSystem_15",
-    "FightSystem:FightSystem_18",
-    "FightSystem:FightSystem_19",
-    "FightSystem:FightSystem_20",
-    "FightSystem:FightSystem_21",
     "FightSystem:FightSystem_Core",
     "FightSystem:FightSystem_Standalone"
 )

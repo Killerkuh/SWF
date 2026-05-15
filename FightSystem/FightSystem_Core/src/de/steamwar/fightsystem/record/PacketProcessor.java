@@ -329,7 +329,7 @@ public class PacketProcessor implements Listener {
 
         ItemStack stack = new ItemStack(Material.valueOf(item.replace("minecraft:", "").toUpperCase()), 1);
         if(enchanted)
-            stack.addUnsafeEnchantment(Enchantment.DURABILITY, 1);
+            stack.addUnsafeEnchantment(Enchantment.UNBREAKING, 1);
 
         Object slot;
         switch(slotName){
