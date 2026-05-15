@@ -34,7 +34,6 @@ import de.steamwar.bausystem.features.world.BauScoreboard;
 import de.steamwar.bausystem.linkage.BauGuiItem;
 import de.steamwar.bausystem.region.RegionSystem;
 import de.steamwar.bausystem.utils.ScoreboardElement;
-import de.steamwar.bausystem.utils.TickListener;
 import de.steamwar.bausystem.utils.TickManager;
 import de.steamwar.bausystem.worlddata.WorldData;
 import de.steamwar.command.AbstractValidator;
@@ -126,8 +125,6 @@ public class BauSystem extends JavaPlugin implements Listener {
             Bukkit.shutdown();
             return;
         }
-
-        TickListener.impl.init();
 
         TraceManager.instance.init();
         TraceRecorder.instance.init();

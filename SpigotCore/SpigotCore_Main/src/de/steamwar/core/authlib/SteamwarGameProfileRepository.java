@@ -19,12 +19,56 @@
 
 package de.steamwar.core.authlib;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
-import de.steamwar.core.Core;
-import de.steamwar.core.VersionDependent;
+import com.mojang.authlib.ProfileLookupCallback;
+import de.steamwar.Reflection;
+import de.steamwar.sql.SteamwarUser;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.Services;
 
-public abstract class SteamwarGameProfileRepository implements GameProfileRepository {
-    public static final SteamwarGameProfileRepository impl = VersionDependent.getVersionImpl(Core.getInstance());
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
-    public abstract void inject();
+public class SteamwarGameProfileRepository implements GameProfileRepository {
+    public static final SteamwarGameProfileRepository impl = new SteamwarGameProfileRepository();
+
+    private static final GameProfileRepository fallback;
+    private static final Reflection.Field<Services> field;
+    private static final Services current;
+
+    static {
+        Class<?> clazz = MinecraftServer.getServer().getClass();
+        field = Reflection.getField(clazz, Services.class, 0);
+        current = field.get(MinecraftServer.getServer());
+        fallback = current.profileRepository();
+    }
+
+    @Override
+    public void findProfilesByNames(String[] strings, ProfileLookupCallback profileLookupCallback) {
+        List<String> unknownNames = new ArrayList<>();
+        for (String name:strings) {
+            SteamwarUser user = SteamwarUser.get(name);
+            if(user == null) {
+                unknownNames.add(name);
+                continue;
+            }
+
+            profileLookupCallback.onProfileLookupSucceeded(new GameProfile(user.getUUID(), user.getUserName()));
+        }
+        if(!unknownNames.isEmpty()) {
+            fallback.findProfilesByNames(unknownNames.toArray(new String[0]), profileLookupCallback);
+        }
+    }
+
+    @Override
+    public Optional<GameProfile> findProfileByName(String s) {
+        return fallback.findProfileByName(s);
+    }
+
+    public void inject() {
+        Services newServices = new Services(current.sessionService(), current.servicesKeySet(), this, current.profileCache(), current.paperConfigurations());
+        field.set(MinecraftServer.getServer(), newServices);
+    }
 }

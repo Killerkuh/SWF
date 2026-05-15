@@ -21,15 +21,20 @@ plugins {
     steamwar.java
 }
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
 dependencies {
     compileOnly(libs.classindex)
     annotationProcessor(libs.classindex)
     compileOnly(project(":SpigotCore", "default"))
 
-    compileOnly(libs.spigotapi)
-
-    compileOnly(libs.worldedit15)
+    compileOnly(libs.netty)
+    compileOnly(libs.paperapi21)
     compileOnly(libs.fastutil)
     compileOnly(libs.authlib)
-    compileOnly(libs.netty)
+    compileOnly(libs.nms21)
+    compileOnly(libs.fawe21)
 }

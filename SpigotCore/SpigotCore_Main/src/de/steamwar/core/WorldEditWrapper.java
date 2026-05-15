@@ -19,9 +19,18 @@
 
 package de.steamwar.core;
 
+import com.fastasyncworldedit.core.extent.clipboard.io.FastSchematicReaderV2;
+import com.fastasyncworldedit.core.extent.clipboard.io.FastSchematicReaderV3;
+import com.sk89q.jnbt.NBTInputStream;
 import com.sk89q.worldedit.EmptyClipboardException;
 import com.sk89q.worldedit.bukkit.WorldEditPlugin;
+import com.sk89q.worldedit.extension.platform.Actor;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.extent.clipboard.io.*;
+import com.sk89q.worldedit.extent.clipboard.io.sponge.SpongeSchematicV1Reader;
+import com.sk89q.worldedit.extent.clipboard.io.sponge.SpongeSchematicV2Reader;
+import com.sk89q.worldedit.extent.clipboard.io.sponge.SpongeSchematicV3Reader;
+import com.sk89q.worldedit.math.Vector3;
 import com.sk89q.worldedit.math.transform.Transform;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.session.ClipboardHolder;
@@ -30,25 +39,140 @@ import de.steamwar.sql.NodeData;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
+import org.enginehub.linbus.stream.LinBinaryIO;
 
 import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
 import java.util.logging.Level;
 
-public interface WorldEditWrapper {
-    WorldEditWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
+public class WorldEditWrapper {
+    public static final WorldEditWrapper impl = new WorldEditWrapper();
 
-    InputStream getPlayerClipboard(Player player);
+    public InputStream getPlayerClipboard(Player player) {
+        return WorldEditWrapper.getPlayerClipboard(player, (outputStream, clipboard, clipboardHolder) -> {
+            ClipboardWriter writer = BuiltInClipboardFormat.FAST_V3.getWriter(outputStream);
+            writer.write(clipboard);
+            writer.close();
+        });
+    }
 
-    void setPlayerClipboard(Player player, Clipboard clipboard);
-    Clipboard getClipboard(NodeData data) throws IOException;
-    Clipboard getClipboard(InputStream inputStream) throws IOException;
+    public void setPlayerClipboard(Player player, Clipboard clipboard) {
+        Actor actor = WorldEditWrapper.getWorldEditPlugin().wrapCommandSender(player);
+        WorldEditWrapper.getWorldEditPlugin().getWorldEdit().getSessionManager().get(actor).setClipboard(new ClipboardHolder(clipboard));
+    }
 
-    Vector getOrigin(Clipboard clipboard);
-    Vector getMinimum(Region region);
-    Vector getMaximum(Region region);
-    Vector applyTransform(Vector vector, Transform transform);
+    public Clipboard getClipboard(NodeData data) throws IOException {
+        ResetableInputStream is = new ResetableInputStream(data.schemData(false));
+        for (ClipboardFormat clipboardFormat : ClipboardFormats.getAll()) {
+            FilterInputStream fis = new FilterInputStream(is) {
+                @Override
+                public void close() throws IOException {
+                    // Ignore close call!
+                }
+            };
+            boolean canBeRead = clipboardFormat.isFormat(fis);
+            is.reset();
+            if (!canBeRead) continue;
+            return clipboardFormat.load(is);
+        }
+        throw new IOException("No clipboard found");
+    }
 
-    NodeData.SchematicFormat getNativeFormat();
+    private static final Function<InputStream, ClipboardReader> FastV3 = FastSchematicReaderV3::new;
+    @SuppressWarnings("removal")
+    private static final Function<InputStream, ClipboardReader> FastV2 = inputStream -> new FastSchematicReaderV2(new NBTInputStream(inputStream));
+    @SuppressWarnings("removal")
+    private static final Function<InputStream, ClipboardReader> McEdit = inputStream -> new MCEditSchematicReader(new NBTInputStream(inputStream));
+    private static final Function<InputStream, ClipboardReader> SpongeV3 = inputStream -> new SpongeSchematicV3Reader(LinBinaryIO.read(new DataInputStream(inputStream)));
+    private static final Function<InputStream, ClipboardReader> SpongeV2 = inputStream -> new SpongeSchematicV2Reader(LinBinaryIO.read(new DataInputStream(inputStream)));
+    private static final Function<InputStream, ClipboardReader> SpongeV1 = inputStream -> new SpongeSchematicV1Reader(LinBinaryIO.read(new DataInputStream(inputStream)));
+
+    private static final Function<InputStream, ClipboardReader>[] READERS = new Function[]{
+            FastV3,
+            FastV2,
+            SpongeV3,
+            SpongeV2,
+            SpongeV1,
+            McEdit
+    };
+
+    public Clipboard getClipboard(InputStream inputStream) throws IOException {
+        ResetableInputStream is = new ResetableInputStream(inputStream);
+        for (Function<InputStream, ClipboardReader> reader : READERS) {
+            FilterInputStream fis = new FilterInputStream(is) {
+                @Override
+                public void close() throws IOException {
+                    // Ignore close call!
+                }
+            };
+            try {
+                return reader.apply(fis).read();
+            } catch (Exception e) {
+                is.reset();
+            }
+        }
+        is.close();
+        throw new IOException("No clipboard found");
+    }
+
+    private static class ResetableInputStream extends InputStream {
+
+        private InputStream inputStream;
+        private int pointer = 0;
+        private List<Integer> list = new ArrayList<>();
+
+        public ResetableInputStream(InputStream in) {
+            this.inputStream = in;
+        }
+
+        @Override
+        public int read() throws IOException {
+            if (pointer >= list.size()) {
+                int data = inputStream.read();
+                list.add(data);
+                pointer++;
+                return data;
+            }
+            int data = list.get(pointer);
+            pointer++;
+            return data;
+        }
+
+        @Override
+        public void reset() throws IOException {
+            pointer = 0;
+        }
+
+        @Override
+        public void close() throws IOException {
+            list.clear();
+            pointer = -1;
+        }
+    }
+
+    public org.bukkit.util.Vector getOrigin(Clipboard clipboard) {
+        return new org.bukkit.util.Vector(clipboard.getOrigin().x(), clipboard.getOrigin().y(), clipboard.getOrigin().z());
+    }
+
+    public Vector getMinimum(Region region) {
+        return new Vector(region.getMinimumPoint().x(), region.getMinimumPoint().y(), region.getMinimumPoint().z());
+    }
+
+    public Vector getMaximum(Region region) {
+        return new Vector(region.getMaximumPoint().x(), region.getMaximumPoint().y(), region.getMaximumPoint().z());
+    }
+
+    public Vector applyTransform(Vector vector, Transform transform) {
+        Vector3 v = Vector3.at(vector.getX(), vector.getY(), vector.getZ());
+        v = transform.apply(v);
+        return new org.bukkit.util.Vector(v.x(), v.y(), v.z());
+    }
+
+    public NodeData.SchematicFormat getNativeFormat() {
+        return NodeData.SchematicFormat.SPONGE_V3;
+    }
 
     static WorldEditPlugin getWorldEditPlugin() {
         return (WorldEditPlugin) Bukkit.getPluginManager().getPlugin("WorldEdit");

@@ -19,14 +19,18 @@
 
 package de.steamwar.core;
 
+import com.comphenix.tinyprotocol.TinyProtocol;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import org.bukkit.craftbukkit.CraftChunk;
 import org.bukkit.entity.Player;
 
 public class CraftbukkitWrapper {
-    private CraftbukkitWrapper() {}
+    public static final CraftbukkitWrapper impl = new CraftbukkitWrapper();
 
-    public static final ICraftbukkitWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
-
-    public interface ICraftbukkitWrapper {
-        void sendChunk(Player p, int chunkX, int chunkZ);
+    public void sendChunk(Player p, int chunkX, int chunkZ) {
+        LevelChunk chunk = (LevelChunk) ((CraftChunk) p.getWorld().getChunkAt(chunkX, chunkZ)).getHandle(ChunkStatus.FULL);
+        TinyProtocol.instance.sendPacket(p, new ClientboundLevelChunkWithLightPacket(chunk, chunk.level.getLightEngine(), null, null, true));
     }
 }

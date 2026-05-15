@@ -24,14 +24,22 @@ import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 
-public interface TrickyTrialsWrapper {
-    TrickyTrialsWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
+public class TrickyTrialsWrapper {
+    public static final TrickyTrialsWrapper impl = new TrickyTrialsWrapper();
 
-    EntityType getTntEntityType();
+    public EntityType getTntEntityType() {
+        return EntityType.TNT;
+    }
 
-    Enchantment getUnbreakingEnchantment();
+    public Enchantment getUnbreakingEnchantment() {
+        return Enchantment.UNBREAKING;
+    }
 
-    Material getTurtleScute();
+    public Material getTurtleScute() {
+        return Material.TURTLE_SCUTE;
+    }
 
-    String getValue(Property property);
+    public String getValue(Property property) {
+        return property.value();
+    }
 }

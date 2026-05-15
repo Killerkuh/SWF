@@ -19,11 +19,11 @@
 
 package de.steamwar.bausystem.features.world;
 
-import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.api.Enable;
+import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import org.bukkit.Bukkit;
 import org.bukkit.event.inventory.InventoryType;
 
@@ -32,8 +32,7 @@ public class AntiCursorReCentering implements Enable {
 
     @Override
     public void enable() {
-        Class<?> closeWindow = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundContainerClosePacket");
-        TinyProtocol.instance.addFilter(closeWindow, (player, object) -> {
+        TinyProtocol.instance.addFilter(ClientboundContainerClosePacket.class, (player, object) -> {
             if (player.getOpenInventory().getTopInventory().getType() == InventoryType.CRAFTING) {
                 return object;
             }

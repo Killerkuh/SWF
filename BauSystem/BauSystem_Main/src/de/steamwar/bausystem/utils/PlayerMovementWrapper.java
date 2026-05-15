@@ -20,19 +20,33 @@
 package de.steamwar.bausystem.utils;
 
 import de.steamwar.Reflection;
-import de.steamwar.bausystem.BauSystem;
 import de.steamwar.core.BountifulWrapper;
-import de.steamwar.core.VersionDependent;
 import de.steamwar.entity.REntity;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.server.level.ServerPlayer;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
-public interface PlayerMovementWrapper {
+public class PlayerMovementWrapper {
     Class<?> teleportPacket = REntity.teleportPacket;
     Reflection.Field<Integer> teleportEntity = REntity.teleportEntity;
     BountifulWrapper.PositionSetter teleportPosition = REntity.teleportPosition;
 
-    PlayerMovementWrapper impl = VersionDependent.getVersionImpl(BauSystem.getInstance());
+    public static final PlayerMovementWrapper impl = new PlayerMovementWrapper();
 
-    void setPosition(Player player, Object object);
-    Object convertToOut(Player player, Object object);
+    public void setPosition(Player player, Object object) {
+        ServerboundMovePlayerPacket packetPlayInFlying = ((ServerboundMovePlayerPacket) object);
+        ServerPlayer serverPlayer = ((CraftPlayer) player).getHandle();
+        if (packetPlayInFlying.hasPos) {
+            serverPlayer.setPosRaw(packetPlayInFlying.x, packetPlayInFlying.y, packetPlayInFlying.z);
+        }
+        if (packetPlayInFlying.hasRot) {
+            serverPlayer.setXRot(packetPlayInFlying.xRot);
+            serverPlayer.setYRot(packetPlayInFlying.yRot);
+        }
+    }
+
+    public Object convertToOut(Player player, Object object) {
+        return object;
+    }
 }
