@@ -30,7 +30,7 @@ jobs:
         id: eligibility
         shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CI_BOT_TOKEN }}
         run: |
           set -euo pipefail
 
@@ -74,7 +74,7 @@ jobs:
         if: steps.eligibility.outputs.should_backport == 'true'
         shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CI_BOT_TOKEN }}
           PR_NUMBER: ${{ steps.eligibility.outputs.pr_number }}
           PR_TITLE: ${{ steps.eligibility.outputs.pr_title }}
         run: |
