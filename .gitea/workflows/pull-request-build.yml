@@ -68,7 +68,7 @@ jobs:
 
           api_url="${GITHUB_API_URL:-${GITHUB_SERVER_URL}/api/v1}"
 
-          curl -fsS -X PUT \
+          curl -fsS -X POST \
             -H "Accept: application/json" \
             -H "Authorization: token ${GITHUB_TOKEN}" \
             -H "Content-Type: application/json" \
