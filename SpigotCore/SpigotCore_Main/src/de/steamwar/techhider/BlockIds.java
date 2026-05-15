@@ -21,6 +21,11 @@ package de.steamwar.techhider;
 
 import com.google.common.collect.ImmutableList;
 import de.steamwar.Reflection;
+import net.minecraft.core.IdMapper;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import org.bukkit.Material;
 
 import java.util.HashSet;
@@ -31,9 +36,9 @@ public class BlockIds {
 
     Reflection.Method getCombinedId = Reflection.getTypedMethod(TechHider.block, null, int.class, TechHider.iBlockData);
 
-    private static final Class<?> blockStateList = Reflection.getClass("net.minecraft.world.level.block.state.StateDefinition");
-    private static final Class<?> fluidTypeFlowing = Reflection.getClass("net.minecraft.world.level.material.FlowingFluid");
-    private static final Class<?> fluid = Reflection.getClass("net.minecraft.world.level.material.FluidState");
+    private static final Class<?> blockStateList = StateDefinition.class;
+    private static final Class<?> fluidTypeFlowing = FlowingFluid.class;
+    private static final Class<?> fluid = FluidState.class;
 
     private static final Reflection.Method getBlockData = Reflection.getTypedMethod(TechHider.block, null, TechHider.iBlockData);
     public int materialToId(Material material) {
@@ -42,8 +47,8 @@ public class BlockIds {
 
     private static final Reflection.Method getStates = Reflection.getTypedMethod(TechHider.block, null, blockStateList);
     private static final Reflection.Method getStateList = Reflection.getTypedMethod(blockStateList, null, ImmutableList.class);
-    private static final Object water = Reflection.getTypedMethod(fluidTypeFlowing, null, fluid, boolean.class).invoke(Reflection.getField(Reflection.getClass("net.minecraft.world.level.material.Fluids"), fluidTypeFlowing, 1).get(null), false);
-    private static final Iterable<?> registryBlockId = (Iterable<?>) Reflection.getField(TechHider.block, Reflection.getClass("net.minecraft.core.IdMapper"), 0).get(null);
+    private static final Object water = Reflection.getTypedMethod(fluidTypeFlowing, null, fluid, boolean.class).invoke(Reflection.getField(Fluids.class, fluidTypeFlowing, 1).get(null), false);
+    private static final Iterable<?> registryBlockId = (Iterable<?>) Reflection.getField(TechHider.block, IdMapper.class, 0).get(null);
     private static final Reflection.Method getFluid = Reflection.getTypedMethod(TechHider.iBlockData, null, fluid);
     public Set<Integer> materialToAllIds(Material material) {
         Set<Integer> ids = new HashSet<>();
