@@ -1,5 +1,8 @@
 package de.steamwar.fightsystem.listener;
 
+import de.steamwar.fightsystem.states.FightState;
+import de.steamwar.fightsystem.states.StateDependentListener;
+import de.steamwar.linkage.Linked;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,7 +19,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
+@Linked
 public class PlayerJoinListener implements Listener {
+
+    public PlayerJoinListener() {
+        new StateDependentListener(true, FightState.All, this);
+    }
 
     @EventHandler()
     public void onPlayerJoin(PlayerJoinEvent event) {
@@ -58,7 +66,8 @@ public class PlayerJoinListener implements Listener {
                 nmsChunk,
                 craftWorld.getHandle().getLightEngine(),
                 null,
-                null
+                null,
+                true
         );
         serverPlayer.connection.send(loadPacket);
     }
