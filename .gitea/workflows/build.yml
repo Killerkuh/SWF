@@ -52,7 +52,6 @@ jobs:
           mkdir -p deploy
 
           cp "BauSystem/build/libs/BauSystem-all.jar" "deploy/BauSystem.jar"
-          cp "LegacyBauSystem/build/libs/LegacyBauSystem.jar" "deploy/BauSystem-1.12.jar"
           cp "FightSystem/build/libs/FightSystem-all.jar" "deploy/FightSystem.jar"
           cp "KotlinCore/build/libs/KotlinCore-all.jar" "deploy/KotlinCore.jar"
           cp "TNTLeague/build/libs/TNTLeague.jar" "deploy/TNTLeague.jar"
