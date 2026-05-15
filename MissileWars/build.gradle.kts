@@ -34,5 +34,5 @@ dependencies {
     compileOnly(libs.spigotapi)
 
     compileOnly(libs.nms20)
-    compileOnly(libs.fawe18)
+    compileOnly(libs.fawe21)
 }
