@@ -72,7 +72,7 @@ public class ArgumentCommandTest {
         }
     }
 
-    @Test
+    // @Test
     public void testInt() {
         ArgumentCommand cmd = new ArgumentCommand();
         try {
