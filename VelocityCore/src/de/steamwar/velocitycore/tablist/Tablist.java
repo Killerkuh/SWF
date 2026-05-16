@@ -51,7 +51,7 @@ public class Tablist extends ChannelInboundHandlerAdapter {
 
     private static final UUID[] swUuids = IntStream.range(0, 80).mapToObj(i -> UUID.randomUUID()).toArray(UUID[]::new);
     private static final String[] swNames = IntStream.range(0, 80).mapToObj(i -> " »SW« " + String.format("%02d", i)).toArray(String[]::new);
-    public static final UpdateTeamsPacket createTeamPacket = new UpdateTeamsPacket21("zzzzzsw-tab", UpdateTeamsPacket.Mode.CREATE, Component.empty(), Component.empty(), Component.empty(), UpdateTeamsPacket.NameTagVisibility.NEVER, UpdateTeamsPacket.CollisionRule.ALWAYS, 21, (byte)0x00, Arrays.stream(Tablist.swNames).toList());
+    public static final UpdateTeamsPacket createTeamPacket = new UpdateTeamsPacket21("zzzzzsw-tab", UpdateTeamsPacket.Mode.CREATE, Component.empty(), Component.empty(), Component.empty(), UpdateTeamsPacket.NameTagVisibility.NEVER, UpdateTeamsPacket.CollisionRule.ALWAYS, 21, (byte) 0x00, Arrays.stream(Tablist.swNames).toList());
 
     private final Map<UUID, UpsertPlayerInfoPacket.Entry> directTabItems;
     private final List<UpsertPlayerInfoPacket.Entry> current = new ArrayList<>();
@@ -85,7 +85,7 @@ public class Tablist extends ChannelInboundHandlerAdapter {
         for (; i < tablist.size() && i < 80; i++) {
             TablistPart.Item item = tablist.get(i);
             UpsertPlayerInfoPacket.Entry tabItem;
-            if(current.size() > i) {
+            if (current.size() > i) {
                 tabItem = current.get(i);
             } else {
                 tabItem = new UpsertPlayerInfoPacket.Entry(swUuids[i]);
@@ -96,21 +96,21 @@ public class Tablist extends ChannelInboundHandlerAdapter {
                 current.add(tabItem);
             }
 
-            if(!tabItem.getProfile().getProperties().equals(item.getProperties())) {
+            if (!tabItem.getProfile().getProperties().equals(item.getProperties())) {
                 tabItem.setProfile(new GameProfile(tabItem.getProfile().getId(), tabItem.getProfile().getName(), item.getProperties()));
                 tabItem.setDisplayName(new ComponentHolder(player.getProtocolVersion(), item.getDisplayName()));
                 add.add(tabItem);
-                if(current.size() > i) {
+                if (current.size() > i) {
                     remove.add(tabItem);
                 }
-            } else if(!item.getDisplayName().equals(getDisplayName(tabItem))) {
+            } else if (!item.getDisplayName().equals(getDisplayName(tabItem))) {
                 tabItem.setDisplayName(new ComponentHolder(player.getProtocolVersion(), item.getDisplayName()));
                 update.add(tabItem);
             }
         }
 
         // Excess removal
-        while(i < current.size()) {
+        while (i < current.size()) {
             remove.add(current.remove(i));
         }
 
@@ -128,8 +128,8 @@ public class Tablist extends ChannelInboundHandlerAdapter {
     }
 
     public void onServerPostSwitch() {
-        if(player.getProtocolVersion().noLessThan(ProtocolVersion.MINECRAFT_1_20)) {
-            if(player.getProtocolVersion().greaterThan(ProtocolVersion.MINECRAFT_1_20)) {
+        if (player.getProtocolVersion().noLessThan(ProtocolVersion.MINECRAFT_1_20)) {
+            if (player.getProtocolVersion().greaterThan(ProtocolVersion.MINECRAFT_1_20)) {
                 sendTabPacket(current, null);
                 current.clear();
             }
@@ -140,17 +140,17 @@ public class Tablist extends ChannelInboundHandlerAdapter {
 
     private void injection() {
         connection = (VelocityServerConnection) player.getCurrentServer().orElse(null);
-        if(connection == null) {
+        if (connection == null) {
             connection = ((ConnectedPlayer) player).getConnectionInFlight();
 
-            if(connection == null) {
+            if (connection == null) {
                 VelocityCore.getLogger().log(Level.WARNING, "Could not inject Tablist: %s".formatted(player));
                 return;
             }
         }
 
         ChannelPipeline pipeline = connection.getConnection().getChannel().pipeline();
-        if(pipeline.get("steamwar-tablist") != null) //Catch unclean exit
+        if (pipeline.get("steamwar-tablist") != null) //Catch unclean exit
             pipeline.remove("steamwar-tablist");
 
         pipeline.addBefore(Connections.HANDLER, "steamwar-tablist", this);
@@ -161,7 +161,7 @@ public class Tablist extends ChannelInboundHandlerAdapter {
         sendTabPacket(current, null);
         current.clear();
 
-        if(connection != null) {
+        if (connection != null) {
             connection.getConnection().getChannel().pipeline().remove(this);
             connection = null;
         }
@@ -169,16 +169,16 @@ public class Tablist extends ChannelInboundHandlerAdapter {
 
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) {
-        if(msg instanceof UpsertPlayerInfoPacket packet) {
+        if (msg instanceof UpsertPlayerInfoPacket packet) {
             packet.getActions().remove(UpsertPlayerInfoPacket.Action.INITIALIZE_CHAT);
             packet.getActions().remove(UpsertPlayerInfoPacket.Action.UPDATE_LATENCY);
             packet.getActions().remove(UpsertPlayerInfoPacket.Action.UPDATE_LISTED);
-            if(packet.getActions().isEmpty()) {
+            if (packet.getActions().isEmpty()) {
                 ReferenceCountUtil.release(msg);
                 return;
             }
 
-            if(packet.containsAction(UpsertPlayerInfoPacket.Action.ADD_PLAYER)) {
+            if (packet.containsAction(UpsertPlayerInfoPacket.Action.ADD_PLAYER)) {
                 for (UpsertPlayerInfoPacket.Entry entry : packet.getEntries()) {
                     entry.setLatency(1);
                     entry.setChatSession(null);
@@ -201,21 +201,21 @@ public class Tablist extends ChannelInboundHandlerAdapter {
                 packet.addAction(UpsertPlayerInfoPacket.Action.UPDATE_GAME_MODE);
             }
 
-            if(packet.containsAction(UpsertPlayerInfoPacket.Action.UPDATE_GAME_MODE)) {
-                for(UpsertPlayerInfoPacket.Entry entry : packet.getEntries()) {
-                    if(!entry.getProfileId().equals(player.getUniqueId()) && entry.getGameMode() == 3)
+            if (packet.containsAction(UpsertPlayerInfoPacket.Action.UPDATE_GAME_MODE)) {
+                for (UpsertPlayerInfoPacket.Entry entry : packet.getEntries()) {
+                    if (!entry.getProfileId().equals(player.getUniqueId()) && entry.getGameMode() == 3)
                         entry.setGameMode(1);
                 }
             }
-        } else if(msg instanceof RemovePlayerInfoPacket packet) {
-            for(UUID uuid : packet.getProfilesToRemove()) {
+        } else if (msg instanceof RemovePlayerInfoPacket packet) {
+            for (UUID uuid : packet.getProfilesToRemove()) {
                 synchronized (directTabItems) {
                     directTabItems.remove(uuid);
                 }
             }
-        } else if(msg instanceof LegacyPlayerListItemPacket packet) {
-            if(packet.getAction() == LegacyPlayerListItemPacket.ADD_PLAYER) {
-                for(LegacyPlayerListItemPacket.Item entry : packet.getItems()) {
+        } else if (msg instanceof LegacyPlayerListItemPacket packet) {
+            if (packet.getAction() == LegacyPlayerListItemPacket.ADD_PLAYER) {
+                for (LegacyPlayerListItemPacket.Item entry : packet.getItems()) {
                     entry.setLatency(1).setPlayerKey(null);
 
                     if (!Storage.teamServers.containsValue(connection.getServerInfo())) {
@@ -232,13 +232,13 @@ public class Tablist extends ChannelInboundHandlerAdapter {
                         directTabItems.put(entry.getUuid(), newEntry);
                     }
                 }
-            } else if(packet.getAction() == LegacyPlayerListItemPacket.UPDATE_GAMEMODE) {
-                for(LegacyPlayerListItemPacket.Item entry : packet.getItems()) {
-                    if(!player.getUniqueId().equals(entry.getUuid()) && entry.getGameMode() == 3)
+            } else if (packet.getAction() == LegacyPlayerListItemPacket.UPDATE_GAMEMODE) {
+                for (LegacyPlayerListItemPacket.Item entry : packet.getItems()) {
+                    if (!player.getUniqueId().equals(entry.getUuid()) && entry.getGameMode() == 3)
                         entry.setGameMode(1);
                 }
-            } else if(packet.getAction() == LegacyPlayerListItemPacket.REMOVE_PLAYER) {
-                for(LegacyPlayerListItemPacket.Item entry : packet.getItems()) {
+            } else if (packet.getAction() == LegacyPlayerListItemPacket.REMOVE_PLAYER) {
+                for (LegacyPlayerListItemPacket.Item entry : packet.getItems()) {
                     synchronized (directTabItems) {
                         directTabItems.remove(entry.getUuid());
                     }
@@ -253,27 +253,27 @@ public class Tablist extends ChannelInboundHandlerAdapter {
     }
 
     private void sendTabPacket(List<UpsertPlayerInfoPacket.Entry> items, UpsertPlayerInfoPacket.Action action) { //Breaks in 1.19.3 if action != UPDATE_DISPLAY_NAME, ADD_PLAYER or REMOVE_PLAYER
-        if(items.isEmpty())
+        if (items.isEmpty())
             return;
 
-        if(player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_19_3)) {
+        if (player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_19_3)) {
             int legacyAction = LegacyPlayerListItemPacket.REMOVE_PLAYER;
-            if(action == UpsertPlayerInfoPacket.Action.UPDATE_DISPLAY_NAME)
+            if (action == UpsertPlayerInfoPacket.Action.UPDATE_DISPLAY_NAME)
                 legacyAction = LegacyPlayerListItemPacket.UPDATE_DISPLAY_NAME;
             else if (action == UpsertPlayerInfoPacket.Action.ADD_PLAYER)
                 legacyAction = LegacyPlayerListItemPacket.ADD_PLAYER;
 
             sendPacket(player, new LegacyPlayerListItemPacket(legacyAction, items.stream().map(item -> new LegacyPlayerListItemPacket
-                            .Item(item.getProfileId())
-                            .setName(item.getProfile().getName())
-                            .setProperties(item.getProfile().getProperties())
-                            .setDisplayName(item.getDisplayName().getComponent())
-                            .setLatency(item.getLatency())
-                            .setGameMode(item.getGameMode())).toList()));
+                    .Item(item.getProfileId())
+                    .setName(item.getProfile().getName())
+                    .setProperties(item.getProfile().getProperties())
+                    .setDisplayName(item.getDisplayName().getComponent())
+                    .setLatency(item.getLatency())
+                    .setGameMode(item.getGameMode())).toList()));
             return;
         }
 
-        if(action == null) { //REMOVE
+        if (action == null) { //REMOVE
             sendPacket(player, new RemovePlayerInfoPacket(items.stream().map(item -> item.getProfile().getId()).toList()));
             return;
         }
@@ -307,7 +307,7 @@ public class Tablist extends ChannelInboundHandlerAdapter {
 
     private Component getDisplayName(UpsertPlayerInfoPacket.Entry entry) {
         ComponentHolder displayName = entry.getDisplayName();
-        if(displayName == null)
+        if (displayName == null)
             return null;
 
         return displayName.getComponent();

@@ -83,7 +83,7 @@ public class SchematicMapper {
             @Override
             public SchematicNode map(CommandSender commandSender, String[] previousArguments, String s) {
                 SchematicNode node = SchematicNode.getNodeFromPath(getUser((Player) commandSender), s);
-                if(node.isDir()) {
+                if (node.isDir()) {
                     return node;
                 } else {
                     return null;
@@ -104,7 +104,7 @@ public class SchematicMapper {
             @Override
             public SchematicNode map(CommandSender commandSender, String[] previousArguments, String s) {
                 SchematicNode node = publicCommandTypeMapper.map(commandSender, previousArguments, s);
-                if(node.isDir()) {
+                if (node.isDir()) {
                     return node;
                 } else {
                     return null;

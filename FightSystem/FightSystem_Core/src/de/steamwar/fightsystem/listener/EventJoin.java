@@ -43,15 +43,15 @@ public class EventJoin implements Listener {
 
     @EventHandler
     public void playerLogin(PlayerLoginEvent event) {
-        if(!Config.LiveReplay)
-            return;
+        if (!Config.LiveReplay) return;
 
         Player player = event.getPlayer();
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
-        if(user.getTeam() == Config.EventTeamBlueID ||
-           user.getTeam() == Config.EventTeamRedID ||
-           Config.isReferee(player))
+        if (user.getTeam() == Config.EventTeamBlueID ||
+                user.getTeam() == Config.EventTeamRedID ||
+                Config.isReferee(player)) {
             return;
+        }
 
         event.disallow(PlayerLoginEvent.Result.KICK_OTHER, FightSystem.getMessage().parse("NO_PARTICIPANT", player));
     }
@@ -61,35 +61,38 @@ public class EventJoin implements Listener {
         Player player = event.getPlayer();
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
 
-        if(Config.isReferee(player))
-            return;
+        if (Config.isReferee(player)) return;
 
-        if(FightState.Setup.contains(FightState.getFightState())){
+        if (FightState.Setup.contains(FightState.getFightState())) {
             FightTeam team = null;
-            if(user.getTeam() == Config.EventTeamBlueID)
+            if (user.getTeam() == Config.EventTeamBlueID) {
                 team = Fight.getBlueTeam();
-            else if(user.getTeam() == Config.EventTeamRedID)
+            } else if (user.getTeam() == Config.EventTeamRedID) {
                 team = Fight.getRedTeam();
-
-            if(Config.BothTeamsPublic){
-                if(Fight.getRedTeam().getPlayers().size() < Fight.getBlueTeam().getPlayers().size())
-                    team = Fight.getRedTeam();
-                else
-                    team = Fight.getBlueTeam();
-            }else if(team == null){
-                if(Config.EventTeamRedID == 0)
-                    team = Fight.getRedTeam();
-                else if(Config.EventTeamBlueID == 0)
-                    team = Fight.getBlueTeam();
             }
 
-            if(team != null && team.getPlayers().size() < Config.MaximumTeamMembers){
+            if (Config.BothTeamsPublic) {
+                if (Fight.getRedTeam().getPlayers().size() < Fight.getBlueTeam().getPlayers().size()) {
+                    team = Fight.getRedTeam();
+                } else {
+                    team = Fight.getBlueTeam();
+                }
+            } else if (team == null) {
+                if (Config.EventTeamRedID == 0) {
+                    team = Fight.getRedTeam();
+                } else if (Config.EventTeamBlueID == 0) {
+                    team = Fight.getBlueTeam();
+                }
+            }
+
+            if (team != null && team.getPlayers().size() < Config.MaximumTeamMembers) {
                 team.addMember(player);
                 return;
             }
         }
 
-        if(Config.LiveReplay)
+        if (Config.LiveReplay) {
             player.kickPlayer(FightSystem.getMessage().parse("NO_PARTICIPANT", player));
+        }
     }
 }

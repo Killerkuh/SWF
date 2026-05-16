@@ -32,7 +32,7 @@ import java.util.Set;
 public class EnterHandler implements IStateDependent {
     private static final Set<FightState> enabled = FightState.Running;
 
-    public EnterHandler(){
+    public EnterHandler() {
         FightState.registerStateDependent(this);
     }
 
@@ -51,14 +51,14 @@ public class EnterHandler implements IStateDependent {
         Fight.teams().forEach(this::unregisterTeam);
     }
 
-    private void registerTeam(FightTeam team){
-        for(FightPlayer fp : team.getPlayers()){
+    private void registerTeam(FightTeam team) {
+        for (FightPlayer fp : team.getPlayers()) {
             fp.startEnternCountdown(null);
         }
     }
 
-    private void unregisterTeam(FightTeam team){
-        for(FightPlayer fp : team.getPlayers()){
+    private void unregisterTeam(FightTeam team) {
+        for (FightPlayer fp : team.getPlayers()) {
             fp.stopEnternCountdown();
         }
     }

@@ -65,6 +65,7 @@ public abstract class AI {
     public static final double INTERACTION_RANGE = 5.0;
 
     private static final Map<UUID, AI> ais = new HashMap<>();
+
     public static void printPos() {
         ais.values().forEach(ai -> ai.chat(ai.entity.isValid() + " " + ai.entity.isDead() + " " + ai.entity.getLocation()));
     }
@@ -92,17 +93,19 @@ public abstract class AI {
 
         entity = (LivingEntity) Config.world.spawnEntity(Config.SpecSpawn, EntityType.VILLAGER);
         entity.setCustomName(user.getUserName());
-        ((Villager)entity).setAware(false);
+        ((Villager) entity).setAware(false);
 
         task = Bukkit.getScheduler().runTaskTimer(FightSystem.getPlugin(), this::run, 1, 1);
         ais.put(entity.getUniqueId(), this);
         team.addMember(entity, user);
 
-        if(FightState.Schem.contains(FightState.getFightState()))
+        if (FightState.Schem.contains(FightState.getFightState())) {
             Bukkit.getScheduler().runTask(FightSystem.getPlugin(), () -> schematic(team.getClipboard()));
+        }
     }
 
     public abstract SchematicNode chooseSchematic();
+
     public abstract void schematic(Clipboard clipboard);
 
     public boolean acceptJoinRequest(JoinRequest.Enquirer enquirer, FightTeam team) {
@@ -112,20 +115,13 @@ public abstract class AI {
     protected abstract void plan();
 
     public void stop() {
-        if(!entity.isDead())
-            entity.remove();
-
-        if(!task.isCancelled())
-            task.cancel();
+        if (!entity.isDead()) entity.remove();
+        if (!task.isCancelled()) task.cancel();
     }
 
     public void setReady() {
-        if(FightState.getFightState() != FightState.POST_SCHEM_SETUP)
-            return;
-
-        if(team.getLeader().getEntity() != entity)
-            return;
-
+        if (FightState.getFightState() != FightState.POST_SCHEM_SETUP) return;
+        if (team.getLeader().getEntity() != entity) return;
         team.setReady(true);
     }
 
@@ -137,7 +133,7 @@ public abstract class AI {
     public Vector getPosition() {
         Location location = entity.getLocation();
         Region extend = team.getExtendRegion();
-        if(Fight.getUnrotated() == team)
+        if (Fight.getUnrotated() == team)
             return new Vector(
                     location.getX() - extend.getMinX(),
                     location.getY() - team.getSchemRegion().getMinY(),
@@ -165,17 +161,16 @@ public abstract class AI {
         queue.add(new Action(1) {
             @Override
             public void run() {
-                if(FightState.getFightState() != FightState.RUNNING)
-                    return;
+                if (FightState.getFightState() != FightState.RUNNING) return;
 
                 Location location = translate(pos);
-                if(interactionDistanceViolation(location)) {
+                if (interactionDistanceViolation(location)) {
                     chat("InteractionDistanceViolation: setTNT");
                     return;
                 }
 
                 Block block = location.getBlock();
-                if(block.getType() == Material.AIR)
+                if (block.getType() == Material.AIR)
                     block.setType(Material.TNT);
             }
         });
@@ -186,7 +181,7 @@ public abstract class AI {
             @Override
             public void run() {
                 Location location = translate(pos);
-                if(interactionDistanceViolation(location)) {
+                if (interactionDistanceViolation(location)) {
                     chat("InteractionDistanceViolation: interact");
                     return;
                 }
@@ -198,22 +193,21 @@ public abstract class AI {
 
     public void interact(Vector pos, int n) {
         queue.add(new Action(1) {
-           @Override
-           public void run() {
-               Location location = translate(pos);
-               if (interactionDistanceViolation(location))
-                   return;
-               Block block = location.getBlock();
-               BlockData data =  block.getBlockData();
-               if (data instanceof Repeater) {
-                   Repeater repeater = (Repeater) data;
-                   repeater.setDelay(n);
-               } else if (data instanceof Lectern) {
-                   Lectern lectern = (Lectern) data;
-                   lectern.setPage(n);
-               }
-               block.setBlockData(data);
-           }
+            @Override
+            public void run() {
+                Location location = translate(pos);
+                if (interactionDistanceViolation(location)) return;
+                Block block = location.getBlock();
+                BlockData data = block.getBlockData();
+                if (data instanceof Repeater) {
+                    Repeater repeater = (Repeater) data;
+                    repeater.setDelay(n);
+                } else if (data instanceof Lectern) {
+                    Lectern lectern = (Lectern) data;
+                    lectern.setPage(n);
+                }
+                block.setBlockData(data);
+            }
         });
     }
 
@@ -222,22 +216,23 @@ public abstract class AI {
             @Override
             public void run() {
                 Location location = entity.getLocation();
-                if(!entity.isOnGround() && location.getBlock().getType() != Material.LADDER) {
+                if (!entity.isOnGround() && location.getBlock().getType() != Material.LADDER) {
                     FightSystem.getPlugin().getLogger().log(Level.INFO, "Entity falling");
                     return;
                 }
 
                 Location target = translate(pos);
-                if(Math.abs(location.getX() - target.getX()) > 1.0 || Math.abs(location.getY() - target.getY()) > 1.5 || Math.abs(location.getZ() - target.getZ()) > 1.0) {
+                if (Math.abs(location.getX() - target.getX()) > 1.0 || Math.abs(location.getY() - target.getY()) > 1.5 || Math.abs(location.getZ() - target.getZ()) > 1.0) {
                     FightSystem.getPlugin().getLogger().log(Level.INFO, () -> entity.getName() + ": Overdistance movement " + location.toVector() + " " + target.toVector());
                     return;
                 }
 
-                if(!team.getFightPlayer(entity).canEntern() && !team.getExtendRegion().inRegion(target))
+                if (!team.getFightPlayer(entity).canEntern() && !team.getExtendRegion().inRegion(target))
                     return;
 
-                if(!entity.teleport(target, PlayerTeleportEvent.TeleportCause.PLUGIN))
+                if (!entity.teleport(target, PlayerTeleportEvent.TeleportCause.PLUGIN)) {
                     FightSystem.getPlugin().getLogger().log(Level.INFO, "Entity not teleported: " + entity.isValid());
+                }
 
                 GlobalRecorder.getInstance().entityMoves(entity);
             }
@@ -265,13 +260,11 @@ public abstract class AI {
             Powerable powerable = (Powerable) data;
             boolean isPowered = powerable.isPowered();
 
-            if(type.name().endsWith("BUTTON")) {
-                if(isPowered)
-                    return;
+            if (type.name().endsWith("BUTTON")) {
+                if (isPowered) return;
 
                 Bukkit.getScheduler().runTaskLater(FightSystem.getPlugin(), () -> {
-                    if(!block.getType().name().endsWith("BUTTON"))
-                        return;
+                    if (!block.getType().name().endsWith("BUTTON")) return;
 
                     powerable.setPowered(false);
                     block.setBlockData(powerable);
@@ -282,7 +275,7 @@ public abstract class AI {
             powerable.setPowered(!isPowered);
         }
         block.setBlockData(data);
-        if(data instanceof Switch) {
+        if (data instanceof Switch) {
             updateButton(block);
         }
     }
@@ -306,7 +299,7 @@ public abstract class AI {
     }
 
     private void run() {
-        if(queue.isEmpty()) {
+        if (queue.isEmpty()) {
             try {
                 plan();
             } catch (Throwable t) {
@@ -315,34 +308,37 @@ public abstract class AI {
             }
         }
 
-        if(!queue.isEmpty() && --queue.peek().delay == 0)
+        if (!queue.isEmpty() && --queue.peek().delay == 0)
             queue.poll().run();
     }
 
     public Location translate(Vector pos) {
         Region extend = team.getExtendRegion();
-        if(Fight.getUnrotated() == team)
+        if (Fight.getUnrotated() == team) {
             return new Location(
                     Config.world,
                     pos.getX() + extend.getMinX(),
                     pos.getY() + team.getSchemRegion().getMinY(),
                     pos.getZ() + extend.getMinZ()
             );
-        else
+        } else {
             return new Location(
                     Config.world,
                     extend.getMaxX() - pos.getX(),
                     pos.getY() + team.getSchemRegion().getMinY(),
                     extend.getMaxZ() - pos.getZ()
             );
+        }
     }
 
     private static class Action {
         private int delay;
+
         public Action(int delay) {
             this.delay = delay;
         }
 
-        public void run() {}
+        public void run() {
+        }
     }
 }

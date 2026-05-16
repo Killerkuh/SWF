@@ -42,50 +42,49 @@ import java.util.Set;
 @Linked
 public class DeathListener extends BasicListener {
 
-	private static final Vector ZERO = new Vector(0, 0, 0);
-	private final Set<Player> respawnedPlayers = new HashSet<>();
+    private static final Vector ZERO = new Vector(0, 0, 0);
+    private final Set<Player> respawnedPlayers = new HashSet<>();
 
-	public DeathListener() {
-		super(EnumSet.allOf(FightState.class));
-	}
+    public DeathListener() {
+        super(EnumSet.allOf(FightState.class));
+    }
 
-	@EventHandler
-	public void onDeath(PlayerDeathEvent e) {
-		e.setDeathMessage(null);
-		if(Bukkit.getOnlinePlayers().size() > 10) {
-			for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-				onlinePlayer.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(e.getEntity().getDisplayName() + " §cstarb"));
-			}
-		} else {
-			Bukkit.broadcastMessage(e.getEntity().getDisplayName() + " §cstarb");
-		}
-	}
+    @EventHandler
+    public void onDeath(PlayerDeathEvent e) {
+        e.setDeathMessage(null);
+        if (Bukkit.getOnlinePlayers().size() > 10) {
+            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                onlinePlayer.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(e.getEntity().getDisplayName() + " §cstarb"));
+            }
+        } else {
+            Bukkit.broadcastMessage(e.getEntity().getDisplayName() + " §cstarb");
+        }
+    }
 
-	@EventHandler
-	public void onRespawn(PlayerRespawnEvent e){
-		Player p = e.getPlayer();
-		p.setFireTicks(0);
-		MWTeam team = MissileWars.getTeam(p);
-		if(team == null)
-			return;
+    @EventHandler
+    public void onRespawn(PlayerRespawnEvent e) {
+        Player p = e.getPlayer();
+        p.setFireTicks(0);
+        MWTeam team = MissileWars.getTeam(p);
+        if (team == null) return;
 
-		e.setRespawnLocation(team.getSpawn());
-		e.getPlayer().setVelocity(ZERO);
-		respawnedPlayers.add(p);
-	}
+        e.setRespawnLocation(team.getSpawn());
+        e.getPlayer().setVelocity(ZERO);
+        respawnedPlayers.add(p);
+    }
 
-	@EventHandler
-	public void onPlayerMove(PlayerMoveEvent event) {
-		if (respawnedPlayers.isEmpty()) return;
-		Player player = event.getPlayer();
-		if (!respawnedPlayers.contains(player)) return;
-		respawnedPlayers.remove(player);
-		new SpawnPlatformCreator(player);
-	}
+    @EventHandler
+    public void onPlayerMove(PlayerMoveEvent event) {
+        if (respawnedPlayers.isEmpty()) return;
+        Player player = event.getPlayer();
+        if (!respawnedPlayers.contains(player)) return;
+        respawnedPlayers.remove(player);
+        new SpawnPlatformCreator(player);
+    }
 
-	@EventHandler
-	public void onPlayerQuit(PlayerQuitEvent event) {
-		respawnedPlayers.remove(event.getPlayer());
-	}
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        respawnedPlayers.remove(event.getPlayer());
+    }
 
 }

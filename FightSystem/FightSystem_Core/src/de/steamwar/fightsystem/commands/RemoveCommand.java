@@ -38,12 +38,12 @@ public class RemoveCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if(!(sender instanceof Player)) {
+        if (!(sender instanceof Player)) {
             return false;
         }
         Player player = (Player) sender;
 
-        if(args.length != 1){
+        if (args.length != 1) {
             FightSystem.getMessage().sendPrefixless("REMOVE_HELP", player);
             return false;
         }

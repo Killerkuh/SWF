@@ -12,11 +12,12 @@ import de.steamwar.commands.user.UserCommand
 import de.steamwar.commands.user.UserInfoCommand
 import de.steamwar.commands.user.UserSearchCommand
 
-fun main(args: Array<String>) = SteamWar()
-    .subcommands(
-        DatabaseCommand().subcommands(InfoCommand(), ResetCommand()),
-        UserCommand().subcommands(UserInfoCommand(), UserSearchCommand()),
-        DevCommand(),
-        ProfilerCommand()
-    )
-    .main(args)
+fun main(args: Array<String>) =
+    SteamWar()
+        .subcommands(
+            DatabaseCommand().subcommands(InfoCommand(), ResetCommand()),
+            UserCommand().subcommands(UserInfoCommand(), UserSearchCommand()),
+            DevCommand(),
+            ProfilerCommand()
+        )
+        .main(args)

@@ -58,14 +58,14 @@ public class Kit {
     }
 
     static {
-        if(!kits.exists()) {
+        if (!kits.exists()) {
             Bukkit.getLogger().log(Level.SEVERE, "Kitconfig fehlend!" + kits.getAbsolutePath());
         }
 
         FileConfiguration kitData = YamlConfiguration.loadConfiguration(kits);
         ConfigurationSection kitSection = kitData.getConfigurationSection("Kits");
 
-        for(String key : Objects.requireNonNull(kitSection).getKeys(false)) {
+        for (String key : Objects.requireNonNull(kitSection).getKeys(false)) {
             loadedKits.add(new Kit(Objects.requireNonNull(kitSection.getConfigurationSection(key))));
         }
     }
@@ -106,23 +106,25 @@ public class Kit {
         this(name, player.getInventory().getContents(), player.getInventory().getArmorContents(), player.getActivePotionEffects());
     }
 
-    public Kit(PersonalKit kit){
+    public Kit(PersonalKit kit) {
         this(kit.getName(), kit.getInventory(), kit.getArmor(), Collections.emptyList());
     }
 
-    public Kit(ConfigurationSection kit){
+    public Kit(ConfigurationSection kit) {
         name = kit.getName();
         inventory = Objects.requireNonNull(kit.getList("Items")).toArray(new ItemStack[0]);
-        if(kit.isList("Armor"))
+        if (kit.isList("Armor")) {
             armor = Objects.requireNonNull(kit.getList("Armor")).toArray(new ItemStack[0]);
-        else
-            armor = new ItemStack[]{ null, null, null, null};
+        } else {
+            armor = new ItemStack[]{null, null, null, null};
+        }
         leaderAllowed = kit.getBoolean("LeaderAllowed");
         memberAllowed = kit.getBoolean("MemberAllowed");
-        if(kit.isList("Effects"))
+        if (kit.isList("Effects")) {
             effects = (List<PotionEffect>) kit.getList("Effects");
-        else
+        } else {
             effects = null;
+        }
         enterStage = kit.getInt("EnterStage", 0);
         tnt = kit.getBoolean("TNT", true);
     }
@@ -132,24 +134,23 @@ public class Kit {
     }
 
     public static Kit getKitByName(String kitName) {
-        for(Kit kit : loadedKits) {
-            if(kit.getName().equalsIgnoreCase(kitName))
-                return kit;
+        for (Kit kit : loadedKits) {
+            if (kit.getName().equalsIgnoreCase(kitName)) return kit;
         }
         return null;
     }
 
-    public static List<Kit> getAvailableKits(boolean leader){
+    public static List<Kit> getAvailableKits(boolean leader) {
         List<Kit> kits = new ArrayList<>();
         for (Kit k : loadedKits) {
-            if (k.canUseKit(leader)){
+            if (k.canUseKit(leader)) {
                 kits.add(k);
             }
         }
         return kits;
     }
 
-    public boolean canUseKit(boolean leader){
+    public boolean canUseKit(boolean leader) {
         if (leader) {
             return leaderAllowed;
         } else {
@@ -162,13 +163,11 @@ public class Kit {
     }
 
     public boolean contains(ItemStack stack) {
-        for(ItemStack i : inventory) {
-            if(similar(i, stack))
-                return true;
+        for (ItemStack i : inventory) {
+            if (similar(i, stack)) return true;
         }
-        for(ItemStack i : armor) {
-            if(similar(i, stack))
-                return true;
+        for (ItemStack i : armor) {
+            if (similar(i, stack)) return true;
         }
         return false;
     }
@@ -177,78 +176,66 @@ public class Kit {
         kit.setContainer(inventory, armor);
     }
 
-    public void removeBadItems(){
+    public void removeBadItems() {
         Kit normal = Kit.getKitByName(Config.GameModeConfig.Kits.MemberDefault);
         assert normal != null;
 
-        for(int i = 0; i < inventory.length; i++){
-            if(isBadItem(inventory[i]))
-                inventory[i] = null;
+        for (int i = 0; i < inventory.length; i++) {
+            if (isBadItem(inventory[i])) inventory[i] = null;
         }
 
     }
 
-    public static boolean isBadItem(ItemStack stack){
-        if(stack == null)
-            return false;
+    public static boolean isBadItem(ItemStack stack) {
+        if (stack == null) return false;
 
         //Check for forbidden item
-        if(Config.GameModeConfig.Kits.ForbiddenItems.contains(stack.getType()))
-            return true;
+        if (Config.GameModeConfig.Kits.ForbiddenItems.contains(stack.getType())) return true;
 
         //Check for attribute modifiers
-        if(FlatteningWrapper.impl.hasAttributeModifier(stack)){
+        if (FlatteningWrapper.impl.hasAttributeModifier(stack)) {
             return true;
         }
 
-        if(stack.hasItemMeta()){
+        if (stack.hasItemMeta()) {
             ItemMeta meta = stack.getItemMeta();
-            if(FlatteningWrapper.impl.containsBlockMeta(meta))
-                return true; //Blocks always upwards slabs etc.
-
-            if(hasItems(stack))
-                return true; //Blocks prefilled inventories
+            if (FlatteningWrapper.impl.containsBlockMeta(meta)) return true; //Blocks always upwards slabs etc.
+            if (hasItems(stack)) return true; //Blocks prefilled inventories
         }
 
         Kit normal = Kit.getKitByName(Config.GameModeConfig.Kits.MemberDefault);
         assert normal != null;
         return !normal.isEnchantmentInKit(stack) && !stack.getEnchantments().isEmpty();
     }
+
     public static boolean hasItems(ItemStack stack) {
         return ReflectionWrapper.impl.hasItems(stack);
     }
 
-    private boolean isEnchantmentInKit(ItemStack stack){
-        for(ItemStack is : inventory){
-            if(similar(stack, is))
-                return true;
+    private boolean isEnchantmentInKit(ItemStack stack) {
+        for (ItemStack is : inventory) {
+            if (similar(stack, is)) return true;
         }
-        if(armor != null){
-            for(ItemStack is : armor){
-                if(similar(stack, is))
-                    return true;
+        if (armor != null) {
+            for (ItemStack is : armor) {
+                if (similar(stack, is)) return true;
             }
         }
         return false;
     }
 
-    private boolean similar(ItemStack stack, ItemStack stack2){
-        if(stack == null || stack2 == null)
-            return false;
-        if(stack.getType() != stack2.getType())
-            return false;
-        if(stack.hasItemMeta() != stack2.hasItemMeta())
-            return false;
-        if(stack.getItemMeta() == null || stack2.getItemMeta() == null)
-            return true;
+    private boolean similar(ItemStack stack, ItemStack stack2) {
+        if (stack == null || stack2 == null) return false;
+        if (stack.getType() != stack2.getType()) return false;
+        if (stack.hasItemMeta() != stack2.hasItemMeta()) return false;
+        if (stack.getItemMeta() == null || stack2.getItemMeta() == null) return true;
 
         //Enchantment Map comparison used for default similarity check does not work
         Map<Enchantment, Integer> en = stack.getItemMeta().getEnchants();
         Map<Enchantment, Integer> en2 = new HashMap<>(stack.getItemMeta().getEnchants());
 
-        for(Map.Entry<Enchantment, Integer> e : en.entrySet()){
-            if(!en2.remove(e.getKey(), e.getValue()))
-                return false;
+        for (Map.Entry<Enchantment, Integer> e : en.entrySet()) {
+            if (!en2.remove(e.getKey(), e.getValue())) return false;
         }
         return en2.isEmpty();
     }
@@ -258,42 +245,42 @@ public class Kit {
 
         player.getInventory().clear();
         player.getInventory().setContents(inventory);
-        if(armor != null)
+        if (armor != null) {
             player.getInventory().setArmorContents(armor);
+        }
         player.updateInventory(); //TODO issue in 1.21.6?
-        if(effects != null)
+        if (effects != null) {
             player.addPotionEffects(effects);
+        }
     }
 
     /**
      * Opens a kit preview with the options to go back to kit selection or to select the kit.
      */
-    public void preview(Player player){
+    public void preview(Player player) {
         SWInventory inv = new SWInventory(player, 54, name);
 
         //36 = Inventargröße
-        for(int i = 0; i < 36; i++){
-            if(inventory[i] == null)
-                continue;
+        for (int i = 0; i < 36; i++) {
+            if (inventory[i] == null) continue;
             SWItem item = new SWItem();
             item.setItemStack(inventory[i]);
             inv.setItem(i, item);
         }
 
-        if(armor != null){
-            for(int i = 0; i < 4; i++){
-                if(armor[i] == null)
-                    continue;
+        if (armor != null) {
+            for (int i = 0; i < 4; i++) {
+                if (armor[i] == null) continue;
                 SWItem item = new SWItem();
                 item.setItemStack(armor[i]);
                 inv.setItem(36 + i, item);
             }
         }
 
-        if(effects != null){
+        if (effects != null) {
             Iterator<PotionEffect> it = effects.iterator();
             int pos = 44;
-            while(it.hasNext()){
+            while (it.hasNext()) {
                 PotionEffect effect = it.next();
                 SWItem item = new SWItem(Material.POTION, effect.getType().getName());
                 inv.setItem(pos, item);
@@ -302,7 +289,7 @@ public class Kit {
         }
 
         inv.setCallback(-999, click -> player.closeInventory());
-        if(Config.GameModeConfig.Kits.PersonalKits){
+        if (Config.GameModeConfig.Kits.PersonalKits) {
             inv.setItem(49, Material.WOODEN_AXE, FightSystem.getMessage().parse("KIT_PREVIEW_EDIT", player), clickType -> PersonalKitCreator.openKitCreator(player, PersonalKit.get(SteamwarUser.get(player.getUniqueId()).getId(), Config.GameModeConfig.Schematic.Type.toDB(), name)));
             inv.setItem(53, Material.BARRIER, FightSystem.getMessage().parse("KIT_PREVIEW_DELETE", player), clickType -> {
                 player.closeInventory();
@@ -312,9 +299,9 @@ public class Kit {
                     player.closeInventory();
                     SteamwarUser user = SteamwarUser.get(player.getUniqueId());
                     PersonalKit kit = PersonalKit.get(user.getId(), Config.GameModeConfig.Schematic.Type.toDB(), name);
-                    if(kit.isInUse()) {
+                    if (kit.isInUse()) {
                         List<PersonalKit> kits = PersonalKit.get(user.getId(), Config.GameModeConfig.Schematic.Type.toDB());
-                        if(!kits.isEmpty()){
+                        if (!kits.isEmpty()) {
                             PersonalKit kit1 = kits.get(0);
                             kit1.setInUse();
                             FightPlayer fightPlayer = Fight.getFightPlayer(player);
@@ -327,22 +314,23 @@ public class Kit {
                 conf.open();
             });
         }
-        inv.setItem(45, Material.LIME_DYE, (byte)10, FightSystem.getMessage().parse("KIT_PREVIEW_CHOOSE", player), click -> {
+        inv.setItem(45, Material.LIME_DYE, (byte) 10, FightSystem.getMessage().parse("KIT_PREVIEW_CHOOSE", player), click -> {
             Commands.kit(player, name);
             player.closeInventory();
         });
-        inv.setItem(53, Material.RED_DYE, (byte)1, FightSystem.getMessage().parse("KIT_PREVIEW_BACK", player), click -> GUI.kitSelection(player, ""));
+        inv.setItem(53, Material.RED_DYE, (byte) 1, FightSystem.getMessage().parse("KIT_PREVIEW_BACK", player), click -> GUI.kitSelection(player, ""));
         inv.open();
     }
 
-    public static void createKit(String kitName, Player player){
+    public static void createKit(String kitName, Player player) {
         loadedKits.add(new Kit(kitName, player));
         YamlConfiguration yamlConfiguration = new YamlConfiguration();
-        for(Kit k : loadedKits){
+        for (Kit k : loadedKits) {
             ConfigurationSection section = yamlConfiguration.createSection("Kits." + k.getName());
             section.set("Items", k.inventory);
-            if(k.armor != null)
+            if (k.armor != null) {
                 section.set("Armor", k.armor);
+            }
             section.set("LeaderAllowed", k.leaderAllowed);
             section.set("MemberAllowed", k.memberAllowed);
             section.set("Effects", k.effects);
@@ -352,7 +340,7 @@ public class Kit {
 
         try {
             yamlConfiguration.save(kits);
-        }catch(IOException e){
+        } catch (IOException e) {
             throw new SecurityException("Failed to save kits.data", e);
         }
     }

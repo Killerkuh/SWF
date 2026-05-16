@@ -33,7 +33,7 @@ public class FileSource extends PacketSource {
     }
 
     public static void startReplay() {
-        if(Config.replayserver()) {
+        if (Config.replayserver()) {
             try {
                 new LiveServer();
             } catch (IOException e) {
@@ -42,7 +42,7 @@ public class FileSource extends PacketSource {
             return;
         }
 
-        if(Config.ReplayID > 0) {
+        if (Config.ReplayID > 0) {
             try {
                 new FileSource(replayFile(Config.ReplayID));
             } catch (IOException e) {
@@ -58,9 +58,9 @@ public class FileSource extends PacketSource {
 
     @Override
     boolean isClosed() {
-        try{
+        try {
             return available() == 0;
-        }catch (IOException e){
+        } catch (IOException e) {
             return true;
         }
     }

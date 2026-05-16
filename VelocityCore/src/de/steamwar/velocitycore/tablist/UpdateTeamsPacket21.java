@@ -81,12 +81,12 @@ public class UpdateTeamsPacket21 extends UpdateTeamsPacket {
                     (new ComponentHolder(protocolVersion, this.prefix)).write(byteBuf);
                     (new ComponentHolder(protocolVersion, this.suffix)).write(byteBuf);
                 } else {
-                    byteBuf.writeByte((byte)this.color);
+                    byteBuf.writeByte((byte) this.color);
                 }
 
                 ProtocolUtils.writeVarInt(byteBuf, this.players.size());
 
-                for(String player : this.players) {
+                for (String player : this.players) {
                     ProtocolUtils.writeString(byteBuf, player);
                 }
                 break;
@@ -94,7 +94,7 @@ public class UpdateTeamsPacket21 extends UpdateTeamsPacket {
             case REMOVE_PLAYER:
                 ProtocolUtils.writeVarInt(byteBuf, this.players.size());
 
-                for(String player : this.players) {
+                for (String player : this.players) {
                     ProtocolUtils.writeString(byteBuf, player);
                 }
             case REMOVE:

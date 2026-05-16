@@ -60,7 +60,8 @@ public class PunishmentCommand {
             return null;
         }
 
-        return SteamwarUser.getOrCreate(uuid, name, u -> {});
+        return SteamwarUser.getOrCreate(uuid, name, u -> {
+        });
     }
 
     private static UUID getUUIDofOfflinePlayer(String playerName) {
@@ -187,7 +188,7 @@ public class PunishmentCommand {
 
         private SteamwarUser unsafeUser(Chatter sender, String arg) {
             SteamwarUser target = getOrCreateOfflinePlayer(arg);
-            if(target == null)
+            if (target == null)
                 sender.system("UNKNOWN_PLAYER");
             return target;
         }
@@ -209,7 +210,7 @@ public class PunishmentCommand {
             boolean isPerma = date.equalsIgnoreCase("perma");
             String msg = String.join(" ", message);
             target.punish(punishmentType, banTime, msg, punisher.getId(), isPerma);
-            if(punishmentType == Punishment.PunishmentType.Ban)
+            if (punishmentType == Punishment.PunishmentType.Ban)
                 ban(target, banTime, msg, punisher, isPerma);
             Chatter.serverteam().system(punishmentType.getTeamMessage(), target, sender, new Message((isPerma ? "PUNISHMENT_PERMA" : "PUNISHMENT_UNTIL"), banTime), msg);
         }
@@ -262,7 +263,7 @@ public class PunishmentCommand {
             }
 
             target.punish(punishmentType, Timestamp.from(new Date().toInstant()), command, sender.user().getId(), false);
-            if(punishmentType == Punishment.PunishmentType.Ban)
+            if (punishmentType == Punishment.PunishmentType.Ban)
                 BannedUserIPs.unbanIPs(target.getId());
 
             sender.system(punishmentType.getUnpunishmentMessage(), target.getUserName());

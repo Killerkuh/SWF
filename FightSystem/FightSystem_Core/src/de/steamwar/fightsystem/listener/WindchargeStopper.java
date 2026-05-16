@@ -45,7 +45,7 @@ public class WindchargeStopper {
             boolean passedMiddle = location.getBlockZ() > middleLine && prevLocation.getBlockZ() > middleLine ||
                     location.getBlockZ() < middleLine && prevLocation.getBlockZ() < middleLine;
 
-            if(!passedMiddle) {
+            if (!passedMiddle) {
                 entity.remove();
             }
         });

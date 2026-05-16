@@ -54,18 +54,18 @@ public class BanListener extends BasicListener {
         }
 
         List<BannedUserIPs> ips = BannedUserIPs.get(ip);
-        if(!ips.isEmpty()){
+        if (!ips.isEmpty()) {
             Timestamp highestBan = ips.get(0).getTimestamp();
             boolean perma = false;
-            for(BannedUserIPs banned : ips) {
+            for (BannedUserIPs banned : ips) {
                 SteamwarUser bannedUser = SteamwarUser.byId(banned.getUserID());
                 if (bannedUser.isPunished(Punishment.PunishmentType.Ban)) {
                     Punishment ban = bannedUser.getPunishment(Punishment.PunishmentType.Ban);
-                    if(ban.isPerma()) {
+                    if (ban.isPerma()) {
                         perma = true;
                         break;
                     }
-                    if(ban.getEndTime().after(highestBan))
+                    if (ban.getEndTime().after(highestBan))
                         highestBan = ban.getEndTime();
                 }
             }

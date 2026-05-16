@@ -33,7 +33,7 @@ public class CooldownScript implements RunnableScript {
 
     public CooldownScript(JsonObject object) {
         JsonPrimitive primitive = object.getAsJsonPrimitive("cooldown");
-        if(primitive.isNumber()) cooldown = primitive.getAsInt();
+        if (primitive.isNumber()) cooldown = primitive.getAsInt();
     }
 
     @Override

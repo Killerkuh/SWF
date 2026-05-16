@@ -79,7 +79,7 @@ public class FightSchematic extends StateDependent {
         return clipboard != null;
     }
 
-    public int getId(){
+    public int getId() {
         return schematic;
     }
 
@@ -92,8 +92,7 @@ public class FightSchematic extends StateDependent {
         try {
             clipboard = new SchematicData(schem, revision).load();
 
-            if(schem.replaceColor())
-                replaceTeamColor(clipboard);
+            if (schem.replaceColor()) replaceTeamColor(clipboard);
         } catch (IOException e) {
             team.broadcastSystem("SCHEMATIC_UNLOADABLE");
             Bukkit.getLogger().log(Level.SEVERE, e, () -> "Couldn't load Schematic " + schem.getName());
@@ -105,19 +104,18 @@ public class FightSchematic extends StateDependent {
         this.clipboard = clipboard;
     }
 
-    public void reset(){
+    public void reset() {
         schematic = 0;
         clipboard = null;
     }
 
     @Override
     public void enable() {
-        if(FightState.getFightState() == FightState.SPECTATE)
-            return;
+        if (FightState.getFightState() == FightState.SPECTATE) return;
 
-        if(clipboard == null){
+        if (clipboard == null) {
             List<SchematicNode> publics = SchematicNode.getAllSchematicsOfType(0, Config.GameModeConfig.Schematic.Type.toDB());
-            if(publics.isEmpty()) {
+            if (publics.isEmpty()) {
                 for (SchematicType type : Config.GameModeConfig.Schematic.SubTypes) {
                     publics = SchematicNode.getAllSchematicsOfType(0, type.toDB());
                     if (!publics.isEmpty()) {
@@ -132,13 +130,13 @@ public class FightSchematic extends StateDependent {
             setSchematic(publics.get(new Random().nextInt(publics.size())));
         }
 
-        if(ArenaMode.AntiReplay.contains(Config.mode)) {
+        if (ArenaMode.AntiReplay.contains(Config.mode)) {
             boolean changeRotation = false;
             if (Config.GameModeConfig.WinConditions.contains(Winconditions.RANDOM_ROTATE)) {
                 changeRotation = new Random().nextBoolean();
                 usedRotate = rotate ^ changeRotation;
             }
-            if(team.isBlue())
+            if (team.isBlue())
                 GlobalRecorder.getInstance().blueSchem(schematic, changeRotation);
             else
                 GlobalRecorder.getInstance().redSchem(schematic, changeRotation);
@@ -155,7 +153,7 @@ public class FightSchematic extends StateDependent {
         }
     }
 
-    private void paste(){
+    private void paste() {
         FreezeWorld freezer = new FreezeWorld();
 
         team.teleportToSpawn();
@@ -164,16 +162,17 @@ public class FightSchematic extends StateDependent {
                 clipboard,
                 new Location(Config.world, region.centerX(), region.getMinY(), region.centerZ()),
                 new Vector(
-                        Config.GameModeConfig.Schematic.PasteAligned && Config.BlueToRedX != 0 ? region.getSizeX()/2.0 - dims.getBlockX() : -dims.getBlockX()/2.0,
+                        Config.GameModeConfig.Schematic.PasteAligned && Config.BlueToRedX != 0 ? region.getSizeX() / 2.0 - dims.getBlockX() : -dims.getBlockX() / 2.0,
                         Config.GameModeConfig.Arena.WaterDepth != 0 ? Config.GameModeConfig.Arena.WaterDepth - WorldeditWrapper.impl.getWaterDepth(clipboard) : 0,
-                        Config.GameModeConfig.Schematic.PasteAligned && Config.BlueToRedZ != 0 ? region.getSizeZ()/2.0 - dims.getBlockZ() : -dims.getBlockZ()/2.0
+                        Config.GameModeConfig.Schematic.PasteAligned && Config.BlueToRedZ != 0 ? region.getSizeZ() / 2.0 - dims.getBlockZ() : -dims.getBlockZ() / 2.0
                 ).add(new Vector(usedRotate ? 1 : 0, 0, usedRotate ? 1 : 0)),
                 new AffineTransform().rotateY(usedRotate ? 180 : 0)
         );
         FightSystem.getHullHider().initialize(team);
         team.getPlayers().forEach(fightPlayer -> fightPlayer.ifAI(ai -> ai.schematic(clipboard)));
-        if(ArenaMode.Check.contains(Config.mode) && !team.isBlue())
+        if (ArenaMode.Check.contains(Config.mode) && !team.isBlue()) {
             replaceSync(Material.TNT, Material.RED_WOOL);
+        }
 
         Bukkit.getScheduler().runTaskLater(FightSystem.getPlugin(), freezer::disable, 3);
     }
@@ -200,14 +199,14 @@ public class FightSchematic extends StateDependent {
         }
     }
 
-    public void pasteTeamName(){
+    public void pasteTeamName() {
         char[] chars = team.getName().toCharArray();
         Clipboard[] characters = new Clipboard[chars.length];
 
         int length = 0;
         int[] offsets = new int[chars.length];
 
-        for(int i = 0; i < chars.length; i++){
+        for (int i = 0; i < chars.length; i++) {
             Clipboard character;
             try {
                 if (Character.isLowerCase(chars[i])) {
@@ -224,7 +223,7 @@ public class FightSchematic extends StateDependent {
                     Bukkit.getLogger().log(Level.WARNING, "Could not display character {} due to missing file!", chars[i]);
                     try {
                         character = WorldeditWrapper.impl.loadChar("");
-                    }catch (IOException exc) {
+                    } catch (IOException exc) {
                         throw new SecurityException("Could not load text", exc);
                     }
                 }
@@ -240,16 +239,15 @@ public class FightSchematic extends StateDependent {
         length -= 1;
         AffineTransform aT = new AffineTransform().rotateY(((team == Fight.getRedTeam()) == (Config.BlueToRedZ > 0)) ? 180 : 0);
         Location base = new Location(Config.world, region.centerX(), team.getExtendRegion().getMaxY(), region.centerZ());
-        for(int i = 0; i < characters.length; i++){
-            WorldeditWrapper.impl.pasteClipboard(characters[i], base, new Vector(offsets[i] - length/2, 0, -region.getSizeZ()/2), aT);
+        for (int i = 0; i < characters.length; i++) {
+            WorldeditWrapper.impl.pasteClipboard(characters[i], base, new Vector(offsets[i] - length / 2, 0, -region.getSizeZ() / 2), aT);
         }
     }
 
-    private void replaceSync(Material target, Material replacement){
+    private void replaceSync(Material target, Material replacement) {
         region.forEach((x, y, z) -> {
             Block block = Config.world.getBlockAt(x, y, z);
-            if(block.getType() == target)
-                block.setType(replacement);
+            if (block.getType() == target) block.setType(replacement);
         });
     }
 }

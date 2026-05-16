@@ -29,7 +29,7 @@ import de.steamwar.velocitycore.listeners.BasicListener;
 public class Schematica extends BasicListener {
     // https://github.com/Lunatrius/SchematicaPlugin/blob/master/src/main/java/com/github/lunatrius/schematica/plugin/SchematicaPlugin.java
 
-    private final byte[] packet = new byte[] {
+    private final byte[] packet = new byte[]{
             /* ProtocolVersion? */ 0,
             /* PERM_PRINTER */ 1,
             /* PERM_SAVE */ 0,

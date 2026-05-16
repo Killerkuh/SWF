@@ -69,8 +69,8 @@ public class BountifulWrapper {
     public Listener newDenyArrowPickupListener() {
         return new Listener() {
             @EventHandler
-            public void onArrowPickup(PlayerPickupArrowEvent e){
-                if(Fight.fighting(e.getPlayer()))
+            public void onArrowPickup(PlayerPickupArrowEvent e) {
+                if (Fight.fighting(e.getPlayer()))
                     e.setCancelled(true);
             }
         };
@@ -80,7 +80,7 @@ public class BountifulWrapper {
         return new Listener() {
             @EventHandler
             public void onSwapItems(PlayerSwapHandItemsEvent event) {
-                if(Fight.fighting(event.getPlayer()))
+                if (Fight.fighting(event.getPlayer()))
                     event.setCancelled(true);
             }
         };
@@ -94,8 +94,8 @@ public class BountifulWrapper {
     public Listener newHandSwapRecorder() {
         return new Listener() {
             @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-            public void onItemSwap(PlayerSwapHandItemsEvent e){
-                if(Recording.isNotSent(e.getPlayer()))
+            public void onItemSwap(PlayerSwapHandItemsEvent e) {
+                if (Recording.isNotSent(e.getPlayer()))
                     return;
 
                 Player player = e.getPlayer();
@@ -110,10 +110,11 @@ public class BountifulWrapper {
     }
 
     private final Map<Player, BossBar> barMap = new HashMap<>();
+
     public void sendBar(Player player, FightTeam team, double progress, String text) {
         barMap.keySet().removeIf(p -> !p.isOnline());
 
-        if(!barMap.containsKey(player)) {
+        if (!barMap.containsKey(player)) {
             BossBar bar = Bukkit.createBossBar(player.getName(), BarColor.WHITE, BarStyle.SOLID);
             barMap.put(player, bar);
             bar.addPlayer(player);
@@ -121,18 +122,18 @@ public class BountifulWrapper {
 
         BossBar bar = barMap.get(player);
         BarColor color = chat2bar(team.getColor());
-        if(bar.getColor() != color)
+        if (bar.getColor() != color)
             bar.setColor(color);
 
-        if(bar.getProgress() != progress)
+        if (bar.getProgress() != progress)
             bar.setProgress(progress);
 
-        if(!bar.getTitle().equals(text))
+        if (!bar.getTitle().equals(text))
             bar.setTitle(text);
     }
 
     private BarColor chat2bar(ChatColor color) {
-        switch(color) {
+        switch (color) {
             case DARK_BLUE:
             case DARK_AQUA:
             case BLUE:

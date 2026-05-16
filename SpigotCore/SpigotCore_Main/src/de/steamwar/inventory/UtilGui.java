@@ -37,11 +37,11 @@ public class UtilGui {
 
     public static void openMaterialSelector(Player player, String title, Consumer<Material> callback) {
         List<SWListInv.SWListEntry<Material>> materials = new LinkedList<>();
-        for(Material material : Material.values()){
-            if(material.name().startsWith(Material.LEGACY_PREFIX) || !material.isItem())
+        for (Material material : Material.values()) {
+            if (material.name().startsWith(Material.LEGACY_PREFIX) || !material.isItem())
                 continue;
             SWItem item = new SWItem(material, "§7" + material.name());
-            if(item.getItemMeta() != null && material.isItem()) {
+            if (item.getItemMeta() != null && material.isItem()) {
                 materials.add(new SWListInv.SWListEntry<>(item, material));
             }
         }

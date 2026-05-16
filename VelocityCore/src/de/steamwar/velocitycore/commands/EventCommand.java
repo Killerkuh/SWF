@@ -150,7 +150,8 @@ public class EventCommand extends SWCommand {
     @ClassMapper(value = Team.class, local = true)
     public TypeMapper<Team> eventTeams() {
         return eventTeam(eventFight -> {
-            if (eventFight.getStartTime().after(new Timestamp(System.currentTimeMillis()))) return Collections.emptyList();
+            if (eventFight.getStartTime().after(new Timestamp(System.currentTimeMillis())))
+                return Collections.emptyList();
             return List.of(eventFight.getTeamBlue(), eventFight.getTeamRed());
         });
     }

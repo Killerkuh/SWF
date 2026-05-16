@@ -51,7 +51,7 @@ public class InventoryHandler extends PacketHandler {
 
         SWInventory inventory = new SWInventory(player, packet.getSize(), packet.getTitle(), items);
         inventory.addCloseCallback(click -> {
-            if(player.getOpenInventory().getType() != InventoryType.CHEST)
+            if (player.getOpenInventory().getType() != InventoryType.CHEST)
                 NetworkSender.send(InventoryCallbackPacket.builder().owner(packet.getPlayer()).type(InventoryCallbackPacket.CallbackType.CLOSE).build(), player);
         });
         inventory.open();

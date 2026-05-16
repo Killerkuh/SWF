@@ -52,7 +52,7 @@ public class StateDependentCountdown extends StateDependent {
         register();
     }
 
-    public Countdown getCountdown(){
+    public Countdown getCountdown() {
         return countdown;
     }
 
@@ -65,7 +65,7 @@ public class StateDependentCountdown extends StateDependent {
     @Override
     public void disable() {
         countdown.disable();
-        if(mainCountdown == countdown)
+        if (mainCountdown == countdown)
             mainCountdown = null;
     }
 }

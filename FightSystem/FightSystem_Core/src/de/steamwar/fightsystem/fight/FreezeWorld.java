@@ -35,57 +35,58 @@ public class FreezeWorld implements Listener {
 
     private final Listener denyHandSwap = BountifulWrapper.impl.newDenyHandSwapListener();
 
-    public FreezeWorld(){
+    public FreezeWorld() {
         Bukkit.getPluginManager().registerEvents(this, FightSystem.getPlugin());
         Bukkit.getPluginManager().registerEvents(denyHandSwap, FightSystem.getPlugin());
     }
 
-    public void disable(){
+    public void disable() {
         HandlerList.unregisterAll(this);
         HandlerList.unregisterAll(denyHandSwap);
     }
 
     @EventHandler
-    public void onBlockPhysicsEvent(BlockPhysicsEvent e){
+    public void onBlockPhysicsEvent(BlockPhysicsEvent e) {
         e.setCancelled(true);
     }
 
     @EventHandler
-    public void onPistonExtend(BlockPistonExtendEvent e){
+    public void onPistonExtend(BlockPistonExtendEvent e) {
         e.setCancelled(true);
     }
 
     @EventHandler
-    public void onPistonRetract(BlockPistonRetractEvent e){
+    public void onPistonRetract(BlockPistonRetractEvent e) {
         e.setCancelled(true);
     }
 
     @EventHandler
-    public void onBlockGrow(BlockGrowEvent e){
+    public void onBlockGrow(BlockGrowEvent e) {
         e.setCancelled(true);
     }
 
     @EventHandler
-    public void onRedstoneEvent(BlockRedstoneEvent e){
+    public void onRedstoneEvent(BlockRedstoneEvent e) {
         e.setNewCurrent(e.getOldCurrent());
     }
 
     @EventHandler
-    public void onBlockDispense(BlockDispenseEvent e){
+    public void onBlockDispense(BlockDispenseEvent e) {
         e.setCancelled(true);
     }
 
     @EventHandler
-    public void onInventoryMoveEvent(InventoryMoveItemEvent e){
+    public void onInventoryMoveEvent(InventoryMoveItemEvent e) {
         e.setCancelled(true);
     }
 
     @EventHandler
-    public void onBlockExplosion(BlockExplodeEvent e){
+    public void onBlockExplosion(BlockExplodeEvent e) {
         e.setCancelled(true);
     }
+
     @EventHandler
-    public void onBlockExplosion(ItemSpawnEvent e){
+    public void onBlockExplosion(ItemSpawnEvent e) {
         e.setCancelled(true);
     }
 

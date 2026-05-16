@@ -41,8 +41,7 @@ public class PistonListener implements Listener {
 
     public PistonListener(Set<ArenaMode> condition, Consumer<BlockPistonEvent> leftAreaHandler) {
         this.leftAreaHandler = leftAreaHandler;
-        if(!condition.contains(Config.mode))
-            return;
+        if (!condition.contains(Config.mode)) return;
 
         //Wenn Entern aktiv ist, sollen Raketen etc. entern können
         new StateDependentListener(!Config.GameModeConfig.Arena.AllowMissiles, FightState.All, this);
@@ -50,14 +49,13 @@ public class PistonListener implements Listener {
     }
 
     @EventHandler
-    public void handlePistonExtend(BlockPistonExtendEvent e){
-        if(!Config.ArenaRegion.inRegion(e.getBlock()))
-            return;
+    public void handlePistonExtend(BlockPistonExtendEvent e) {
+        if (!Config.ArenaRegion.inRegion(e.getBlock())) return;
 
         BlockFace face = e.getDirection();
-        for(Block block : e.getBlocks()){
+        for (Block block : e.getBlocks()) {
             Block target = block.getRelative(face);
-            if(!Config.BlueExtendRegion.inRegion(target) && !Config.RedExtendRegion.inRegion(target) && block.getPistonMoveReaction() != PistonMoveReaction.BREAK) {
+            if (!Config.BlueExtendRegion.inRegion(target) && !Config.RedExtendRegion.inRegion(target) && block.getPistonMoveReaction() != PistonMoveReaction.BREAK) {
                 leftAreaHandler.accept(e);
                 return;
             }
@@ -65,12 +63,11 @@ public class PistonListener implements Listener {
     }
 
     @EventHandler
-    public void handlePistonRetract(BlockPistonRetractEvent e){
-        if(!Config.ArenaRegion.inRegion(e.getBlock()))
-            return;
+    public void handlePistonRetract(BlockPistonRetractEvent e) {
+        if (!Config.ArenaRegion.inRegion(e.getBlock())) return;
 
-        for(Block block : e.getBlocks()){
-            if(!Config.BlueExtendRegion.inRegion(block) && !Config.RedExtendRegion.inRegion(block)) {
+        for (Block block : e.getBlocks()) {
+            if (!Config.BlueExtendRegion.inRegion(block) && !Config.RedExtendRegion.inRegion(block)) {
                 leftAreaHandler.accept(e);
                 return;
             }

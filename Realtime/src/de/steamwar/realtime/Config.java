@@ -24,7 +24,8 @@ import org.bukkit.Bukkit;
 import java.io.File;
 
 class Config {
-    private Config() {}
+    private Config() {
+    }
 
     static final boolean RealTime;
 

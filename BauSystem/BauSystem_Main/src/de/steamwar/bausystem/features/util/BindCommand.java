@@ -80,7 +80,7 @@ public class BindCommand extends SWCommand implements Listener {
         try {
             knownCommandsField = Bukkit.getServer().getClass().getDeclaredField("commandMap");
             knownCommandsField.setAccessible(true);
-            commandMap = (CommandMap)knownCommandsField.get(Bukkit.getServer());
+            commandMap = (CommandMap) knownCommandsField.get(Bukkit.getServer());
         } catch (IllegalAccessException | NoSuchFieldException var2) {
             Bukkit.shutdown();
             throw new SecurityException("Oh shit. Commands cannot be registered.", var2);
@@ -123,7 +123,7 @@ public class BindCommand extends SWCommand implements Listener {
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (!event.hasItem()) return;
-        if(!Permission.BUILD.hasPermission(event.getPlayer())) return;
+        if (!Permission.BUILD.hasPermission(event.getPlayer())) return;
         ItemStack itemStack = event.getItem();
         ItemMeta meta = itemStack.getItemMeta();
         if (meta == null) {

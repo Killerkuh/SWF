@@ -57,7 +57,7 @@ public class Spectator implements Listener {
     public void handlePlayerJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
 
-        if(player.getGameMode() == GameMode.SPECTATOR)
+        if (player.getGameMode() == GameMode.SPECTATOR)
             gameModeChange(player, GameMode.SPECTATOR);
     }
 
@@ -69,13 +69,13 @@ public class Spectator implements Listener {
     @SuppressWarnings("deprecation")
     private void gameModeChange(Player player, GameMode gameMode) {
         if (gameMode == GameMode.SPECTATOR) {
-            for(Player p : Bukkit.getServer().getOnlinePlayers()) {
-                if(p.getUniqueId() != player.getUniqueId())
+            for (Player p : Bukkit.getServer().getOnlinePlayers()) {
+                if (p.getUniqueId() != player.getUniqueId())
                     p.hidePlayer(player);
             }
         } else {
-            for(Player p : Bukkit.getServer().getOnlinePlayers()) {
-                if(p.getUniqueId() != player.getUniqueId())
+            for (Player p : Bukkit.getServer().getOnlinePlayers()) {
+                if (p.getUniqueId() != player.getUniqueId())
                     p.showPlayer(player);
             }
         }

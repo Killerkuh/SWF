@@ -25,5 +25,6 @@ import io.ktor.server.request.*
 import java.util.*
 
 fun ApplicationRequest.getUser(key: String = "id"): SteamwarUser? {
-    return SteamwarUser.get(call.parameters[key]?.let { catchException { UUID.fromString(it) } } ?: return null)
+    return SteamwarUser.get(call.parameters[key]?.let { catchException { UUID.fromString(it) } }
+        ?: return null)
 }

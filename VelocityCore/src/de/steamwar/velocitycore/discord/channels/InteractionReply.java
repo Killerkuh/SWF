@@ -48,12 +48,12 @@ public class InteractionReply extends DiscordChannel {
 
     @Override
     public void sendMessage(Component msg) {
-        if(!replied) {
+        if (!replied) {
             messages.add(PlainTextComponentSerializer.plainText().serialize(msg));
             return;
         }
 
-        if(interaction.getHook().isExpired())
+        if (interaction.getHook().isExpired())
             super.sendMessage(msg);
         else
             interaction.getHook().sendMessage(PlainTextComponentSerializer.plainText().serialize(msg)).queue();

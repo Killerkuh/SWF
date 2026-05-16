@@ -48,36 +48,42 @@ class Event(id: EntityID<Int>) : IntEntity(id) {
         private var current: Event? = null
 
         @JvmStatic
-        fun get(): Event? = if (current?.now() == true) {
-            current
-        } else useDb {
-            find { EventTable.start.lessEq(Instant.now()) and EventTable.end.greater(Instant.now()) }.firstOrNull()
-                ?.also { current == it }
-        }
+        fun get(): Event? =
+            if (current?.now() == true) {
+                current
+            } else useDb {
+                find { EventTable.start.lessEq(Instant.now()) and EventTable.end.greater(Instant.now()) }.firstOrNull()
+                    ?.also { current == it }
+            }
 
         @JvmStatic
-        fun getAll() = useDb { all().toList() }
+        fun getAll() =
+            useDb { all().toList() }
 
         @JvmStatic
-        fun create(name: String, start: Timestamp, end: Timestamp) = useDb {
-            EventTable.insertAndGetId {
-                it[this.name] = name
-                it[this.deadline] = start.toInstant()
-                it[this.start] = start.toInstant()
-                it[this.end] = end.toInstant()
-                it[this.maxPlayers] = 5
-                it[this.publicsOnly] = false
-            }.let { get(it) }
-        }
+        fun create(name: String, start: Timestamp, end: Timestamp) =
+            useDb {
+                EventTable.insertAndGetId {
+                    it[this.name] = name
+                    it[this.deadline] = start.toInstant()
+                    it[this.start] = start.toInstant()
+                    it[this.end] = end.toInstant()
+                    it[this.maxPlayers] = 5
+                    it[this.publicsOnly] = false
+                }.let { get(it) }
+            }
 
         @JvmStatic
-        fun byId(id: Int) = useDb { findById(id) }
+        fun byId(id: Int) =
+            useDb { findById(id) }
 
         @JvmStatic
-        fun get(name: String) = useDb { find { EventTable.name eq name }.firstOrNull() }
+        fun get(name: String) =
+            useDb { find { EventTable.name eq name }.firstOrNull() }
 
         @JvmStatic
-        fun getComing() = useDb { find { EventTable.start greater Instant.now() }.toList() }
+        fun getComing() =
+            useDb { find { EventTable.start greater Instant.now() }.toList() }
     }
 
     val eventID by EventTable.id.transform({ EntityID(it, EventTable) }, { it.value })
@@ -96,8 +102,11 @@ class Event(id: EntityID<Int>) : IntEntity(id) {
     var publicSchemsOnly by EventTable.publicsOnly
         private set
 
-    fun publicSchemsOnly() = publicSchemsOnly
-    fun now() = Instant.now().let { it.isAfter(start.toInstant()) && it.isBefore(end.toInstant()) }
+    fun publicSchemsOnly() =
+        publicSchemsOnly
+
+    fun now() =
+        Instant.now().let { it.isAfter(start.toInstant()) && it.isBefore(end.toInstant()) }
 
     fun update(
         name: String,
@@ -107,15 +116,17 @@ class Event(id: EntityID<Int>) : IntEntity(id) {
         schematicType: SchematicType?,
         maxPlayers: Int,
         publicSchemsOnly: Boolean
-    ) = useDb {
-        this@Event.eventName = name
-        this@Event.deadline = deadline
-        this@Event.start = start
-        this@Event.end = end
-        this@Event.maximumTeamMembers = maxPlayers
-        this@Event.schematicType = schematicType
-        this@Event.publicSchemsOnly = publicSchemsOnly
-    }
+    ) =
+        useDb {
+            this@Event.eventName = name
+            this@Event.deadline = deadline
+            this@Event.start = start
+            this@Event.end = end
+            this@Event.maximumTeamMembers = maxPlayers
+            this@Event.schematicType = schematicType
+            this@Event.publicSchemsOnly = publicSchemsOnly
+        }
 
-    override fun delete() = useDb { super.delete() }
+    override fun delete() =
+        useDb { super.delete() }
 }

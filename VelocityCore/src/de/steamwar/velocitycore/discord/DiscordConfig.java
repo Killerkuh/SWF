@@ -36,7 +36,7 @@ public class DiscordConfig {
 
     public static DiscordConfig load() {
         File file = new File(System.getProperty("user.home"), "discord.yml");
-        if(!file.exists() || VelocityCore.get().getConfig().isEventmode())
+        if (!file.exists() || VelocityCore.get().getConfig().isEventmode())
             return null;
 
         return Config.load(DiscordConfig.class, file, description -> description.addPropertyParameters("roles", String.class, DiscordRole.class));

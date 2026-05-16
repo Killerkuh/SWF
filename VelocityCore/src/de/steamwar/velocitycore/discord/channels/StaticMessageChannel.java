@@ -44,7 +44,8 @@ public class StaticMessageChannel extends DiscordChannel {
     private final Consumer<GenericComponentInteractionCreateEvent> interaction;
 
     public StaticMessageChannel(String channel, Supplier<MessageCreateBuilder> supplier) {
-        this(channel, supplier, event -> {});
+        this(channel, supplier, event -> {
+        });
     }
 
     public StaticMessageChannel(String channel, Supplier<MessageCreateBuilder> supplier, Consumer<GenericComponentInteractionCreateEvent> interaction) {

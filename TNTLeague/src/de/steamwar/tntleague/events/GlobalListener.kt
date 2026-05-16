@@ -33,7 +33,7 @@ import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.event.inventory.CraftItemEvent
 import org.bukkit.event.player.*
 
-object GlobalListener: Listener {
+object GlobalListener : Listener {
 
     @EventHandler(priority = EventPriority.LOW)
     fun onPlayerJoin(e: PlayerJoinEvent) {

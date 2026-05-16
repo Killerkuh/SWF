@@ -43,7 +43,7 @@ public class ReplayCommand extends SWCommand {
     }
 
     @Register
-    public void genericCommand(PlayerChatter sender, int replayId, @StaticValue(value = {"", "-a"}, allowISE=true) @OptionalValue("") boolean isAdmin, @OptionalValue("") String optionalMap) {
+    public void genericCommand(PlayerChatter sender, int replayId, @StaticValue(value = {"", "-a"}, allowISE = true) @OptionalValue("") boolean isAdmin, @OptionalValue("") String optionalMap) {
         Fight fight = Fight.getById(replayId);
 
         if (fight == null) {
@@ -80,7 +80,7 @@ public class ReplayCommand extends SWCommand {
         if (sender.user().hasPerm(UserPerm.MODERATION) && isAdmin && fight.replayExists()) {
             System.out.println("Starting admin replay");
             starter.test(mode, map, sender.getPlayer()).start();
-        } else if(!fight.replayAllowed()) {
+        } else if (!fight.replayAllowed()) {
             sender.system("REPLAY_UNAVAILABLE");
         } else {
             starter.arena(mode, map).start();
@@ -96,11 +96,11 @@ public class ReplayCommand extends SWCommand {
         lore.add(new Message("REPLAY_TIME", fight.getStartTime()));
         lore.add(new Message("SPACER"));
         lore.add(new Message("REPLAY_SERVER", fight.getServer(), Integer.toString(fight.getFightID())));
-        if(!fight.replayAllowed())
+        if (!fight.replayAllowed())
             lore.add(new Message("REPLAY_UNAVAILABLE"));
         item.setLore(lore);
 
-        if(fight.replayAllowed())
+        if (fight.replayAllowed())
             item.setEnchanted(true);
 
         return item;

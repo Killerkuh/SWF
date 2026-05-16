@@ -89,7 +89,7 @@ public class WorldEditRenderer implements Listener {
 
     private void renderRegion(Player player, LocalSession session, boolean scheduled) {
         World world = session.getSelectionWorld();
-        if(world != null) {
+        if (world != null) {
             RegionSelector regionSelector = session.getRegionSelector(world);
             try {
                 Region region = regionSelector.getRegion();
@@ -102,7 +102,7 @@ public class WorldEditRenderer implements Listener {
 
     private void drawCuboid(Vector min, Vector max, boolean scheduled, boolean clipboard, Player owner) {
         //noinspection deprecation
-        if(owner.getItemInHand().getType() != WAND) {
+        if (owner.getItemInHand().getType() != WAND) {
             WorldEditRendererWrapper.impl.hide(owner, true, true);
             WorldEditRendererWrapper.impl.hide(owner, false, true);
         } else {
@@ -114,7 +114,7 @@ public class WorldEditRenderer implements Listener {
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
-        if(event.getPlayer().getItemInHand().getType() == WAND) {
+        if (event.getPlayer().getItemInHand().getType() == WAND) {
             WorldEditRendererWrapper.impl.tick(event.getPlayer());
         }
         renderClipboard(event.getPlayer(), we.getSession(event.getPlayer()), false);

@@ -114,25 +114,27 @@ data class TNTLeagueTeam(val config: TeamConfig) {
         return true
     }
 
-    fun readyItem() = if (isReady) {
-        ItemStack.of(Material.LIME_DYE).apply {
-            itemMeta = itemMeta.apply {
-                displayName(Component.text(message.parse("READY", leader!!)))
+    fun readyItem() =
+        if (isReady) {
+            ItemStack.of(Material.LIME_DYE).apply {
+                itemMeta = itemMeta.apply {
+                    displayName(Component.text(message.parse("READY", leader!!)))
+                }
+            }
+        } else {
+            ItemStack.of(Material.RED_DYE).apply {
+                itemMeta = itemMeta.apply {
+                    displayName(Component.text(message.parse("NOT_READY", leader!!)))
+                }
             }
         }
-    } else {
-        ItemStack.of(Material.RED_DYE).apply {
-            itemMeta = itemMeta.apply {
-                displayName(Component.text(message.parse("NOT_READY", leader!!)))
-            }
-        }
-    }
 
-    fun start() = members.forEach {
-        with(it) {
-            gameMode = GameMode.SURVIVAL
+    fun start() =
+        members.forEach {
+            with(it) {
+                gameMode = GameMode.SURVIVAL
+            }
         }
-    }
 
     fun leave(player: Player) {
         members.remove(player)

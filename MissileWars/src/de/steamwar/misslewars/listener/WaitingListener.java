@@ -30,20 +30,19 @@ import java.util.EnumSet;
 
 @Linked
 public class WaitingListener extends BasicListener {
-	public WaitingListener() {
-		super(EnumSet.of(FightState.WAITING));
-	}
+    public WaitingListener() {
+        super(EnumSet.of(FightState.WAITING));
+    }
 
-	@EventHandler
-	public void onDisconnect(PlayerQuitEvent e){
-		if (Bukkit.getOnlinePlayers().isEmpty() || (Bukkit.getOnlinePlayers().contains(e.getPlayer()) && Bukkit.getOnlinePlayers().size() == 1)) {
-			Bukkit.shutdown();
-		}
-	}
+    @EventHandler
+    public void onDisconnect(PlayerQuitEvent e) {
+        if (Bukkit.getOnlinePlayers().isEmpty() || (Bukkit.getOnlinePlayers().contains(e.getPlayer()) && Bukkit.getOnlinePlayers().size() == 1)) {
+            Bukkit.shutdown();
+        }
+    }
 
-	@EventHandler
-	public void onDamage(EntityDamageEvent e){
-		if(e.getCause() != EntityDamageEvent.DamageCause.VOID)
-			e.setCancelled(true);
-	}
+    @EventHandler
+    public void onDamage(EntityDamageEvent e) {
+        if (e.getCause() != EntityDamageEvent.DamageCause.VOID) e.setCancelled(true);
+    }
 }

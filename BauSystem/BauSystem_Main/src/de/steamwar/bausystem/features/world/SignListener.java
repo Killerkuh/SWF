@@ -32,8 +32,7 @@ public class SignListener implements Listener {
     public void onSignChange(SignChangeEvent event) {
         for (int i = 0; i <= 3; ++i) {
             String line = event.getLine(i);
-            if (line == null)
-                continue;
+            if (line == null) continue;
             line = ChatColor.translateAlternateColorCodes('&', line);
             event.setLine(i, line);
         }

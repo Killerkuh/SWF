@@ -41,11 +41,11 @@ public class SWListInv<T> extends SWInventory {
     private int page;
     private boolean opened = false;
 
-    public SWListInv(Player p, String t, List<SWListEntry<T>> l, ListCallback<T> c){
+    public SWListInv(Player p, String t, List<SWListEntry<T>> l, ListCallback<T> c) {
         this(p, t, true, l, c);
     }
 
-    public SWListInv(Player p, String t, boolean dynamicSize, List<SWListEntry<T>> l, ListCallback<T> c){
+    public SWListInv(Player p, String t, boolean dynamicSize, List<SWListEntry<T>> l, ListCallback<T> c) {
         super(p, dynamicSize ? dynamicSize(l.size()) : 54, t);
         callback = c;
         elements = l;
@@ -54,11 +54,11 @@ public class SWListInv<T> extends SWInventory {
     }
 
     @Override
-    public void open(){
+    public void open() {
         opened = true;
         inventory.clear();
         callbacks.keySet().stream().filter(i -> i >= 0).collect(Collectors.toList()).forEach(callbacks::remove);
-        if(!callbacks.containsKey(-999)) {
+        if (!callbacks.containsKey(-999)) {
             setCallback(-999, (ClickType click) -> player.closeInventory());
         }
 
@@ -109,20 +109,20 @@ public class SWListInv<T> extends SWInventory {
     }
 
     @Override
-    public void setItem(int pos, SWItem item){
+    public void setItem(int pos, SWItem item) {
         super.setItem(pos, item);
-        if(!opened)
+        if (!opened)
             customItems.put(pos, item);
     }
 
-    public void setCallback(ListCallback<T> c){
+    public void setCallback(ListCallback<T> c) {
         callback = c;
     }
 
-    public static List<SWListEntry<UUID>> createPlayerList(UUID without){
+    public static List<SWListEntry<UUID>> createPlayerList(UUID without) {
         List<SWListEntry<UUID>> onlinePlayers = new ArrayList<>();
-        for(Player player : Bukkit.getOnlinePlayers()){
-            if(without != null && player.getUniqueId().equals(without))
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (without != null && player.getUniqueId().equals(without))
                 continue;
 
             onlinePlayers.add(new SWListEntry<>(SWItem.getPlayerSkull(player), player.getUniqueId()));
@@ -130,54 +130,54 @@ public class SWListInv<T> extends SWInventory {
         return onlinePlayers;
     }
 
-    public static List<SWListEntry<SchematicNode>> getSchemnodeList(SchematicType type, int steamwarUserId){
+    public static List<SWListEntry<SchematicNode>> getSchemnodeList(SchematicType type, int steamwarUserId) {
         List<SWListEntry<SchematicNode>> schemList = new ArrayList<>();
 
         List<SchematicNode> schems;
-        if(type == null)
+        if (type == null)
             schems = SchematicNode.getAllSchematicsAccessibleByUser(steamwarUserId);
         else
             schems = SchematicNode.getAllAccessibleSchematicsOfType(steamwarUserId, type.toDB());
 
-        for(SchematicNode s : schems){
+        for (SchematicNode s : schems) {
             Material m;
-            if(s.getItem().isEmpty())
+            if (s.getItem().isEmpty())
                 m = Material.CAULDRON;
             else
                 m = SWItem.getMaterial(s.getItem());
-            SWItem item = new SWItem(m,"§e" + s.getName());
+            SWItem item = new SWItem(m, "§e" + s.getName());
             item.setEnchanted(s.isDir());
             schemList.add(new SWListEntry<>(item, s));
         }
         return schemList;
     }
-    
-    private boolean sizeBiggerMax(){
+
+    private boolean sizeBiggerMax() {
         return dynamicSize ? elements.size() > 54 : elements.size() > 45;
     }
 
-    private static int dynamicSize(int size){
-        return (size>45) ? 54 : (size + 9-size%9);
+    private static int dynamicSize(int size) {
+        return (size > 45) ? 54 : (size + 9 - size % 9);
     }
 
-    public interface ListCallback<T>{
+    public interface ListCallback<T> {
         void clicked(ClickType click, T element);
     }
 
-    public static class SWListEntry<T>{
+    public static class SWListEntry<T> {
         final SWItem item;
         final T object;
 
-        public SWListEntry(SWItem item, T object){
+        public SWListEntry(SWItem item, T object) {
             this.item = item;
             this.object = object;
         }
 
-        public SWItem getItem(){
+        public SWItem getItem() {
             return item;
         }
 
-        public T getObject(){
+        public T getObject() {
             return object;
         }
     }

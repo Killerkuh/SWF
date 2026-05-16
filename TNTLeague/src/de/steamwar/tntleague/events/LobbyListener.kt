@@ -31,7 +31,7 @@ import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.event.player.PlayerJoinEvent
 
-object LobbyListener: Listener {
+object LobbyListener : Listener {
 
     @EventHandler
     fun onPlayerJoin(e: PlayerJoinEvent) {
@@ -70,7 +70,7 @@ object LobbyListener: Listener {
     fun onEntityInteract(e: PlayerInteractEntityEvent) {
         if (e.player.gameMode == GameMode.SPECTATOR) return
 
-        if(e.rightClicked.type == EntityType.WANDERING_TRADER) {
+        if (e.rightClicked.type == EntityType.WANDERING_TRADER) {
             e.isCancelled = true
         }
     }

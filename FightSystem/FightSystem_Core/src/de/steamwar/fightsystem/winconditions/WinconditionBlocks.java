@@ -48,7 +48,7 @@ public abstract class WinconditionBlocks extends Wincondition implements Printab
         this.isOfType = isOfType;
         Fight.teams().forEach(team -> teamMap.put(team, new TeamBlocks(team)));
 
-        new StateDependentTask(wincondition, FightState.Ingame, () -> teamMap.values().forEach(TeamBlocks::check), 200, 200){
+        new StateDependentTask(wincondition, FightState.Ingame, () -> teamMap.values().forEach(TeamBlocks::check), 200, 200) {
             @Override
             public void enable() {
                 teamMap.values().forEach(TeamBlocks::find);
@@ -56,7 +56,7 @@ public abstract class WinconditionBlocks extends Wincondition implements Printab
             }
         };
 
-        if(Config.GameModeConfig.WinConditions.contains(wincondition))
+        if (Config.GameModeConfig.WinConditions.contains(wincondition))
             printableWinconditions.add(this);
     }
 
@@ -87,7 +87,7 @@ public abstract class WinconditionBlocks extends Wincondition implements Printab
             if (blocks.isEmpty()) return;
 
             blocks.removeIf(block -> !isOfType.test(block));
-            if(blocks.isEmpty())
+            if (blocks.isEmpty())
                 win(Fight.getOpposite(team), "WIN_TECHKO", team.getColoredName());
         }
     }

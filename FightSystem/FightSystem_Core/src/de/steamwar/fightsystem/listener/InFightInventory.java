@@ -47,21 +47,21 @@ public class InFightInventory implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if(!Fight.fighting((Player) event.getWhoClicked()))
-            return;
+        if (!Fight.fighting(event.getWhoClicked())) return;
 
         InventoryType top = event.getView().getTopInventory().getType();
-        if(top == InventoryType.CRAFTING)
-            return;
+        if (top == InventoryType.CRAFTING) return;
 
-        if ((event.getCursor() != null && !allowed.contains(event.getCursor().getType())) || (event.getCurrentItem() != null && !allowed.contains(event.getCurrentItem().getType())))
+        if ((event.getCursor() != null && !allowed.contains(event.getCursor().getType())) || (event.getCurrentItem() != null && !allowed.contains(event.getCurrentItem().getType()))) {
             event.setCancelled(true); // Deny if transferred item is not TNT
+        }
     }
 
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
-        if(!Fight.fighting((Player) event.getWhoClicked()))
+        if (!Fight.fighting(event.getWhoClicked())) {
             return;
+        }
 
         if (event.getInventory().getType() != InventoryType.PLAYER) {
             int inventorySize = event.getInventory().getSize();

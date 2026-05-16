@@ -35,6 +35,7 @@ public class ProtocolWrapper {
     private static final Reflection.Field<SectionPos> multiBlockChangeChunk = Reflection.getField(TechHider.multiBlockChangePacket, SectionPos.class, 0);
     private static final Reflection.Field<short[]> multiBlockChangePos = Reflection.getField(TechHider.multiBlockChangePacket, short[].class, 0);
     private static final Reflection.Field<BlockState[]> multiBlockChangeBlocks = Reflection.getField(TechHider.multiBlockChangePacket, BlockState[].class, 0);
+
     public BiFunction<Player, Object, Object> multiBlockChangeGenerator(TechHider techHider) {
         return (p, packet) -> {
             TechHider.LocationEvaluator locationEvaluator = techHider.getLocationEvaluator();
@@ -42,7 +43,7 @@ public class ProtocolWrapper {
             int chunkX = TechHider.blockPositionX.get(chunkCoords);
             int chunkY = TechHider.blockPositionY.get(chunkCoords);
             int chunkZ = TechHider.blockPositionZ.get(chunkCoords);
-            if(locationEvaluator.skipChunkSection(p, chunkX, chunkY, chunkZ))
+            if (locationEvaluator.skipChunkSection(p, chunkX, chunkY, chunkZ))
                 return packet;
 
             packet = TechHider.multiBlockChangeCloner.apply(packet);
@@ -50,10 +51,10 @@ public class ProtocolWrapper {
             final BlockState[] oldBlocks = multiBlockChangeBlocks.get(packet);
             ArrayList<Short> poss = new ArrayList<>(oldPos.length);
             ArrayList<BlockState> blocks = new ArrayList<>(oldPos.length);
-            for(int i = 0; i < oldPos.length; i++) {
+            for (int i = 0; i < oldPos.length; i++) {
                 short pos = oldPos[i];
                 BlockState block = oldBlocks[i];
-                switch(locationEvaluator.check(p, 16*chunkX + (pos >> 8 & 0xF), 16*chunkY + (pos & 0xF), 16*chunkZ + (pos >> 4 & 0xF))) {
+                switch (locationEvaluator.check(p, 16 * chunkX + (pos >> 8 & 0xF), 16 * chunkY + (pos & 0xF), 16 * chunkZ + (pos >> 4 & 0xF))) {
                     case SKIP:
                         poss.add(pos);
                         blocks.add(block);
@@ -67,11 +68,11 @@ public class ProtocolWrapper {
                 }
             }
 
-            if(blocks.isEmpty())
+            if (blocks.isEmpty())
                 return null;
 
             short[] newPos = new short[poss.size()];
-            for(int i = 0; i < newPos.length; i++)
+            for (int i = 0; i < newPos.length; i++)
                 newPos[i] = poss.get(i);
 
             multiBlockChangePos.set(packet, newPos);
@@ -82,6 +83,7 @@ public class ProtocolWrapper {
 
     private static final Reflection.Field<BlockEntityType> tileEntityType = Reflection.getField(TechHider.tileEntityDataPacket, BlockEntityType.class, 0);
     private static final BlockEntityType<?> signType = Reflection.getField(BlockEntityType.class, BlockEntityType.class, 0, SignBlockEntity.class).get(null);
+
     public boolean unfilteredTileEntityDataAction(Object packet) {
         return tileEntityType.get(packet) != signType;
     }

@@ -71,18 +71,19 @@ public class AntiNocom implements Listener {
 
     private static final Class<?> blockDig = ServerboundPlayerActionPacket.class;
     private static final Reflection.Field<?> digPosition = Reflection.getField(blockDig, TechHider.blockPosition, 0);
+
     private Object onDig(Player player, Object packet) {
         Object pos = digPosition.get(packet);
         return isValid(player, "Dig", TechHider.blockPositionX.get(pos), TechHider.blockPositionZ.get(pos)) ? packet : null;
     }
 
     private boolean isValid(Player player, String type, int x, int z) {
-        if((x == 0 && z == 0) || player.getWorld().isChunkLoaded(ProtocolUtils.posToChunk(x), ProtocolUtils.posToChunk(z)))
+        if ((x == 0 && z == 0) || player.getWorld().isChunkLoaded(ProtocolUtils.posToChunk(x), ProtocolUtils.posToChunk(z)))
             return true;
 
-        int amount = flags.compute(player, (p, a) -> a == null ? 1 : a+1);
-        if(amount % 8 == 0) {  // Only after 8 and every 8 to reduce false flags and spam
-            if(amount == 8)  // Schedule player kick only once
+        int amount = flags.compute(player, (p, a) -> a == null ? 1 : a + 1);
+        if (amount % 8 == 0) {  // Only after 8 and every 8 to reduce false flags and spam
+            if (amount == 8)  // Schedule player kick only once
                 Bukkit.getScheduler().runTask(Core.getInstance(), () -> player.kickPlayer(null));
 
             SWException.log(player.getName() + " kicked for potential NoCom-DOS attack", x + " " + z + " " + type + " " + amount);

@@ -48,7 +48,8 @@ public class SWAnvilInv {
                     openInv.get(packet.getPlayerId()).callback.accept(packet.getText());
                     break;
             }
-        } catch (NullPointerException ignored) { }
+        } catch (NullPointerException ignored) {
+        }
     }
 
     private final Player player;

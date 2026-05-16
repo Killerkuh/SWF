@@ -1,8 +1,8 @@
 name: FightSystem
 version: "1.0"
 authors:
-- Yaruma3341
-- Lixfel
+  - Yaruma3341
+  - Lixfel
 main: de.steamwar.fightsystem.FightSystem
 softdepend:
   - SpigotCore

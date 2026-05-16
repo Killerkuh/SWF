@@ -77,8 +77,10 @@ object IngameListener : Listener {
     @EventHandler
     fun onPickupCoins(e: PlayerAttemptPickupItemEvent) {
         if (e.item.itemStack.persistentDataContainer.has(DealerInventory.coinKey)) {
-            val numberOfCoins = e.item.itemStack.persistentDataContainer[DealerInventory.coinKey, PersistentDataType.INTEGER] ?: 0
-            TNTLeagueGame.getTeam(e.player)?.coins = (e.item.itemStack.amount * numberOfCoins) + (TNTLeagueGame.getTeam(e.player)?.coins ?: 0)
+            val numberOfCoins = e.item.itemStack.persistentDataContainer[DealerInventory.coinKey, PersistentDataType.INTEGER]
+                ?: 0
+            TNTLeagueGame.getTeam(e.player)?.coins = (e.item.itemStack.amount * numberOfCoins) + (TNTLeagueGame.getTeam(e.player)?.coins
+                ?: 0)
 
             e.item.itemStack.amount = 0
             e.isCancelled = true

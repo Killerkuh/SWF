@@ -40,6 +40,7 @@ import java.util.*;
 public class Panzern {
 
     private static List<PanzernAlgorithm> panzernAlgorithmList = new ArrayList<>();
+
     public static void add(PanzernAlgorithm panzernAlgorithm) {
         panzernAlgorithmList.add(panzernAlgorithm);
     }

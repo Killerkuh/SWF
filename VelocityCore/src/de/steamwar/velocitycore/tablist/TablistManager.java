@@ -67,7 +67,7 @@ public class TablistManager extends BasicListener implements Disable {
             tablists.computeIfAbsent(event.getPlayer(), Tablist::new).onServerSwitch();
         }
 
-        if(event.getPlayer().getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_20))
+        if (event.getPlayer().getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_20))
             Tablist.sendPacket(event.getPlayer(), Tablist.createTeamPacket);
     }
 

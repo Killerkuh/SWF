@@ -46,12 +46,10 @@ public class TraceManager implements Listener {
     }
 
     public void init() {
-        if (!tracesFolder.exists())
-            tracesFolder.mkdir();
+        if (!tracesFolder.exists()) tracesFolder.mkdir();
 
         File[] traceFiles = tracesFolder.listFiles();
-        if (traceFiles == null)
-            return;
+        if (traceFiles == null) return;
 
         boolean hasMetaFiles = false;
         for (File traceFile : traceFiles) {
@@ -152,7 +150,8 @@ public class TraceManager implements Listener {
                 .map(Map.Entry::getKey)
                 .findFirst()
                 .orElse(null);
-        if (traceId == null) throw new RuntimeException("Trace not found while trying to remove see (c978eb98-b0b2-4009-91d8-acfa34e2831a)");
+        if (traceId == null)
+            throw new RuntimeException("Trace not found while trying to remove see (c978eb98-b0b2-4009-91d8-acfa34e2831a)");
         traces.remove(traceId);
         trace.hide();
         trace.getRecordsSaveFile().delete();

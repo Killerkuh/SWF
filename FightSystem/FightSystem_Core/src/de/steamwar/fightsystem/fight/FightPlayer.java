@@ -54,9 +54,9 @@ public class FightPlayer {
         this.team = team;
         this.isOut = false;
         kit = Kit.getKitByName(Config.GameModeConfig.Kits.MemberDefault);
-        if(Config.GameModeConfig.Kits.PersonalKits){
+        if (Config.GameModeConfig.Kits.PersonalKits) {
             PersonalKit personalKit = PersonalKit.getKitInUse(user.getId(), Config.GameModeConfig.Schematic.Type.toDB());
-            if(personalKit != null){
+            if (personalKit != null) {
                 kit = new Kit(personalKit);
             }
         }
@@ -75,12 +75,13 @@ public class FightPlayer {
     }
 
     public void startEnternCountdown(Countdown countdown) {
-        if(Config.GameModeConfig.EnterStages.size() > kit.getEnterStage() && kit.getEnterStage() >= 0)
+        if (Config.GameModeConfig.EnterStages.size() > kit.getEnterStage() && kit.getEnterStage() >= 0) {
             enternCountdown = new EnternCountdown(this, countdown);
+        }
     }
 
-    public void stopEnternCountdown(){
-        if(enternCountdown != null){
+    public void stopEnternCountdown() {
+        if (enternCountdown != null) {
             enternCountdown.disable();
         }
         enternCountdown = null;
@@ -88,8 +89,7 @@ public class FightPlayer {
 
     public LivingEntity getEntity() {
         LivingEntity bukkit = Bukkit.getPlayer(entity.getUniqueId());
-        if(bukkit != null)
-            entity = bukkit;
+        if (bukkit != null) entity = bukkit;
         return entity;
     }
 
@@ -98,16 +98,15 @@ public class FightPlayer {
     }
 
     public void ifAI(Consumer<AI> function) {
-        if(entity instanceof Player)
-            return;
+        if (entity instanceof Player) return;
         AI ai = AI.getAI(entity.getUniqueId());
-        if(ai != null)
-            function.accept(ai);
+        if (ai != null) function.accept(ai);
     }
 
     public void ifPlayer(Consumer<Player> function) {
-        if(entity instanceof Player)
+        if (entity instanceof Player) {
             function.accept((Player) entity);
+        }
     }
 
     public boolean isLiving() {
@@ -119,13 +118,12 @@ public class FightPlayer {
         return leader != null && leader.getEntity() == entity;
     }
 
-    public void addKill(){
+    public void addKill() {
         kills++;
     }
 
-    public boolean canEntern(){
-        if(enternCountdown == null)
-            return false;
+    public boolean canEntern() {
+        if (enternCountdown == null) return false;
         return enternCountdown.getTimeLeft() == 0;
     }
 }

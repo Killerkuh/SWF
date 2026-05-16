@@ -40,11 +40,11 @@ public class DiscordAlert {
     public static void send(Chatter player, Color color, Message title, Message description, boolean success) {
         DiscordBot.withBot(bot -> {
             Long discordId = player.user().getDiscordId();
-            if(discordId == null)
+            if (discordId == null)
                 return;
 
             User user = DiscordBot.getInstance().getJda().retrieveUserById(discordId).complete();
-            if(user == null)
+            if (user == null)
                 return;
 
             MessageCreateBuilder builder = new MessageCreateBuilder()
@@ -55,7 +55,7 @@ public class DiscordAlert {
                             .setDescription(player.parseToPlain(description))
                             .setTimestamp(Instant.now())
                             .build());
-            if(success)
+            if (success)
                 builder.setComponents(ActionRow.of(Button.success("tada", Emoji.fromUnicode("U+1F389"))));
 
             new DiscordChannel(user).send(builder);

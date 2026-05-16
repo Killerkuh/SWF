@@ -48,12 +48,12 @@ public class PersonalKit {
         return kit.getRawArmor();
     }
 
-    public ItemStack[] getInventory(){
+    public ItemStack[] getInventory() {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new StringReader(getRawInventory()));
         return Objects.requireNonNull(config.getList("Inventory")).toArray(new ItemStack[0]);
     }
 
-    public ItemStack[] getArmor(){
+    public ItemStack[] getArmor() {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new StringReader(getRawArmor()));
         return Objects.requireNonNull(config.getList("Armor")).toArray(new ItemStack[4]);
     }
@@ -79,25 +79,25 @@ public class PersonalKit {
         kit.delete();
     }
 
-    public static List<PersonalKit> get(int userID, String gamemode){
+    public static List<PersonalKit> get(int userID, String gamemode) {
         return InternalKit.get(userID, gamemode).stream().map(PersonalKit::new).collect(Collectors.toList());
     }
 
     public static PersonalKit get(int userID, String gamemode, String name) {
         InternalKit kit = InternalKit.get(userID, gamemode, name);
-        if(kit == null)
+        if (kit == null)
             return null;
         return new PersonalKit(kit);
     }
 
-    public static PersonalKit create(int userID, String gamemode, String name, ItemStack[] inventory, ItemStack[] armor){
+    public static PersonalKit create(int userID, String gamemode, String name, ItemStack[] inventory, ItemStack[] armor) {
         InternalKit kit = InternalKit.create(userID, gamemode, name, saveInvConfig("Inventory", inventory), saveInvConfig("Armor", armor));
         return new PersonalKit(kit);
     }
 
     public static PersonalKit getKitInUse(int userID, String gamemode) {
         InternalKit kit = InternalKit.getKitInUse(userID, gamemode);
-        if(kit == null)
+        if (kit == null)
             return null;
         return new PersonalKit(kit);
     }

@@ -1,6 +1,6 @@
 name: Feature Idee
 about: Du hast eine Idee für ein neues Feature, welches SteamWar nicht hat? Stelle sie hier vor.
-labels: ["typ/idee"]
+labels: [ "typ/idee" ]
 body:
   - type: textarea
     id: description

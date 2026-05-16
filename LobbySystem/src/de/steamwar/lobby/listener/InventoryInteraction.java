@@ -42,10 +42,10 @@ public class InventoryInteraction implements Listener {
     @EventHandler
     public void handlePlayerInteract(PlayerInteractEvent event) {
         ItemStack item = event.getItem();
-        if(item == null)
+        if (item == null)
             return;
 
-        if(item.getType() == Material.FIREWORK_ROCKET && (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK)) {
+        if (item.getType() == Material.FIREWORK_ROCKET && (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK)) {
             int offset;
             if (AdventsCalendar.active()) {
                 offset = -1;
@@ -59,7 +59,7 @@ public class InventoryInteraction implements Listener {
             return;
         }
 
-        if(!ModifyCommand.modifying(event.getPlayer()))
+        if (!ModifyCommand.modifying(event.getPlayer()))
             event.setCancelled(true);
     }
 
@@ -75,13 +75,13 @@ public class InventoryInteraction implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void handleInventoryClick(InventoryClickEvent event) {
-        if(!ModifyCommand.modifying(event.getWhoClicked()))
+        if (!ModifyCommand.modifying(event.getWhoClicked()))
             event.setCancelled(true);
     }
 
     @EventHandler
     public void handlePlayerSwapHandItemsEvent(PlayerSwapHandItemsEvent event) {
-        if(!ModifyCommand.modifying(event.getPlayer()))
+        if (!ModifyCommand.modifying(event.getPlayer()))
             event.setCancelled(true);
     }
 

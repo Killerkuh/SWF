@@ -46,7 +46,7 @@ public class PlayerChatter implements Chatter {
 
     @Override
     public boolean chatShown() {
-        if(!player.hasSentPlayerSettings())
+        if (!player.hasSentPlayerSettings())
             return false;
 
         return player.getPlayerSettings().getChatMode() == PlayerSettings.ChatMode.SHOWN;

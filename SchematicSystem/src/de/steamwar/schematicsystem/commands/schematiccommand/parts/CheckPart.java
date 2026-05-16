@@ -94,7 +94,7 @@ public class CheckPart extends SWCommand {
             return;
         }
         AutoCheckerResult result = AutoChecker.impl.check(clipboard, type);
-        if(result.isOk()) {
+        if (result.isOk()) {
             SchematicSystem.MESSAGE.send("COMMAND_FIX_OK", player);
             return;
         }
@@ -102,7 +102,7 @@ public class CheckPart extends SWCommand {
             clipboard = SchematicCommand.fixClipboard(clipboard, result, type);
             WorldEdit.getInstance().getSessionManager().get(new BukkitPlayer(player)).setClipboard(new ClipboardHolder(clipboard));
             AutoCheckerResult after = AutoChecker.impl.check(clipboard, type);
-            if(after.isOk()) {
+            if (after.isOk()) {
                 SchematicSystem.MESSAGE.send("COMMAND_FIX_DONE", player);
             } else {
                 after.sendErrorMessage(player, SchematicSystem.MESSAGE.parse("COMMAND_FIX_MANUAL", player));

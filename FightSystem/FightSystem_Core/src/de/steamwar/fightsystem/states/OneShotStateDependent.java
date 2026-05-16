@@ -25,7 +25,7 @@ import de.steamwar.fightsystem.winconditions.Winconditions;
 
 import java.util.Set;
 
-public class OneShotStateDependent extends StateDependent{
+public class OneShotStateDependent extends StateDependent {
 
     private final Runnable runnable;
 

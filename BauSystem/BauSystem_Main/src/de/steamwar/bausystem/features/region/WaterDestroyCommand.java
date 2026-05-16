@@ -33,11 +33,11 @@ public class WaterDestroyCommand extends SWCommand {
         super("waterdestroy");
     }
 
-    private String getEnableMessage(){
+    private String getEnableMessage() {
         return "REGION_WATER_ENABLED";
     }
 
-    private String getDisableMessage(){
+    private String getDisableMessage() {
         return "REGION_WATER_DISABLED";
     }
 

@@ -33,14 +33,15 @@ import net.kyori.adventure.text.event.ClickEvent;
 import java.util.UUID;
 
 public class SubserverSystem {
-    private SubserverSystem(){}
+    private SubserverSystem() {
+    }
 
     public static void deleteFolder(Node node, String worldName) {
         node.execute("rm", "-r", worldName);
     }
 
     public static void sendDeniedMessage(Chatter p, UUID owner) {
-        if(IgnoreSystem.isIgnored(owner, p.user().getUUID())){
+        if (IgnoreSystem.isIgnored(owner, p.user().getUUID())) {
             p.system("SERVER_IGNORED");
             return;
         }
@@ -52,7 +53,7 @@ public class SubserverSystem {
 
     public static void sendPlayer(Subserver subserver, Player player) {
         subserver.sendPlayer(player);
-        if(!subserver.isStarted() && FightInfoHandler.onLobby(player))
+        if (!subserver.isStarted() && FightInfoHandler.onLobby(player))
             NetworkSender.send(player, new StartingServerPacket(SteamwarUser.get(player.getUniqueId()).getId()));
     }
 }

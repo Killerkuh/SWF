@@ -63,7 +63,7 @@ public class BauMemberUpdate extends PacketHandler implements Listener {
                 if (!SPECTATORS.contains(player)) {
                     SPECTATORS.add(player);
                     newSpectator.add(player);
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, -1, 1, false,false, false));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, -1, 1, false, false, false));
                     showSpectatorNotice(player);
                 }
             } else {
@@ -82,7 +82,7 @@ public class BauMemberUpdate extends PacketHandler implements Listener {
     public void onPlayerJoin(PlayerJoinEvent event) {
         if (!Permission.BUILD.hasPermission(event.getPlayer())) {
             SPECTATORS.add(event.getPlayer());
-            event.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, -1, 1, false,false, false));
+            event.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, -1, 1, false, false, false));
             showSpectatorNotice(event.getPlayer());
         } else {
             event.getPlayer().removePotionEffect(PotionEffectType.GLOWING);
@@ -123,7 +123,7 @@ public class BauMemberUpdate extends PacketHandler implements Listener {
     public void onPlayerItemConsume(PlayerItemConsumeEvent event) {
         Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
             if (SPECTATORS.contains(event.getPlayer())) {
-                event.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, -1, 1, false,false, false));
+                event.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, -1, 1, false, false, false));
             }
         }, 1);
     }

@@ -144,7 +144,7 @@ public class SWPlayer {
         return this;
     }
 
-    private ThreadLocal<Message> messageThreadLocal = ThreadLocal.withInitial(() ->  null);
+    private ThreadLocal<Message> messageThreadLocal = ThreadLocal.withInitial(() -> null);
 
     public SWPlayer using(Message message) {
         this.messageThreadLocal.set(message);
@@ -153,7 +153,8 @@ public class SWPlayer {
 
     private Message getMessage() {
         Message message = this.messageThreadLocal.get();
-        if (message == null) throw new IllegalStateException("Use #using(Message) before sending or parsing a message!");
+        if (message == null)
+            throw new IllegalStateException("Use #using(Message) before sending or parsing a message!");
         return message;
     }
 

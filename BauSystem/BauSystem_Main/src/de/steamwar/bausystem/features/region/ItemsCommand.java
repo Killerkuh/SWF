@@ -44,11 +44,11 @@ public class ItemsCommand extends SWCommand {
         }
     }
 
-    private String getEnableMessage(){
+    private String getEnableMessage() {
         return "REGION_ITEMS_ENABLED";
     }
 
-    private String getDisableMessage(){
+    private String getDisableMessage() {
         return "REGION_ITEMS_DISABLED";
     }
 

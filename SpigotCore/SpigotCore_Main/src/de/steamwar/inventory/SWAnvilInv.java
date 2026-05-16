@@ -57,7 +57,7 @@ public class SWAnvilInv {
     }
 
     public void setItem(Material m, List<String> lore, boolean e) {
-        setItem(m, (byte)0, lore, e);
+        setItem(m, (byte) 0, lore, e);
     }
 
     public void setItem(Material m, byte meta, List<String> lore, boolean e) {
@@ -82,15 +82,15 @@ public class SWAnvilInv {
     }
 
     private List<AnvilGUI.ResponseAction> onResult(Integer slot, AnvilGUI.StateSnapshot state) {
-        if(slot != AnvilGUI.Slot.OUTPUT) {
-            if(slot == AnvilGUI.Slot.INPUT_LEFT && leftCallback != null)
+        if (slot != AnvilGUI.Slot.OUTPUT) {
+            if (slot == AnvilGUI.Slot.INPUT_LEFT && leftCallback != null)
                 leftCallback.run();
 
             return Collections.emptyList();
         }
 
         String s = state.getText();
-        if(s.startsWith("»"))
+        if (s.startsWith("»"))
             s = s.substring(1);
         callback.accept(s);
         player.setLevel(0);

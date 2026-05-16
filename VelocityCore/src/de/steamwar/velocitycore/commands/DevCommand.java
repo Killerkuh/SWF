@@ -77,7 +77,7 @@ public class DevCommand extends SWCommand {
 
     @Register(value = "reloadmodes")
     public void reloadModes(Chatter sender) {
-        if(!sender.user().hasPerm(UserPerm.ADMINISTRATION))
+        if (!sender.user().hasPerm(UserPerm.ADMINISTRATION))
             return;
 
         try {

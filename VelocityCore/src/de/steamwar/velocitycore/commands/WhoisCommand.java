@@ -50,7 +50,7 @@ public class WhoisCommand extends SWCommand {
 
     @Register(description = "WHOIS_USAGE")
     public void whois(Chatter sender, long id, WhoisParameterTypes... parameters) {
-        if(!sender.user().hasPerm(UserPerm.ADMINISTRATION) && !sender.user().hasPerm(UserPerm.PREFIX_DEVELOPER)) {
+        if (!sender.user().hasPerm(UserPerm.ADMINISTRATION) && !sender.user().hasPerm(UserPerm.PREFIX_DEVELOPER)) {
             sender.system("UNKNOWN_PLAYER");
             return;
         }
@@ -85,24 +85,24 @@ public class WhoisCommand extends SWCommand {
         Player target = VelocityCore.getProxy().getPlayer(user.getUUID()).orElse(null);
         Timestamp firstJoin = user.getFirstjoin();
         double onlineTime = user.getOnlinetime();
-        if(firstJoin == null && target != null) {
+        if (firstJoin == null && target != null) {
             firstJoin = Storage.sessions.get(target);
         }
         Timestamp lastOnline = user.getLastOnline();
 
-        if(firstJoin != null)
+        if (firstJoin != null)
             sender.system("WHOIS_JOINED_FIRST", firstJoin.toString());
         if (lastOnline != null)
             sender.system("WHOIS_LAST_ONLINE", lastOnline.toString());
         sender.system("WHOIS_HOURS_PLAYED", new DecimalFormat("###.##").format(onlineTime / 3600d));
 
-        if(target != null) {
+        if (target != null) {
             sender.system("WHOIS_CURRENT_PLAYED", new DecimalFormat("####.##").format((Instant.now().getEpochSecond() - Storage.sessions.get(target).toInstant().getEpochSecond()) / 60d));
             sender.system("WHOIS_CURRENT_SERVER", target.getCurrentServer().orElseThrow().getServerInfo().getName());
             sender.system("WHOIS_CURRENT_PROTOCOL", target.getProtocolVersion().getMostRecentSupportedVersion());
 
             List<Mod> mods = ModUtils.getPlayerModMap().get(user.getUUID());
-            if(mods == null)
+            if (mods == null)
                 mods = Collections.emptyList();
 
             sender.system("WHOIS_PLATFORM", mods.isEmpty() ? "Vanilla" : mods.get(0).getPlatform().toString());
@@ -137,10 +137,10 @@ public class WhoisCommand extends SWCommand {
     }
 
     private Message duration(Chatter sender, Timestamp timestamp, boolean perma) {
-        if(perma)
+        if (perma)
             return new Message("PUNISHMENT_PERMA");
         else
-            return new Message("PLAIN_STRING",  timestamp.toLocalDateTime().format(DateTimeFormatter.ofPattern(sender.parseToPlain("TIMEFORMAT"))));
+            return new Message("PLAIN_STRING", timestamp.toLocalDateTime().format(DateTimeFormatter.ofPattern(sender.parseToPlain("TIMEFORMAT"))));
     }
 
     @ClassMapper(value = WhoisParameterTypes.class, local = true)

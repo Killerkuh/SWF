@@ -70,6 +70,7 @@ import java.util.stream.Collectors;
 public class PacketProcessor implements Listener {
 
     private static final org.bukkit.scoreboard.Team team = FightScoreboard.getBukkitTeam("Replay");
+
     static {
         BountifulWrapper.impl.setNametagVisibility(team);
         team.setNameTagVisibility(NameTagVisibility.NEVER);
@@ -81,7 +82,7 @@ public class PacketProcessor implements Listener {
         return currentProcessor;
     }
 
-    public static boolean isReplaying(){
+    public static boolean isReplaying() {
         return currentProcessor != null;
     }
 
@@ -102,7 +103,7 @@ public class PacketProcessor implements Listener {
     private int arenaMinZ = Config.ArenaRegion.getMinZ();
 
     private boolean skipToSubtitle = false;
-    
+
     private boolean tickFinished = false;
     private final List<Integer> lastPackets = new LinkedList<>();
 
@@ -158,14 +159,14 @@ public class PacketProcessor implements Listener {
 
         execSync(FightWorld::forceLoad);
 
-        if(source.async()) {
+        if (source.async()) {
             Bukkit.getScheduler().runTaskAsynchronously(FightSystem.getPlugin(), this::process);
             task = Bukkit.getScheduler().runTaskTimer(FightSystem.getPlugin(), this::runSync, 1, 1);
-        }else
+        } else
             task = Bukkit.getScheduler().runTaskTimer(FightSystem.getPlugin(), this::process, 1, 1);
 
         Bukkit.getPluginManager().registerEvents(this, FightSystem.getPlugin());
-        for(Player player : Bukkit.getOnlinePlayers())
+        for (Player player : Bukkit.getOnlinePlayers())
             entityServer.addPlayer(player);
     }
 
@@ -189,9 +190,9 @@ public class PacketProcessor implements Listener {
 
         execSync(() -> {
             FightTeam winner = null;
-            if(team == 0x01)
+            if (team == 0x01)
                 winner = Fight.getBlueTeam();
-            else if(team == 0x02)
+            else if (team == 0x02)
                 winner = Fight.getRedTeam();
 
             FightSystem.setSpectateState(winner, "Replay ends", message.getMsg(), message.getParams());
@@ -216,10 +217,10 @@ public class PacketProcessor implements Listener {
 
     private void runSync() {
         synchronized (syncList) {
-            for(Runnable runnable : syncList) {
-                try{
+            for (Runnable runnable : syncList) {
+                try {
                     runnable.run();
-                }catch (Exception e) {
+                } catch (Exception e) {
                     Bukkit.getLogger().log(Level.WARNING, "Failed to execute packet LastPacket: " + Arrays.toString(lastPackets.toArray()), e);
                 }
             }
@@ -227,7 +228,7 @@ public class PacketProcessor implements Listener {
         }
     }
 
-    private void execSync(Runnable runnable){
+    private void execSync(Runnable runnable) {
         if (!source.async()) {
             runnable.run();
             return;
@@ -247,7 +248,7 @@ public class PacketProcessor implements Listener {
             addREntity(entityId, new RPlayer(entityServer, user.getUUID(), user.getUserName(), Config.SpecSpawn));
             team.addEntry(user.getUserName());
 
-            if(ArenaMode.Test.contains(Config.mode))
+            if (ArenaMode.Test.contains(Config.mode))
                 entities.get(entityId).setGlowing(true);
         });
     }
@@ -257,7 +258,7 @@ public class PacketProcessor implements Listener {
         double x = source.readDouble() - arenaMinX;
         double locY = source.readDouble() - arenaMinY + Config.BluePasteRegion.getMinY();
         double z = source.readDouble() - arenaMinZ;
-        if(rotateZ) {
+        if (rotateZ) {
             x = Config.ArenaRegion.getSizeX() - x;
             z = Config.ArenaRegion.getSizeZ() - z;
         }
@@ -265,11 +266,11 @@ public class PacketProcessor implements Listener {
         double locZ = z + Config.ArenaRegion.getMinZ();
         float pitch = source.readFloat();
         float yaw = source.readFloat() + (rotateZ ? 180 : 0);
-        byte headYaw = (byte)((source.readByte() + (rotateZ ? 128 : 0)) % 256);
+        byte headYaw = (byte) ((source.readByte() + (rotateZ ? 128 : 0)) % 256);
 
         execSync(() -> {
             REntity entity = entities.get(entityId);
-            if(entity != null) {
+            if (entity != null) {
                 entity.move(locX, locY, locZ, pitch, yaw, headYaw);
                 FightSystem.getHullHider().updateREntity(entity);
             }
@@ -281,7 +282,7 @@ public class PacketProcessor implements Listener {
 
         execSync(() -> {
             REntity entity = entities.remove(entityId);
-            if(entity != null) {
+            if (entity != null) {
                 FightSystem.getHullHider().despawnREntity(entity);
                 entity.die();
             }
@@ -317,7 +318,7 @@ public class PacketProcessor implements Listener {
 
         execSync(() -> {
             REntity entity = entities.get(entityId);
-            if(entity != null)
+            if (entity != null)
                 entity.setVelocity(dX, dY, dZ);
         });
     }
@@ -329,11 +330,11 @@ public class PacketProcessor implements Listener {
         String slotName = source.readUTF();
 
         ItemStack stack = new ItemStack(Material.valueOf(item.replace("minecraft:", "").toUpperCase()), 1);
-        if(enchanted)
+        if (enchanted)
             stack.addUnsafeEnchantment(Enchantment.UNBREAKING, 1);
 
         EquipmentSlot slot;
-        switch(slotName){
+        switch (slotName) {
             case "HEAD":
                 slot = EquipmentSlot.HEAD;
                 break;
@@ -414,7 +415,7 @@ public class PacketProcessor implements Listener {
         int z = Byte.toUnsignedInt(source.readByte());
         int blockState = source.readShort();
 
-        if(rotateZ) {
+        if (rotateZ) {
             x = Config.ArenaRegion.getSizeX() - x;
             z = Config.ArenaRegion.getSizeZ() - z;
         }
@@ -428,7 +429,7 @@ public class PacketProcessor implements Listener {
         int z = source.readInt() - arenaMinZ;
         int blockState = source.readInt();
 
-        if(rotateZ) {
+        if (rotateZ) {
             x = Config.ArenaRegion.getSizeX() - x;
             z = Config.ArenaRegion.getSizeZ() - z;
         }
@@ -442,7 +443,7 @@ public class PacketProcessor implements Listener {
         int z = source.readInt() - arenaMinZ;
         int blockState = source.readInt();
 
-        if(rotateZ) {
+        if (rotateZ) {
             x = Config.ArenaRegion.getSizeX() - x;
             z = Config.ArenaRegion.getSizeZ() - z;
         }
@@ -450,8 +451,8 @@ public class PacketProcessor implements Listener {
         setBlock(x + Config.ArenaRegion.getMinX(), y + Config.BluePasteRegion.getMinY(), z + Config.ArenaRegion.getMinZ(), blockState);
     }
 
-    private void setBlock(int x, int y, int z, int blockState){
-        if(!Config.ArenaRegion.in2dRegion(x, z))
+    private void setBlock(int x, int y, int z, int blockState) {
+        if (!Config.ArenaRegion.in2dRegion(x, z))
             return; //Outside of the arena
 
         execSync(() -> {
@@ -466,7 +467,7 @@ public class PacketProcessor implements Listener {
         double z = source.readDouble() - arenaMinZ;
         String particleName = source.readUTF();
 
-        if(rotateZ) {
+        if (rotateZ) {
             x = Config.ArenaRegion.getSizeX() - x;
             z = Config.ArenaRegion.getSizeZ() - z;
         }
@@ -481,7 +482,7 @@ public class PacketProcessor implements Listener {
         int y = source.readInt() - arenaMinY + Config.BluePasteRegion.getMinY();
         int rawZ = source.readInt() - arenaMinZ;
 
-        if(rotateZ) {
+        if (rotateZ) {
             rawX = Config.ArenaRegion.getSizeX() - rawX;
             rawZ = Config.ArenaRegion.getSizeZ() - rawZ;
         }
@@ -513,7 +514,7 @@ public class PacketProcessor implements Listener {
 
     private void pasteSchem(FightTeam team) throws IOException {
         int schemId = source.readInt();
-        if(schemId == 0)
+        if (schemId == 0)
             return;
 
         execSync(() -> team.pasteSchem(SchematicNode.getSchematicNode(schemId)));
@@ -549,7 +550,7 @@ public class PacketProcessor implements Listener {
         });
     }
 
-    private void pasteForTeam(int teamId, FightTeam fightTeam){
+    private void pasteForTeam(int teamId, FightTeam fightTeam) {
         Team team = Team.byId(teamId);
         fightTeam.setPrefixAndName("§" + team.getTeamColor(), team.getTeamKuerzel());
         fightTeam.pasteTeamName();
@@ -610,7 +611,7 @@ public class PacketProcessor implements Listener {
         entities.clear();
 
         freezer.disable();
-        if(!Config.replayserver()) {
+        if (!Config.replayserver()) {
             FightSystem.getMessage().broadcast("REPLAY_ENDS");
         }
         if (FightSystem.getLastWinner() != null) {
@@ -648,17 +649,17 @@ public class PacketProcessor implements Listener {
         execSync(() -> entities.get(entityId).setOnFire(perma));
     }
 
-    private void tick(){
+    private void tick() {
         execSync(entityServer::tick);
 
-        if(!source.async() && !skipToSubtitle)
+        if (!source.async() && !skipToSubtitle)
             tickFinished = true;
     }
 
-    private void process(){
+    private void process() {
         tickFinished = false;
-        try{
-            while(!source.isClosed() && !tickFinished){
+        try {
+            while (!source.isClosed() && !tickFinished) {
                 int packetType = Byte.toUnsignedInt(source.readByte());
 
                 lastPackets.add(packetType);
@@ -666,9 +667,9 @@ public class PacketProcessor implements Listener {
                     lastPackets.remove(0);
 
                 PacketParser parser = packetDecoder[packetType];
-                if(parser != null){
+                if (parser != null) {
                     parser.process();
-                }else{
+                } else {
                     Bukkit.getLogger().log(Level.SEVERE, "Unknown packet " + packetType + " recieved, closing. LastPacket: " + Arrays.toString(lastPackets.toArray()));
                     source.close();
                 }
@@ -676,12 +677,12 @@ public class PacketProcessor implements Listener {
         } catch (EOFException e) {
             Bukkit.getLogger().log(Level.INFO, "The FightServer is offline");
             source.close();
-        } catch(Exception e) {
+        } catch (Exception e) {
             Bukkit.getLogger().log(Level.WARNING, "Could not recieve packet, LastPacket: " + Arrays.toString(lastPackets.toArray()), e);
             source.close();
         }
 
-        if(source.isClosed()){
+        if (source.isClosed()) {
             execSync(() -> Bukkit.getScheduler().runTask(FightSystem.getPlugin(), this::endReplay));
         }
     }
@@ -690,9 +691,9 @@ public class PacketProcessor implements Listener {
         String msg = source.readUTF();
         List<Object> params = new ArrayList<>();
 
-        while(true) {
+        while (true) {
             int type = source.readUnsignedByte();
-            switch(type) {
+            switch (type) {
                 case 0x00:
                     return new Message(msg, params.toArray());
                 case 0x01:
@@ -725,7 +726,7 @@ public class PacketProcessor implements Listener {
         }
     }
 
-    private interface PacketParser{
+    private interface PacketParser {
         void process() throws IOException;
     }
 }

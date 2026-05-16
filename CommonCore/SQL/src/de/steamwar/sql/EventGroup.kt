@@ -44,19 +44,22 @@ class EventGroup(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<EventGroup>(EventGroupTable) {
 
         @JvmStatic
-        fun get(event: Event) = useDb { find { EventGroupTable.event eq event.id }.toList() }
+        fun get(event: Event) =
+            useDb { find { EventGroupTable.event eq event.id }.toList() }
 
         @JvmStatic
-        fun byId(groupId: Int) = useDb { Optional.ofNullable(findById(groupId)) }
+        fun byId(groupId: Int) =
+            useDb { Optional.ofNullable(findById(groupId)) }
 
         @JvmStatic
-        fun create(event: Event, name: String, type: EventGroupType) = useDb {
-            new {
-                this.eventID = event.id.value
-                this.groupName = name
-                this.groupType = type
+        fun create(event: Event, name: String, type: EventGroupType) =
+            useDb {
+                new {
+                    this.eventID = event.id.value
+                    this.groupName = name
+                    this.groupType = type
+                }
             }
-        }
     }
 
     var eventID by EventGroupTable.event.transform({ EntityID(it, EventTable) }, { it.value })
@@ -97,7 +100,8 @@ class EventGroup(id: EntityID<Int>) : IntEntity(id) {
     val dependents by lazy { EventRelation.getGroupRelations(this) }
     val lastFight by lazy { Optional.ofNullable(fights.maxByOrNull { it.startTime }) }
 
-    fun getId() = id.value
+    fun getId() =
+        id.value
 
     private var points: Map<Team, Int>? = null
 
@@ -118,18 +122,22 @@ class EventGroup(id: EntityID<Int>) : IntEntity(id) {
                         blueTeamAdd += pointsPerWin
                         redTeamAdd += pointsPerLoss
                     }
+
                     2 -> {
                         blueTeamAdd += pointsPerLoss
                         redTeamAdd += pointsPerWin
                     }
+
                     0 -> if (fight.fight != null) {
                         blueTeamAdd += pointsPerDraw
                         redTeamAdd += pointsPerDraw
                     }
                 }
 
-                p[fight.teamBlue] = p[fight.teamBlue]?.plus(blueTeamAdd) ?: blueTeamAdd
-                p[fight.teamRed] = p[fight.teamRed]?.plus(redTeamAdd) ?: redTeamAdd
+                p[fight.teamBlue] = p[fight.teamBlue]?.plus(blueTeamAdd)
+                    ?: blueTeamAdd
+                p[fight.teamRed] = p[fight.teamRed]?.plus(redTeamAdd)
+                    ?: redTeamAdd
             }
 
             return p.mapKeys { Team.byId(it.key) }.also { points = it }
@@ -138,17 +146,20 @@ class EventGroup(id: EntityID<Int>) : IntEntity(id) {
         }
     }
 
-    fun needsTieBreak() = calculatePoints().values.let { it.size == it.toSet().size }
+    fun needsTieBreak() =
+        calculatePoints().values.let { it.size == it.toSet().size }
 
-    fun update(name: String, type: EventGroupType, pointsPerWin: Int, pointsPerLoss: Int, pointsPerDraw: Int) = useDb {
-        this@EventGroup.name = name
-        this@EventGroup.type = type
-        this@EventGroup.pointsPerWin = pointsPerWin
-        this@EventGroup.pointsPerLoss = pointsPerLoss
-        this@EventGroup.pointsPerDraw = pointsPerDraw
-    }
+    fun update(name: String, type: EventGroupType, pointsPerWin: Int, pointsPerLoss: Int, pointsPerDraw: Int) =
+        useDb {
+            this@EventGroup.name = name
+            this@EventGroup.type = type
+            this@EventGroup.pointsPerWin = pointsPerWin
+            this@EventGroup.pointsPerLoss = pointsPerLoss
+            this@EventGroup.pointsPerDraw = pointsPerDraw
+        }
 
-    override fun delete() = useDb { super.delete() }
+    override fun delete() =
+        useDb { super.delete() }
 
     enum class EventGroupType {
         GROUP_STAGE,

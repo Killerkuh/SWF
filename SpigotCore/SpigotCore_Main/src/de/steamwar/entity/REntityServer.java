@@ -79,7 +79,7 @@ public class REntityServer implements Listener {
         boolean uninitialized = this.callback == null;
         this.callback = callback;
 
-        if(uninitialized)
+        if (uninitialized)
             TinyProtocol.instance.addTypedFilter(ServerboundInteractPacket.class, filter);
     }
 
@@ -104,7 +104,7 @@ public class REntityServer implements Listener {
 
     public void close() {
         TinyProtocol.instance.removeFilter(ServerboundInteractPacket.class, filter);
-        for(Player player : lastLocation.keySet().toArray(new Player[0])) {
+        for (Player player : lastLocation.keySet().toArray(new Player[0])) {
             removePlayer(player);
         }
         HandlerList.unregisterAll(this);
@@ -120,10 +120,10 @@ public class REntityServer implements Listener {
     void preEntityMove(REntity entity, double toX, double toZ) {
         long fromId = entityToId(entity);
         long toId = posToId(toX, toZ);
-        if(fromId == toId)
+        if (fromId == toId)
             return;
 
-        if(!entity.isHidden())
+        if (!entity.isHidden())
             onMissing(players.get(fromId), players.get(toId), entity::despawn);
         onMissing(players.get(fromId), players.get(toId), entity::delist);
         removeEntityFromChunk(entity);
@@ -132,20 +132,20 @@ public class REntityServer implements Listener {
     void postEntityMove(REntity entity, double fromX, double fromZ) {
         long fromId = posToId(fromX, fromZ);
         long toId = entityToId(entity);
-        if(fromId == toId)
+        if (fromId == toId)
             return;
 
         addEntityToChunk(entity);
         onMissing(players.get(toId), players.get(fromId), entity::list);
-        if(!entity.isHidden())
+        if (!entity.isHidden())
             onMissing(players.get(toId), players.get(fromId), entity::spawn);
     }
 
     void updateEntity(REntity entity, Object packet) {
-        if(entity.isHidden())
+        if (entity.isHidden())
             return;
 
-        for(Player player : players.getOrDefault(entityToId(entity), emptyPlayers)) {
+        for (Player player : players.getOrDefault(entityToId(entity), emptyPlayers)) {
             TinyProtocol.instance.sendPacket(player, packet);
         }
     }
@@ -174,7 +174,7 @@ public class REntityServer implements Listener {
         HashSet<REntity> entitiesInChunk = entities.get(id);
         if (entitiesInChunk == null) return;
         entitiesInChunk.remove(entity);
-        if(entitiesInChunk.isEmpty())
+        if (entitiesInChunk.isEmpty())
             entities.remove(id);
     }
 
@@ -183,28 +183,28 @@ public class REntityServer implements Listener {
         Player player = e.getPlayer();
         Location from = lastLocation.get(player);
         Location to = e.getTo();
-        if(from == null || to == null)
+        if (from == null || to == null)
             return;
 
         int fromX = posToChunk(from.getX());
         int fromZ = posToChunk(from.getZ());
         int toX = posToChunk(to.getX());
         int toZ = posToChunk(to.getZ());
-        if(fromX == toX && fromZ == toZ)
+        if (fromX == toX && fromZ == toZ)
             return;
 
         lastLocation.put(player, to);
 
         int toViewDistance = viewRadius(player);
         forChunkInView(player, from, (x, z) -> {
-            if(Math.abs(x - toX) > toViewDistance || Math.abs(z - toZ) > toViewDistance) {
+            if (Math.abs(x - toX) > toViewDistance || Math.abs(z - toZ) > toViewDistance) {
                 removePlayerFromChunk(player, x, z);
             }
         });
 
         int fromViewDistance = this.viewDistance.put(player, toViewDistance);
         forChunkInView(player, to, (x, z) -> {
-            if(Math.abs(x - fromX) > fromViewDistance || Math.abs(z - fromZ) > fromViewDistance) {
+            if (Math.abs(x - fromX) > fromViewDistance || Math.abs(z - fromZ) > fromViewDistance) {
                 addPlayerToChunk(player, x, z);
             }
         });
@@ -214,25 +214,25 @@ public class REntityServer implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         Player player = e.getPlayer();
         Location location = lastLocation.remove(player);
-        if(location == null)
+        if (location == null)
             return;
 
         forChunkInView(player, location, (x, z) -> {
             long id = chunkToId(x, z);
             Set<Player> playersInChunk = players.get(id);
             playersInChunk.remove(player);
-            if(playersInChunk.isEmpty())
+            if (playersInChunk.isEmpty())
                 players.remove(id);
         });
         viewDistance.remove(player);
     }
 
     private void onMissing(Set<Player> of, Set<Player> in, Consumer<Consumer<Object>> packetProvider) {
-        if(of == null)
+        if (of == null)
             return;
 
-        for(Player player : of) {
-            if(in == null || !in.contains(player)) {
+        for (Player player : of) {
+            if (in == null || !in.contains(player)) {
                 packetProvider.accept(packet -> TinyProtocol.instance.sendPacket(player, packet));
             }
         }
@@ -243,8 +243,8 @@ public class REntityServer implements Listener {
         int chunkZ = posToChunk(location.getZ());
         int viewDistance = this.viewDistance.get(player);
 
-        for(int x = chunkX - viewDistance; x <= chunkX + viewDistance; x++) {
-            for(int z = chunkZ - viewDistance; z <= chunkZ + viewDistance; z++) {
+        for (int x = chunkX - viewDistance; x <= chunkX + viewDistance; x++) {
+            for (int z = chunkZ - viewDistance; z <= chunkZ + viewDistance; z++) {
                 func.accept(x, z);
             }
         }
@@ -253,9 +253,9 @@ public class REntityServer implements Listener {
     private void addPlayerToChunk(Player player, int x, int z) {
         long id = chunkToId(x, z);
         players.computeIfAbsent(id, i -> new HashSet<>()).add(player);
-        for(REntity entity : entities.getOrDefault(id, emptyEntities)) {
+        for (REntity entity : entities.getOrDefault(id, emptyEntities)) {
             entity.list(packet -> TinyProtocol.instance.sendPacket(player, packet));
-            if(!entity.isHidden())
+            if (!entity.isHidden())
                 entity.spawn(packet -> TinyProtocol.instance.sendPacket(player, packet));
         }
     }
@@ -265,11 +265,11 @@ public class REntityServer implements Listener {
 
         Set<Player> playersInChunk = players.get(id);
         playersInChunk.remove(player);
-        if(playersInChunk.isEmpty())
+        if (playersInChunk.isEmpty())
             players.remove(id);
 
-        for(REntity entity : entities.getOrDefault(id, emptyEntities)) {
-            if(!entity.isHidden())
+        for (REntity entity : entities.getOrDefault(id, emptyEntities)) {
+            if (!entity.isHidden())
                 entity.despawn(packet -> TinyProtocol.instance.sendPacket(player, packet));
             entity.delist(packet -> TinyProtocol.instance.sendPacket(player, packet));
         }
@@ -282,7 +282,7 @@ public class REntityServer implements Listener {
     }
 
     private int posToChunk(double coord) {
-        return (int)(coord / 16) - (coord < 0 ? 1 : 0);
+        return (int) (coord / 16) - (coord < 0 ? 1 : 0);
     }
 
     private int viewRadius(Player player) {

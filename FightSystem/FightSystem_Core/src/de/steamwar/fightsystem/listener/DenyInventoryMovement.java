@@ -42,14 +42,12 @@ public class DenyInventoryMovement implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if(!PersonalKitCreator.inKitCreator(event.getWhoClicked()))
-            event.setCancelled(true);
+        if (!PersonalKitCreator.inKitCreator(event.getWhoClicked())) event.setCancelled(true);
     }
 
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
-        if(!PersonalKitCreator.inKitCreator(event.getWhoClicked()))
-            event.setCancelled(true);
+        if (!PersonalKitCreator.inKitCreator(event.getWhoClicked())) event.setCancelled(true);
     }
 
     @EventHandler

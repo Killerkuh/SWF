@@ -32,17 +32,17 @@ import org.bukkit.event.player.PlayerQuitEvent;
 @Linked
 public class Shutdown implements Listener {
 
-    public Shutdown(){
+    public Shutdown() {
         new StateDependentListener(ArenaMode.AntiEvent.contains(Config.mode) && !Config.replayserver(), FightState.All, this);
     }
 
     @EventHandler
     public void handlePlayerQuit(PlayerQuitEvent event) {
-        if(Config.replayserver() || Config.GameModeConfig.Arena.Leaveable)
+        if (Config.replayserver() || Config.GameModeConfig.Arena.Leaveable)
             return;
 
         //Shutdown server if nobody online
-        if(Bukkit.getOnlinePlayers().isEmpty() || (Bukkit.getOnlinePlayers().size() == 1 && Bukkit.getOnlinePlayers().contains(event.getPlayer())))
+        if (Bukkit.getOnlinePlayers().isEmpty() || (Bukkit.getOnlinePlayers().size() == 1 && Bukkit.getOnlinePlayers().contains(event.getPlayer())))
             Bukkit.shutdown();
     }
 }

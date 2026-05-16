@@ -63,13 +63,13 @@ public class ChatListener extends BasicListener {
     @Subscribe(order = PostOrder.FIRST)
     public void fixCommands(CommandExecuteEvent e) {
         String command = e.getCommand();
-        if(command.startsWith("7")) {
+        if (command.startsWith("7")) {
             command = "/" + command.substring(1);
 
             CommandExecuteEvent.CommandResult result = e.getResult();
-            if(result.isForwardToServer())
+            if (result.isForwardToServer())
                 result = CommandExecuteEvent.CommandResult.forwardToServer(command);
-            else if(result.isAllowed())
+            else if (result.isAllowed())
                 result = CommandExecuteEvent.CommandResult.command(command);
 
             e.setResult(result);
@@ -81,7 +81,7 @@ public class ChatListener extends BasicListener {
         String command = e.getCommand();
         int space = command.indexOf(' ');
         String cmd = space != -1 ? command.substring(0, space) : command;
-        if(VelocityCore.getProxy().getCommandManager().hasCommand(cmd)) {
+        if (VelocityCore.getProxy().getCommandManager().hasCommand(cmd)) {
             CommandSource source = e.getCommandSource();
             String name;
             SteamwarUser user = null;
@@ -128,7 +128,7 @@ public class ChatListener extends BasicListener {
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
         if (message.contains("jndi:ldap")) {
             PunishmentCommand.ban(user, Punishment.PERMA_TIME, "Versuchte Exploit-Ausnutzung", SteamwarUser.byId(-1), true);
-            VelocityCore.getLogger().log(Level.SEVERE,  "%s %s wurde automatisch wegen jndi:ldap gebannt.".formatted(user.getUserName(), user.getId()));
+            VelocityCore.getLogger().log(Level.SEVERE, "%s %s wurde automatisch wegen jndi:ldap gebannt.".formatted(user.getUserName(), user.getId()));
             return;
         }
 
@@ -137,7 +137,7 @@ public class ChatListener extends BasicListener {
 
         Subserver subserver = Subserver.getSubserver(player);
         String serverName = AuditLog.SERVER_NAME_VELOCITY;
-        if(Subserver.isArena(subserver) && subserver.getServer() == player.getCurrentServer().orElseThrow().getServerInfo()) {
+        if (Subserver.isArena(subserver) && subserver.getServer() == player.getCurrentServer().orElseThrow().getServerInfo()) {
             serverName = subserver.getServer().getName();
             localChat(Chatter.of(player), message);
         } else if (message.startsWith("+")) {
@@ -155,12 +155,12 @@ public class ChatListener extends BasicListener {
     private static boolean isMistypedCommand(Player player, String message) {
         String command = message.substring(1);
         boolean isCommand = message.startsWith("7") && command.matches("^[7/]?[A-Za-z]+");
-        if(isCommand && Boolean.FALSE.equals(VelocityCore.getProxy().getCommandManager().executeAsync(player, command).join())) {
-            if(command.startsWith("7"))
+        if (isCommand && Boolean.FALSE.equals(VelocityCore.getProxy().getCommandManager().executeAsync(player, command).join())) {
+            if (command.startsWith("7"))
                 command = "/" + command.substring(1);
             message = "/" + command;
 
-            if(filteredCommand(Chatter.of(player), message))
+            if (filteredCommand(Chatter.of(player), message))
                 return true;
 
             player.spoofChatInput(message);
@@ -172,20 +172,20 @@ public class ChatListener extends BasicListener {
     public static void sendChat(Chatter sender, ChatterGroup receivers, String format, Chatter msgReceiver, String message) {
         SteamwarUser user = sender.user();
         final String coloredMessage = user.hasPerm(UserPerm.COLOR_CHAT) ? message.replace('&', '§') : message;
-        if(chatFilter(sender, coloredMessage))
+        if (chatFilter(sender, coloredMessage))
             return;
 
         boolean noReceiver = true;
-        for(Chatter player : receivers.getChatters()) {
-            if(player.chatShown()) {
+        for (Chatter player : receivers.getChatters()) {
+            if (player.chatShown()) {
                 chatToReciever(player, msgReceiver, user, format, coloredMessage);
-                if(sender.user().getId() != player.user().getId())
+                if (sender.user().getId() != player.user().getId())
                     noReceiver = false;
             }
 
         }
 
-        if(format.equals("CHAT_GLOBAL")) {
+        if (format.equals("CHAT_GLOBAL")) {
             DiscordBot.withBot(bot -> chatToReciever(bot.getIngameChat(), msgReceiver, user, format, coloredMessage));
         } else if (format.equals("CHAT_SERVERTEAM")) {
             DiscordBot.withBot(bot -> chatToReciever(bot.getServerTeamChat(), msgReceiver, user, "CHAT_GLOBAL", coloredMessage));
@@ -195,33 +195,33 @@ public class ChatListener extends BasicListener {
     }
 
     public static void localChat(PlayerChatter sender, String message) {
-        if(message.isEmpty()){
+        if (message.isEmpty()) {
             sender.system("CHAT_BC_USAGE");
             return;
         }
 
-        if(ChatListener.filteredCommand(sender, message))
+        if (ChatListener.filteredCommand(sender, message))
             return;
 
-        if(!message.startsWith("/") && chatFilter(sender, message))
+        if (!message.startsWith("/") && chatFilter(sender, message))
             return;
 
         sender.getPlayer().spoofChatInput(message);
     }
 
     private static boolean chatFilter(Chatter sender, String message) {
-        if(!sender.chatShown()) {
+        if (!sender.chatShown()) {
             sender.system("CHAT_RECEIVE");
             return true;
         }
 
-        if(message.replace("§[a-f0-9klmno]", "").trim().isEmpty()) {
+        if (message.replace("§[a-f0-9klmno]", "").trim().isEmpty()) {
             sender.system("CHAT_EMPTY");
             return true;
         }
 
         SteamwarUser user = sender.user();
-        if(!user.hasPerm(UserPerm.TEAM) && (message.contains("http:") || message.contains("https:") || message.contains("www."))){
+        if (!user.hasPerm(UserPerm.TEAM) && (message.contains("http:") || message.contains("https:") || message.contains("www."))) {
             sender.system("CHAT_NO_LINKS");
             return true;
         }
@@ -255,7 +255,7 @@ public class ChatListener extends BasicListener {
 
     private static boolean filteredCommand(Chatter sender, String message) {
         String command = message.split(" ", 2)[0];
-        if(command.startsWith("/") && command.contains(":")) {
+        if (command.startsWith("/") && command.contains(":")) {
             sender.system("UNKNOWN_COMMAND");
             return true;
         }
@@ -264,19 +264,19 @@ public class ChatListener extends BasicListener {
 
     private static void specialAlert(Chatter sender, String name, String baseMessage, int... delay) {
         sender.system("CHAT_LIXFEL_ACTION_BAR");
-        for(int i = 0; i < delay.length; i++) {
+        for (int i = 0; i < delay.length; i++) {
             int finalI = i;
-            VelocityCore.schedule( () -> sender.prefixless("CHAT_MSG", name, sender.user(), new Message(baseMessage + (finalI+1)))).delay(delay[i], TimeUnit.SECONDS).schedule();
+            VelocityCore.schedule(() -> sender.prefixless("CHAT_MSG", name, sender.user(), new Message(baseMessage + (finalI + 1)))).delay(delay[i], TimeUnit.SECONDS).schedule();
         }
     }
 
     private static String highlightMentions(String message, String returnColor, Chatter player) {
-        if(!message.contains("@"))
+        if (!message.contains("@"))
             return message;
 
         String mark = "@" + player.user().getUserName();
         return Arrays.stream(message.split(" ")).map(cur -> {
-            if(cur.equalsIgnoreCase(mark) && player.getPlayer() != null) {
+            if (cur.equalsIgnoreCase(mark) && player.getPlayer() != null) {
                 NetworkSender.send(player.getPlayer(), new PingPacket(player.user().getId()));
                 return "§e" + cur + returnColor;
             }
@@ -285,12 +285,12 @@ public class ChatListener extends BasicListener {
     }
 
     @Subscribe
-    public void onTabCompleteResponseEvent(TabCompleteEvent e){
+    public void onTabCompleteResponseEvent(TabCompleteEvent e) {
         List<String> suggestions = e.getSuggestions();
         int i = 0;
         while (i < suggestions.size()) {
             String suggestion = suggestions.get(i);
-            if(suggestion.startsWith("/") && suggestion.contains(":"))
+            if (suggestion.startsWith("/") && suggestion.contains(":"))
                 suggestions.remove(i);
             else
                 i++;

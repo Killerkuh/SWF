@@ -29,33 +29,33 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum TestblockMode implements Flag.Value<TestblockMode> {
 
-	NO_VALUE("FLAG_TESTBLOCK_NO_VALUE", false),
-	NORTH("FLAG_TESTBLOCK_NORTH", true),
-	SOUTH("FLAG_TESTBLOCK_SOUTH", false);
+    NO_VALUE("FLAG_TESTBLOCK_NO_VALUE", false),
+    NORTH("FLAG_TESTBLOCK_NORTH", true),
+    SOUTH("FLAG_TESTBLOCK_SOUTH", false);
 
-	private static TestblockMode[] values;
-	private final String chatValue;
-	private final boolean north;
+    private static TestblockMode[] values;
+    private final String chatValue;
+    private final boolean north;
 
-	@Override
-	public TestblockMode[] getValues() {
-		if (TestblockMode.values == null) {
-			TestblockMode.values = TestblockMode.values();
-		}
-		return TestblockMode.values;
-	}
+    @Override
+    public TestblockMode[] getValues() {
+        if (TestblockMode.values == null) {
+            TestblockMode.values = TestblockMode.values();
+        }
+        return TestblockMode.values;
+    }
 
-	@Override
-	public TestblockMode getValue() {
-		return this;
-	}
+    @Override
+    public TestblockMode getValue() {
+        return this;
+    }
 
-	@Override
-	public TestblockMode getValueOf(final String name) {
-		try {
-			return TestblockMode.valueOf(name.toUpperCase());
-		} catch (IllegalArgumentException e) {
-			return NO_VALUE;
-		}
-	}
+    @Override
+    public TestblockMode getValueOf(final String name) {
+        try {
+            return TestblockMode.valueOf(name.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return NO_VALUE;
+        }
+    }
 }

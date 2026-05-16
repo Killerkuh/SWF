@@ -92,7 +92,7 @@ public enum ServerVersion {
     private static final Map<Integer, ServerVersion> versionMap = new HashMap<>();
 
     static {
-        for(ServerVersion version : values())
+        for (ServerVersion version : values())
             versionMap.put(version.getVersionSuffix(), version);
     }
 

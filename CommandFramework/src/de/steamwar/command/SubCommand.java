@@ -138,7 +138,8 @@ public class SubCommand<T> implements Comparable<SubCommand<T>> {
     }
 
     List<String> tabComplete(T sender, String[] args) {
-        if (validator != null && !validator.validate(sender, sender, (s, objects) -> {})) {
+        if (validator != null && !validator.validate(sender, sender, (s, objects) -> {
+        })) {
             return null;
         }
         if (commandPart == null) {

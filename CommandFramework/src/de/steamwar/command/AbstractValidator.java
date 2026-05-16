@@ -31,8 +31,8 @@ public interface AbstractValidator<K, T> {
     /**
      * Validates the given value.
      *
-     * @param sender The sender of the command.
-     * @param value The value to validate or null if mapping returned null.
+     * @param sender        The sender of the command.
+     * @param value         The value to validate or null if mapping returned null.
      * @param messageSender The message sender to send messages to the player. Never send messages directly to the player.
      * @return The result of the validation.
      */

@@ -33,7 +33,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 @Linked
 public class SetupQuit implements Listener {
 
-    public SetupQuit(){
+    public SetupQuit() {
         new StateDependentListener(ArenaMode.AntiReplay, FightState.Setup, this);
     }
 
@@ -41,7 +41,7 @@ public class SetupQuit implements Listener {
     public void handlePlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         FightTeam team = Fight.getPlayerTeam(player);
-        if(team == null)
+        if (team == null)
             return;
 
         team.removePlayer(player);

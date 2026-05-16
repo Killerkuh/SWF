@@ -77,27 +77,33 @@ public interface Chatter {
     SteamwarUser user();
 
     Locale getLocale();
+
     boolean chatShown();
+
     void sendMessage(Component msg);
+
     Player getPlayer();
 
     default <T> T withPlayerOrOffline(Function<Player, T> withPlayer, Supplier<T> withOffline) {
         Player player = getPlayer();
-        if(player == null)
+        if (player == null)
             return withOffline.get();
         else
             return withPlayer.apply(player);
     }
+
     default void withPlayerOrOffline(Consumer<Player> withPlayer, Runnable withOffline) {
         Player player = getPlayer();
-        if(player == null) {
+        if (player == null) {
             withOffline.run();
         } else {
             withPlayer.accept(player);
         }
     }
+
     default void withPlayer(Consumer<Player> function) {
-        withPlayerOrOffline(function, () -> {});
+        withPlayerOrOffline(function, () -> {
+        });
     }
 
     default void system(String format, Object... params) {
@@ -122,9 +128,9 @@ public interface Chatter {
 
     default void send(boolean prefixed, Message onHover, ClickEvent onClick, Message message) {
         Component msg = parse(prefixed, message);
-        if(onHover != null)
+        if (onHover != null)
             msg = msg.hoverEvent(HoverEvent.showText(parse(false, onHover)));
-        if(onClick != null)
+        if (onClick != null)
             msg = msg.clickEvent(onClick);
         sendMessage(msg);
     }
@@ -161,24 +167,24 @@ public interface Chatter {
         Locale locale = getLocale();
         ResourceBundle resourceBundle = SteamwarResourceBundle.getResourceBundle(locale);
         String pattern = "";
-        if(prefixed)
+        if (prefixed)
             pattern = resourceBundle.getObject("PREFIX") + " ";
-        pattern += (String)resourceBundle.getObject(message.format());
+        pattern += (String) resourceBundle.getObject(message.format());
 
         MessageFormat format = new MessageFormat(pattern, locale);
         Object[] params = message.params();
         for (int i = 0; i < params.length; i++) {
-            if(params[i] instanceof Message msg) {
+            if (params[i] instanceof Message msg) {
                 params[i] = parseToLegacy(msg);
-            } else if(params[i] instanceof Date date) {
+            } else if (params[i] instanceof Date date) {
                 params[i] = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).format(date);
-            } else if(params[i] instanceof SteamwarUser user) {
+            } else if (params[i] instanceof SteamwarUser user) {
                 params[i] = user.getUserName();
-            } else if(params[i] instanceof Player player) {
+            } else if (params[i] instanceof Player player) {
                 params[i] = player.getUsername();
-            } else if(params[i] instanceof Chatter chatter) {
+            } else if (params[i] instanceof Chatter chatter) {
                 params[i] = chatter.user().getUserName();
-            } else if(params[i] instanceof Function func) {
+            } else if (params[i] instanceof Function func) {
                 params[i] = func.apply(this);
             }
         }
@@ -194,7 +200,7 @@ public interface Chatter {
     }
 
     static Chatter of(CommandSource sender) {
-        if(sender instanceof Player player)
+        if (sender instanceof Player player)
             return of(player);
 
         //Console
@@ -226,7 +232,7 @@ public interface Chatter {
 
     static Chatter of(UUID uuid, boolean playerlessChatShown) {
         Player player = VelocityCore.getProxy().getPlayer(uuid).orElse(null);
-        if(player != null)
+        if (player != null)
             return Chatter.of(player);
 
         return new PlayerlessChatter() {

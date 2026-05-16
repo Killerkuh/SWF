@@ -51,16 +51,16 @@ public enum PlayerParticle implements ParticleEnum {
             new LocationMutator(new SimpleParticle(Particle.NOTE), 0, 2.2, 0))
     ),
     NAUTILUS(new ParticleData(Material.NAUTILUS_SHELL, "PARTICLE_NAUTILUS",
-            new SimpleParticle(Particle.NAUTILUS, 0.2F, 0.2F ,0.2F, 0.01))
+            new SimpleParticle(Particle.NAUTILUS, 0.2F, 0.2F, 0.2F, 0.01))
     ),
     SNOWBALL(new ParticleData(Material.SNOWBALL, "PARTICLE_SNOWBALL",
-            new SimpleParticle(Particle.SNOWFLAKE, 0.2F, 0.2F ,0.2F, 0.01))
+            new SimpleParticle(Particle.SNOWFLAKE, 0.2F, 0.2F, 0.2F, 0.01))
     ),
     EFFECT(new ParticleData(Material.GLASS_BOTTLE, "PARTICLE_EFFECT",
             new DustParticle(Particle.DUST, 0, 0.2F, 0, 0.01, 5, null))
     ),
     CAMPFIRE(new ParticleData(Material.CAMPFIRE, "PARTICLE_CAMPFIRE",
-            new SimpleParticle(Particle.CAMPFIRE_COSY_SMOKE, 0, 0.2F ,0, 0.01))
+            new SimpleParticle(Particle.CAMPFIRE_COSY_SMOKE, 0, 0.2F, 0, 0.01))
     ),
     MAGIC(new ParticleData(Material.CAULDRON, "PARTICLE_MAGIC",
             new SimpleParticle(Particle.CRIT, 0.2F, 0.2F, 0.2F, 0.01))

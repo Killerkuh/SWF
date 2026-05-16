@@ -128,7 +128,7 @@ public class PortalCommand extends SWCommand {
     private Location locationOfPlayer(Player player) {
         Location l = player.getLocation();
 
-        l.setYaw(((CraftPlayer)player).getHandle().getYHeadRot());
+        l.setYaw(((CraftPlayer) player).getHandle().getYHeadRot());
         return l;
     }
 
@@ -136,14 +136,14 @@ public class PortalCommand extends SWCommand {
     public void portalRemoveBlue(Player player, Portal portal, int i) {
         if (noPermissions(player)) return;
         FightserverPortal handler = (FightserverPortal) portal.getHandler();
-        handler.removeBlue(i-1);
+        handler.removeBlue(i - 1);
     }
 
     @Register({"removered"})
     public void portalRemoveRed(Player player, Portal portal, int i) {
         if (noPermissions(player)) return;
         FightserverPortal handler = (FightserverPortal) portal.getHandler();
-        handler.removeRed(i-1);
+        handler.removeRed(i - 1);
     }
 
     @Register("remove")
@@ -180,7 +180,7 @@ public class PortalCommand extends SWCommand {
                 .getRegionSelector(BukkitAdapter.adapt(player.getWorld()));
 
         try {
-            CuboidRegion region = (CuboidRegion)regionSelector.getRegion();
+            CuboidRegion region = (CuboidRegion) regionSelector.getRegion();
             return new PortalLocations(adapt(player.getWorld(), region.getPos1()), adapt(player.getWorld(), region.getPos2()));
         } catch (IncompleteRegionException e) {
             LobbySystem.getMessage().send("PORTAL_NO_WORLDEDIT_SELECTION", player);

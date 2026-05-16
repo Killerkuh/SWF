@@ -69,16 +69,16 @@ public class SWInventory {
     }
 
     public void handleCallback(InvCallback.ClickType type, int pos) {
-        if(processingClick.compareAndSet(false, true)) {
+        if (processingClick.compareAndSet(false, true)) {
             itemMap.get(pos).getCallback().clicked(type);
             processingClick.set(false);
         }
     }
 
     public void handleClose() {
-        if(processingClick.compareAndSet(false, true)) {
+        if (processingClick.compareAndSet(false, true)) {
             InventoryCallbackHandler.inventoryHashMap.remove(player.user().getId(), this);
-            if(close != null)
+            if (close != null)
                 close.clicked(null);
             processingClick.set(false);
         }

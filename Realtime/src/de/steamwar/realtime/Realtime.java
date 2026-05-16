@@ -38,12 +38,12 @@ public class Realtime extends JavaPlugin implements Listener {
         pluginManager.registerEvents(this, this);
 
         //Time updater
-        if(Config.RealTime) {
+        if (Config.RealTime) {
             Bukkit.getScheduler().scheduleSyncRepeatingTask(this, () -> {
                 Date date = new Date();
-                long time = date.getHours() * 1000 + (long)(date.getMinutes() * 16.66666666666667) + (long)(date.getSeconds() * 0.1666666666666667) - 6000;
+                long time = date.getHours() * 1000 + (long) (date.getMinutes() * 16.66666666666667) + (long) (date.getSeconds() * 0.1666666666666667) - 6000;
 
-                for(World world : Bukkit.getWorlds())
+                for (World world : Bukkit.getWorlds())
                     world.setTime(time);
             }, 0, 600);
         }

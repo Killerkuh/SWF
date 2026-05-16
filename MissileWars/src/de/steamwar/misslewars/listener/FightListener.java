@@ -31,19 +31,19 @@ import java.util.EnumSet;
 @Linked
 public class FightListener extends BasicListener {
 
-	public FightListener() {
-		super(EnumSet.of(FightState.FIGHTING));
-	}
+    public FightListener() {
+        super(EnumSet.of(FightState.FIGHTING));
+    }
 
-	@EventHandler
-	public void onDamage(EntityDamageByEntityEvent e){
-		if(!(e.getDamager() instanceof Player && e.getEntity() instanceof Player))
-			return;
+    @EventHandler
+    public void onDamage(EntityDamageByEntityEvent e) {
+        if (!(e.getDamager() instanceof Player && e.getEntity() instanceof Player)) return;
 
-		Player damager = (Player)e.getDamager();
-		Player reciever = (Player)e.getEntity();
+        Player damager = (Player) e.getDamager();
+        Player reciever = (Player) e.getEntity();
 
-		if(MissileWars.getTeam(damager) == MissileWars.getTeam(reciever))
-			e.setCancelled(true);
-	}
+        if (MissileWars.getTeam(damager) == MissileWars.getTeam(reciever)) {
+            e.setCancelled(true);
+        }
+    }
 }

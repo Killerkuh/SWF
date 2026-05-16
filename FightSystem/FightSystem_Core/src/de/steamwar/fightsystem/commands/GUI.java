@@ -45,7 +45,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class GUI {
-    private GUI(){}
+    private GUI() {
+    }
 
     private static final Message msg = FightSystem.getMessage();
 
@@ -55,38 +56,40 @@ public class GUI {
         inv.setItem(pos, ColorConverter.chat2dye(team.getColor()), msg.parse("JOIN_REQUEST_TEAM", p, team.getColor() + name), click -> {
             p.closeInventory();
 
-            if(ArenaMode.ManualTeams.contains(Config.mode) && team.canbeLeader(p))
+            if (ArenaMode.ManualTeams.contains(Config.mode) && team.canbeLeader(p)) {
                 team.addMember(p);
-            else
+            } else {
                 JoinRequest.forPlayer(p, team);
+            }
         });
     }
 
     public static void joinRequest(Player p) {
-        if(JoinRequest.get(p) != null) {
+        if (JoinRequest.get(p) != null) {
             msg.sendPrefixless("JOIN_REQUEST_ALREADY", p, ChatMessageType.ACTION_BAR);
             return;
         }
 
         SWInventory inv = new SWInventory(p, 9, msg.parse("JOIN_REQUEST_TITLE", p));
         FightTeam team = Fight.getPlayerTeam(p);
-        if(team != Fight.getRedTeam())
+        if (team != Fight.getRedTeam()) {
             addTeamRequest(p, inv, team == null ? 0 : 4, Fight.getBlueTeam());
-        if(team != Fight.getBlueTeam())
+        }
+        if (team != Fight.getBlueTeam()) {
             addTeamRequest(p, inv, team == null ? 8 : 4, Fight.getRedTeam());
+        }
         inv.open();
     }
 
-    public static void state(Player p){
+    public static void state(Player p) {
         SWInventory inv = new SWInventory(p, 9, msg.parse("STATE_TITLE", p));
         int i = 0;
-        for(FightState state : FightState.values()) {
-            if(state == FightState.SPECTATE)
-                continue;
+        for (FightState state : FightState.values()) {
+            if (state == FightState.SPECTATE) continue;
 
             inv.setItem(i++, Material.GLASS, msg.parse("STATE_" + state.name(), p), click -> FightState.setFightState(state));
         }
-        for(FightTeam team : Fight.teams()) {
+        for (FightTeam team : Fight.teams()) {
             inv.setItem(i++, Material.GLASS, msg.parse("STATE_SPECTATE_WIN", p, team.getColoredName()), click -> FightSystem.setSpectateState(team, "operator", "WIN_FIGHTLEADER"));
         }
         inv.setItem(i, Material.GLASS, msg.parse("STATE_SPECTATE_TIE", p), click -> FightSystem.setSpectateState(null, "operator", "WIN_FIGHTLEADER"));
@@ -100,7 +103,7 @@ public class GUI {
                 AIManager.availableAIs().stream().map(manager -> new SWListInv.SWListEntry<>(new SWItem(manager.getIcon(), manager.name()), manager)).collect(Collectors.toList()),
                 (click, manager) -> {
                     FightTeam team = Fight.getPlayerTeam(p);
-                    if(FightState.PreLeaderSetup.contains(FightState.getFightState())) {
+                    if (FightState.PreLeaderSetup.contains(FightState.getFightState())) {
                         manager.join(Fight.getOpposite(team));
                     } else {
                         JoinRequest.forAI(manager, team);
@@ -112,7 +115,7 @@ public class GUI {
         inv.open();
     }
 
-    public static void chooseJoinRequests(Player p){
+    public static void chooseJoinRequests(Player p) {
         List<SWListInv.SWListEntry<JoinRequest>> players = JoinRequest.openRequests(p, Fight.getPlayerTeam(p));
         SWListInv<JoinRequest> inv = new SWListInv<>(p, msg.parse("REQUESTS_TITLE", p), players, (ClickType click, JoinRequest request) -> {
             p.closeInventory();
@@ -122,20 +125,21 @@ public class GUI {
         inv.open();
     }
 
-    public static void managePlayers(Player p){
+    public static void managePlayers(Player p) {
         List<SWListInv.SWListEntry<UUID>> players = SWListInv.createPlayerList(p.getUniqueId());
         FightTeam team = Fight.getPlayerTeam(p);
-        if(team == null)
+        if (team == null)
             return;
         players.removeIf(listEntry -> !team.equals(Fight.getPlayerTeam(Bukkit.getPlayer(listEntry.getObject()))));
         players.forEach(listEntry -> listEntry.getItem().setLore(msg.parse("MANAGE_LORE1", p), msg.parse("MANAGE_LORE2", p)));
         SWListInv<UUID> inv = new SWListInv<>(p, msg.parse("MANAGE_TITLE", p), players, (ClickType click, UUID player) -> {
-            if(click.isLeftClick()) {
+            if (click.isLeftClick()) {
                 Commands.kick(p, SteamwarUser.get(player).getUserName());
-            } else if(click.isRightClick()) {
+            } else if (click.isRightClick()) {
                 LivingEntity target = (LivingEntity) Bukkit.getEntity(player);
-                if(target != null)
+                if (target != null) {
                     team.setLeader(team.getFightPlayer(target), false);
+                }
             }
             p.closeInventory();
         });
@@ -143,19 +147,19 @@ public class GUI {
         inv.open();
     }
 
-    public static void kitSelection(Player p, String query){
+    public static void kitSelection(Player p, String query) {
         FightPlayer fightPlayer = Fight.getFightPlayer(p);
-        if(fightPlayer == null)
-            return;
+        if (fightPlayer == null) return;
 
         List<SWListInv.SWListEntry<Kit>> entries = new ArrayList<>();
 
-        if(Config.GameModeConfig.Kits.PersonalKits){
+        if (Config.GameModeConfig.Kits.PersonalKits) {
             List<PersonalKit> kits = PersonalKit.get(SteamwarUser.get(p.getUniqueId()).getId(), Config.GameModeConfig.Schematic.Type.toDB());
-            kits.forEach(kit -> entries.add(new SWListInv.SWListEntry<>(new SWItem(Material.LEATHER_CHESTPLATE, "§e" + kit.getName(), new ArrayList<>(), kit.isInUse(), clickType -> {}), new Kit(kit))));
-        }else{
+            kits.forEach(kit -> entries.add(new SWListInv.SWListEntry<>(new SWItem(Material.LEATHER_CHESTPLATE, "§e" + kit.getName(), new ArrayList<>(), kit.isInUse(), clickType -> {
+            }), new Kit(kit))));
+        } else {
             List<Kit> kitList = Kit.getAvailableKits(fightPlayer.isLeader());
-            for(Kit k : kitList){
+            for (Kit k : kitList) {
                 entries.add(new SWListInv.SWListEntry<>(new SWItem(Material.LEATHER_CHESTPLATE, k.getName(), null, k.leaderExclusive(), null), k));
             }
         }
@@ -164,16 +168,16 @@ public class GUI {
 
         SWListInv<Kit> inv = new SWListInv<>(p, msg.parse("KIT_SELECTION_TITLE", p), false, entries, (clickType, kit) -> kit.preview(p));
         inv.setCallback(-999, (ClickType click) -> p.closeInventory());
-        if(entries.isEmpty()) {
+        if (entries.isEmpty()) {
             inv.setItem(22, new SWItem(Material.BARRIER, msg.parse("KIT_NO_KITS", p)));
         }
-        if(Config.GameModeConfig.Kits.PersonalKits){
+        if (Config.GameModeConfig.Kits.PersonalKits) {
             inv.setItem(48, Material.NETHER_STAR, msg.parse("KIT_CREATE", p), clickType -> {
                 SWAnvilInv anvilInv = new SWAnvilInv(p, msg.parse("KITNAME_TITLE", p));
                 anvilInv.setItem(Material.LEATHER_CHESTPLATE);
                 anvilInv.setCallback(s -> {
                     SteamwarUser user = SteamwarUser.get(p.getUniqueId());
-                    if(PersonalKit.get(user.getId(), Config.GameModeConfig.Schematic.Type.toDB(), s) != null) {
+                    if (PersonalKit.get(user.getId(), Config.GameModeConfig.Schematic.Type.toDB(), s) != null) {
                         msg.sendPrefixless("KITNAME_IN_USE", p, ChatMessageType.ACTION_BAR);
                         p.closeInventory();
                         return;
@@ -194,8 +198,8 @@ public class GUI {
         inv.open();
     }
 
-    public static void preSchemDialog(Player p){
-        if(!Config.test() && FightState.getFightState() != FightState.PRE_SCHEM_SETUP){
+    public static void preSchemDialog(Player p) {
+        if (!Config.test() && FightState.getFightState() != FightState.PRE_SCHEM_SETUP) {
             msg.sendPrefixless("SCHEM_NO_ENEMY", p, ChatMessageType.ACTION_BAR);
             return;
         }
@@ -225,7 +229,8 @@ public class GUI {
         });
 
         if (Fight.publicOnly()) {
-            inv.setItem(row * 9, Material.GRAY_DYE, (byte)8, msg.parse("SCHEM_PRIVATE_FORBIDDEN", p, type.name()), (ClickType click)->{});
+            inv.setItem(row * 9, Material.GRAY_DYE, (byte) 8, msg.parse("SCHEM_PRIVATE_FORBIDDEN", p, type.name()), (ClickType click) -> {
+            });
             return;
         }
 
@@ -237,7 +242,8 @@ public class GUI {
         }
 
         if (SchematicNode.getAllAccessibleSchematicsOfType(SteamwarUser.get(p.getUniqueId()).getId(), type.toDB()).isEmpty() && !Config.test()) {
-            inv.setItem(row * 9, Material.GRAY_DYE, (byte)8, msg.parse("SCHEM_NO_PRIVATE", p, type.name()), (ClickType click)->{});
+            inv.setItem(row * 9, Material.GRAY_DYE, (byte) 8, msg.parse("SCHEM_NO_PRIVATE", p, type.name()), (ClickType click) -> {
+            });
             return;
         }
 
@@ -247,20 +253,20 @@ public class GUI {
         });
     }
 
-    private static void schemDialog(Player p, SchematicType type, boolean publicSchems, boolean unchecked){
+    private static void schemDialog(Player p, SchematicType type, boolean publicSchems, boolean unchecked) {
         SchematicSelector selector = new SchematicSelector(p, Config.test() ? SchematicSelector.selectSchematic() : SchematicSelector.selectSchematicType(unchecked ? type.checkType() : type), node -> {
             schemSelect(p, node);
         });
-        selector.setPublicMode(publicSchems?SchematicSelector.PublicMode.PUBLIC_ONLY:SchematicSelector.PublicMode.PRIVATE_ONLY);
+        selector.setPublicMode(publicSchems ? SchematicSelector.PublicMode.PUBLIC_ONLY : SchematicSelector.PublicMode.PRIVATE_ONLY);
         selector.open();
     }
 
     private static void schemSelect(Player p, SchematicNode node) {
         FightTeam fightTeam = Fight.getPlayerTeam(p);
-        if(fightTeam == null)
-            return;
-        if(Config.test() || FightState.getFightState() != FightState.POST_SCHEM_SETUP)
+        if (fightTeam == null) return;
+        if (Config.test() || FightState.getFightState() != FightState.POST_SCHEM_SETUP) {
             fightTeam.pasteSchem(node);
+        }
         p.closeInventory();
     }
 }

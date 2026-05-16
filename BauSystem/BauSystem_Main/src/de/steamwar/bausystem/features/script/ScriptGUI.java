@@ -67,7 +67,7 @@ public class ScriptGUI implements Listener {
                 lore.add(BauSystem.MESSAGE.parse("SCRIPT_ERROR_GUI", player, String.join(":", Arrays.copyOfRange(sp, 1, sp.length))));
             }
 
-            if(!lore.isEmpty()) {
+            if (!lore.isEmpty()) {
                 lore.add("");
             }
             lore.add(BauSystem.MESSAGE.parse("SCRIPT_MENU_GUI_ITEM_LORE_1", player));
@@ -75,16 +75,17 @@ public class ScriptGUI implements Listener {
             lore.add(BauSystem.MESSAGE.parse("SCRIPT_MENU_GUI_ITEM_LORE_3", player));
             lore.add(BauSystem.MESSAGE.parse("SCRIPT_MENU_GUI_ITEM_LORE_4", player));
 
-            entries.add(new SWListInv.SWListEntry<>(new SWItem(Material.ENCHANTED_BOOK, script.getName(), new ArrayList<>(lore), false, clickType -> {}), script));
+            entries.add(new SWListInv.SWListEntry<>(new SWItem(Material.ENCHANTED_BOOK, script.getName(), new ArrayList<>(lore), false, clickType -> {
+            }), script));
             lore.clear();
         });
 
         SWListInv<Script> inv = new SWListInv<>(player, BauSystem.MESSAGE.parse("SCRIPT_MENU_GUI_NAME", player), false, entries, (clickType, script) -> {
             ItemStack itemStack = ScriptHelper.getScriptItem(script, clickType.isRightClick());
 
-            if(clickType == ClickType.MIDDLE) {
+            if (clickType == ClickType.MIDDLE) {
                 player.openBook(itemStack);
-            } else if(!clickType.isShiftClick()) {
+            } else if (!clickType.isShiftClick()) {
                 script.delete();
                 ScriptRunner.updateGlobalScript(player);
                 open(player, itemStack);
@@ -93,14 +94,14 @@ public class ScriptGUI implements Listener {
             }
         });
         inv.setItem(49, Material.HOPPER, BauSystem.MESSAGE.parse("SCRIPT_MENU_GUI_ITEM_ADD_NAME", player), Collections.singletonList(BauSystem.MESSAGE.parse("SCRIPT_MENU_GUI_ITEM_ADD_LORE", player)), false, click -> {
-            if(player.getOpenInventory().getCursor() != null) {
+            if (player.getOpenInventory().getCursor() != null) {
                 ItemStack cursor = player.getOpenInventory().getCursor();
-                if(!(cursor.getItemMeta() instanceof BookMeta)) {
+                if (!(cursor.getItemMeta() instanceof BookMeta)) {
                     return;
                 }
 
                 BookMeta meta = (BookMeta) cursor.getItemMeta();
-                if(meta == null) {
+                if (meta == null) {
                     return;
                 }
 
@@ -108,14 +109,14 @@ public class ScriptGUI implements Listener {
             }
         });
         inv.open();
-        if(setCursor != null) {
+        if (setCursor != null) {
             player.getOpenInventory().setCursor(setCursor);
         }
     }
 
     private static void saveWithName(Player player, BookMeta meta, String name) {
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
-        if(name != null && Script.list(user).stream().noneMatch(script -> script.getName().equalsIgnoreCase(name))) {
+        if (name != null && Script.list(user).stream().noneMatch(script -> script.getName().equalsIgnoreCase(name))) {
             Script.create(user, name, ScriptHelper.getScriptString(meta.getPages()));
             player.getOpenInventory().setCursor(null);
             ScriptRunner.updateGlobalScript(player);

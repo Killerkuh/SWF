@@ -137,7 +137,7 @@ public class Persistent {
 
         broadcast("§eNetwork update is starting§8.");
         try {
-            if(container != null && plugin != null) {
+            if (container != null && plugin != null) {
                 System.out.println("Proxy Shutdown Event");
                 plugin.onProxyShutdown(new ProxyShutdownEvent());
                 System.out.println("Unloading of Container");
@@ -193,9 +193,9 @@ public class Persistent {
         PluginClassLoader classLoader = ((PluginClassLoader) plugin.getClass().getClassLoader());
 
         CommandManager commandManager = proxy.getCommandManager();
-        for(String alias : commandManager.getAliases()) {
+        for (String alias : commandManager.getAliases()) {
             CommandMeta meta = commandManager.getCommandMeta(alias);
-            if(meta != null && meta.getPlugin() == plugin)
+            if (meta != null && meta.getPlugin() == plugin)
                 commandManager.unregister(meta);
         }
 
@@ -203,11 +203,11 @@ public class Persistent {
         proxy.getScheduler().tasksByPlugin(plugin).forEach(ScheduledTask::cancel);
 
         container.getExecutorService().shutdown();
-        if(!container.getExecutorService().awaitTermination(100, TimeUnit.MILLISECONDS))
+        if (!container.getExecutorService().awaitTermination(100, TimeUnit.MILLISECONDS))
             logger.log(Level.WARNING, "ExecutorService termination took longer than 100ms, continuing.");
 
-        for(Thread thread : Thread.getAllStackTraces().keySet()) {
-            if(thread.getClass().getClassLoader() != classLoader)
+        for (Thread thread : Thread.getAllStackTraces().keySet()) {
+            if (thread.getClass().getClassLoader() != classLoader)
                 continue;
 
             thread.interrupt();

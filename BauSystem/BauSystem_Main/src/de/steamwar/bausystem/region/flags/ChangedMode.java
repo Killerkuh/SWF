@@ -29,32 +29,32 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ChangedMode implements Flag.Value<ChangedMode> {
 
-	NO_CHANGE("FLAG_CHANGED_NO_CHANGE", false),
-	HAS_CHANGE("FLAG_CHANGED_HAS_CHANGE", true);
+    NO_CHANGE("FLAG_CHANGED_NO_CHANGE", false),
+    HAS_CHANGE("FLAG_CHANGED_HAS_CHANGE", true);
 
-	private static ChangedMode[] values;
-	private final String chatValue;
-	private final Boolean changed;
+    private static ChangedMode[] values;
+    private final String chatValue;
+    private final Boolean changed;
 
-	@Override
-	public ChangedMode[] getValues() {
-		if (ChangedMode.values == null) {
-			ChangedMode.values = ChangedMode.values();
-		}
-		return ChangedMode.values;
-	}
+    @Override
+    public ChangedMode[] getValues() {
+        if (ChangedMode.values == null) {
+            ChangedMode.values = ChangedMode.values();
+        }
+        return ChangedMode.values;
+    }
 
-	@Override
-	public ChangedMode getValue() {
-		return this;
-	}
+    @Override
+    public ChangedMode getValue() {
+        return this;
+    }
 
-	@Override
-	public ChangedMode getValueOf(final String name) {
-		try {
-			return ChangedMode.valueOf(name.toUpperCase());
-		} catch (IllegalArgumentException e) {
-			return NO_CHANGE;
-		}
-	}
+    @Override
+    public ChangedMode getValueOf(final String name) {
+        try {
+            return ChangedMode.valueOf(name.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return NO_CHANGE;
+        }
+    }
 }

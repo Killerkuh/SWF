@@ -34,7 +34,7 @@ import org.jetbrains.exposed.v1.jdbc.insert
 import java.io.InputStream
 import java.util.zip.GZIPInputStream
 
-object NodeDataTable: CompositeIdTable("NodeData") {
+object NodeDataTable : CompositeIdTable("NodeData") {
     val nodeId = reference("NodeId", SchematicNodeTable).index()
     val createdAt = timestamp("CreatedAt").defaultExpression(CurrentTimestamp).entityId()
     val nodeFormat = enumeration("NodeFormat", NodeData.SchematicFormat::class)
@@ -47,48 +47,55 @@ object NodeDataTable: CompositeIdTable("NodeData") {
     }
 }
 
-class NodeData(id: EntityID<CompositeID>): CompositeEntity(id) {
+class NodeData(id: EntityID<CompositeID>) : CompositeEntity(id) {
     val nodeId by NodeDataTable.nodeId
     val createdAt by NodeDataTable.createdAt
     val nodeFormat by NodeDataTable.nodeFormat
     val schemData by NodeDataTable.schemData
 
-    companion object: CompositeEntityClass<NodeData>(NodeDataTable) {
+    companion object : CompositeEntityClass<NodeData>(NodeDataTable) {
         @JvmStatic
-        fun getLatest(node: SchematicNode) = useDb {
-            find { (NodeDataTable.nodeId eq node.nodeId) }.orderBy(NodeDataTable.createdAt to SortOrder.DESC).firstOrNull()
-        }
-
-        @JvmStatic
-        fun get(node: SchematicNode) = useDb {
-            find { (NodeDataTable.nodeId eq node.nodeId) }.orderBy(NodeDataTable.createdAt to SortOrder.ASC).toList()
-        }
-
-        @JvmStatic
-        fun get(node: SchematicNode, revision: Int) = useDb {
-            find { NodeDataTable.nodeId eq node.nodeId }.orderBy(NodeDataTable.createdAt to SortOrder.ASC).toList().get(revision - 1)
-        }
-
-        @JvmStatic
-        fun getRevisions(node: SchematicNode) = useDb {
-            count(NodeDataTable.nodeId eq node.nodeId).toInt()
-        }
-
-        @JvmStatic
-        fun saveFromStream(node: SchematicNode, blob: InputStream, format: SchematicFormat) = useDb {
-            NodeDataTable.insert {
-                it[NodeDataTable.nodeId] = EntityID(node.getId(), SchematicNodeTable)
-                it[NodeDataTable.nodeFormat] = format
-                it[NodeDataTable.schemData] = ExposedBlob(blob.readBytes())
+        fun getLatest(node: SchematicNode) =
+            useDb {
+                find { (NodeDataTable.nodeId eq node.nodeId) }.orderBy(NodeDataTable.createdAt to SortOrder.DESC).firstOrNull()
             }
+
+        @JvmStatic
+        fun get(node: SchematicNode) =
+            useDb {
+                find { (NodeDataTable.nodeId eq node.nodeId) }.orderBy(NodeDataTable.createdAt to SortOrder.ASC).toList()
+            }
+
+        @JvmStatic
+        fun get(node: SchematicNode, revision: Int) =
+            useDb {
+                find { NodeDataTable.nodeId eq node.nodeId }.orderBy(NodeDataTable.createdAt to SortOrder.ASC).toList().get(revision - 1)
+            }
+
+        @JvmStatic
+        fun getRevisions(node: SchematicNode) =
+            useDb {
+                count(NodeDataTable.nodeId eq node.nodeId).toInt()
+            }
+
+        @JvmStatic
+        fun saveFromStream(node: SchematicNode, blob: InputStream, format: SchematicFormat) =
+            useDb {
+                NodeDataTable.insert {
+                    it[NodeDataTable.nodeId] = EntityID(node.getId(), SchematicNodeTable)
+                    it[NodeDataTable.nodeFormat] = format
+                    it[NodeDataTable.schemData] = ExposedBlob(blob.readBytes())
+                }
+            }
+    }
+
+    fun schemData(decompress: Boolean) =
+        useDb {
+            schemData.inputStream.let { if (decompress) GZIPInputStream(it) else it }
         }
-    }
 
-    fun schemData(decompress: Boolean) = useDb {
-        schemData.inputStream.let { if(decompress) GZIPInputStream(it) else it }
-    }
-
-    override fun delete() = useDb { super.delete() }
+    override fun delete() =
+        useDb { super.delete() }
 
     enum class SchematicFormat(val fileEnding: String) {
         MCEDIT(".schematic"),

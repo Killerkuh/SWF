@@ -218,12 +218,10 @@ public class FlatteningWrapper {
 
     public boolean inWater(org.bukkit.World world, Vector tntPosition) {
         Block block = world.getBlockAt(tntPosition.getBlockX(), tntPosition.getBlockY(), tntPosition.getBlockZ());
-        if (block.getType() == Material.WATER)
-            return true;
+        if (block.getType() == Material.WATER) return true;
 
         BlockData data = block.getBlockData();
-        if (!(data instanceof Waterlogged))
-            return false;
+        if (!(data instanceof Waterlogged)) return false;
 
         return ((Waterlogged) data).isWaterlogged();
     }

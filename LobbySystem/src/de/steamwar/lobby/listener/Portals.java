@@ -60,7 +60,7 @@ public class Portals implements Listener {
 
         Player player = e.getPlayer();
         Deque<Portal> lastPortals = portalStack.get(player);
-        if(!lastPortals.isEmpty() && lastPortals.peek() == portal)
+        if (!lastPortals.isEmpty() && lastPortals.peek() == portal)
             return;
 
         portal.handle(player, from, to);

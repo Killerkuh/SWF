@@ -62,15 +62,14 @@ public class JoinRequestListener implements Listener {
     @EventHandler
     public void handlePlayerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        if(Fight.fighting(player)) {
-        HotbarKit.SPECTATOR_KIT.loadToPlayer(player);
+        if (Fight.fighting(player)) {
+            HotbarKit.SPECTATOR_KIT.loadToPlayer(player);
         }
     }
 
     @EventHandler
     public void onLeave(PlayerQuitEvent event) {
         JoinRequest request = JoinRequest.get(event.getPlayer());
-        if(request != null)
-            request.close();
+        if (request != null) request.close();
     }
 }

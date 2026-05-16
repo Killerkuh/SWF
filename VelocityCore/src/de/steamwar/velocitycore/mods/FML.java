@@ -53,14 +53,14 @@ public class FML extends BasicListener {
         Player player = event.getPlayer();
 
         synchronized (unlocked) {
-            if(unlocked.contains(player.getUniqueId())){
+            if (unlocked.contains(player.getUniqueId())) {
                 unlocked.remove(player.getUniqueId());
                 return;
             }
         }
 
         //if(isFML(player, "\0FML\0"))
-        if(player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_13))
+        if (player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_13))
             player.sendPluginMessage(new LegacyChannelIdentifier(CHANNEL), helloPacket);
     }
 
@@ -72,7 +72,7 @@ public class FML extends BasicListener {
             int numMods = ProtocolUtils.readVarInt(buf);
 
             List<Mod> mods = new ArrayList<>();
-            for(int i = 0; i < numMods; i++) {
+            for (int i = 0; i < numMods; i++) {
                 String name = ProtocolUtils.readString(buf);
                 ProtocolUtils.readString(buf); // version
 

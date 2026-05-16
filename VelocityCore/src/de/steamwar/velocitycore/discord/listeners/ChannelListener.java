@@ -46,26 +46,26 @@ public class ChannelListener extends ListenerAdapter {
 
     @Override
     public void onMessageReceived(@NotNull MessageReceivedEvent event) {
-        if(event.getAuthor().isBot())
+        if (event.getAuthor().isBot())
             return;
 
         DiscordChannel channel = channels.get(event.getChannel());
-        if(channel != null)
+        if (channel != null)
             channel.received(event);
     }
 
     @Override
     public void onGenericComponentInteractionCreate(@NotNull GenericComponentInteractionCreateEvent event) {
-        if(event.getType() != InteractionType.COMPONENT)
+        if (event.getType() != InteractionType.COMPONENT)
             return;
 
         DiscordChannel channel = channels.get(event.getChannel());
-        if(channel != null) {
+        if (channel != null) {
             channel.received(event);
             return;
         }
 
-        if(event.getChannelType() == ChannelType.PRIVATE && event.getComponentId().equals("tada"))
+        if (event.getChannelType() == ChannelType.PRIVATE && event.getComponentId().equals("tada"))
             event.reply(":tada:").queue();
     }
 
@@ -73,18 +73,18 @@ public class ChannelListener extends ListenerAdapter {
     public void onSlashCommandInteraction(@NotNull SlashCommandInteractionEvent event) {
         if (event.getGuild().getIdLong() == 1241489896909180998L) return;
         InteractionReply.reply(event, sender -> {
-            if(sender.user().getDiscordId() == null)
+            if (sender.user().getDiscordId() == null)
                 return;
 
             OptionMapping option = event.getOption(DiscordBot.ARGUMENT_NAME);
             String args = "";
-            if(option != null)
+            if (option != null)
                 args = option.getAsString();
 
             VelocityCore.getLogger().log(Level.INFO, "%s -> executed Discord command /%s %s".formatted(sender.user().getUserName(), event.getName(), args));
             SWCommand command = DiscordBot.getCommands().get(event.getName());
             UserPerm permission = command.getPermission();
-            if(permission != null && !sender.user().perms().contains(permission))
+            if (permission != null && !sender.user().perms().contains(permission))
                 return;
 
             command.execute(sender, args.isEmpty() ? new String[0] : args.split(" "));

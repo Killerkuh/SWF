@@ -57,7 +57,7 @@ public class AuthManager {
 
     public User connectAuth(SteamwarUser user, String code) {
         User dcUser = TOKENS.remove(code);
-        if(dcUser == null)
+        if (dcUser == null)
             return null;
 
         user.setDiscordId(dcUser.getIdLong());

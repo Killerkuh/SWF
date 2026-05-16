@@ -33,7 +33,9 @@ public @interface CommandMetaData {
     @Target(ElementType.ANNOTATION_TYPE)
     @interface Method {
         Class<?>[] value();
+
         int minParameterCount() default 0;
+
         int maxParameterCount() default Integer.MAX_VALUE;
     }
 
@@ -44,6 +46,7 @@ public @interface CommandMetaData {
     @Target(ElementType.ANNOTATION_TYPE)
     @interface Parameter {
         Class<?>[] value() default {};
+
         Class<?> handler() default void.class;
     }
 

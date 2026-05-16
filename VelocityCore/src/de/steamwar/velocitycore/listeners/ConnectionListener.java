@@ -51,7 +51,7 @@ public class ConnectionListener extends BasicListener {
 
     private static final Set<UUID> newPlayers = new HashSet<>();
 
-    public static void newPlayer(UUID player){
+    public static void newPlayer(UUID player) {
         newPlayers.add(player);
     }
 
@@ -60,13 +60,13 @@ public class ConnectionListener extends BasicListener {
     @Subscribe
     public void onPermissionSetup(PermissionsSetupEvent event) {
         event.setProvider(subject -> {
-            if(!(subject instanceof Player player))
+            if (!(subject instanceof Player player))
                 return perm -> Tristate.TRUE;
 
             Set<UserPerm> perms = SteamwarUser.getOrCreate(player.getUniqueId(), player.getUsername(), ConnectionListener::newPlayer).perms();
-            if(perms.contains(UserPerm.ADMINISTRATION))
+            if (perms.contains(UserPerm.ADMINISTRATION))
                 return perm -> Tristate.TRUE;
-            else if(perms.contains(UserPerm.TEAM))
+            else if (perms.contains(UserPerm.TEAM))
                 return perm -> Tristate.fromBoolean(TEAM_PERMISSIONS.contains(perm));
             else
                 return perm -> Tristate.FALSE;
@@ -79,18 +79,18 @@ public class ConnectionListener extends BasicListener {
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
         Chatter chatter = Chatter.of(player);
 
-        if(user.hasPerm(UserPerm.CHECK))
+        if (user.hasPerm(UserPerm.CHECK))
             CheckCommand.sendReminder(chatter);
 
-        for(Subserver subserver : Subserver.getServerList()) {
-            if(Subserver.isArena(subserver)) {
+        for (Subserver subserver : Subserver.getServerList()) {
+            if (Subserver.isArena(subserver)) {
                 chatter.system("JOIN_ARENA", new Message("JOIN_ARENA_HOVER"), ClickEvent.runCommand("/arena " + subserver.getServer().getName()), subserver.getServer().getName());
             }
         }
 
         for (CheckedSchematic checkedSchematic : CheckedSchematic.getUnseen(user)) {
             SchematicType type = SchematicType.fromDB(checkedSchematic.getNodeType());
-            if(type == null) continue;
+            if (type == null) continue;
             if (checkedSchematic.getDeclineReason().equals("freigegeben")) {
                 chatter.system("CHECK_ACCEPTED", type.name(), checkedSchematic.getSchemName());
             } else {
@@ -100,7 +100,7 @@ public class ConnectionListener extends BasicListener {
             checkedSchematic.setSeen(true);
         }
 
-        if(newPlayers.contains(player.getUniqueId())){
+        if (newPlayers.contains(player.getUniqueId())) {
             Chatter.broadcast().system("JOIN_FIRST", player);
             newPlayers.remove(player.getUniqueId());
         }
@@ -124,7 +124,7 @@ public class ConnectionListener extends BasicListener {
     }
 
     @Subscribe
-    public void onDisconnect(DisconnectEvent e){
+    public void onDisconnect(DisconnectEvent e) {
         ChallengeCommand.remove(e.getPlayer());
         MsgCommand.remove(e.getPlayer());
         ModUtils.getPlayerModMap().remove(e.getPlayer().getUniqueId());

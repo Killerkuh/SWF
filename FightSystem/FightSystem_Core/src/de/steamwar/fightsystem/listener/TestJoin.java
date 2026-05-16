@@ -43,7 +43,7 @@ public class TestJoin implements Listener {
     public void handlePlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
 
-        if(Config.ReplayID != 0 && !SteamwarUser.get(player.getUniqueId()).hasPerm(UserPerm.MODERATION)) {
+        if (Config.ReplayID != 0 && !SteamwarUser.get(player.getUniqueId()).hasPerm(UserPerm.MODERATION)) {
             FightSystem.getMessage().send("CHECK_JOIN_DENIED", player);
             player.kickPlayer("");
             return;
@@ -51,7 +51,7 @@ public class TestJoin implements Listener {
 
         player.setOp(true);
 
-        if(FightState.getFightState() == FightState.PRE_LEADER_SETUP){
+        if (FightState.getFightState() == FightState.PRE_LEADER_SETUP) {
             FightState.setFightState(FightState.PRE_SCHEM_SETUP);
             FightState.setFightState(FightState.POST_SCHEM_SETUP);
         }

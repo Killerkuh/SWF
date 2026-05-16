@@ -24,6 +24,7 @@ import org.bukkit.entity.Player;
 
 public interface ScoreboardElement {
     ScoreboardGroup getGroup();
+
     int order();
 
     String get(Region region, Player p);

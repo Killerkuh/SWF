@@ -56,31 +56,31 @@ public class TeamCommand extends SWCommand {
     }
 
     @Register(noTabComplete = true)
-    public void help(Chatter sender, String... args){
+    public void help(Chatter sender, String... args) {
         helpMessages(sender, "TEAM_HELP_HEADER", "TEAM_HELP_LIST", "TEAM_HELP_INFO");
 
         SteamwarUser user = sender.user();
-        if(user.getTeam() == 0) {
+        if (user.getTeam() == 0) {
             helpMessages(sender, "TEAM_HELP_CREATE", "TEAM_HELP_JOIN");
-        }else{
+        } else {
             helpMessages(sender, "TEAM_HELP_CHAT", "TEAM_HELP_EVENT", "TEAM_HELP_LEAVE");
 
-            if(user.isLeader())
+            if (user.isLeader())
                 helpMessages(sender, "TEAM_HELP_INVITE", "TEAM_HELP_REMOVE", "TEAM_HELP_KUERZEL", "TEAM_HELP_NAME", "TEAM_HELP_COLOR", "TEAM_HELP_LEADER", "TEAM_HELP_STEP_BACK", "TEAM_HELP_SERVER");
         }
     }
 
     private void helpMessages(Chatter sender, String... messages) {
-        for(String message : messages)
+        for (String message : messages)
             sender.system(message);
     }
 
     @Register(value = "create", description = "TEAM_CREATE_USAGE")
-    public void create(@Validator("isNotInTeam") Chatter sender, @Length(min = 2, max = 4) @ErrorMessage("TEAM_KUERZEL_LENGTH") String kuerzel, @Length(min = 4, max = 15) @ErrorMessage("TEAM_NAME_LENGTH") String name){
+    public void create(@Validator("isNotInTeam") Chatter sender, @Length(min = 2, max = 4) @ErrorMessage("TEAM_KUERZEL_LENGTH") String kuerzel, @Length(min = 4, max = 15) @ErrorMessage("TEAM_NAME_LENGTH") String name) {
         SteamwarUser user = sender.user();
         Team team = Team.byId(user.getTeam());
 
-        if(checkTeamKuerzel(sender, team, kuerzel) || checkTeamName(sender, team, name))
+        if (checkTeamKuerzel(sender, team, kuerzel) || checkTeamName(sender, team, name))
             return;
 
         Team.create(kuerzel, name);
@@ -90,13 +90,13 @@ public class TeamCommand extends SWCommand {
     }
 
     @Register("join")
-    public void join(@Validator("isNotInTeam") Chatter sender, String... args){
+    public void join(@Validator("isNotInTeam") Chatter sender, String... args) {
         SteamwarUser user = sender.user();
 
-        if(notDuringEvent(sender))
+        if (notDuringEvent(sender))
             return;
 
-        if(!teamInvitations.containsKey(user.getId())){
+        if (!teamInvitations.containsKey(user.getId())) {
             sender.system("TEAM_JOIN_NO_INVITE");
             return;
         }
@@ -104,13 +104,13 @@ public class TeamCommand extends SWCommand {
         List<Integer> invs = teamInvitations.get(user.getId());
         Integer t = null;
 
-        if(invs.size() == 1){
+        if (invs.size() == 1) {
             t = invs.get(0);
-        }else{
-            if(args.length != 1){
+        } else {
+            if (args.length != 1) {
                 sender.system("TEAM_JOIN_USAGE");
                 StringBuilder sb = new StringBuilder();
-                for(int inv : invs){
+                for (int inv : invs) {
                     Team team = Team.byId(inv);
                     sb.append(team.getTeamName()).append(" ");
                 }
@@ -118,15 +118,15 @@ public class TeamCommand extends SWCommand {
                 return;
             }
 
-            for(int inv : invs){
+            for (int inv : invs) {
                 Team team = Team.byId(inv);
-                if(team.getTeamKuerzel().equalsIgnoreCase(args[0]) || team.getTeamName().equalsIgnoreCase(args[0])){
+                if (team.getTeamKuerzel().equalsIgnoreCase(args[0]) || team.getTeamName().equalsIgnoreCase(args[0])) {
                     t = inv;
                     break;
                 }
             }
 
-            if(t == null){
+            if (t == null) {
                 sender.system("TEAM_JOIN_NOT_BY_TEAM");
                 return;
             }
@@ -142,7 +142,7 @@ public class TeamCommand extends SWCommand {
         SteamwarUser user = sender.user();
         Team team = Team.byId(user.getTeam());
 
-        if(noRemainingLeaders(team, user)){
+        if (noRemainingLeaders(team, user)) {
             sender.system("TEAM_OTHER_LEADER_REQUIRED");
             return;
         }
@@ -157,14 +157,14 @@ public class TeamCommand extends SWCommand {
         Team team = Team.byId(user.getTeam());
 
         int teamSize = team.size();
-        if(teamSize > 1 && user.isLeader() && noRemainingLeaders(team, user)) {
+        if (teamSize > 1 && user.isLeader() && noRemainingLeaders(team, user)) {
             sender.system("TEAM_OTHER_LEADER_REQUIRED");
             return;
         }
 
         user.setTeam(0);
 
-        if(teamSize == 1)
+        if (teamSize == 1)
             team.disband(user);
 
         sender.system("TEAM_LEAVE_LEFT");
@@ -176,19 +176,19 @@ public class TeamCommand extends SWCommand {
 
 
     @Register(value = "invite", description = "TEAM_INVITE_USAGE")
-    public void invite(@Validator("isLeader") Chatter sender, @ErrorMessage("TEAM_INVITE_NO_PLAYER") SteamwarUser target){
+    public void invite(@Validator("isLeader") Chatter sender, @ErrorMessage("TEAM_INVITE_NO_PLAYER") SteamwarUser target) {
         Team team = Team.byId(sender.user().getTeam());
 
-        if(notDuringEvent(sender))
+        if (notDuringEvent(sender))
             return;
 
-        if(target.getTeam() != 0){
+        if (target.getTeam() != 0) {
             sender.system("TEAM_INVITE_IN_TEAM");
             return;
         }
 
         List<Integer> invitations = teamInvitations.computeIfAbsent(target.getId(), id -> new ArrayList<>());
-        if(invitations.contains(team.getTeamId())){
+        if (invitations.contains(team.getTeamId())) {
             sender.system("TEAM_INVITE_ALREADY_INVITED");
             return;
         }
@@ -199,7 +199,7 @@ public class TeamCommand extends SWCommand {
     }
 
     @Register(value = "remove", description = "TEAM_REMOVE_USAGE")
-    public void remove(@Validator("isLeader") Chatter sender, @ErrorMessage("TEAM_REMOVE_NOT_PLAYER") @Mapper("memberList") SteamwarUser target){
+    public void remove(@Validator("isLeader") Chatter sender, @ErrorMessage("TEAM_REMOVE_NOT_PLAYER") @Mapper("memberList") SteamwarUser target) {
         Team team = Team.byId(sender.user().getTeam());
 
         if (target.isLeader()) {
@@ -208,12 +208,12 @@ public class TeamCommand extends SWCommand {
         }
 
         List<Integer> invitations = teamInvitations.get(target.getId());
-        if(invitations != null) {
+        if (invitations != null) {
             sender.system(invitations.remove((Integer) team.getTeamId()) ? "TEAM_REMOVE_INVITE" : "TEAM_REMOVE_NO_INVITE");
             return;
         }
 
-        if(target.getTeam() != team.getTeamId()) {
+        if (target.getTeam() != team.getTeamId()) {
             sender.system("TEAM_REMOVE_NOT_IN_TEAM");
             return;
         }
@@ -243,13 +243,13 @@ public class TeamCommand extends SWCommand {
     }
 
     @Register(value = "changekurzel", description = "TEAM_KUERZEL_USAGE")
-    public void changekuerzel(@Validator("isLeader") Chatter sender, @Length(min = 2, max = 4) @ErrorMessage("TEAM_KUERZEL_LENGTH") String kuerzel){
+    public void changekuerzel(@Validator("isLeader") Chatter sender, @Length(min = 2, max = 4) @ErrorMessage("TEAM_KUERZEL_LENGTH") String kuerzel) {
         Team team = Team.byId(sender.user().getTeam());
 
-        if(notDuringEvent(sender))
+        if (notDuringEvent(sender))
             return;
 
-        if(checkTeamKuerzel(sender, team, kuerzel))
+        if (checkTeamKuerzel(sender, team, kuerzel))
             return;
 
         team.setTeamKuerzel(kuerzel);
@@ -257,13 +257,13 @@ public class TeamCommand extends SWCommand {
     }
 
     @Register(value = "changename", description = "TEAM_NAME_USAGE")
-    public void changename(@Validator("isLeader") Chatter sender, @Length(min = 4, max = 15) @ErrorMessage("TEAM_NAME_LENGTH") String name){
+    public void changename(@Validator("isLeader") Chatter sender, @Length(min = 4, max = 15) @ErrorMessage("TEAM_NAME_LENGTH") String name) {
         Team team = Team.byId(sender.user().getTeam());
 
-        if(notDuringEvent(sender))
+        if (notDuringEvent(sender))
             return;
 
-        if(checkTeamName(sender, team, name))
+        if (checkTeamName(sender, team, name))
             return;
 
         team.setTeamName(name);
@@ -271,8 +271,8 @@ public class TeamCommand extends SWCommand {
     }
 
     @Register(value = "promote", description = "TEAM_LEADER_USAGE")
-    public void promote(@Validator("isLeader") Chatter sender, @ErrorMessage("TEAM_LEADER_NOT_USER") @Mapper("memberList") SteamwarUser target){
-        if(notDuringEvent(sender))
+    public void promote(@Validator("isLeader") Chatter sender, @ErrorMessage("TEAM_LEADER_NOT_USER") @Mapper("memberList") SteamwarUser target) {
+        if (notDuringEvent(sender))
             return;
 
         if (target.getTeam() != sender.user().getTeam()) {
@@ -285,23 +285,23 @@ public class TeamCommand extends SWCommand {
     }
 
     @Register("info")
-    public void info(@Validator("isInTeam") Chatter sender){
+    public void info(@Validator("isInTeam") Chatter sender) {
         info(sender, Team.byId(sender.user().getTeam()));
     }
 
     @Register(value = "info", description = "TEAM_INFO_USAGE")
-    public void info(Chatter sender, @ErrorMessage("UNKNOWN_TEAM") Team team){
+    public void info(Chatter sender, @ErrorMessage("UNKNOWN_TEAM") Team team) {
         List<SteamwarUser> users = team.getMembers().stream().map(SteamwarUser::byId).toList();
 
         sender.system("TEAM_INFO_TEAM", team.getTeamName(), team.getTeamColor(), team.getTeamKuerzel());
         sender.prefixless("TEAM_INFO_LEADER", users.stream().filter(SteamwarUser::isLeader).count(), getMemberList(users, true));
 
         String members = getMemberList(users, false);
-        if(!members.isEmpty())
+        if (!members.isEmpty())
             sender.prefixless("TEAM_INFO_MEMBER", users.stream().filter(u -> !u.isLeader()).count(), members);
 
         Set<Event> events = TeamTeilnahme.getEvents(team.getTeamId());
-        if(!events.isEmpty()){
+        if (!events.isEmpty()) {
             sender.prefixless("TEAM_INFO_EVENTS", events.size(), events.stream().map(event -> {
                 Integer placement = TeamTeilnahme.getPlacement(team, event);
                 if (placement != null) {
@@ -349,19 +349,19 @@ public class TeamCommand extends SWCommand {
     }
 
     @Register("list")
-    public void list(Chatter sender, @Min(intValue = 1) @OptionalValue("1") @ErrorMessage("TEAM_LIST_NOT_PAGE") int page){
+    public void list(Chatter sender, @Min(intValue = 1) @OptionalValue("1") @ErrorMessage("TEAM_LIST_NOT_PAGE") int page) {
         final int TEAMS_PER_PAGE = 10;
 
         List<Team> all = Team.getAll();
         final int lastPage = ((all.size() - 1) / 10) + 1;
-        if(page < 1 || page > lastPage){
+        if (page < 1 || page > lastPage) {
             sender.system("TEAM_LIST_UNKNOWN_PAGE");
             return;
         }
 
         sender.system("TEAM_LIST_HEADER", page, lastPage);
 
-        for(int i = (page-1) * TEAMS_PER_PAGE; i < (page-1) * TEAMS_PER_PAGE + TEAMS_PER_PAGE && i < all.size(); i++){
+        for (int i = (page - 1) * TEAMS_PER_PAGE; i < (page - 1) * TEAMS_PER_PAGE + TEAMS_PER_PAGE && i < all.size(); i++) {
             Team tm = all.get(i);
 
             sender.prefixless("TEAM_LIST_TEAM", new Message("TEAM_LIST_TEAM_HOVER"),
@@ -371,14 +371,14 @@ public class TeamCommand extends SWCommand {
         Component beforePage = Component
                 .text("«« ")
                 .color(page > 1 ? NamedTextColor.YELLOW : NamedTextColor.DARK_GRAY);
-        if(page > 1)
+        if (page > 1)
             beforePage = beforePage
                     .hoverEvent(HoverEvent.showText(sender.parse("TEAM_LIST_PREV")))
                     .clickEvent(ClickEvent.runCommand("/team list " + (page - 1)));
 
         Component nextPage = sender.parse("TEAM_LIST_PAGE")
                 .color(page > 1 ? NamedTextColor.YELLOW : NamedTextColor.DARK_GRAY);
-        if(page < lastPage)
+        if (page < lastPage)
             nextPage = nextPage
                     .hoverEvent(HoverEvent.showText(sender.parse("TEAM_LIST_NEXT")))
                     .clickEvent(ClickEvent.runCommand("/team list " + (page + 1)));
@@ -392,30 +392,30 @@ public class TeamCommand extends SWCommand {
 
         sender.system("TEAM_EVENT_USAGE");
         Set<Event> events = TeamTeilnahme.getEvents(team.getTeamId());
-        if(!events.isEmpty()){
+        if (!events.isEmpty()) {
             sender.system("TEAM_EVENT_HEADER");
             DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern(sender.parseToPlain("EVENT_DATE_FORMAT"));
-            for(Event e : events)
+            for (Event e : events)
                 sender.prefixless("TEAM_EVENT_EVENT", e.getStart().toLocalDateTime().format(dateFormat), e.getEventName());
         }
     }
 
     @Register("event")
-    public void event(@Validator("isLeader") Chatter sender, Event event){
+    public void event(@Validator("isLeader") Chatter sender, Event event) {
         Team team = Team.byId(sender.user().getTeam());
 
-        if(notDuringEvent(sender))
+        if (notDuringEvent(sender))
             return;
 
-        if(Instant.now().isAfter(event.getDeadline().toInstant())){
+        if (Instant.now().isAfter(event.getDeadline().toInstant())) {
             sender.system("TEAM_EVENT_OVER");
             return;
         }
 
-        if(TeamTeilnahme.nimmtTeil(team.getTeamId(), event.getEventID())){
+        if (TeamTeilnahme.nimmtTeil(team.getTeamId(), event.getEventID())) {
             TeamTeilnahme.notTeilnehmen(team.getTeamId(), event.getEventID());
             sender.system("TEAM_EVENT_LEFT");
-        }else{
+        } else {
             TeamTeilnahme.teilnehmen(team.getTeamId(), event.getEventID());
             sender.system("TEAM_EVENT_JOINED", event.getEventName());
             sender.prefixless("TEAM_EVENT_HOW_TO_LEAVE");
@@ -450,10 +450,11 @@ public class TeamCommand extends SWCommand {
     public void changeColor(@Validator("isLeader") PlayerChatter sender) {
         Team team = Team.byId(sender.user().getTeam());
 
-        if(notDuringEvent(sender))
+        if (notDuringEvent(sender))
             return;
 
-        SWListInv<String> inv = new SWListInv<>(sender, new Message("TEAM_COLOR_TITLE"), COLOR_CODES.entrySet().stream().map(entry -> new SWListInv.SWListEntry<>(new SWItem(entry.getValue(), new Message("PLAIN_STRING", "§" + entry.getKey() + team.getTeamKuerzel())), entry.getKey())).toList(), (click, element) -> {});
+        SWListInv<String> inv = new SWListInv<>(sender, new Message("TEAM_COLOR_TITLE"), COLOR_CODES.entrySet().stream().map(entry -> new SWListInv.SWListEntry<>(new SWItem(entry.getValue(), new Message("PLAIN_STRING", "§" + entry.getKey() + team.getTeamKuerzel())), entry.getKey())).toList(), (click, element) -> {
+        });
         inv.setCallback((click, element) -> {
             inv.close();
             team.setTeamColor(element);
@@ -546,26 +547,26 @@ public class TeamCommand extends SWCommand {
         };
     }
 
-    private boolean checkTeamName(Chatter sender, Team team, String arg){
+    private boolean checkTeamName(Chatter sender, Team team, String arg) {
         Team t = Team.get(arg);
-        if(t != null && t.getTeamId() != team.getTeamId()){
+        if (t != null && t.getTeamId() != team.getTeamId()) {
             sender.system("TEAM_NAME_TAKEN");
             return true;
         }
         return false;
     }
 
-    private boolean checkTeamKuerzel(Chatter sender, Team team, String arg){
+    private boolean checkTeamKuerzel(Chatter sender, Team team, String arg) {
         Team t = Team.get(arg);
-        if(t != null && (team == null || t.getTeamId() != team.getTeamId())){
+        if (t != null && (team == null || t.getTeamId() != team.getTeamId())) {
             sender.system("TEAM_KUERZEL_TAKEN");
             return true;
         }
         return false;
     }
 
-    private boolean notDuringEvent(Chatter sender){
-        if(Event.get() != null){
+    private boolean notDuringEvent(Chatter sender) {
+        if (Event.get() != null) {
             sender.system("TEAM_NOT_IN_EVENT");
             return true;
         }

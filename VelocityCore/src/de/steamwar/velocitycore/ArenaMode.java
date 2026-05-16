@@ -50,7 +50,7 @@ public class ArenaMode {
         allModes.clear();
 
         File folder = new File(VelocityCore.get().getDataDirectory().getParent().toFile(), "FightSystem");
-        if(!folder.exists())
+        if (!folder.exists())
             return;
 
         GameModeConfig.init();
@@ -71,24 +71,24 @@ public class ArenaMode {
         }
     }
 
-    public static GameModeConfig<String, String> getByChat(String name){
+    public static GameModeConfig<String, String> getByChat(String name) {
         return byChat.get(name.toLowerCase());
     }
 
-    public static GameModeConfig<String, String> getByInternal(String name){
+    public static GameModeConfig<String, String> getByInternal(String name) {
         return byInternal.get(name);
     }
 
     public static List<String> getAllChatNames(boolean historic) {
         List<String> chatNames = new LinkedList<>();
-        for(GameModeConfig<String, String> mode : byInternal.values()){
-            if(mode.isActive() && historic == mode.Server.Historic)
+        for (GameModeConfig<String, String> mode : byInternal.values()) {
+            if (mode.isActive() && historic == mode.Server.Historic)
                 chatNames.addAll(mode.Server.ChatNames);
         }
         return chatNames;
     }
 
-    public static GameModeConfig<String, String> getBySchemType(SchematicType schemType){
+    public static GameModeConfig<String, String> getBySchemType(SchematicType schemType) {
         return bySchemType.get(schemType);
     }
 }

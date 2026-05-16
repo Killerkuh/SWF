@@ -30,21 +30,21 @@ public abstract class StateDependent implements IStateDependent {
     private final Set<FightState> enabled;
     private final boolean register;
 
-    protected StateDependent(Winconditions wincondition, Set<FightState> states){
+    protected StateDependent(Winconditions wincondition, Set<FightState> states) {
         this(Config.GameModeConfig.WinConditions.contains(wincondition), states);
     }
 
-    protected StateDependent(Set<ArenaMode> mode, Set<FightState> states){
+    protected StateDependent(Set<ArenaMode> mode, Set<FightState> states) {
         this(mode.contains(Config.mode), states);
     }
 
-    protected StateDependent(boolean enabled, Set<FightState> states){
+    protected StateDependent(boolean enabled, Set<FightState> states) {
         this.enabled = states;
         this.register = enabled;
     }
 
-    public void register(){
-        if(register)
+    public void register() {
+        if (register)
             FightState.registerStateDependent(this);
     }
 

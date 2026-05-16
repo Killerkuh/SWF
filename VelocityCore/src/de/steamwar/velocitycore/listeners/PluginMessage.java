@@ -90,7 +90,8 @@ public class PluginMessage extends BasicListener {
 
     private static final Parser UNKNOWN = event -> VelocityCore.getLogger().log(Level.WARNING, () -> "Undefined PluginMessage on channel " + event.getIdentifier() + " from " + event.getSource() + " received.\n" + new String(event.getData()) + "\n" + Arrays.toString(event.getData()));
     private static final Parser PASS_THROUGH = event -> event.setResult(PluginMessageEvent.ForwardResult.forward());
-    private static final Parser DROP = event -> {};
+    private static final Parser DROP = event -> {
+    };
 
     private final Lunar lunar = new Lunar();
     private final Badlion badlion = new Badlion();
@@ -105,7 +106,7 @@ public class PluginMessage extends BasicListener {
 
         knownBrands.addAll(Arrays.asList("vanilla", "badlion", "fabric", "quilt", "forge", "optifine", "Geyser", "labymod", "Feather Fabric"));
 
-        for(String channel : Arrays.asList(
+        for (String channel : Arrays.asList(
                 "fabric:container/open", "fabric:registry/sync/direct", "fabric:registry/sync",
                 "fabric-screen-handler-api-v1:open_screen", "fabric:attachment_sync_v1",
 
@@ -346,12 +347,13 @@ public class PluginMessage extends BasicListener {
                 "imm_ptl:remote_cts", //https://www.curseforge.com/minecraft/mc-mods/immersive-portals-mod
                 "distant_horizons:message", "tcdcommons:cpn"
         ))
-            channelRegisterHandlers.put(channel, player -> {});
+            channelRegisterHandlers.put(channel, player -> {
+            });
 
         //channelRegisterHandlers.put(Lunar.CHANNEL, lunar::sendRestrictions);
         channelRegisterHandlers.put(Feather.CHANNEL, new Feather()::sendRestrictions);
-        channelRegisterHandlers.put("openboatutils:settings", player -> send(player, "openboatutils:settings", new byte[] { 0, 0 })); //https://github.com/o7Moon/OpenBoatUtils/wiki/Packets (Reset packet)
-        channelRegisterHandlers.put("itemswapper:disable", player -> send(player, "itemswapper:disable", new byte[]{ 0 })); //https://github.com/tr7zw/ItemSwapper/blob/main/src/main/java/dev/tr7zw/itemswapper/packets/DisableModPayload.java
+        channelRegisterHandlers.put("openboatutils:settings", player -> send(player, "openboatutils:settings", new byte[]{0, 0})); //https://github.com/o7Moon/OpenBoatUtils/wiki/Packets (Reset packet)
+        channelRegisterHandlers.put("itemswapper:disable", player -> send(player, "itemswapper:disable", new byte[]{0})); //https://github.com/tr7zw/ItemSwapper/blob/main/src/main/java/dev/tr7zw/itemswapper/packets/DisableModPayload.java
         channelRegisterHandlers.put("xaerominimap:main", player -> player.sendMessage(Component.text("§n§o§m§i§n§i§m§a§p"))); //https://www.curseforge.com/minecraft/mc-mods/xaeros-minimap
         channelRegisterHandlers.put("xaeroworldmap:main", player -> player.sendMessage(Component.text("§n§o§m§i§n§i§m§a§p"))); //https://www.curseforge.com/minecraft/mc-mods/xaeros-minimap
         channelRegisterHandlers.put("litemoretica:init_easy_place", player -> Chatter.disconnect(player).prefixless("MOD_YELLOW_SING", "litematica")); //https://github.com/Earthcomputer/litemoretica/tree/master
@@ -361,7 +363,7 @@ public class PluginMessage extends BasicListener {
         channelRegisterHandlers.put("inventoryessentials:hello", player -> Chatter.disconnect(player).prefixless("MOD_YELLOW_SING", "InventoryEssentials")); //https://github.com/TwelveIterationMods/InventoryEssentials
         channelRegisterHandlers.put(Controlify.CHANNEL, new Controlify()::onRegister);
 
-        for(String channel : Arrays.asList(
+        for (String channel : Arrays.asList(
                 "worldinfo:world_id", // JourneyMap and VoxelMap
                 "journeymap:version", "journeymap:admin_req", "journeymap:mp_options_req", "journeymap:waypoint",
                 "journeymap:player_loc", "journeymap:admin_save", "journeymap:teleport_req", "journeymap:common",
@@ -374,7 +376,7 @@ public class PluginMessage extends BasicListener {
             Chatter.disconnect(player).prefixless("MOD_YELLOW_SING", "norisk client");
         });
 
-        for(String channel : Arrays.asList(
+        for (String channel : Arrays.asList(
                 "flashback:remote_food_data",
                 "flashback:remote_set_slot",
                 "flashback:force_client_tick",
@@ -393,7 +395,7 @@ public class PluginMessage extends BasicListener {
                 }
             });
 
-        for(String channel : Arrays.asList("bedrockify:cauldron_particles", "bedrockify:eat-particles")) //https://github.com/juancarloscp52/BedrockIfy (Bedrock features on Java, banned for reach-around block placement)
+        for (String channel : Arrays.asList("bedrockify:cauldron_particles", "bedrockify:eat-particles")) //https://github.com/juancarloscp52/BedrockIfy (Bedrock features on Java, banned for reach-around block placement)
             channelRegisterHandlers.put(channel, player -> Chatter.disconnect(player).prefixless("MOD_YELLOW_SING", "bedrockify"));
 
         registerBiDirPassthrough("WECUI", "worldedit:cui", "worldedit:internal", "minecraft:wecui");
@@ -407,7 +409,7 @@ public class PluginMessage extends BasicListener {
                 "axiom:register_world"
         );
         registerBiDirPassthrough("axiom:handle_big_payload", "axiom:set_editor_views", "axiom:update_available_dispatch_sends");
-        for(String channel : Arrays.asList(
+        for (String channel : Arrays.asList(
                 "axiom:hello", "axiom:set_gamemode", "axiom:set_fly_speed", "axiom:set_world_time",
                 "axiom:set_world_property", "axiom:set_block", "axiom:set_hotbar_slot", "axiom:switch_active_hotbar",
                 "axiom:teleport", "axiom:request_chunk_data", "axiom:spawn_entity", "axiom:response_entity_data",
@@ -415,11 +417,12 @@ public class PluginMessage extends BasicListener {
                 "axiom:allowed_gamemodes", "axiom:ignore_display_entities", "axiom:add_server_heightmap", "axiom:set_no_physical_trigger",
                 "axiom:request_blueprint", "axiom:request_entity_data", "axiom:upload_blueprint"
         )) {
-            channelRegisterHandlers.put(channel, player -> {});
+            channelRegisterHandlers.put(channel, player -> {
+            });
             registerPassthroughToServer(channel);
         }
 
-        for(String channel : Arrays.asList(
+        for (String channel : Arrays.asList(
                 "floodgate:skin",
                 "watut:nbt", "watut:nbt_server", //https://github.com/Corosauce/WATUT
                 "bclib:hello_server",
@@ -429,11 +432,12 @@ public class PluginMessage extends BasicListener {
                 "hyevent:location", "hyevent:register", // Hypixel mods (I could not find which sadly)
                 "hypixel:hello", "hypixel:party_info", "hypixel:ping", "hypixel:player_info", "hypixel:register", "hypixel:party_info", "hypixel:player_info", "hypixel:ping" // Hypixel mods (I could not find which sadly)
         )) {
-            channelRegisterHandlers.put(channel, player -> {});
+            channelRegisterHandlers.put(channel, player -> {
+            });
             register(channel, false, directional(UNKNOWN, DROP));
         }
 
-        for(String channel : Arrays.asList(
+        for (String channel : Arrays.asList(
                 "UNREGISTER", "minecraft:unregister", // used by carpet and servux
                 "WDL|REQUEST", "wdl:request",
                 "minecraft:intave",  //undocumented, byte stringlength, clientconfig, byte length, json {"legacySneakHeight":false,"legacyOldRange":false,"legacyOldSlowdown":false}
@@ -493,7 +497,7 @@ public class PluginMessage extends BasicListener {
     public void onClientChannelRegister(PlayerChannelRegisterEvent event) {
         Player player = event.getPlayer();
 
-        for(ChannelIdentifier channel : event.getChannels()) {
+        for (ChannelIdentifier channel : event.getChannels()) {
             channelRegisterHandlers.getOrDefault(channel.getId(), p -> VelocityCore.getLogger().log(Level.WARNING, () -> p.getUsername() + " registered unknown channel " + channel)).accept(player);
         }
     }
@@ -516,32 +520,34 @@ public class PluginMessage extends BasicListener {
         String brand = event.getBrand();
 
         VelocityCore.getLogger().log(knownBrands.contains(brand) ? Level.INFO : Level.WARNING, () -> player.getUsername() + " joins with brand: " + brand);
-        if(brand.equals("badlion"))
+        if (brand.equals("badlion"))
             badlion.sendRestrictions(player);
     }
 
     private void registerPassthroughToClient(String... channels) {
-        for(String channel : channels) {
-            channelRegisterHandlers.put(channel, player -> {});
+        for (String channel : channels) {
+            channelRegisterHandlers.put(channel, player -> {
+            });
             register(channel, false, directional(PASS_THROUGH, UNKNOWN));
         }
     }
 
     private void registerPassthroughToServer(String... channels) {
-        for(String channel : channels)
+        for (String channel : channels)
             register(channel, false, directional(UNKNOWN, PASS_THROUGH));
     }
 
     private void registerBiDirPassthrough(String... channels) {
-        for(String channel : channels) {
-            channelRegisterHandlers.put(channel, player -> {});
+        for (String channel : channels) {
+            channelRegisterHandlers.put(channel, player -> {
+            });
             register(channel, false, PASS_THROUGH);
         }
     }
 
     private void register(String channel, boolean clientSideRegister, Parser handler) {
         handlers.put(channel, handler);
-        if(clientSideRegister)
+        if (clientSideRegister)
             VelocityCore.getProxy().getChannelRegistrar().register(channel.indexOf(':') != -1 ? MinecraftChannelIdentifier.from(channel) : new LegacyChannelIdentifier(channel));
     }
 
@@ -562,7 +568,7 @@ public class PluginMessage extends BasicListener {
 
     private Parser directional(Parser fromServer, Parser fromPlayer) {
         return event -> {
-            if(event.getSource() instanceof Player)
+            if (event.getSource() instanceof Player)
                 fromPlayer.handle(event);
             else
                 fromServer.handle(event);

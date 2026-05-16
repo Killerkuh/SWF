@@ -52,12 +52,13 @@ public class PrepareSchem implements Listener {
         new OneShotStateDependent(ArenaMode.Prepare, FightState.PostSchemSetup, () -> Bukkit.getScheduler().runTaskLater(FightSystem.getPlugin(), () -> {
             stationaryMovingPistons.clear();
             Fight.getUnrotated().getSchemRegion().forEach((x, y, z) -> {
-                if(FlatteningWrapper.impl.checkPistonMoving(Config.world.getBlockAt(x, y, z)))
+                if (FlatteningWrapper.impl.checkPistonMoving(Config.world.getBlockAt(x, y, z))) {
                     stationaryMovingPistons.add(new Vector(x, y, z));
+                }
             });
         }, 1));
 
-        new StateDependentListener(ArenaMode.Prepare, FightState.Setup, this){
+        new StateDependentListener(ArenaMode.Prepare, FightState.Setup, this) {
             @Override
             public void disable() {
                 super.disable();
@@ -65,32 +66,32 @@ public class PrepareSchem implements Listener {
                 int minY = Fight.getUnrotated().getSchemRegion().getMinY();
 
                 SchematicNode schem;
-                try{
+                try {
                     schem = SchematicNode.getSchematicNode(Config.PrepareSchemID);
-                }catch(SecurityException e){
+                } catch (SecurityException e) {
                     FightSystem.getMessage().broadcast("PREPARE_SCHEM_DELETED");
                     Bukkit.shutdown();
                     return;
                 }
 
-                try{
+                try {
                     region.forEach((x, y, z) -> {
-                        if(FlatteningWrapper.impl.checkPistonMoving(Config.world.getBlockAt(x, y, z)) && !stationaryMovingPistons.contains(new Vector(x, y, z))){
+                        if (FlatteningWrapper.impl.checkPistonMoving(Config.world.getBlockAt(x, y, z)) && !stationaryMovingPistons.contains(new Vector(x, y, z))) {
                             FightSystem.getMessage().broadcast("PREPARE_ACTIVE_PISTON");
                             Bukkit.shutdown();
                             throw new IllegalStateException();
                         }
                     });
-                }catch (IllegalStateException e){
+                } catch (IllegalStateException e) {
                     return;
                 }
 
                 schem.setSchemtype(Config.GameModeConfig.Schematic.Type.checkType());
                 schem.setPrepared(true);
 
-                try{
+                try {
                     WorldeditWrapper.impl.saveSchem(schem, region, minY);
-                }catch(WorldEditException e){
+                } catch (WorldEditException e) {
                     FightSystem.getMessage().broadcast("PREPARE_FAILED_SAVING");
                     Bukkit.shutdown();
                     schem.delete();
@@ -112,7 +113,7 @@ public class PrepareSchem implements Listener {
             Fight.getUnrotated().addMember(player);
         }
 
-        if(FightState.getFightState() == FightState.PRE_LEADER_SETUP) {
+        if (FightState.getFightState() == FightState.PRE_LEADER_SETUP) {
             FightState.setFightState(FightState.PRE_SCHEM_SETUP);
             FightState.setFightState(FightState.POST_SCHEM_SETUP);
         }

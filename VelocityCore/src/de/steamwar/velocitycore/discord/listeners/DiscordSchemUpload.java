@@ -52,17 +52,17 @@ public class DiscordSchemUpload extends ListenerAdapter {
         if (event.isFromGuild()) return;
 
         Message message = event.getMessage();
-        if(message.getAttachments().isEmpty())
+        if (message.getAttachments().isEmpty())
             return;
 
         DiscordChannel sender = new DiscordChannel(event.getAuthor());
         SteamwarUser user = sender.user();
-        if(user.getId() == 0) {
+        if (user.getId() == 0) {
             sender.system("DC_UNLINKED");
             return;
         }
 
-        if(user.isPunished(Punishment.PunishmentType.NoSchemReceiving)) {
+        if (user.isPunished(Punishment.PunishmentType.NoSchemReceiving)) {
             sender.system("DC_SCHEMUPLOAD_NOPERM");
             return;
         }
@@ -70,19 +70,19 @@ public class DiscordSchemUpload extends ListenerAdapter {
         for (Message.Attachment attachment : message.getAttachments()) {
             String fileName = attachment.getFileName();
             int dot = fileName.lastIndexOf('.');
-            if(dot == -1 || !SCHEM_FILE_ENDINGS.contains(fileName.substring(dot).toLowerCase())) {
+            if (dot == -1 || !SCHEM_FILE_ENDINGS.contains(fileName.substring(dot).toLowerCase())) {
                 sender.system("DC_SCHEMUPLOAD_IGNORED", attachment.getFileName());
                 continue;
             }
 
             String name = fileName.substring(0, dot);
-            if(SchematicNode.invalidSchemName(new String[] {name})) {
+            if (SchematicNode.invalidSchemName(new String[]{name})) {
                 sender.system("DC_SCHEMUPLOAD_INVCHAR", name);
                 continue;
             }
 
             SchematicNode node = SchematicNode.getSchematicNode(user.getId(), name, (Integer) null);
-            if(node == null)
+            if (node == null)
                 node = SchematicNode.createSchematic(user.getId(), name, null);
 
             try (InputStream in = attachment.getProxy().download().get()) {

@@ -50,11 +50,11 @@ public class PlayerSeatListener implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
-                for(Arrow arrow : world.getEntitiesByClass(Arrow.class)) {
+                for (Arrow arrow : world.getEntitiesByClass(Arrow.class)) {
                     arrow.setTicksLived(1);
                 }
             }
-        }.runTaskTimer(LobbySystem.getInstance(), 20*60,20*60);
+        }.runTaskTimer(LobbySystem.getInstance(), 20 * 60, 20 * 60);
     }
 
     @EventHandler
@@ -113,7 +113,7 @@ public class PlayerSeatListener implements Listener {
     }
 
     public Location getSeatLocation(Location location) {
-        return new Location(world,location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        return new Location(world, location.getBlockX(), location.getBlockY(), location.getBlockZ());
     }
 
     private boolean isArrow(Entity entity) {

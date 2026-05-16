@@ -61,7 +61,7 @@ public class ParticleInventory {
     };
 
     public String convertToString(ParticleEnum particleEnum) {
-        return particleEnum.getClass().getSimpleName() + "@" + ((Enum<?>)particleEnum).name();
+        return particleEnum.getClass().getSimpleName() + "@" + ((Enum<?>) particleEnum).name();
     }
 
     public ParticleEnum convertFromString(String string) {

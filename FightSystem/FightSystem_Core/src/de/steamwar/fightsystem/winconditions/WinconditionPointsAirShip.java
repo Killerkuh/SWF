@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Linked
 public class WinconditionPointsAirShip extends WinconditionBasePercent implements Listener {
 
-    private double[] as = new double[] {
+    private double[] as = new double[]{
             0.5,
             0.6,
             0.68,
@@ -47,7 +47,7 @@ public class WinconditionPointsAirShip extends WinconditionBasePercent implement
             0.8
     };
 
-    private double[] es = new double[] {
+    private double[] es = new double[]{
             0.25,
             0.3,
             0.34,
@@ -57,7 +57,7 @@ public class WinconditionPointsAirShip extends WinconditionBasePercent implement
 
     private final Map<FightTeam, TeamPoints> teamMap = new HashMap<>();
 
-    public WinconditionPointsAirShip(){
+    public WinconditionPointsAirShip() {
         super(Winconditions.POINTS_AIRSHIP, "Points");
 
         checkWin = team -> {
@@ -84,7 +84,7 @@ public class WinconditionPointsAirShip extends WinconditionBasePercent implement
             teamMap.get(team).points += 1;
             possibleEnd.compareAndSet(false, teamMap.get(team).getPoints() >= TeamPoints.WIN_POINTS);
         });
-        if(possibleEnd.get())
+        if (possibleEnd.get())
             end();
     }
 
@@ -98,9 +98,9 @@ public class WinconditionPointsAirShip extends WinconditionBasePercent implement
         handleDeath(event.getPlayer());
     }
 
-    private void handleDeath(Player player){
+    private void handleDeath(Player player) {
         FightTeam team = isTarget(player);
-        if(team == null)
+        if (team == null)
             return;
 
         TeamPoints enemy = teamMap.get(Fight.getOpposite(team));
@@ -112,7 +112,7 @@ public class WinconditionPointsAirShip extends WinconditionBasePercent implement
 
     private void pointInit(FightTeam team) {
         TeamPoints opponent = teamMap.get(Fight.getOpposite(team));
-        if(getTotalBlocks(team) == 0)
+        if (getTotalBlocks(team) == 0)
             return;
 
         teamMap.get(team).setup(getTotalBlocks(Fight.getOpposite(team)));
@@ -131,11 +131,11 @@ public class WinconditionPointsAirShip extends WinconditionBasePercent implement
         private double pointGetPerXBlocksBroken;
         private double points;
 
-        TeamPoints(FightTeam team){
+        TeamPoints(FightTeam team) {
             this.team = team;
         }
 
-        private void setup(int enemyBlocks){
+        private void setup(int enemyBlocks) {
             points = 0;
 
             int factorIndex = Math.min(Math.max(team.getPlayerCount(), Fight.getOpposite(team).getPlayerCount()), as.length) - 1;
@@ -147,7 +147,7 @@ public class WinconditionPointsAirShip extends WinconditionBasePercent implement
             pointGetPerXBlocksBroken = needed / WIN_POINTS;
         }
 
-        public double getPoints(){
+        public double getPoints() {
             FightTeam fightTeam = Fight.getOpposite(team);
             return points + (getPercentWincondition().getTotalBlocks(fightTeam) - getPercentWincondition().getCurrentBlocks(fightTeam)) / pointGetPerXBlocksBroken;
         }

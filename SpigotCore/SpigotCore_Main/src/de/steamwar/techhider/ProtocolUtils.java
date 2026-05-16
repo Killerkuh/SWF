@@ -33,7 +33,8 @@ import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 
 public class ProtocolUtils {
-    private ProtocolUtils() {}
+    private ProtocolUtils() {
+    }
 
     @Deprecated
     public static BiFunction<Object, UnaryOperator<Object>, Object> arrayCloneGenerator(Class<?> elementClass) {
@@ -41,7 +42,7 @@ public class ProtocolUtils {
             int length = Array.getLength(array);
             Object result = Array.newInstance(elementClass, length);
 
-            for(int i = 0; i < length; i++)
+            for (int i = 0; i < length; i++)
                 Array.set(result, i, worker.apply(Array.get(array, i)));
 
             return result;
@@ -69,14 +70,15 @@ public class ProtocolUtils {
     }
 
     private static BiConsumer<Object, Object> shallowFill(Class<?> clazz) {
-        if(clazz == null)
-            return (source, clone) -> {};
+        if (clazz == null)
+            return (source, clone) -> {
+            };
 
         BiConsumer<Object, Object> superFiller = shallowFill(clazz.getSuperclass());
 
         Field[] fds = clazz.getDeclaredFields();
         List<Field> fields = new ArrayList<>();
-        for(Field field : fds) {
+        for (Field field : fds) {
             if (Modifier.isStatic(field.getModifiers()))
                 continue;
 
@@ -87,7 +89,7 @@ public class ProtocolUtils {
         return (source, clone) -> {
             superFiller.accept(source, clone);
             try {
-                for(Field field : fields) {
+                for (Field field : fields) {
                     field.set(clone, field.get(source));
                 }
             } catch (IllegalAccessException e) {
@@ -97,9 +99,9 @@ public class ProtocolUtils {
         };
     }
 
-    public static int posToChunk(int c){
+    public static int posToChunk(int c) {
         int chunk = c / 16;
-        if(c < 0)
+        if (c < 0)
             chunk--;
         return chunk;
     }
@@ -170,7 +172,7 @@ public class ProtocolUtils {
     public static byte[] writeVarInt(int value) {
         List<Byte> buffer = new ArrayList<>(5);
         do {
-            byte temp = (byte)(value & 0b01111111);
+            byte temp = (byte) (value & 0b01111111);
             // Note: >>> means that the sign bit is shifted with the rest of the number rather than being left alone
             value >>>= 7;
             if (value != 0) {
@@ -182,20 +184,20 @@ public class ProtocolUtils {
     }
 
     @Deprecated
-    public static class ChunkPos{
+    public static class ChunkPos {
         final int x;
         final int z;
 
-        public ChunkPos(int x, int z){
+        public ChunkPos(int x, int z) {
             this.x = x;
             this.z = z;
         }
 
-        public final int x(){
+        public final int x() {
             return x;
         }
 
-        public final int z(){
+        public final int z() {
             return z;
         }
     }

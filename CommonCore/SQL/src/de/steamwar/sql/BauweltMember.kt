@@ -31,7 +31,7 @@ import org.jetbrains.exposed.v1.dao.CompositeEntityClass
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
 import java.util.*
 
-object BauweltMemberTable: CompositeIdTable("BauweltMember") {
+object BauweltMemberTable : CompositeIdTable("BauweltMember") {
     val bauweltId = reference("BauweltID", SteamwarUserTable).index()
     val memberId = reference("MemberID", SteamwarUserTable).index()
     val build = bool("Build")
@@ -46,51 +46,60 @@ object BauweltMemberTable: CompositeIdTable("BauweltMember") {
     }
 }
 
-class BauweltMember(id: EntityID<CompositeID>): CompositeEntity(id) {
-    companion object: CompositeEntityClass<BauweltMember>(BauweltMemberTable) {
+class BauweltMember(id: EntityID<CompositeID>) : CompositeEntity(id) {
+    companion object : CompositeEntityClass<BauweltMember>(BauweltMemberTable) {
         private val cache = mutableMapOf<Int, BauweltMember>()
 
-        private fun cache(member: BauweltMember) = cache.put(member.memberID, member)
+        private fun cache(member: BauweltMember) =
+            cache.put(member.memberID, member)
 
         @JvmStatic
-        fun clear() = cache.clear()
+        fun clear() =
+            cache.clear()
 
         @JvmStatic
         @Deprecated("Use addMember(ownerId: Int, newMemberId: Int)")
-        fun addMember(ownerId: UUID, newMemberId: UUID) = addMember(SteamwarUser.get(ownerId)!!.id, SteamwarUser.get(newMemberId)!!.id)
+        fun addMember(ownerId: UUID, newMemberId: UUID) =
+            addMember(SteamwarUser.get(ownerId)!!.id, SteamwarUser.get(newMemberId)!!.id)
 
         @JvmStatic
-        fun addMember(ownerId: Int, newMemberId: Int) = addMember(EntityID(ownerId, SteamwarUserTable), EntityID(newMemberId, SteamwarUserTable))
+        fun addMember(ownerId: Int, newMemberId: Int) =
+            addMember(EntityID(ownerId, SteamwarUserTable), EntityID(newMemberId, SteamwarUserTable))
 
-        fun addMember(ownerId: EntityID<Int>, newMemberId: EntityID<Int>) = useDb {
-            BauweltMemberTable.insertIgnore {
-                it[bauweltId] = ownerId
-                it[memberId] = newMemberId
-                it[build] = false
-                it[worldEdit] = false
-                it[world] = false
+        fun addMember(ownerId: EntityID<Int>, newMemberId: EntityID<Int>) =
+            useDb {
+                BauweltMemberTable.insertIgnore {
+                    it[bauweltId] = ownerId
+                    it[memberId] = newMemberId
+                    it[build] = false
+                    it[worldEdit] = false
+                    it[world] = false
+                }
             }
-        }
 
         @JvmStatic
         @Deprecated("Use getBauMember(bauwelt: Int, member: Int)")
-        fun getBauMember(bauwelt: UUID, member: UUID) = useDb {
-            find { (bauweltId eq SteamwarUser.get(bauwelt)!!.id) and (BauweltMemberTable.memberId eq SteamwarUser.get(member)!!.id) }.firstOrNull()?.also { cache(it) }
-        }
+        fun getBauMember(bauwelt: UUID, member: UUID) =
+            useDb {
+                find { (bauweltId eq SteamwarUser.get(bauwelt)!!.id) and (BauweltMemberTable.memberId eq SteamwarUser.get(member)!!.id) }.firstOrNull()?.also { cache(it) }
+            }
 
         @JvmStatic
-        fun getBauMember(bauwelt: Int, member: Int) = useDb {
-            find { (bauweltId eq bauwelt) and (BauweltMemberTable.memberId eq member) }.firstOrNull()?.also { cache(it) }
-        }
+        fun getBauMember(bauwelt: Int, member: Int) =
+            useDb {
+                find { (bauweltId eq bauwelt) and (BauweltMemberTable.memberId eq member) }.firstOrNull()?.also { cache(it) }
+            }
 
         @JvmStatic
         @Deprecated("Use getMembers(bauwelt: Int)")
-        fun getMembers(bauwelt: UUID) = getMembers(SteamwarUser.get(bauwelt)!!.id.value)
+        fun getMembers(bauwelt: UUID) =
+            getMembers(SteamwarUser.get(bauwelt)!!.id.value)
 
         @JvmStatic
-        fun getMembers(bauwelt: Int) = useDb {
-            find { bauweltId eq bauwelt }.toList().also { it.forEach { cache(it) } }
-        }
+        fun getMembers(bauwelt: Int) =
+            useDb {
+                find { bauweltId eq bauwelt }.toList().also { it.forEach { cache(it) } }
+            }
     }
 
     val bauweltID by BauweltMemberTable.bauweltId.transform({ EntityID(it, SteamwarUserTable) }, { it.value })
@@ -119,12 +128,20 @@ class BauweltMember(id: EntityID<CompositeID>): CompositeEntity(id) {
             world = value
         }
 
-    fun isBuild() = build
-    fun isSupervisor() = world
-    fun isWorldEdit() = build
-    fun isWorld() = world
+    fun isBuild() =
+        build
 
-    fun remove() = useDb {
-        delete()
-    }
+    fun isSupervisor() =
+        world
+
+    fun isWorldEdit() =
+        build
+
+    fun isWorld() =
+        world
+
+    fun remove() =
+        useDb {
+            delete()
+        }
 }

@@ -84,7 +84,7 @@ public class SWCommand extends AbstractSWCommand<Chatter> {
             @Override
             public List<String> suggest(Invocation invocation) {
                 String[] args = invocation.arguments();
-                if(args.length == 0)
+                if (args.length == 0)
                     args = new String[]{""};
 
                 return SWCommand.this.tabComplete(Chatter.of(invocation.source()), invocation.alias(), args);
@@ -163,7 +163,8 @@ public class SWCommand extends AbstractSWCommand<Chatter> {
         }
         if (args.length == 0 || atomicInteger.get() == commandList.size()) {
             commandList.forEach(subCommand -> {
-                if (subCommand.validator == null || subCommand.validator.validate(sender, sender, (s, args1) -> {})) {
+                if (subCommand.validator == null || subCommand.validator.validate(sender, sender, (s, args1) -> {
+                })) {
                     send(sender, subCommand);
                 }
             });

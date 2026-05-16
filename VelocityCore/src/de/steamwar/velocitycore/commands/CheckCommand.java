@@ -52,7 +52,7 @@ public class CheckCommand extends SWCommand {
     private static final Map<UUID, CheckSession> currentCheckers = new HashMap<>();
     private static final Map<Integer, CheckSession> currentSchems = new HashMap<>();
 
-    public static boolean isChecking(Player player){
+    public static boolean isChecking(Player player) {
         return currentCheckers.containsKey(player.getUniqueId());
     }
 
@@ -77,7 +77,7 @@ public class CheckCommand extends SWCommand {
 
     public static void sendReminder(Chatter chatter) {
         List<SchematicNode> schematics = getSchemsToCheck();
-        if(schematics.size() == currentCheckers.size())
+        if (schematics.size() == currentCheckers.size())
             return;
 
         chatter.system("CHECK_REMINDER", new Message("CHECK_REMINDER_HOVER"), ClickEvent.runCommand("/check list"), schematics.size() - currentCheckers.size());
@@ -123,7 +123,7 @@ public class CheckCommand extends SWCommand {
 
     @Register(value = "schematic", noTabComplete = true)
     public void schematic(PlayerChatter sender, String schemID) {
-        if(isChecking(sender.getPlayer())){
+        if (isChecking(sender.getPlayer())) {
             sender.system("CHECK_SCHEMATIC_ALREADY_CHECKING");
             return;
         }
@@ -134,10 +134,10 @@ public class CheckCommand extends SWCommand {
             sender.system("CHECK_SCHEMATIC_EVENT");
             return;
         }
-        if(!schem.getSchemtype().check()){
+        if (!schem.getSchemtype().check()) {
             VelocityCore.getLogger().log(Level.SEVERE, () -> sender.user().getUserName() + " tried to check an uncheckable schematic!");
             return;
-        }else if(schem.getOwner() == sender.user().getId() && !sender.user().hasPerm(UserPerm.ADMINISTRATION)) {
+        } else if (schem.getOwner() == sender.user().getId() && !sender.user().hasPerm(UserPerm.ADMINISTRATION)) {
             sender.system("CHECK_SCHEMATIC_OWN");
             return;
         }
@@ -167,7 +167,7 @@ public class CheckCommand extends SWCommand {
     }
 
     public static void abort(Player player) {
-        if(notChecking(player))
+        if (notChecking(player))
             return;
 
         Chatter.of(player).system("CHECK_ABORT");
@@ -176,7 +176,7 @@ public class CheckCommand extends SWCommand {
 
     @Register(value = "next", description = "CHECK_HELP_NEXT")
     public void next(PlayerChatter sender) {
-        if(notChecking(sender.getPlayer()))
+        if (notChecking(sender.getPlayer()))
             return;
 
         currentCheckers.get(sender.getPlayer().getUniqueId()).next();
@@ -189,7 +189,7 @@ public class CheckCommand extends SWCommand {
 
     @Register(value = "decline", description = "CHECK_HELP_DECLINE")
     public void decline(PlayerChatter sender) {
-        if(notChecking(sender.getPlayer()))
+        if (notChecking(sender.getPlayer()))
             return;
 
         currentCheckers.get(sender.getPlayer().getUniqueId()).markDeclined();
@@ -197,13 +197,13 @@ public class CheckCommand extends SWCommand {
 
     @Register(value = "decline", description = "CHECK_HELP_DECLINE")
     public void decline(PlayerChatter sender, String... message) {
-        if(notChecking(sender.getPlayer()))
+        if (notChecking(sender.getPlayer()))
             return;
 
         currentCheckers.get(sender.getPlayer().getUniqueId()).decline(String.join(" ", message));
     }
 
-    public static List<SchematicNode> getSchemsToCheck(){
+    public static List<SchematicNode> getSchemsToCheck() {
         List<SchematicNode> schematicList = new ArrayList<>();
 
         for (SchematicType type : SchematicType.values()) {
@@ -218,15 +218,15 @@ public class CheckCommand extends SWCommand {
         return currentSchems.get(schematic.getId()).checker.user().getUserName();
     }
 
-    private static boolean notChecking(Player player){
-        if(!isChecking(player)){
+    private static boolean notChecking(Player player) {
+        if (!isChecking(player)) {
             Chatter.of(player).system("CHECK_NOT_CHECKING");
             return true;
         }
         return false;
     }
 
-    private static class CheckSession{
+    private static class CheckSession {
         private final PlayerChatter checker;
         private final SchematicNode schematic;
         private final Timestamp startTime;
@@ -234,7 +234,7 @@ public class CheckCommand extends SWCommand {
         private String currentQuestion;
         private final List<String> declinedQuestions = new ArrayList<>();
 
-        private CheckSession(PlayerChatter checker, SchematicNode schematic){
+        private CheckSession(PlayerChatter checker, SchematicNode schematic) {
             this.checker = checker;
             this.schematic = schematic;
             this.startTime = Timestamp.from(Instant.now());
@@ -245,14 +245,14 @@ public class CheckCommand extends SWCommand {
                 currentCheckers.put(checker.user().getUUID(), this);
                 currentSchems.put(schematic.getId(), this);
 
-                for(CheckedSchematic previous : CheckedSchematic.previousChecks(schematic))
+                for (CheckedSchematic previous : CheckedSchematic.previousChecks(schematic))
                     checker.prefixless("CHECK_SCHEMATIC_PREVIOUS", previous.getEndTime(), SteamwarUser.byId(previous.getValidator()).getUserName(), previous.getDeclineReason());
                 next();
             }).start();
         }
 
         private void next() {
-            if(!checkList.hasNext()){
+            if (!checkList.hasNext()) {
                 if (declinedQuestions.isEmpty()) {
                     accept();
                 } else {
@@ -293,7 +293,7 @@ public class CheckCommand extends SWCommand {
             next();
         }
 
-        private void accept(){
+        private void accept() {
             // TODO: This Code is only for the WGS and because YoyoNow is not available this can be removed or changed after the WGS!
             if (schematic.getSchemtype().toDB().equals("cwargearseason26")) {
                 int userId = schematic.getOwner();
@@ -359,7 +359,7 @@ public class CheckCommand extends SWCommand {
             });
         }
 
-        private void decline(String reason){
+        private void decline(String reason) {
             concludeCheckSession(reason, SchematicType.Normal, () -> {
                 Chatter owner = Chatter.of(SteamwarUser.byId(schematic.getOwner()).getUUID());
                 owner.withPlayerOrOffline(
@@ -377,14 +377,14 @@ public class CheckCommand extends SWCommand {
             DiscordBot.withBot(bot -> bot.getChecklistChannel().system(message));
         }
 
-        private void abort(){
+        private void abort() {
             concludeCheckSession("Prüfvorgang abgebrochen", null, () -> true);
         }
 
         private void concludeCheckSession(String reason, SchematicType type, BooleanSupplier sendMessageIsOnline) {
-            if(SchematicNode.getSchematicNode(schematic.getId()) != null) {
+            if (SchematicNode.getSchematicNode(schematic.getId()) != null) {
                 CheckedSchematic.create(schematic, checker.user().getId(), startTime, Timestamp.from(Instant.now()), reason, sendMessageIsOnline.getAsBoolean());
-                if(type != null) {
+                if (type != null) {
                     schematic.setSchemtype(type);
                     if (type == SchematicType.Normal) {
                         schematic.setPrepared(false);
@@ -395,7 +395,7 @@ public class CheckCommand extends SWCommand {
             remove();
             VelocityCore.schedule(() -> {
                 Bauserver subserver = Bauserver.get(checker.user().getUUID());
-                if(subserver != null)
+                if (subserver != null)
                     subserver.stop();
             }).schedule();
         }

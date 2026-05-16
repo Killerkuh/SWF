@@ -47,7 +47,7 @@ public class WaterRemover implements Listener {
     private final Map<Integer, FightTeam> tnt = new HashMap<>();
 
     public WaterRemover() {
-        new StateDependentListener(ArenaMode.AntiReplay, FightState.Running, this){
+        new StateDependentListener(ArenaMode.AntiReplay, FightState.Running, this) {
             @Override
             public void enable() {
                 tnt.clear();
@@ -58,12 +58,12 @@ public class WaterRemover implements Listener {
 
     @EventHandler
     public void handleEntitySpawn(EntitySpawnEvent event) {
-        if(event.getEntityType() != EntityType.TNT)
+        if (event.getEntityType() != EntityType.TNT)
             return;
 
         Location location = event.getLocation();
         Fight.teams().forEach(team -> {
-            if(team.getExtendRegion().inRegion(location))
+            if (team.getExtendRegion().inRegion(location))
                 tnt.put(event.getEntity().getEntityId(), team);
         });
     }
@@ -73,11 +73,11 @@ public class WaterRemover implements Listener {
         event.setYield(0); //No drops (additionally to world config)
 
         FightTeam spawn = tnt.remove(event.getEntity().getEntityId());
-        if(Config.GameModeConfig.Arena.WaterDamage && spawn != null && !spawn.getExtendRegion().inRegion(event.getLocation())) {
+        if (Config.GameModeConfig.Arena.WaterDamage && spawn != null && !spawn.getExtendRegion().inRegion(event.getLocation())) {
             Block b = event.getLocation().getBlock();
-            for(int y = -1; y <= 1; y++) {
-                for(int z = -1; z <= 1; z++) {
-                    for(int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    for (int x = -1; x <= 1; x++) {
                         checkBlock(b.getRelative(x, y, z));
                     }
                 }
@@ -98,14 +98,14 @@ public class WaterRemover implements Listener {
 
     private void checkBlock(Block b) {
         //do not remove outside teamareas
-        if(!Config.BlueExtendRegion.inRegion(b) && !Config.RedExtendRegion.inRegion(b))
+        if (!Config.BlueExtendRegion.inRegion(b) && !Config.RedExtendRegion.inRegion(b))
             return;
 
         //checks for water and removes it, if present
-        if(!FlatteningWrapper.impl.removeWater(b))
+        if (!FlatteningWrapper.impl.removeWater(b))
             return;
 
-        if(b.getY() < MIN_Y)
+        if (b.getY() < MIN_Y)
             return;
 
         checkNeighbours(b);

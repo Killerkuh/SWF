@@ -33,8 +33,9 @@ public class NoPlayersOnlineCountdown extends Countdown {
     public NoPlayersOnlineCountdown() {
         super(Config.GameModeConfig.Times.NoPlayersOnlineDuration, new Message("SHUTDOWN_COUNTDOWN"), null, false);
 
-        if (!Config.GameModeConfig.Arena.Leaveable)
+        if (!Config.GameModeConfig.Arena.Leaveable) {
             new StateDependentCountdown(ArenaMode.AntiReplay, FightState.PreLeaderSetup, this);
+        }
     }
 
     @Override

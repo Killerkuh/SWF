@@ -65,21 +65,21 @@ public class FightUI {
         double blueHearts = blue.getCurrentHearts();
         double redHearts = red.getCurrentHearts();
         double totalHearts = blueHearts + redHearts;
-        if(redHearts == 0.0 || blueHearts == 0.0) {
+        if (redHearts == 0.0 || blueHearts == 0.0) {
             blueHearts = 0.5;
             redHearts = 0.5;
             totalHearts = 1.0;
         }
 
         int timeLeft = StateDependentCountdown.getMainCountdown() != null ? StateDependentCountdown.getMainCountdown().getTimeLeft() : 0;
-        String time = "§7" + (timeLeft/60) + "§8:§7" + (timeLeft%60<10 ? "0" : "") + (timeLeft%60);
+        String time = "§7" + (timeLeft / 60) + "§8:§7" + (timeLeft % 60 < 10 ? "0" : "") + (timeLeft % 60);
         String bluePlayers = blue.getPrefix() + blue.getAlivePlayers() + "§8/§7" + blue.getPlayerCount();
         String redPlayers = red.getPrefix() + red.getAlivePlayers() + "§8/§7" + red.getPlayerCount();
         List<Message> redAdditional = Wincondition.getPrintableWinconditions().stream().map(w -> w.getDisplay(red)).collect(Collectors.toList());
         List<Message> blueAdditional = Wincondition.getPrintableWinconditions().stream().map(w -> w.getDisplay(blue)).collect(Collectors.toList());
 
         Generator generator;
-        switch(FightState.getFightState()){
+        switch (FightState.getFightState()) {
             case PRE_LEADER_SETUP:
                 generator = (l, r, lP, rP, lW, rW) -> new Message("BAR_PRE_LEADER");
                 break;
@@ -100,7 +100,7 @@ public class FightUI {
                     params.add(r.getColoredName());
                     params.add(lP);
                     params.add(rP);
-                    for(int i = 0; i < lW.size(); i++) {
+                    for (int i = 0; i < lW.size(); i++) {
                         params.add(lW.get(i));
                         params.add(rW.get(i));
                     }
@@ -110,7 +110,7 @@ public class FightUI {
             case SPECTATE:
             default:
                 generator = (l, r, lP, rP, lW, rW) -> {
-                    if(FightSystem.getLastWinner() == null)
+                    if (FightSystem.getLastWinner() == null)
                         return new Message("BAR_TIE", time, l.getColoredName(), r.getColoredName());
                     else
                         return new Message("BAR_WIN", time, l.getColoredName(), r.getColoredName(), FightSystem.getLastWinner().getColoredName());
@@ -146,8 +146,8 @@ public class FightUI {
             BossBarType bar = BossBarType.byAngle(CraftbukkitWrapper.impl.headRotation(player));
 
             Object[] params = bar.text.getParams().clone();
-            for(int i = 0; i < params.length; i++) {
-                if(params[i] instanceof Message) {
+            for (int i = 0; i < params.length; i++) {
+                if (params[i] instanceof Message) {
                     Message msg = (Message) params[i];
                     params[i] = FightSystem.getMessage().parse(msg.getMsg(), player, msg.getParams());
                 }
@@ -159,7 +159,7 @@ public class FightUI {
 
     private void tpsWatcher() {
         double tps = TPSWatcher.getTPS();
-        if(tps < 15.0)
+        if (tps < 15.0)
             FightSystem.getMessage().broadcastActionbar("TPS_WARNING", tps);
     }
 
@@ -183,12 +183,12 @@ public class FightUI {
         }
 
         private static BossBarType byAngle(double angle) {
-            if(BLUE_NEG_Z)
+            if (BLUE_NEG_Z)
                 angle += 180;
             angle = ((angle % 360) + 360) % 360;
 
-            for(BossBarType type : values()) {
-                if(type.minAngle < type.maxAngle ? type.minAngle <= angle && angle < type.maxAngle : type.minAngle <= angle || angle < type.maxAngle)
+            for (BossBarType type : values()) {
+                if (type.minAngle < type.maxAngle ? type.minAngle <= angle && angle < type.maxAngle : type.minAngle <= angle || angle < type.maxAngle)
                     return type;
             }
 
@@ -214,7 +214,7 @@ public class FightUI {
     }
 
     public static void addSubtitle(String msg, Object... params) {
-        if(FightState.Spectate.contains(FightState.getFightState()))
+        if (FightState.Spectate.contains(FightState.getFightState()))
             return;
 
         Message message = new Message(msg, params);
@@ -222,12 +222,12 @@ public class FightUI {
         GlobalRecorder.getInstance().subtitle(message);
         FightSystem.getPlugin().getLogger().log(Level.INFO, FightSystem.getMessage().parse(msg, null, params));
 
-        if(!subtitleScheduled)
+        if (!subtitleScheduled)
             printSubtitle();
     }
 
     private static void printSubtitle() {
-        if(queue.isEmpty()) {
+        if (queue.isEmpty()) {
             subtitleScheduled = false;
             return;
         }

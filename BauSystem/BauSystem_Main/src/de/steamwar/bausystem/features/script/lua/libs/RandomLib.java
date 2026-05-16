@@ -84,12 +84,12 @@ public class RandomLib implements LuaLib {
 
     private static class NextBool extends VarArgFunction {
 
-            @Override
-            public Varargs invoke(Varargs args) {
-                if (args.narg() == 0) {
-                    return LuaValue.valueOf(random.nextBoolean());
-                }
-                throw new LuaError("Invalid number of arguments for random.nextBoolean() zero expected got " + args.narg());
+        @Override
+        public Varargs invoke(Varargs args) {
+            if (args.narg() == 0) {
+                return LuaValue.valueOf(random.nextBoolean());
             }
+            throw new LuaError("Invalid number of arguments for random.nextBoolean() zero expected got " + args.narg());
+        }
     }
 }

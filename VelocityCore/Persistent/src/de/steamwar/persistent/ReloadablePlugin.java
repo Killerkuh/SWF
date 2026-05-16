@@ -24,5 +24,7 @@ import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
 
 public interface ReloadablePlugin {
     void onProxyInitialization(ProxyInitializeEvent event);
-    default void onProxyShutdown(ProxyShutdownEvent event) {}
+
+    default void onProxyShutdown(ProxyShutdownEvent event) {
+    }
 }

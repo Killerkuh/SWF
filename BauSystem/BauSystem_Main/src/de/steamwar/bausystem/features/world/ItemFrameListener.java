@@ -42,7 +42,7 @@ public class ItemFrameListener implements Listener {
             return;
         }
 
-        if(!Permission.BUILD.hasPermission((Player) event.getDamager())) return;
+        if (!Permission.BUILD.hasPermission((Player) event.getDamager())) return;
 
         event.setCancelled(true);
         ItemFrame itemFrame = (ItemFrame) event.getEntity();

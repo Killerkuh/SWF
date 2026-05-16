@@ -73,7 +73,7 @@ public class EventChannel {
                 st.append("\nAngemeldete Teams: ").append(teilname);
             }
             embedBuilder.addField(event.getEventName(), st.toString(), false);
-            if(event.getDeadline().after(Timestamp.from(Instant.now()))) {
+            if (event.getDeadline().after(Timestamp.from(Instant.now()))) {
                 menuBuilder.addOption(event.getEventName(), event.getEventID() + "", "An " + event.getEventName() + " teilnehmen", Emoji.fromUnicode("U+1F4DD"));
             }
         });
@@ -81,7 +81,7 @@ public class EventChannel {
         MessageCreateBuilder messageBuilder = new MessageCreateBuilder()
                 .setEmbeds(embedBuilder.build());
 
-        if(events.stream().anyMatch(event -> event.getDeadline().after(Timestamp.from(Instant.now())))) {
+        if (events.stream().anyMatch(event -> event.getDeadline().after(Timestamp.from(Instant.now())))) {
             messageBuilder.setComponents(ActionRow.of(menuBuilder.build()));
         }
         return messageBuilder;
@@ -105,7 +105,7 @@ public class EventChannel {
 
             StringBuilder st = new StringBuilder();
             st.append("Fightbeginn: <t:").append(eventFight.getStartTime().getTime() / 1000).append(":R>");
-            if(now.isAfter(eventFight.getStartTime().toInstant().plus(35, ChronoUnit.MINUTES))) {
+            if (now.isAfter(eventFight.getStartTime().toInstant().plus(35, ChronoUnit.MINUTES))) {
                 st.append("\n");
                 if (eventFight.getErgebnis() == 1) {
                     st.append("Sieg ").append(teamBlue.getTeamKuerzel());

@@ -37,7 +37,7 @@ public class CrashDetector {
 
     private boolean run = true;
 
-    public CrashDetector () {
+    public CrashDetector() {
         Bukkit.getScheduler().runTaskTimer(Core.getInstance(), () -> {
             lastTick.set(System.nanoTime());
             lastMessage.set(System.nanoTime());
@@ -60,11 +60,11 @@ public class CrashDetector {
         SWException.init();
         while (run) {
             long curTime = System.nanoTime();
-            if(curTime - 4*TIMEOUT >= lastTick.get()) {
+            if (curTime - 4 * TIMEOUT >= lastTick.get()) {
                 SWException.log("Server did not recover in " + ((curTime - lastTick.get()) / 1000000.0) + "ms, unclean server stop", "");
                 hardStop();
-            } else if(curTime - TIMEOUT > lastMessage.get()) {
-                if(mainThread.isAlive()) {
+            } else if (curTime - TIMEOUT > lastMessage.get()) {
+                if (mainThread.isAlive()) {
                     SWException.log("Server hung for " + ((curTime - lastTick.get()) / 1000000.0) + "ms", Arrays.stream(mainThread.getStackTrace()).map(StackTraceElement::toString).collect(Collectors.joining("\n")));
                 } else {
                     SWException.log("Server thread already dead, unclean server stop", "Core enabled: " + Core.getInstance().isEnabled());
@@ -81,7 +81,7 @@ public class CrashDetector {
     }
 
     private void hardStop() {
-        if(Core.getInstance().isEnabled()) {
+        if (Core.getInstance().isEnabled()) {
             Core.getInstance().onDisable();
         }
         Statement.closeAll();

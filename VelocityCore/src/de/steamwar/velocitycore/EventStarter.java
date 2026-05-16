@@ -63,13 +63,13 @@ public class EventStarter {
         Queue<EventFight> fights = EventFight.getFights();
 
         EventFight next;
-        while((next = nextFight(fights)) != null){
+        while ((next = nextFight(fights)) != null) {
             Team blue = Team.byId(next.getTeamBlue());
             Team red = Team.byId(next.getTeamRed());
 
             //Don't start EventServer if not the event bungee
             String command;
-            if(VelocityCore.get().getConfig().isEventmode() || next.getSpectatePort() == null) {
+            if (VelocityCore.get().getConfig().isEventmode() || next.getSpectatePort() == null) {
                 ServerStarter starter = new ServerStarter().event(next);
 
                 starter.callback(subserver -> {
@@ -95,12 +95,12 @@ public class EventStarter {
         EventFight.clearActiveFightsCache();
     }
 
-    private EventFight nextFight(Queue<EventFight> fights){
+    private EventFight nextFight(Queue<EventFight> fights) {
         EventFight next = fights.peek();
-        if(next == null)
+        if (next == null)
             return null;
 
-        if(!next.getStartTime().before(new Timestamp(System.currentTimeMillis())))
+        if (!next.getStartTime().before(new Timestamp(System.currentTimeMillis())))
             return null;
 
         return fights.poll();

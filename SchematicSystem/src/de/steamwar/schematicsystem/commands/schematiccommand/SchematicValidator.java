@@ -39,10 +39,10 @@ public class SchematicValidator {
 
     public static TypeValidator<SchematicNode> isSchemValidator() {
         return (commandSender, schematicNode, messageSender) -> {
-            if(!nodeNullCheck(messageSender, schematicNode)) {
+            if (!nodeNullCheck(messageSender, schematicNode)) {
                 return false;
             }
-            if(schematicNode.isDir()) {
+            if (schematicNode.isDir()) {
                 messageSender.send("COMMAND_MUST_SCHEM");
                 return false;
             }
@@ -52,10 +52,10 @@ public class SchematicValidator {
 
     public static TypeValidator<SchematicNode> isDirValidator() {
         return (commandSender, schematicNode, messageSender) -> {
-            if(!nodeNullCheck(messageSender, schematicNode)) {
+            if (!nodeNullCheck(messageSender, schematicNode)) {
                 return false;
             }
-            if(!schematicNode.isDir()) {
+            if (!schematicNode.isDir()) {
                 messageSender.send("COMMAND_MUST_DIR");
                 return false;
             }
@@ -65,10 +65,10 @@ public class SchematicValidator {
 
     public static TypeValidator<SchematicNode> isOwnerValidator() {
         return (commandSender, schematicNode, messageSender) -> {
-            if(!nodeNullCheck(messageSender, schematicNode)) {
+            if (!nodeNullCheck(messageSender, schematicNode)) {
                 return false;
             }
-            if(schematicNode.getOwner() != SteamwarUser.get(((Player) commandSender).getUniqueId()).getId()) {
+            if (schematicNode.getOwner() != SteamwarUser.get(((Player) commandSender).getUniqueId()).getId()) {
                 messageSender.send("COMMAND_NOT_OWN");
                 return false;
             }
@@ -78,14 +78,14 @@ public class SchematicValidator {
 
     public static TypeValidator<SchematicNode> isOwnerSchematicValidator() {
         return (commandSender, schematicNode, messageSender) -> {
-            if(!nodeNullCheck(messageSender, schematicNode)) {
+            if (!nodeNullCheck(messageSender, schematicNode)) {
                 return false;
             }
-            if(schematicNode.getOwner() != SchematicCommandUtils.getUser((Player) commandSender).getId()) {
+            if (schematicNode.getOwner() != SchematicCommandUtils.getUser((Player) commandSender).getId()) {
                 messageSender.send("COMMAND_NOT_OWN");
                 return false;
             }
-            if(schematicNode.isDir()) {
+            if (schematicNode.isDir()) {
                 messageSender.send("COMMAND_MUST_SCHEM");
                 return false;
             }

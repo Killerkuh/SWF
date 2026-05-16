@@ -44,7 +44,7 @@ public class RArmorStand extends REntity {
     void spawn(Consumer<Object> packetSink) {
         super.spawn(packetSink);
 
-        if(size != null && size != Size.NORMAL)
+        if (size != null && size != Size.NORMAL)
             packetSink.accept(getDataWatcherPacket(sizeWatcher, size.value));
     }
 

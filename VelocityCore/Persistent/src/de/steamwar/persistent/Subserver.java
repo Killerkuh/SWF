@@ -156,7 +156,7 @@ public class Subserver {
                 process.destroyForcibly();
             }
 
-            if(thread.isAlive())
+            if (thread.isAlive())
                 thread.join();
         } catch (InterruptedException e) {
             logger.log(Level.SEVERE, "Subserver stop interrupted!", e);

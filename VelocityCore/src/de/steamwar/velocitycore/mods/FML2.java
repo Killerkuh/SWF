@@ -78,12 +78,12 @@ public class FML2 extends BasicListener {
         boolean fml2 = isFML(connection, "\0FML2\0");
         boolean fml3 = isFML(connection, "\0FML3\0");
         boolean forge = isFML(connection, "\0FORGE");
-        if(!fml2 && !fml3 && !forge)
+        if (!fml2 && !fml3 && !forge)
             return;
 
         FML2LoginHandler handler = new FML2LoginHandler(connection, event.getUniqueId(), forge);
 
-        if(forge) {
+        if (forge) {
             connection.sendLoginPluginMessage(MinecraftChannelIdentifier.from("forge:login"), forgeModListPacket, handler);
         } else {
             connection.sendLoginPluginMessage(MinecraftChannelIdentifier.from("fml:loginwrapper"), fml3 ? fml3ModListPacket : fml2ModListPacket, handler);
@@ -98,8 +98,8 @@ public class FML2 extends BasicListener {
             packet.writeByte(1); // Mod list packet
             ProtocolUtils.writeVarInt(packet, 0); // Mod amount
 
-            if(fml3) {
-                ProtocolUtils.writeVarInt(packet,1); // Channel amount
+            if (fml3) {
+                ProtocolUtils.writeVarInt(packet, 1); // Channel amount
                 ProtocolUtils.writeString(packet, "forge:tier_sorting");
                 ProtocolUtils.writeString(packet, "1.0");
             } else {
@@ -107,7 +107,7 @@ public class FML2 extends BasicListener {
             }
 
             ProtocolUtils.writeVarInt(packet, 0); // Registries amount
-            if(fml3)
+            if (fml3)
                 ProtocolUtils.writeVarInt(packet, 0); // DataPacks amount
 
             ProtocolUtils.writeVarInt(buf, packet.readableBytes());
@@ -129,28 +129,28 @@ public class FML2 extends BasicListener {
 
         @Override
         public void onMessageResponse(byte[] data) {
-            if(data == null) {
+            if (data == null) {
                 abort(null, "Not FML2/3 client");
                 return;
             }
 
             ByteBuf buf = Unpooled.wrappedBuffer(data);
-            if(forge && buf.readByte() != 0) {
+            if (forge && buf.readByte() != 0) {
                 abort(data, "Not FORGE login wrapper");
                 return;
             }
 
-            if(!ProtocolUtils.readString(buf).equals(forge ? "forge:handshake" : "fml:handshake")) {
+            if (!ProtocolUtils.readString(buf).equals(forge ? "forge:handshake" : "fml:handshake")) {
                 abort(data, "Not FML2/3/FORGE handshake response");
                 return;
             }
 
-            if(ProtocolUtils.readVarInt(buf) != buf.readableBytes()) {
+            if (ProtocolUtils.readVarInt(buf) != buf.readableBytes()) {
                 abort(data, "FML2/3/FORGE packet size mismatch");
                 return;
             }
 
-            if(ProtocolUtils.readVarInt(buf) != (forge ? /* Mod Versions */ 1 : /* Mod List Reply */ 2)) {
+            if (ProtocolUtils.readVarInt(buf) != (forge ? /* Mod Versions */ 1 : /* Mod List Reply */ 2)) {
                 abort(data, "Not FML2/3/FORGE mod list reply");
                 return;
             }
@@ -158,10 +158,10 @@ public class FML2 extends BasicListener {
             List<Mod> mods = new ArrayList<>();
 
             int modCount = ProtocolUtils.readVarInt(buf);
-            for(int i = 0; i < modCount; i++) {
+            for (int i = 0; i < modCount; i++) {
                 mods.add(Mod.getOrCreate(ProtocolUtils.readString(buf), Mod.Platform.FORGE));
 
-                if(forge) {
+                if (forge) {
                     ProtocolUtils.readString(buf); // Human readable name
                     ProtocolUtils.readString(buf); // Version
                 }

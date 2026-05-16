@@ -39,6 +39,7 @@ public abstract class Node {
             "-XX:+EnableDynamicAgentLoading", "-Dlog4j.configurationFile=log4j2.xml"
     );
     private static final Set<String> JAVA_8 = new HashSet<>();
+
     static {
         JAVA_8.add("paper-1.8.8.jar");
         JAVA_8.add("paper-1.10.2.jar");
@@ -52,8 +53,8 @@ public abstract class Node {
     private static final List<Node> nodes = new ArrayList<>();
 
     public static Node getNode() {
-        for(Node node : nodes) {
-            if(node.belowLoadLimit)
+        for (Node node : nodes) {
+            if (node.belowLoadLimit)
                 return node;
         }
         return null;
@@ -66,6 +67,7 @@ public abstract class Node {
     public abstract ProcessBuilder startServer(String serverJar, File directory, String worldDir, String levelName, int port, String... dParams);
 
     protected abstract ProcessBuilder prepareExecution(String... command);
+
     protected abstract void calcLoadLimit();
 
     protected final String hostname;
@@ -91,6 +93,7 @@ public abstract class Node {
     public boolean belowLoadLimit() {
         return belowLoadLimit;
     }
+
     public String getName() {
         return hostname;
     }
@@ -101,7 +104,7 @@ public abstract class Node {
         else
             cmd.add("/usr/lib/jvm/openj9-21/bin/java");
 
-        for(String param : dParams){
+        for (String param : dParams) {
             cmd.add("-D" + param);
         }
         cmd.add("-Xshareclasses:nonfatal,name=" + directory.getName());
@@ -126,7 +129,7 @@ public abstract class Node {
 
     protected void calcLoadLimit(BufferedReader meminfo) throws IOException {
         String line = meminfo.readLine();
-        while(!line.startsWith("MemAvailable")) {
+        while (!line.startsWith("MemAvailable")) {
             line = meminfo.readLine();
         }
 
@@ -200,13 +203,13 @@ public abstract class Node {
         protected void calcLoadLimit() {
             try {
                 Process process = prepareExecution("cat /proc/meminfo").start();
-                if(!process.waitFor(1, TimeUnit.SECONDS))
+                if (!process.waitFor(1, TimeUnit.SECONDS))
                     throw new IOException(hostname + " timeout");
                 try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
                     calcLoadLimit(reader);
                 }
             } catch (IOException e) {
-                if(belowLoadLimit)
+                if (belowLoadLimit)
                     VelocityCore.getLogger().log(Level.SEVERE, "Could read remote load", e);
                 belowLoadLimit = false;
             } catch (InterruptedException e) {

@@ -44,29 +44,29 @@ import java.util.stream.Collectors;
 public class ModUtils {
 
     @Getter
-    private static final Map<UUID,List<Mod>> playerModMap = new HashMap<>();
+    private static final Map<UUID, List<Mod>> playerModMap = new HashMap<>();
 
     public static boolean handleMods(Player player, List<Mod> mods) {
         return handleMods(player.getUniqueId(), Chatter.of(player).getLocale(), player::disconnect, mods);
     }
 
-    public static boolean handleMods(UUID uuid, Locale locale, Consumer<Component> disconnect, List<Mod> mods){
+    public static boolean handleMods(UUID uuid, Locale locale, Consumer<Component> disconnect, List<Mod> mods) {
         Chatter sender = Chatter.of(uuid);
         SteamwarUser user = sender.user();
-        playerModMap.put(uuid,new ArrayList<>(mods));
+        playerModMap.put(uuid, new ArrayList<>(mods));
         VelocityCore.getLogger().log(Level.INFO, "%s declares mods: %s".formatted(user.getUserName(), mods.stream().map(mod -> mod.getPlatform() + ":" + mod.getModName()).collect(Collectors.joining(" "))));
 
         ModType max = ModType.YELLOW;
         Iterator<Mod> it = mods.iterator();
-        while(it.hasNext()){
+        while (it.hasNext()) {
             Mod mod = it.next();
-            if(mod.getModType() == ModType.UNKLASSIFIED || mod.getModType() == ModType.GREEN || (mod.getModType() == ModType.YOUTUBER_ONLY && user.hasPerm(UserPerm.RESTRICTED_MODS)))
+            if (mod.getModType() == ModType.UNKLASSIFIED || mod.getModType() == ModType.GREEN || (mod.getModType() == ModType.YOUTUBER_ONLY && user.hasPerm(UserPerm.RESTRICTED_MODS)))
                 it.remove();
-            else if(mod.getModType() == ModType.RED)
+            else if (mod.getModType() == ModType.RED)
                 max = ModType.RED;
         }
 
-        if(mods.isEmpty()) {
+        if (mods.isEmpty()) {
             return true;
         }
 
@@ -75,13 +75,13 @@ public class ModUtils {
         String modList = mods.stream().filter(mod -> finalMax == ModType.YELLOW || mod.getModType() == ModType.RED).map(Mod::getModName).collect(Collectors.joining("\n"));
         String message;
 
-        if(mods.size() == 1) {
+        if (mods.size() == 1) {
             message = sender.parseToLegacy(max == ModType.RED ? "MOD_RED_SING" : "MOD_YELLOW_SING", modList);
         } else {
             message = sender.parseToLegacy(max == ModType.RED ? "MOD_RED_PLUR" : "MOD_YELLOW_PLUR", modList);
         }
 
-        if(max == ModType.RED) {
+        if (max == ModType.RED) {
             user.punish(Punishment.PunishmentType.Ban, Timestamp.from(Instant.now().plus(7, ChronoUnit.DAYS)), message, -1, false);
             PunishmentCommand.ban(user, Timestamp.from(Instant.now().plus(7, ChronoUnit.DAYS)), message, SteamwarUser.byId(-1), false);
             VelocityCore.getLogger().log(Level.SEVERE, "%s %s wurde automatisch wegen der Mods %s gebannt.".formatted(user.getUserName(), user.getId(), modList));

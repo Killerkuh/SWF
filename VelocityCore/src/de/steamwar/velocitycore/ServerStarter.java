@@ -49,7 +49,7 @@ public class ServerStarter {
 
     private static final String TMP_DATA = System.getProperty("user.home") + "/";
     private static final String EVENT_PATH = TMP_DATA + "event/";
-    public static final String TEMP_WORLD_PATH =  TMP_DATA + "arenaserver/";
+    public static final String TEMP_WORLD_PATH = TMP_DATA + "arenaserver/";
 
     private static final String WORLDS_FOLDER = "/worlds";
     public static final String WORLDS_BASE_PATH = WORLDS_FOLDER + "/userworlds";
@@ -65,15 +65,18 @@ public class ServerStarter {
     private Portrange portrange = BAU_PORTS;
     private Function<Integer, String> serverNameProvider = port -> node.getName() + port;
     private BooleanSupplier startCondition = () -> true;
-    private Runnable worldSetup = () -> {};
+    private Runnable worldSetup = () -> {
+    };
     private String worldName = null;
-    private Runnable worldCleanup = () -> {};
+    private Runnable worldCleanup = () -> {
+    };
     private boolean allowMerge = false;
     private String fightMap = null;
     private String gameMode = null;
     private boolean checkpoint = false;
     private ServerConstructor constructor = (serverName, port, builder, shutdownCallback, failureCallback) -> new Arenaserver(serverName, gameMode, fightMap, allowMerge, port, builder, shutdownCallback);
-    private Consumer<Subserver> callback = subserver -> {};
+    private Consumer<Subserver> callback = subserver -> {
+    };
     private Object responsible = new Object();
 
     private final Set<Player> playersToSend = new HashSet<>();
@@ -90,7 +93,7 @@ public class ServerStarter {
         arguments.put("config", mode.configFile.getName());
         tempWorld(SERVER_PATH + mode.Server.Folder + "/arenas/" + map);
         startCondition = () -> {
-            if(playersToSend.stream().anyMatch(player -> Subserver.isArena(Subserver.getSubserver(player)))) {
+            if (playersToSend.stream().anyMatch(player -> Subserver.isArena(Subserver.getSubserver(player)))) {
                 playersToSend.forEach(player -> Chatter.of(player).system("FIGHT_IN_ARENA"));
                 return false;
             }
@@ -104,7 +107,8 @@ public class ServerStarter {
         arena(ArenaMode.getByInternal(eventFight.getSpielmodus()), eventFight.getMap());
         node = VelocityCore.local;
         worldDir = EVENT_PATH;
-        worldCleanup = () -> {};
+        worldCleanup = () -> {
+        };
         arguments.put("fightID", String.valueOf(eventFight.getFightID()));
         fightMap = eventFight.getMap();
         gameMode = eventFight.getSpielmodus();
@@ -162,7 +166,7 @@ public class ServerStarter {
             if (!world.exists()) {
                 File storage = new File(version.getWorldFolder(WORLDS_STORAGE_BASE_PATH), worldName);
 
-                if(storage.exists())
+                if (storage.exists())
                     node.execute("mv", storage.getPath(), world.getPath());
                 else
                     copyWorld(node, new File(directory, "Bauwelt").getPath(), world.getPath());
@@ -172,8 +176,8 @@ public class ServerStarter {
         // Send players to existing server
         startCondition = () -> {
             Bauserver subserver = Bauserver.get(owner);
-            if(subserver != null) {
-                for(Player p : playersToSend)
+            if (subserver != null) {
+                for (Player p : playersToSend)
                     SubserverSystem.sendPlayer(subserver, p);
                 return false;
             }
@@ -204,11 +208,11 @@ public class ServerStarter {
 
         // Stop existing build server
         startCondition = () -> {
-            if(startingBau(owner))
+            if (startingBau(owner))
                 return false;
 
             Bauserver subserver = Bauserver.get(owner.getUniqueId());
-            if(subserver != null && subserver.isStarted())
+            if (subserver != null && subserver.isStarted())
                 subserver.stop();
 
             return !startingBau(owner);
@@ -233,14 +237,14 @@ public class ServerStarter {
         startCondition = () -> {
             Builderserver subserver = Builderserver.get(worldName);
             if (subserver != null) {
-                for(Player p : playersToSend)
+                for (Player p : playersToSend)
                     SubserverSystem.sendPlayer(subserver, p);
                 return false;
             }
             return true;
         };
 
-        if(generator != null) {
+        if (generator != null) {
             worldSetup = () -> {
                 File leveldat = new File(new File(worldDir, worldName), "level.dat");
                 try {
@@ -257,7 +261,7 @@ public class ServerStarter {
     public ServerStarter send(Player player) {
         playersToSend.add(player);
 
-        if(!(responsible instanceof Player))
+        if (!(responsible instanceof Player))
             responsible = player;
 
         return this;
@@ -271,35 +275,35 @@ public class ServerStarter {
     public void start() {
         VelocityCore.schedule(() -> {
             synchronized (responsible) {
-                if(!startCondition.getAsBoolean())
+                if (!startCondition.getAsBoolean())
                     return;
 
                 int port = portrange.freePort();
                 String serverName = serverNameProvider.apply(port);
                 arguments.put("serverName", serverName);
 
-                if(node == null) {
+                if (node == null) {
                     node = Node.getNode();
-                    if(node == null) {
+                    if (node == null) {
                         for (Player p : playersToSend)
                             Chatter.of(p).system("SERVER_START_OVERLOAD");
 
                         return;
                     }
                 }
-                if(worldName == null)
+                if (worldName == null)
                     worldName = serverToWorldName(serverName);
 
                 worldSetup.run();
                 arguments.put("logPath", worldName);
 
                 File checkpointDir = new File("/tmp/" + System.getProperty("user.name") + ".checkpoints/" + directory.getName() + "/" + worldName);
-                if(checkpoint)
+                if (checkpoint)
                     arguments.put("checkpoint", checkpointDir.getPath());
 
                 ((VelocityViaConfig) Via.getConfig()).getVelocityServerProtocols().put(serverName, version.getProtocolVersion().getProtocol());
-                if(checkpoint && checkpointDir.exists()) {
-                    try(DataOutputStream out = new DataOutputStream(Files.newOutputStream(new File(checkpointDir, "port").toPath()))) {
+                if (checkpoint && checkpointDir.exists()) {
+                    try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(new File(checkpointDir, "port").toPath()))) {
                         out.writeInt(port);
                     } catch (IOException e) {
                         throw new SecurityException(e);
@@ -322,7 +326,7 @@ public class ServerStarter {
     }
 
     private void postStart(Subserver subserver) {
-        for(Player p : playersToSend)
+        for (Player p : playersToSend)
             SubserverSystem.sendPlayer(subserver, p);
 
         callback.accept(subserver);
@@ -330,7 +334,7 @@ public class ServerStarter {
 
     private static boolean startingBau(Player p) {
         Bauserver subserver = Bauserver.get(p.getUniqueId());
-        if(subserver != null && !subserver.isStarted()) {
+        if (subserver != null && !subserver.isStarted()) {
             Chatter.of(p).system("BAU_START_ALREADY");
             return true;
         }
@@ -368,7 +372,7 @@ public class ServerStarter {
         private void increment() {
             current++;
 
-            if(current == end)
+            if (current == end)
                 current = start;
         }
 
@@ -379,7 +383,7 @@ public class ServerStarter {
                 usedPorts = Subserver.getServerList().stream().map(server -> server.getServer().getAddress().getPort()).collect(Collectors.toSet());
             }
 
-            while(usedPorts.contains(current)) {
+            while (usedPorts.contains(current)) {
                 increment();
             }
 

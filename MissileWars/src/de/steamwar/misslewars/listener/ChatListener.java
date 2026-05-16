@@ -33,26 +33,26 @@ import java.util.EnumSet;
 @Linked
 public class ChatListener extends BasicListener {
 
-	public ChatListener() {
-		super(EnumSet.allOf(FightState.class));
-	}
+    public ChatListener() {
+        super(EnumSet.allOf(FightState.class));
+    }
 
-	@EventHandler
-	public void onChat(AsyncPlayerChatEvent e) {
-		e.setCancelled(true);
+    @EventHandler
+    public void onChat(AsyncPlayerChatEvent e) {
+        e.setCancelled(true);
 
-		Player p = e.getPlayer();
-		MWTeam team = MissileWars.getTeam(p);
-		String message = e.getPlayer().getDisplayName() + "§8» §7" + e.getMessage();
-		if (team == null) {
-			Bukkit.broadcastMessage(message);
-		} else {
-			if (e.getMessage().startsWith("+")) {
-				String teamMessage = "§8[" + team.getColorCode() + "TEAM§8] " + e.getPlayer().getDisplayName() + "§8» §7" + e.getMessage().substring(1);
-				team.getPlayers().forEach(player -> player.sendMessage(teamMessage));
-			} else {
-				Bukkit.broadcastMessage(message);
-			}
-		}
-	}
+        Player p = e.getPlayer();
+        MWTeam team = MissileWars.getTeam(p);
+        String message = e.getPlayer().getDisplayName() + "§8» §7" + e.getMessage();
+        if (team == null) {
+            Bukkit.broadcastMessage(message);
+        } else {
+            if (e.getMessage().startsWith("+")) {
+                String teamMessage = "§8[" + team.getColorCode() + "TEAM§8] " + e.getPlayer().getDisplayName() + "§8» §7" + e.getMessage().substring(1);
+                team.getPlayers().forEach(player -> player.sendMessage(teamMessage));
+            } else {
+                Bukkit.broadcastMessage(message);
+            }
+        }
+    }
 }
