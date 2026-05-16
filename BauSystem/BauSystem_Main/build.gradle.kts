@@ -41,7 +41,8 @@ dependencies {
     compileOnly(libs.paperapi21)
     compileOnly(libs.nms21)
 
-    compileOnly(libs.fawe18)
+    compileOnly(libs.fawe21)
+    compileOnly(libs.netty)
 
     implementation(libs.luaj)
     implementation(files("$projectDir/../libs/YAPION-SNAPSHOT.jar"))
