@@ -110,7 +110,6 @@ dependencyResolutionManagement {
             library("classindex", "org.atteo.classindex:classindex:3.13")
 
             library("paperapi", "io.papermc.paper:paper-api:1.21.6-R0.1-SNAPSHOT")
-            library("spigotannotations", "org.spigotmc:plugin-annotations:1.2.3-SNAPSHOT")
             library("authlib", "com.mojang:authlib:6.0.58")
             library("datafixer", "com.mojang:datafixerupper:4.0.26")
             library("brigadier", "com.mojang:brigadier:1.0.18")
