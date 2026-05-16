@@ -21,7 +21,6 @@ package de.steamwar.fightsystem.utils;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.Reflection;
-import de.steamwar.core.Core;
 import de.steamwar.entity.REntity;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.fight.Fight;
@@ -37,6 +36,8 @@ import lombok.Getter;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -76,10 +77,8 @@ public class HullHider implements Listener {
 
         packetHiders.put(packetPlayOutWorldEvent, this::worldEventHider);
         packetHiders.put(packetPlayOutExplosion, this::explosionHider);
-        posHiderGenerator("net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket", Core.getVersion() >= 18 ? double.class : float.class, 1.0);
-        posHiderGenerator("net.minecraft.network.protocol.game.ClientboundSoundPacket", int.class, 8.0);
-        if(Core.getVersion() >= 9 && Core.getVersion() < 18)
-            posHiderGenerator("net.minecraft.network.protocol.game.PacketPlayOutCustomSoundEffect", int.class, 8.0);
+        posHiderGenerator(ClientboundLevelParticlesPacket.class, double.class, 1.0);
+        posHiderGenerator(ClientboundSoundPacket.class, int.class, 8.0);
 
         new StateDependentListener(TechHiderWrapper.ENABLED, FightState.Schem, this);
         new StateDependent(TechHiderWrapper.ENABLED, FightState.Schem) {
@@ -215,8 +214,7 @@ public class HullHider implements Listener {
         return ReflectionWrapper.impl.explosionHider(player, packet, this::packetHider);
     }
 
-    private void posHiderGenerator(String typeName, Class<? extends Number> posType, double factor) {
-        Class<?> type = Reflection.getClass(typeName);
+    private void posHiderGenerator(Class<?> type, Class<? extends Number> posType, double factor) {
         Function<Object, Location> location = posPacketToLocation(type, posType, factor);
         packetHiders.put(type, (player, packet) -> packetHider(player, packet, location.apply(packet)));
     }

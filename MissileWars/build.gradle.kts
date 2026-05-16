@@ -33,6 +33,6 @@ dependencies {
 
     compileOnly(libs.spigotapi)
 
-    compileOnly(libs.nms20)
+    compileOnly(libs.nms21)
     compileOnly(libs.fawe21)
 }

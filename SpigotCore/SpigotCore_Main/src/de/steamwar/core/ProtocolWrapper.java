@@ -21,7 +21,6 @@ package de.steamwar.core;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Pair;
-import de.steamwar.Reflection;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
@@ -42,7 +41,7 @@ public class ProtocolWrapper {
     public static final Class<?> equipmentPacket = ClientboundSetEquipmentPacket.class;
 
     // 0: hand, 1: offhand, 2: feet, 3: legs, 4: chest, 5: head
-    public static final Object[] itemSlots = Core.getVersion() > 8 ? Reflection.getClass("net.minecraft.world.entity.EnumItemSlot").getEnumConstants() : new Integer[]{0, 0, 1, 2, 3, 4};
+    public static final EquipmentSlot[] itemSlots = EquipmentSlot.values();
 
     public static final ProtocolWrapper impl = new ProtocolWrapper();
 
