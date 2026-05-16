@@ -25,7 +25,6 @@ import de.steamwar.bausystem.config.BauServer;
 import de.steamwar.bausystem.utils.BauMemberUpdateEvent;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import de.steamwar.sql.BauweltMember;
 import de.steamwar.techhider.TechHider;
 import org.bukkit.Bukkit;
@@ -272,7 +271,6 @@ public class SpectatorListener implements Listener {
     }
 
     @Linked
-    @MinVersion(20)
     public static class SpectatorListener20 implements Listener {
         @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
         public void onPlayerBucketEntity(PlayerBucketEntityEvent event) {

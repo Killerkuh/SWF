@@ -23,7 +23,6 @@ import de.steamwar.bausystem.BauSystem;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.LinkedInstance;
-import de.steamwar.linkage.MinVersion;
 import org.bukkit.entity.Player;
 
 import java.util.HashSet;
@@ -31,7 +30,6 @@ import java.util.Set;
 import java.util.UUID;
 
 @Linked
-@MinVersion(20)
 public class PistonCalculatorCommand extends SWCommand {
 
     @LinkedInstance

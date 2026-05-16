@@ -21,12 +21,10 @@ package de.steamwar.network.handlers;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import net.minecraft.network.protocol.game.ClientboundServerDataPacket;
 import net.minecraft.network.protocol.game.ServerboundChatSessionUpdatePacket;
 
 @Linked
-@MinVersion(19)
 public class ServerDataHandler {
 
     public ServerDataHandler() {

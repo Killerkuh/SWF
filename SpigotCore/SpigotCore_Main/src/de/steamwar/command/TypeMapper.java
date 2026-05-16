@@ -21,8 +21,6 @@ package de.steamwar.command;
 
 import org.bukkit.command.CommandSender;
 
-import java.util.List;
-
 public interface TypeMapper<T> extends AbstractTypeMapper<CommandSender, T> {
     /**
      * The CommandSender can be null!

@@ -22,7 +22,6 @@ package de.steamwar.bausystem.features.script.lua.libs;
 import com.google.gson.*;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionSystem;
-import de.steamwar.core.Core;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.api.Disable;
 import de.steamwar.linkage.api.Enable;

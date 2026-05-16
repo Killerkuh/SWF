@@ -22,7 +22,6 @@ package de.steamwar.bausystem.features.slaves.laufbau;
 import com.sk89q.worldedit.blocks.SkullBlock;
 import com.sk89q.worldedit.world.block.BaseBlock;
 import de.steamwar.bausystem.utils.NMSWrapper;
-import de.steamwar.core.Core;
 import de.steamwar.inventory.SWItem;
 import lombok.Getter;
 import lombok.ToString;

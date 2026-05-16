@@ -24,7 +24,6 @@ import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.shared.Pair;
 import de.steamwar.bausystem.utils.WorldEditUtils;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import de.steamwar.sql.SteamwarUser;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -39,7 +38,6 @@ import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 @Linked
-@MinVersion(18)
 public class WorldEditSelectionSaver implements Listener {
 
     private File WORLD_EDIT_SELECTIONS = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "world_edit_selections");

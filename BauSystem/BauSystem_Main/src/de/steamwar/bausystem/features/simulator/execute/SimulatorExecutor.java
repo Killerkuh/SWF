@@ -29,7 +29,6 @@ import de.steamwar.bausystem.features.tracer.TraceRecorder;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.utils.TickManager;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -40,7 +39,6 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Linked
-@MinVersion(19)
 public class SimulatorExecutor implements Listener {
 
     private static final World WORLD = Bukkit.getWorlds().get(0);

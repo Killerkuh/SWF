@@ -44,7 +44,6 @@ import de.steamwar.entity.REntityServer;
 import de.steamwar.entity.RFallingBlockEntity;
 import de.steamwar.inventory.SWAnvilInv;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -68,7 +67,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Linked
-@MinVersion(19)
 public class SimulatorCursor implements Listener {
 
     private static final World WORLD = Bukkit.getWorlds().get(0);

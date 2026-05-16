@@ -28,7 +28,6 @@ import de.steamwar.entity.REntity;
 import de.steamwar.entity.REntityServer;
 import de.steamwar.entity.RFallingBlockEntity;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -75,7 +74,6 @@ public class SimulatorWatcher {
     }
 
     @Linked
-    @MinVersion(19)
     public static class QuitListener implements Listener {
 
         @EventHandler

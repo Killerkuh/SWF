@@ -19,10 +19,8 @@
 
 package de.steamwar.entity;
 
-import de.steamwar.Reflection;
 import de.steamwar.core.BountifulWrapper;
 import de.steamwar.core.ChatWrapper;
-import de.steamwar.core.Core;
 import lombok.Getter;
 import net.minecraft.network.chat.Component;
 import org.bukkit.Location;

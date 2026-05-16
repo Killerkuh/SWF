@@ -34,7 +34,6 @@ import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import org.bukkit.Material;
@@ -53,7 +52,6 @@ import java.util.stream.Collectors;
 import static org.bukkit.Material.*;
 
 @Linked
-@MinVersion(18)
 public class TypeReplaceCommand extends SWCommand {
 
     public TypeReplaceCommand() {

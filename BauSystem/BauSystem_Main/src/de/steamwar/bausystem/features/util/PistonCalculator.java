@@ -23,7 +23,6 @@ import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.Permission;
 import de.steamwar.entity.*;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -46,7 +45,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Linked
-@MinVersion(20)
 public class PistonCalculator implements Listener {
 
     private final Map<Player, Long> debounce = new HashMap<>();
