@@ -92,7 +92,7 @@ public class XrayCommand extends SWCommand implements Listener, ScoreboardElemen
             BauSystem.MESSAGE.sendPrefixless("XRAY_ON", player, ChatMessageType.ACTION_BAR);
         }
         region.getBuildArea().forEachChunk((x, z) -> {
-            CraftbukkitWrapper.impl.sendChunk(player, x, z);
+            CraftbukkitWrapper.sendChunk(player, x, z);
         });
     }
 

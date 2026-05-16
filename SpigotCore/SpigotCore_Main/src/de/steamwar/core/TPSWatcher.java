@@ -68,19 +68,15 @@ public class TPSWatcher {
             case TEN_SECONDS:
                 return round(tps_TenSecond.tps);
             case ONE_MINUTE:
-                return round(getSpigotTPS()[0]);
+                return round(MinecraftServer.getServer().tps1.getAverage());
             case FIVE_MINUTES:
-                return round(getSpigotTPS()[1]);
+                return round(MinecraftServer.getServer().tps5.getAverage());
             case TEN_MINUTES:
-                return round(getSpigotTPS()[2]);
+                return round(MinecraftServer.getServer().tps15.getAverage());
             case ONE_SECOND:
             default:
                 return round(tps_OneSecond.tps);
         }
-    }
-
-    private static double[] getSpigotTPS() {
-        return MinecraftServer.getServer().recentTps;
     }
 
     private static double round(double d) {

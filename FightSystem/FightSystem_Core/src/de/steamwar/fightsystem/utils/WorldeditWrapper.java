@@ -77,9 +77,9 @@ public class WorldeditWrapper {
         Map<BaseBlock, BaseBlock> replaceMap = new HashMap<>();
         colorBlocks.forEach((base, postfix) -> replaceMap.put(base, Objects.requireNonNull(BlockTypes.get(c.name().toLowerCase() + postfix)).getDefaultState().toBaseBlock()));
 
-        for(int x = 0; x < clipboard.getDimensions().getX(); x++){
-            for(int y = 0; y < clipboard.getDimensions().getY(); y++){
-                for(int z = 0; z < clipboard.getDimensions().getZ(); z++){
+        for(int x = 0; x < clipboard.getDimensions().x(); x++){
+            for(int y = 0; y < clipboard.getDimensions().y(); y++){
+                for(int z = 0; z < clipboard.getDimensions().z(); z++){
                     BlockVector3 pos = minimum.add(x, y, z);
                     BaseBlock replacement = replaceMap.get(clipboard.getFullBlock(pos));
                     if(replacement != null)
@@ -111,7 +111,7 @@ public class WorldeditWrapper {
 
     public Vector getDimensions(Clipboard clipboard) {
         BlockVector3 dims = clipboard.getDimensions();
-        return new Vector(dims.getX(), dims.getY(), dims.getZ());
+        return new Vector(dims.x(), dims.y(), dims.z());
     }
 
     public Clipboard loadChar(String charName) throws IOException {

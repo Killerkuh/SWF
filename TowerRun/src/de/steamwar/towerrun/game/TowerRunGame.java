@@ -192,7 +192,8 @@ public class TowerRunGame {
 
         System.arraycopy(backupChunk.getSections(), 0, chunk.getSections(), 0, chunk.getSections().length);
 
-        for (Player p : Bukkit.getOnlinePlayers())
-            CraftbukkitWrapper.impl.sendChunk(p, x, z);
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            CraftbukkitWrapper.sendChunk(p, x, z);
+        }
     }
 }

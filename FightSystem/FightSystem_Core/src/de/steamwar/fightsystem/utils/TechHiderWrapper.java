@@ -112,8 +112,9 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
             return;
 
         region.forEachChunk((chunkX, chunkZ) -> {
-            if(exclusion.chunkOutside(chunkX, chunkZ))
-                CraftbukkitWrapper.impl.sendChunk(player, chunkX, chunkZ);
+            if (exclusion.chunkOutside(chunkX, chunkZ)) {
+                CraftbukkitWrapper.sendChunk(player, chunkX, chunkZ);
+            }
         });
     }
 

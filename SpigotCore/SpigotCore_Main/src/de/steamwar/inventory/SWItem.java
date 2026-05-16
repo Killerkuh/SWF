@@ -22,10 +22,10 @@ package de.steamwar.inventory;
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import de.steamwar.core.TrickyTrialsWrapper;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -114,7 +114,7 @@ public class SWItem {
 
             itemMeta.setDisplayName(name);
             if (lore != null && !lore.isEmpty()) itemMeta.setLore(lore);
-            if (enchanted) itemMeta.addEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment(), 10, true);
+            if (enchanted) itemMeta.addEnchant(Enchantment.UNBREAKING, 10, true);
             itemStack.setItemMeta(itemMeta);
         }
         callback = c;
@@ -205,9 +205,9 @@ public class SWItem {
 
     public SWItem setEnchanted(boolean enchanted) {
         if (enchanted){
-            itemMeta.addEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment() , 10, true);
+            itemMeta.addEnchant(Enchantment.UNBREAKING, 10, true);
         } else {
-            itemMeta.removeEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment());
+            itemMeta.removeEnchant(Enchantment.UNBREAKING);
         }
         itemStack.setItemMeta(itemMeta);
         return this;

@@ -20,7 +20,6 @@
 package de.steamwar.fightsystem.record;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import de.steamwar.core.TrickyTrialsWrapper;
 import de.steamwar.core.WorldEditWrapper;
 import de.steamwar.entity.REntity;
 import de.steamwar.entity.REntityServer;
@@ -56,6 +55,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.NameTagVisibility;
@@ -305,7 +305,7 @@ public class PacketProcessor implements Listener {
     private void tntSpawn() throws IOException {
         int entityId = source.readInt();
 
-        execSync(() -> addREntity(entityId, new REntity(entityServer, TrickyTrialsWrapper.impl.getTntEntityType(), Config.SpecSpawn)));
+        execSync(() -> addREntity(entityId, new REntity(entityServer, EntityType.TNT, Config.SpecSpawn)));
     }
 
     private void entityVelocity() throws IOException {
@@ -332,26 +332,27 @@ public class PacketProcessor implements Listener {
         if(enchanted)
             stack.addUnsafeEnchantment(Enchantment.UNBREAKING, 1);
 
-        Object slot;
+        EquipmentSlot slot;
         switch(slotName){
             case "HEAD":
-                slot = de.steamwar.core.ProtocolWrapper.itemSlots[5];
+                slot = EquipmentSlot.HEAD;
                 break;
             case "CHEST":
-                slot = de.steamwar.core.ProtocolWrapper.itemSlots[4];
+                slot = EquipmentSlot.CHEST;
                 break;
             case "LEGS":
-                slot = de.steamwar.core.ProtocolWrapper.itemSlots[3];
+                slot = EquipmentSlot.LEGS;
                 break;
             case "FEET":
-                slot = de.steamwar.core.ProtocolWrapper.itemSlots[2];
+                slot = EquipmentSlot.FEET;
                 break;
             case "OFFHAND":
-                slot = de.steamwar.core.ProtocolWrapper.itemSlots[1];
+                slot = EquipmentSlot.OFF_HAND;
                 break;
             case "MAINHAND":
             default:
-                slot = de.steamwar.core.ProtocolWrapper.itemSlots[0];
+                slot = EquipmentSlot.HAND;
+                break;
         }
 
         execSync(() -> entities.get(entityId).setItem(slot, stack));

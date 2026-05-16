@@ -20,20 +20,22 @@
 package de.steamwar.fightsystem.commands;
 
 import com.google.common.collect.ImmutableList;
-import de.steamwar.core.CommandRemover;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.linkage.Linked;
 import net.md_5.bungee.api.ChatMessageType;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.defaults.BukkitCommand;
+import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
+import java.util.Map;
 
 @Linked
 public class GamemodeCommand extends BukkitCommand {
@@ -47,11 +49,8 @@ public class GamemodeCommand extends BukkitCommand {
         aliases.add("gm");
         this.setAliases(aliases);
 
-        try {
-            CommandRemover.removeAll("gamemode");
-        } catch (Exception e) {
-            FightSystem.getPlugin().getLogger().log(Level.SEVERE, "Failed to replace commands", e);
-        }
+        Map<String, Command> knownCommands = ((CraftServer) Bukkit.getServer()).getCommandMap().getKnownCommands();
+        knownCommands.remove("gamemode");
         Commands.injectCommand(this);
     }
 

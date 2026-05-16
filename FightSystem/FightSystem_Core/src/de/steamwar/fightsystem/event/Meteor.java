@@ -113,14 +113,12 @@ public class Meteor implements Listener {
 
 			LargeFireball fireballRed = Config.world.spawn(redStart.toLocation(Config.world), LargeFireball.class);
 			fireballRed.setDirection(vector);
-			fireballRed.setBounce(false);
 			fireballRed.setIsIncendiary(false);
 			fireballRed.setYield(current.explosionSize);
 
 			LargeFireball fireballBlue = Config.world.spawn(blueStart.toLocation(Config.world), LargeFireball.class);
 			vector.setZ(vector.getZ() * -1);
 			fireballBlue.setDirection(vector);
-			fireballBlue.setBounce(false);
 			fireballBlue.setIsIncendiary(false);
 			fireballBlue.setYield(current.explosionSize);
 

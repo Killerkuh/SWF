@@ -56,7 +56,7 @@ public class WorldEditRendererFallback {
     private void drawLine(Player player, boolean clipboard, Vector min, Vector max) {
         Particle particle;
         if (clipboard) {
-            particle = TrickyParticleWrapper.impl.getVillagerHappy();
+            particle = Particle.HAPPY_VILLAGER;
         } else {
             particle = Particle.DRAGON_BREATH;
         }

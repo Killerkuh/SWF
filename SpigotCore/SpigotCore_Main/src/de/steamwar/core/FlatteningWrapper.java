@@ -20,6 +20,8 @@
 package de.steamwar.core;
 
 import lombok.experimental.UtilityClass;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.PlainTextContents;
 
 import java.util.Optional;
 
@@ -27,6 +29,6 @@ import java.util.Optional;
 public class FlatteningWrapper {
 
     public Object formatDisplayName(String displayName) {
-        return displayName != null ? Optional.of(ChatWrapper.stringToChatComponent(displayName)) : Optional.empty();
+        return displayName != null ? Optional.of((Object) MutableComponent.create(PlainTextContents.create(displayName))) : Optional.empty();
     }
 }

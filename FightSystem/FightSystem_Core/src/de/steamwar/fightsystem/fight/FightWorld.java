@@ -82,7 +82,7 @@ public class FightWorld extends StateDependent {
         Config.ArenaRegion.forEachChunk((x, z) -> {
             CraftbukkitWrapper.impl.resetChunk(Config.world, backup, x, z);
             for(Player p : Bukkit.getOnlinePlayers()) {
-                de.steamwar.core.CraftbukkitWrapper.impl.sendChunk(p, x, z);
+                de.steamwar.core.CraftbukkitWrapper.sendChunk(p, x, z);
             }
         });
         Bukkit.unloadWorld(backup, false);

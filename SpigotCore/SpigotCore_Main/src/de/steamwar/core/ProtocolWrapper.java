@@ -20,30 +20,22 @@
 package de.steamwar.core;
 
 import com.mojang.authlib.GameProfile;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import lombok.experimental.UtilityClass;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import org.bukkit.GameMode;
 
 import java.util.Collections;
 import java.util.EnumSet;
 
+@UtilityClass
 public class ProtocolWrapper {
 
-    public static final Class<?> itemStack = ItemStack.class;
-    public static final Class<?> spawnPacket = ClientboundAddEntityPacket.class;
-
-    // 0: hand, 1: offhand, 2: feet, 3: legs, 4: chest, 5: head
-    public static final EquipmentSlot[] itemSlots = EquipmentSlot.values();
-
-    public static final ProtocolWrapper impl = new ProtocolWrapper();
-
     public Object playerInfoPacketConstructor(PlayerInfoAction action, GameProfile profile, GameMode mode) {
-        if(action == PlayerInfoAction.REMOVE)
+        if(action == PlayerInfoAction.REMOVE) {
             return new ClientboundPlayerInfoRemovePacket(Collections.singletonList(profile.getId()));
+        }
 
         return new ClientboundPlayerInfoUpdatePacket(action == PlayerInfoAction.ADD ?
                 EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER, ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE) : EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE),
