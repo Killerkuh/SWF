@@ -19,7 +19,6 @@
 
 package de.steamwar.entity;
 
-import de.steamwar.core.Core;
 import de.steamwar.techhider.BlockIds;
 import lombok.Getter;
 import org.bukkit.Location;
@@ -32,7 +31,7 @@ public class RFallingBlockEntity extends REntity{
     private final Material material;
 
     public RFallingBlockEntity(REntityServer server, Location location, Material material) {
-        super(server, EntityType.FALLING_BLOCK, location, BlockIds.impl.materialToId(material) >> (Core.getVersion() <= 12 ? 4 : 0));
+        super(server, EntityType.FALLING_BLOCK, location, BlockIds.impl.materialToId(material));
         this.material = material;
         server.addEntity(this);
     }

@@ -46,9 +46,7 @@ public class AntiNocom implements Listener {
 
     public AntiNocom() {
         TinyProtocol.instance.addFilter(blockDig, this::onDig);
-        if(Core.getVersion() > 8) {
-            registerUseItem();
-        }
+        registerUseItem();
     }
 
     @EventHandler
@@ -59,16 +57,11 @@ public class AntiNocom implements Listener {
     private void registerUseItem() {
         Class<?> useItem = ServerboundUseItemOnPacket.class;
 
-        Function<Object, Object> getPosition;
-        if(Core.getVersion() > 12) {
-            Class<?> movingObjectPositionBlock = BlockHitResult.class;
-            Reflection.Field<?> useItemPosition = Reflection.getField(useItem, movingObjectPositionBlock, 0);
-            Reflection.Field<?> movingBlockPosition = Reflection.getField(movingObjectPositionBlock, TechHider.blockPosition, 0);
+        Class<?> movingObjectPositionBlock = BlockHitResult.class;
+        Reflection.Field<?> useItemPosition = Reflection.getField(useItem, movingObjectPositionBlock, 0);
+        Reflection.Field<?> movingBlockPosition = Reflection.getField(movingObjectPositionBlock, TechHider.blockPosition, 0);
 
-            getPosition = (packet) -> movingBlockPosition.get(useItemPosition.get(packet));
-        } else {
-            getPosition = Reflection.getField(useItem, TechHider.blockPosition, 0)::get;
-        }
+        Function<Object, Object> getPosition = (packet) -> movingBlockPosition.get(useItemPosition.get(packet));
 
         TinyProtocol.instance.addFilter(useItem, (player, packet) -> {
             Object pos = getPosition.apply(packet);

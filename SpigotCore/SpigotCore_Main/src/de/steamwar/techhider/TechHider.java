@@ -21,7 +21,6 @@ package de.steamwar.techhider;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.Reflection;
-import de.steamwar.core.Core;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -51,7 +50,7 @@ public class TechHider {
     public static final Class<?> iBlockData = BlockState.class;
     public static final Class<?> block = Block.class;
 
-    public boolean iBlockDataHidden(Object iBlockData) {
+    public boolean iBlockDataHidden(BlockState iBlockData) {
         return obfuscateIds.contains(BlockIds.impl.getCombinedId(iBlockData));
     }
 
@@ -82,15 +81,7 @@ public class TechHider {
         techhiders.put(tileEntityDataPacket, this::tileEntityDataHider);
         techhiders.put(multiBlockChangePacket, ProtocolWrapper.impl.multiBlockChangeGenerator(this));
         techhiders.put(ChunkHider.impl.mapChunkPacket(), ChunkHider.impl.chunkHiderGenerator(this));
-
-        if(Core.getVersion() > 12 && Core.getVersion() < 19) {
-            Class<?> blockBreakClass = ClientboundBlockDestructionPacket.class;
-            techhiders.put(blockBreakClass, ProtocolWrapper.impl.blockBreakHiderGenerator(blockBreakClass, this));
-        }
-
-        if(Core.getVersion() > 8){
-            techhiders.put(ServerboundUseItemOnPacket.class, (p, packet) -> locationEvaluator.suppressInteractions(p) ? null : packet);
-        }
+        techhiders.put(ServerboundUseItemOnPacket.class, (p, packet) -> locationEvaluator.suppressInteractions(p) ? null : packet);
         techhiders.put(ServerboundInteractPacket.class, (p, packet) -> locationEvaluator.suppressInteractions(p) ? null : packet);
 
     }
@@ -115,7 +106,7 @@ public class TechHider {
             case SKIP:
                 return packet;
             case CHECK:
-                if(!iBlockDataHidden(blockChangeBlockData.get(packet)))
+                if(!iBlockDataHidden((BlockState) blockChangeBlockData.get(packet)))
                     return packet;
             case HIDE:
                 packet = blockChangeCloner.apply(packet);

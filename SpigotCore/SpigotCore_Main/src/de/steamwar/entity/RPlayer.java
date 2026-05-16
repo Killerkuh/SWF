@@ -22,7 +22,6 @@ package de.steamwar.entity;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import de.steamwar.core.BountifulWrapper;
-import de.steamwar.core.Core;
 import de.steamwar.core.ProtocolWrapper;
 import de.steamwar.core.TrickyTrialsWrapper;
 import de.steamwar.network.CoreNetworkHandler;
@@ -41,27 +40,7 @@ import java.util.function.Consumer;
 
 public class RPlayer extends REntity {
 
-    private static int skinPartsIndex() {
-        switch(Core.getVersion()) {
-            case 8:
-                return 10;
-            case 9:
-                return 12;
-            case 10:
-            case 12:
-                return 13;
-            case 14:
-                return 15;
-            case 15:
-                return 16;
-            case 18:
-            case 19:
-            default:
-                return 17;
-        }
-    }
-
-    private static final Object skinPartsDataWatcher = BountifulWrapper.impl.getDataWatcherObject(skinPartsIndex(), Byte.class);
+    private static final Object skinPartsDataWatcher = BountifulWrapper.impl.getDataWatcherObject(17, Byte.class);
 
     @Getter
     private final UUID actualUUID;

@@ -137,10 +137,8 @@ class CheckpointUtilsJ9 {
 
         // Reopen socket
         serverConnection.startTcpServerListener(InetAddress.getLoopbackAddress(), port);
-        if(Core.getVersion() > 12) {
-            for(Object future : channels) {
-                ((ChannelFuture) future).channel().config().setAutoRead(true);
-            }
+        for(Object future : channels) {
+            ((ChannelFuture) future).channel().config().setAutoRead(true);
         }
 
         Bukkit.getPluginManager().callEvent(new CRIUWakeupEvent());

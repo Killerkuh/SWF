@@ -20,7 +20,10 @@
 package de.steamwar.entity;
 
 import de.steamwar.Reflection;
-import de.steamwar.core.*;
+import de.steamwar.core.BountifulWrapper;
+import de.steamwar.core.ChatWrapper;
+import de.steamwar.core.FlatteningWrapper;
+import de.steamwar.core.ProtocolWrapper;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import lombok.Getter;
@@ -37,9 +40,9 @@ import java.util.function.Function;
 public class REntity {
 
     private static final Object entityStatusWatcher = BountifulWrapper.impl.getDataWatcherObject(0, Byte.class);
-    private static final Object sneakingDataWatcher = BountifulWrapper.impl.getDataWatcherObject(Core.getVersion() > 12 ? 6 : 0, FlatteningWrapper.impl.getPose(FlatteningWrapper.EntityPose.NORMAL).getClass());
-    private static final Object bowDrawnWatcher = Core.getVersion() >= 21 ? BountifulWrapper.impl.getDataWatcherObject(6, FlatteningWrapper.impl.getPose(FlatteningWrapper.EntityPose.NORMAL).getClass()) : BountifulWrapper.impl.getDataWatcherObject(Core.getVersion() > 12 ? 7 : 6, Byte.class);
-    private static final Object nameWatcher = BountifulWrapper.impl.getDataWatcherObject(2, Core.getVersion() > 12 ? Optional.class : String.class); // Optional<IChatBaseComponent>
+    private static final Object sneakingDataWatcher = BountifulWrapper.impl.getDataWatcherObject(6, FlatteningWrapper.impl.getPose(FlatteningWrapper.EntityPose.NORMAL).getClass());
+    private static final Object bowDrawnWatcher = BountifulWrapper.impl.getDataWatcherObject(6, FlatteningWrapper.impl.getPose(FlatteningWrapper.EntityPose.NORMAL).getClass());
+    private static final Object nameWatcher = BountifulWrapper.impl.getDataWatcherObject(2, Optional.class); // Optional<IChatBaseComponent>
     private static final Object nameVisibleWatcher = BountifulWrapper.impl.getDataWatcherObject(3, Boolean.class);
 
     private static final Object noGravityDataWatcher = BountifulWrapper.impl.getDataWatcherObject(5,Boolean.class);
@@ -128,7 +131,7 @@ public class REntity {
         move(location.getX(), location.getY(), location.getZ(), location.getPitch(), location.getYaw(), rotToByte(location.getYaw()));
     }
 
-    private static final double MAX_REL_MOVE = Core.getVersion() > 8 ? 8.0 : 4.0;
+    private static final double MAX_REL_MOVE = 8.0;
     public void move(double locX, double locY, double locZ, float pitch, float yaw, byte headYaw) {
         server.preEntityMove(this, locX, locZ);
 
@@ -163,8 +166,8 @@ public class REntity {
     }
 
     private static final Class<?> animationPacket = ClientboundAnimatePacket.class;
-    private static final Reflection.Field<Integer> animationEntity = Reflection.getField(animationPacket, int.class, Core.getVersion() > 15 ? (Core.getVersion() > 19 ? 5 : 6) : 0);
-    private static final Reflection.Field<Integer> animationAnimation = Reflection.getField(animationPacket, int.class, Core.getVersion() > 15 ? (Core.getVersion() > 19 ? 6 : 7) : 1);
+    private static final Reflection.Field<Integer> animationEntity = Reflection.getField(animationPacket, int.class, 5);
+    private static final Reflection.Field<Integer> animationAnimation = Reflection.getField(animationPacket, int.class, 6);
     public void showAnimation(byte animation) {
         Object packet = Reflection.newInstance(animationPacket);
         animationEntity.set(packet, entityId);
@@ -198,11 +201,7 @@ public class REntity {
 
     public void setPose(FlatteningWrapper.EntityPose pose) {
         this.pose = pose;
-        if(Core.getVersion() > 12) {
-            server.updateEntity(this, getDataWatcherPacket(sneakingDataWatcher, FlatteningWrapper.impl.getPose(pose)));
-        } else {
-            server.updateEntity(this, getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
-        }
+        server.updateEntity(this, getDataWatcherPacket(sneakingDataWatcher, FlatteningWrapper.impl.getPose(pose)));
     }
 
     public void setOnFire(boolean perma) {
@@ -221,13 +220,7 @@ public class REntity {
 
     public void setBowDrawn(boolean drawn, boolean offHand) {
         bowDrawn = drawn;
-        if (Core.getVersion() >= 21) {
-            server.updateEntity(this, getDataWatcherPacket(bowDrawnWatcher, FlatteningWrapper.impl.getPose(FlatteningWrapper.EntityPose.SHOOTING)));
-        } else if(Core.getVersion() > 8){
-            server.updateEntity(this, getDataWatcherPacket(bowDrawnWatcher, (byte) ((drawn ? 1 : 0) + (offHand ? 2 : 0))));
-        }else{
-            server.updateEntity(this, getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
-        }
+        server.updateEntity(this, getDataWatcherPacket(bowDrawnWatcher, FlatteningWrapper.impl.getPose(FlatteningWrapper.EntityPose.SHOOTING)));
     }
 
     public void setDisplayName(String displayName) {
@@ -249,55 +242,22 @@ public class REntity {
 
     public void setNoGravity(boolean noGravity) {
         this.noGravity = noGravity;
-        if(Core.getVersion() > 8)
-            server.updateEntity(this,getDataWatcherPacket(noGravityDataWatcher,noGravity));
+        server.updateEntity(this,getDataWatcherPacket(noGravityDataWatcher,noGravity));
     }
 
     public void setGlowing(boolean glowing) {
         this.isGlowing = glowing;
-        if(Core.getVersion() > 8) {
-            server.updateEntity(this,getDataWatcherPacket(entityStatusWatcher,getEntityStatus()));
-        }
+        server.updateEntity(this,getDataWatcherPacket(entityStatusWatcher,getEntityStatus()));
     }
 
     public boolean isGlowing() {
         return isGlowing;
     }
 
-    private static int spawnPacketOffset() {
-        switch (Core.getVersion()) {
-            case 8:
-            case 18:
-                return 1;
-            case 9:
-            case 10:
-            case 12:
-            case 14:
-            case 15:
-                return 0;
-            case 19:
-            default:
-                return 2;
-        }
-    }
-    private static final Function<REntity, Object> spawnPacketGenerator = entitySpawnPacketGenerator(ProtocolWrapper.spawnPacket, spawnPacketOffset());
-    private static int objectDataOffset() {
-        switch (Core.getVersion()) {
-            case 8:
-                return 9;
-            case 9:
-            case 14:
-            case 12:
-            case 10:
-            case 15:
-            case 18:
-                return 6;
-            case 19:
-            default:
-                return  4;
-        }
-    }
-    private static final Reflection.Field<Integer> additionalData = Reflection.getField(ProtocolWrapper.spawnPacket, int.class, objectDataOffset());
+    private static final Function<REntity, Object> spawnPacketGenerator = entitySpawnPacketGenerator(ProtocolWrapper.spawnPacket, 2);
+
+    private static final Reflection.Field<Integer> additionalData = Reflection.getField(ProtocolWrapper.spawnPacket, int.class, 4);
+
     private Object spawnPacketGenerator() {
         Object packet = spawnPacketGenerator.apply(this);
         additionalData.set(packet, objectData);
@@ -308,7 +268,7 @@ public class REntity {
         // empty for regular entity
     }
 
-    private static final Function<REntity, Object> livingSpawnPacketGenerator = Core.getVersion() >= 19 ? REntity::spawnPacketGenerator : entitySpawnPacketGenerator(ProtocolWrapper.spawnLivingPacket, Core.getVersion() == 8 ? 2 : 0);
+    private static final Function<REntity, Object> livingSpawnPacketGenerator = REntity::spawnPacketGenerator;
     void spawn(Consumer<Object> packetSink) {
         if(entityType.isAlive()) {
             packetSink.accept(livingSpawnPacketGenerator.apply(this));
@@ -324,7 +284,7 @@ public class REntity {
             packetSink.accept(getHeadRotationPacket());
         }
 
-        if(Core.getVersion() > 12 && pose != FlatteningWrapper.EntityPose.NORMAL) {
+        if(pose != FlatteningWrapper.EntityPose.NORMAL) {
             packetSink.accept(getDataWatcherPacket(sneakingDataWatcher, FlatteningWrapper.impl.getPose(pose)));
         }
 
@@ -337,8 +297,9 @@ public class REntity {
             packetSink.accept(getDataWatcherPacket(nameWatcher, FlatteningWrapper.impl.formatDisplayName(displayName), nameVisibleWatcher, true));
         }
 
-        if(Core.getVersion() > 8 && noGravity)
+        if(noGravity) {
             packetSink.accept(getDataWatcherPacket(noGravityDataWatcher, true));
+        }
     }
 
     void tick() {
@@ -351,16 +312,10 @@ public class REntity {
     }
 
     private static final Class<?> destroyPacket = ClientboundRemoveEntitiesPacket.class;
-    private static final Reflection.Field<?> destroyEntities;
-    static {
-        if(Core.getVersion() > 15)
-            destroyEntities = Reflection.getField(destroyPacket, IntList.class, 0);
-        else
-            destroyEntities = Reflection.getField(destroyPacket, int[].class, 0);
-    }
+    private static final Reflection.Field<?> destroyEntities = Reflection.getField(destroyPacket, IntList.class, 0);
     void despawn(Consumer<Object> packetSink){
         Object packet = Reflection.newInstance(destroyPacket);
-        destroyEntities.set(packet, Core.getVersion() > 15 ? new IntArrayList(new int[]{entityId}) : new int[]{entityId});
+        destroyEntities.set(packet, new IntArrayList(new int[]{entityId}));
         packetSink.accept(packet);
     }
 
@@ -383,11 +338,9 @@ public class REntity {
             status |= 1;
         if(pose == FlatteningWrapper.EntityPose.SNEAKING)
             status |= 2;
-        if(Core.getVersion() == 8 && bowDrawn)
-            status |= 0x10;
         if(invisible)
             status |= 0x20;
-        if(Core.getVersion() > 8 && isGlowing)
+        if(isGlowing)
             status |= 0x40;
 
         return status;
@@ -399,16 +352,9 @@ public class REntity {
 
     public static final Class<?> teleportPacket = ClientboundTeleportEntityPacket.class;
     public static final Reflection.Field<Integer> teleportEntity = Reflection.getField(teleportPacket, int.class, 0);
-    public static final BountifulWrapper.PositionSetter teleportPosition = BountifulWrapper.impl.getPositionSetter(teleportPacket, Core.getVersion() == 8 ? 1 : 0);
+    public static final BountifulWrapper.PositionSetter teleportPosition = BountifulWrapper.impl.getPositionSetter(teleportPacket, 0);
     private Object getTeleportPacket(){
-        if (Core.getVersion() >= 21) {
-            return PacketConstructor.impl.teleportPacket(entityId, x, y, z, pitch, yaw);
-        }
-
-        Object packet = Reflection.newInstance(teleportPacket);
-        teleportEntity.set(packet, entityId);
-        teleportPosition.set(packet, x, y, z, pitch, yaw);
-        return packet;
+        return PacketConstructor.impl.teleportPacket(entityId, x, y, z, pitch, yaw);
     }
 
     private static final Class<?> entityPacket = ClientboundMoveEntityPacket.class;

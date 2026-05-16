@@ -20,7 +20,6 @@
 package de.steamwar.entity;
 
 import de.steamwar.core.BountifulWrapper;
-import de.steamwar.core.Core;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
@@ -29,26 +28,7 @@ import java.util.function.Consumer;
 
 public class RArmorStand extends REntity {
 
-    private static int sizeIndex() {
-        switch(Core.getVersion()) {
-            case 8:
-            case 9:
-                return 10;
-            case 10:
-            case 12:
-                return 11;
-            case 14:
-                return 13;
-            case 15:
-                return 14;
-            case 18:
-            case 19:
-            default:
-                return 15;
-        }
-    }
-
-    private static final Object sizeWatcher = BountifulWrapper.impl.getDataWatcherObject(sizeIndex(), Byte.class);
+    private static final Object sizeWatcher = BountifulWrapper.impl.getDataWatcherObject(15, Byte.class);
 
     @Getter
     private final Size size;

@@ -19,7 +19,6 @@
 
 package de.steamwar.fightsystem.fight;
 
-import de.steamwar.core.Core;
 import de.steamwar.fightsystem.ArenaMode;
 import de.steamwar.fightsystem.listener.PersonalKitCreator;
 import de.steamwar.fightsystem.states.FightState;
@@ -51,7 +50,7 @@ public class HotbarKitListener implements Listener {
 
     @EventHandler
     public void handlePlayerInteract(PlayerInteractEvent event) {
-        if (event.getAction() == Action.PHYSICAL || (Core.getVersion() > 8 && event.getHand() != EquipmentSlot.HAND))
+        if (event.getAction() == Action.PHYSICAL || event.getHand() != EquipmentSlot.HAND)
             return;
 
         Player player = event.getPlayer();
