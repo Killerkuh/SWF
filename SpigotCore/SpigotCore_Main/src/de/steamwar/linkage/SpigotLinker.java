@@ -20,7 +20,6 @@
 package de.steamwar.linkage;
 
 import de.steamwar.command.SWCommand;
-import de.steamwar.core.Core;
 import de.steamwar.message.Message;
 import de.steamwar.network.packets.PacketHandler;
 import lombok.NonNull;
@@ -36,17 +35,6 @@ public class SpigotLinker extends AbstractLinker<JavaPlugin> {
     public SpigotLinker(@NonNull JavaPlugin plugin, Message message) {
         super(plugin);
         this.message = message;
-    }
-
-    @Override
-    protected boolean versionCheck(@NonNull Class<?> clazz, MinVersion minVersion, MaxVersion maxVersion) {
-        if (minVersion != null && Core.getVersion() < minVersion.value()) {
-            return false;
-        }
-        if (maxVersion != null && Core.getVersion() > maxVersion.value()) {
-            return false;
-        }
-        return true;
     }
 
     @Override

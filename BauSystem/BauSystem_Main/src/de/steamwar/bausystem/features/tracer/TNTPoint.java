@@ -20,7 +20,6 @@
 package de.steamwar.bausystem.features.tracer;
 
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.core.Core;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -100,11 +99,7 @@ public class TNTPoint {
                        List<TNTPoint> history, List<Block> destroyedBlocks) {
         this.tntId = tntId;
         this.explosion = explosion;
-        if (Core.getVersion() > 15) {
-            this.inWater = tnt.isInWater();
-        } else {
-            this.inWater = false;
-        }
+        this.inWater = tnt.isInWater();
         this.afterFirstExplosion = afterFirstExplosion;
         this.ticksSinceStart = ticksSinceStart;
         fuse = tnt.getFuseTicks();

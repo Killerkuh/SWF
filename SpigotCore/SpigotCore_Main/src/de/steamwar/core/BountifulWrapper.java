@@ -92,11 +92,10 @@ public class BountifulWrapper {
 
 
     public BountifulWrapper.PositionSetter getRelMoveSetter(Class<?> packetClass) {
-        Class<?> type = Core.getVersion() > 12 ? short.class : int.class;
-        int fieldOffset = Core.getVersion() > 12 ? 0 : 1;
-        Reflection.Field<?> moveX = Reflection.getField(packetClass, type, 0 + fieldOffset);
-        Reflection.Field<?> moveY = Reflection.getField(packetClass, type, 1 + fieldOffset);
-        Reflection.Field<?> moveZ = Reflection.getField(packetClass, type, 2 + fieldOffset);
+        Class<?> type = short.class;
+        Reflection.Field<?> moveX = Reflection.getField(packetClass, type, 0);
+        Reflection.Field<?> moveY = Reflection.getField(packetClass, type, 1);
+        Reflection.Field<?> moveZ = Reflection.getField(packetClass, type, 2);
         Reflection.Field<Byte> moveYaw = Reflection.getField(packetClass,  byte.class, 0);
         Reflection.Field<Byte> movePitch = Reflection.getField(packetClass, byte.class, 1);
 

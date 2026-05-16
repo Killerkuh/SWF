@@ -111,8 +111,7 @@ public class Core extends JavaPlugin {
 		getServer().getMessenger().registerIncomingPluginChannel(this, "sw:bridge", new NetworkReceiver());
 		getServer().getMessenger().registerOutgoingPluginChannel(this, "sw:bridge");
 
-		if (Core.getVersion() != 20)
-			SteamwarGameProfileRepository.impl.inject();
+		SteamwarGameProfileRepository.impl.inject();
 
 		TinyProtocol.init();
 		CheckpointUtils.signalHandler();

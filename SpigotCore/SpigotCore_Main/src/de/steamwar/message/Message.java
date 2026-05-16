@@ -20,7 +20,6 @@
 package de.steamwar.message;
 
 import de.steamwar.core.BountifulWrapper;
-import de.steamwar.core.Core;
 import de.steamwar.sql.SteamwarUser;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -30,7 +29,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -82,10 +80,7 @@ public class Message {
     }
 
     private String fromRB(ResourceBundle bundle, String key) {
-        String result = bundle.getString(key);
-        if(Core.getVersion() < 12)
-            result = new String(result.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8);
-        return result;
+        return bundle.getString(key);
     }
 
     private Locale getLocale(Player player){

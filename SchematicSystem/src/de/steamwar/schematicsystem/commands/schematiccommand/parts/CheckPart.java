@@ -87,10 +87,6 @@ public class CheckPart extends SWCommand {
 
     @Register("fix")
     public void fixSchematicCommand(Player player, @ErrorMessage("UTIL_CHECK_TYPE_NOT_FOUND") GameModeConfig<Material, String> type) {
-        if(Core.getVersion() < 15) {
-            SchematicSystem.MESSAGE.send("COMMAND_FIX_WRONG_VERSION", player);
-            return;
-        }
         Clipboard clipboard;
         try {
             clipboard = WorldEdit.getInstance().getSessionManager().findByName(player.getName()).getClipboard().getClipboard();

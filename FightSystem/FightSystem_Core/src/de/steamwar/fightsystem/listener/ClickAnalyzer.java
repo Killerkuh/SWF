@@ -20,7 +20,6 @@
 package de.steamwar.fightsystem.listener;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.core.Core;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.utils.CraftbukkitWrapper;
 import de.steamwar.linkage.Linked;
@@ -44,8 +43,7 @@ public class ClickAnalyzer {
 
     public ClickAnalyzer() {
         TinyProtocol.instance.addFilter(Recording.blockPlacePacket, this::onBlockPlace);
-        if(Core.getVersion() > 8)
-            TinyProtocol.instance.addFilter(ServerboundUseItemOnPacket.class, this::onBlockPlace);
+        TinyProtocol.instance.addFilter(ServerboundUseItemOnPacket.class, this::onBlockPlace);
     }
 
     public Object onBlockPlace(Player player, Object packet) {

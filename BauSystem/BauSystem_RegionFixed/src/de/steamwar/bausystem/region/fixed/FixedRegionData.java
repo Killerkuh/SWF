@@ -22,7 +22,6 @@ package de.steamwar.bausystem.region.fixed;
 import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.RegionFlagPolicy;
 import de.steamwar.bausystem.region.flags.Flag;
-import de.steamwar.core.Core;
 import lombok.NonNull;
 import yapion.hierarchy.types.YAPIONObject;
 
@@ -37,7 +36,7 @@ public class FixedRegionData extends RegionData {
         if (flag.oneOf(Flag.COLOR, Flag.TNT, Flag.FIRE, Flag.FREEZE, Flag.PROTECT, Flag.NO_GRAVITY, Flag.CHANGED, Flag.WATER_DESTROY)) {
             return RegionFlagPolicy.WRITABLE;
         }
-        if (flag.oneOf(Flag.ITEMS) && Core.getVersion() >= 20) {
+        if (flag.oneOf(Flag.ITEMS)) {
             return RegionFlagPolicy.WRITABLE;
         }
         if (flag.oneOf(Flag.TESTBLOCK)) {
