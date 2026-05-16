@@ -19,7 +19,7 @@
 
 package de.steamwar.core;
 
-import de.steamwar.Reflection;
+import net.minecraft.server.MinecraftServer;
 import org.bukkit.Bukkit;
 
 public class TPSWatcher {
@@ -79,11 +79,8 @@ public class TPSWatcher {
         }
     }
 
-    private static final Class<?> minecraftServer = Reflection.getClass("net.minecraft.server.MinecraftServer");
-    private static final Reflection.Method getServer = Reflection.getTypedMethod(minecraftServer, "getServer", minecraftServer);
-    private static final Reflection.Field<double[]> recentTps = Reflection.getField(minecraftServer, "recentTps", double[].class);
     private static double[] getSpigotTPS() {
-        return recentTps.get(getServer.invoke(null));
+        return MinecraftServer.getServer().recentTps;
     }
 
     private static double round(double d) {

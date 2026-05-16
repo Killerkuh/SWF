@@ -19,7 +19,6 @@
 
 package de.steamwar.fightsystem.commands;
 
-import de.steamwar.Reflection;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.fight.Fight;
@@ -33,15 +32,14 @@ import lombok.experimental.UtilityClass;
 import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
-import org.bukkit.command.SimpleCommandMap;
+import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.entity.Player;
 
 @UtilityClass
 public class Commands {
 
-    private static final Reflection.Field<SimpleCommandMap> commandMap = Reflection.getField("org.bukkit.craftbukkit.CraftServer", "commandMap", SimpleCommandMap.class);
     public static void injectCommand(Command cmd) {
-        commandMap.get(Bukkit.getServer()).register("FightSystem", cmd);
+        ((CraftServer) Bukkit.getServer()).getCommandMap().register("FightSystem", cmd);
     }
 
     private static void errNoTeam(Player p){

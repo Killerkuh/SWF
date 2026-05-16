@@ -19,7 +19,6 @@
 
 package de.steamwar.fightsystem.ai;
 
-import de.steamwar.Reflection;
 import de.steamwar.fightsystem.ArenaMode;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.fight.FightTeam;
@@ -30,28 +29,30 @@ import org.bukkit.Material;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @AllArgsConstructor
 public class AIManager {
     private static final List<AIManager> AIs = Arrays.asList(
-            new AIManager(DummyAI.class, Material.STONE, () -> ArenaMode.Test.contains(Config.mode))
+            new AIManager("DummyAI", DummyAI::new, Material.STONE, () -> ArenaMode.Test.contains(Config.mode))
     );
 
     public static List<AIManager> availableAIs() {
         return AIs.stream().filter(manager -> manager.available.getAsBoolean()).collect(Collectors.toList());
     }
 
-    private final Class<? extends AI> aiClass;
+    private final String name;
+    private final Function<FightTeam, AI> constructor;
     @Getter
     private final Material icon;
     private final BooleanSupplier available;
 
     public String name() {
-        return aiClass.getSimpleName();
+        return name;
     }
 
     public void join(FightTeam team) {
-        Reflection.getConstructor(aiClass, FightTeam.class).invoke(team);
+        constructor.apply(team);
     }
 }

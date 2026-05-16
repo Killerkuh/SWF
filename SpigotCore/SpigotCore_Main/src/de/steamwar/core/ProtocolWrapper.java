@@ -21,7 +21,7 @@ package de.steamwar.core;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Pair;
-import de.steamwar.Reflection;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
@@ -35,16 +35,13 @@ import java.util.EnumSet;
 
 public class ProtocolWrapper {
 
-    public static final Class<?> itemStack = Reflection.getClass("net.minecraft.world.item.ItemStack");
-    public static final Class<?> spawnPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundAddEntityPacket");
-    public static final Class<?> spawnLivingPacket = Core.getVersion() > 18 ? ProtocolWrapper.spawnPacket : Reflection.getClass("net.minecraft.network.protocol.game.PacketPlayOutSpawnEntityLiving");
-    public static final Class<?> equipmentPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket");
-
-    public static final Class<?> enumGamemode = Reflection.getClass(Core.getVersion() > 9 ? "net.minecraft.world.level.GameType" : "net.minecraft.WorldSettings$EnumGamemode");
-    public static final Reflection.Method getGameModeById = Reflection.getTypedMethod(enumGamemode, null, enumGamemode, int.class);
+    public static final Class<?> itemStack = ItemStack.class;
+    public static final Class<?> spawnPacket = ClientboundAddEntityPacket.class;
+    public static final Class<?> spawnLivingPacket = ProtocolWrapper.spawnPacket;
+    public static final Class<?> equipmentPacket = ClientboundSetEquipmentPacket.class;
 
     // 0: hand, 1: offhand, 2: feet, 3: legs, 4: chest, 5: head
-    public static final Object[] itemSlots = Core.getVersion() > 8 ? Reflection.getClass("net.minecraft.world.entity.EnumItemSlot").getEnumConstants() : new Integer[]{0, 0, 1, 2, 3, 4};
+    public static final EquipmentSlot[] itemSlots = EquipmentSlot.values();
 
     public static final ProtocolWrapper impl = new ProtocolWrapper();
 

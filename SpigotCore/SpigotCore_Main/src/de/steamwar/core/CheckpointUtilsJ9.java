@@ -93,7 +93,6 @@ class CheckpointUtilsJ9 {
 
 
     private static final Reflection.Field<List> channelFutures = Reflection.getField(ServerConnectionListener.class, List.class, 0, ChannelFuture.class);
-    private static final Reflection.Method bind = Reflection.getMethod(ServerConnectionListener.class, null, InetAddress.class, int.class);
     private static void freezeInternal(Path path) throws Exception {
         Bukkit.getPluginManager().callEvent(new CRIUSleepEvent());
 
@@ -137,11 +136,9 @@ class CheckpointUtilsJ9 {
         }
 
         // Reopen socket
-        bind.invoke(serverConnection, InetAddress.getLoopbackAddress(), port);
-        if(Core.getVersion() > 12) {
-            for(Object future : channels) {
-                ((ChannelFuture) future).channel().config().setAutoRead(true);
-            }
+        serverConnection.startTcpServerListener(InetAddress.getLoopbackAddress(), port);
+        for(Object future : channels) {
+            ((ChannelFuture) future).channel().config().setAutoRead(true);
         }
 
         Bukkit.getPluginManager().callEvent(new CRIUWakeupEvent());

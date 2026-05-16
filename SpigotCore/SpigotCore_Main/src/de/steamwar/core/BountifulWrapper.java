@@ -22,6 +22,10 @@ package de.steamwar.core;
 import de.steamwar.Reflection;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.BaseComponent;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.phys.Vec3;
 import org.bukkit.Sound;
@@ -43,18 +47,14 @@ public class BountifulWrapper {
         player.spigot().sendMessage(type, msg);
     }
 
-    private static final Class<?> dataWatcherObject = Reflection.getClass("net.minecraft.network.syncher.EntityDataAccessor");
-    private static final Class<?> dataWatcherRegistry = Reflection.getClass("net.minecraft.network.syncher.EntityDataSerializers");
-    private static final Class<?> dataWatcherSerializer = Reflection.getClass("net.minecraft.network.syncher.EntityDataSerializer");
-    private static final Reflection.Constructor dataWatcherObjectConstructor = Reflection.getConstructor(dataWatcherObject, int.class, dataWatcherSerializer);
+    private static final Class<?> dataWatcherRegistry = EntityDataSerializers.class;
+    private static final Class<?> dataWatcherSerializer = EntityDataSerializer.class;
     public Object getDataWatcherObject(int index, Class<?> type) {
-        return dataWatcherObjectConstructor.invoke(index, Reflection.getField(dataWatcherRegistry, dataWatcherSerializer, 0, type).get(null));
+        return new EntityDataAccessor<>(index, (EntityDataSerializer<Object>) Reflection.getField(dataWatcherRegistry, dataWatcherSerializer, 0, type).get(null));
     }
 
-    private static final Class<?> item = Reflection.getClass("net.minecraft.network.syncher.SynchedEntityData$DataItem");
-    private static final Reflection.Constructor itemConstructor = Reflection.getConstructor(item, dataWatcherObject, Object.class);
     public Object getDataWatcherItem(Object dwo, Object value) {
-        return itemConstructor.invoke(dwo, value);
+        return new SynchedEntityData.DataItem<>((EntityDataAccessor<Object>) dwo, value);
     }
 
     public BountifulWrapper.PositionSetter getPositionSetter(Class<?> packetClass, int fieldOffset) {
@@ -92,11 +92,10 @@ public class BountifulWrapper {
 
 
     public BountifulWrapper.PositionSetter getRelMoveSetter(Class<?> packetClass) {
-        Class<?> type = Core.getVersion() > 12 ? short.class : int.class;
-        int fieldOffset = Core.getVersion() > 12 ? 0 : 1;
-        Reflection.Field<?> moveX = Reflection.getField(packetClass, type, 0 + fieldOffset);
-        Reflection.Field<?> moveY = Reflection.getField(packetClass, type, 1 + fieldOffset);
-        Reflection.Field<?> moveZ = Reflection.getField(packetClass, type, 2 + fieldOffset);
+        Class<?> type = short.class;
+        Reflection.Field<?> moveX = Reflection.getField(packetClass, type, 0);
+        Reflection.Field<?> moveY = Reflection.getField(packetClass, type, 1);
+        Reflection.Field<?> moveZ = Reflection.getField(packetClass, type, 2);
         Reflection.Field<Byte> moveYaw = Reflection.getField(packetClass,  byte.class, 0);
         Reflection.Field<Byte> movePitch = Reflection.getField(packetClass, byte.class, 1);
 
