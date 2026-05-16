@@ -206,16 +206,8 @@ public final class Reflection {
 		return getField(target, name, fieldType, 0);
 	}
 
-	public static <T> Field<T> getField(String className, String name, Class<T> fieldType) {
-		return getField(getClass(className), name, fieldType, 0);
-	}
-
 	public static <T> Field<T> getField(Class<?> target, Class<T> fieldType, int index) {
 		return getField(target, null, fieldType, index);
-	}
-
-	public static <T> Field<T> getField(String className, Class<T> fieldType, int index) {
-		return getField(getClass(className), fieldType, index);
 	}
 
 	public static <T> Field<T> getField(Class<?> target, Class<T> fieldType, int index, Class<?>... parameters) {
@@ -268,14 +260,6 @@ public final class Reflection {
 		}
 	}
 
-	public static Method getMethod(String className, String methodName, Class<?>... params) {
-		return getTypedMethod(getClass(className), methodName, null, params);
-	}
-
-	public static Method getMethod(Class<?> clazz, String methodName, Class<?>... params) {
-		return getTypedMethod(clazz, methodName, null, params);
-	}
-
 	public static Method getTypedMethod(Class<?> clazz, String methodName, Class<?> returnType, Class<?>... params) {
 		for (final java.lang.reflect.Method method : clazz.getDeclaredMethods()) {
 			if ((methodName == null || method.getName().equals(methodName))
@@ -306,10 +290,6 @@ public final class Reflection {
 		}
 	}
 
-	public static Constructor getConstructor(String className, Class<?>... params) {
-		return getConstructor(getClass(className), params);
-	}
-
 	public static Constructor getConstructor(Class<?> clazz, Class<?>... params) {
 		for (final java.lang.reflect.Constructor<?> constructor : clazz.getDeclaredConstructors()) {
 			if (Arrays.equals(constructor.getParameterTypes(), params)) {
@@ -323,12 +303,8 @@ public final class Reflection {
 
 	public static Object newInstance(Class<?> clazz) {
 		try {
-			if (Core.getVersion() > 15) {
-				return Unsafe.getUnsafe().allocateInstance(clazz);
-			} else {
-				return clazz.newInstance();
-			}
-		} catch (InstantiationException | IllegalAccessException e) {
+			return Unsafe.getUnsafe().allocateInstance(clazz);
+		} catch (InstantiationException e) {
 			throw new SecurityException("Could not create object", e);
 		}
 	}

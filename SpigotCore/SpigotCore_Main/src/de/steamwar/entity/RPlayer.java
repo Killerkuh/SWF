@@ -21,8 +21,10 @@ package de.steamwar.entity;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
-import de.steamwar.Reflection;
-import de.steamwar.core.*;
+import de.steamwar.core.BountifulWrapper;
+import de.steamwar.core.Core;
+import de.steamwar.core.ProtocolWrapper;
+import de.steamwar.core.TrickyTrialsWrapper;
 import de.steamwar.network.CoreNetworkHandler;
 import de.steamwar.network.NetworkSender;
 import de.steamwar.network.packets.common.PlayerSkinRequestPacket;
@@ -36,7 +38,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 public class RPlayer extends REntity {
 
@@ -114,24 +115,7 @@ public class RPlayer extends REntity {
         packetSink.accept(ProtocolWrapper.impl.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.REMOVE, saved, GameMode.CREATIVE));
     }
 
-    private static Class<?> namedSpawnPacket = null;
-    private static Function<REntity, Object> namedSpawnPacketGenerator = null;
-    private static Reflection.Field<UUID> namedSpawnUUID = null;
-
-    static {
-        try {
-            namedSpawnPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundAddPlayerPacket");
-            namedSpawnPacketGenerator = spawnPacketGenerator(namedSpawnPacket, Core.getVersion() == 8 ? 1 : 0);
-            namedSpawnUUID = Reflection.getField(namedSpawnPacket, UUID.class, 0);
-        } catch (IllegalArgumentException e) { }
-    }
-
     private Object getNamedSpawnPacket() {
-        if (Core.getVersion() >= 21) return PacketConstructor.impl.createRPlayerSpawn(this);
-
-        Object packet = namedSpawnPacketGenerator.apply(this);
-        namedSpawnUUID.set(packet, uuid);
-        FlatteningWrapper.impl.setNamedSpawnPacketDataWatcher(packet);
-        return packet;
+        return PacketConstructor.impl.createRPlayerSpawn(this);
     }
 }

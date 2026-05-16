@@ -24,6 +24,7 @@ import de.steamwar.core.BountifulWrapper;
 import de.steamwar.core.ChatWrapper;
 import de.steamwar.core.Core;
 import lombok.Getter;
+import net.minecraft.network.chat.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.TextDisplay;
@@ -74,7 +75,7 @@ public class RTextDisplay extends RDisplay {
         sendPacket(updatePacketSink, this::getText);
     }
 
-    private static final Class<?> iChatBaseComponent = Reflection.getClass("net.minecraft.network.chat.Component");
+    private static final Class<?> iChatBaseComponent = Component.class;
     private static final Object textWatcher = BountifulWrapper.impl.getDataWatcherObject(Core.getVersion() >= 21 ? 23 : 22, iChatBaseComponent);
     private void getText(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
         if (ignoreDefault || !text.isEmpty()) {
