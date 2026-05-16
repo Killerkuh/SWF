@@ -47,14 +47,13 @@ dependencies {
     compileOnly(project(":CommandFramework", "default"))
     compileOnly(project(":SpigotCore:CRIUDummy", "default"))
 
-    compileOnly(libs.fawe21)
+    compileOnly(libs.fawe)
 
-    compileOnly(libs.paperapi21)
-    compileOnly(libs.nms21)
-    compileOnly(libs.authlib2)
+    compileOnly(libs.paperapi)
+    compileOnly(libs.nms)
+    compileOnly(libs.authlib)
     compileOnly(libs.datafixer)
     compileOnly(libs.netty)
-    compileOnly(libs.authlib)
     compileOnly(libs.brigadier)
     compileOnly(libs.fastutil)
 

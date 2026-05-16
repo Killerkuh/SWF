@@ -32,9 +32,9 @@ dependencies {
     compileOnly(project(":SpigotCore", "default"))
 
     compileOnly(libs.netty)
-    compileOnly(libs.paperapi21)
+    compileOnly(libs.paperapi)
     compileOnly(libs.fastutil)
     compileOnly(libs.authlib)
-    compileOnly(libs.nms21)
-    compileOnly(libs.fawe21)
+    compileOnly(libs.nms)
+    compileOnly(libs.fawe)
 }

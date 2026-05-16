@@ -80,5 +80,5 @@ fun <T> JdbcTransaction.executeSingle(sql: String, transform: (ResultSet) -> T):
 
 fun useDb(statement: JdbcTransaction.() -> Unit) {
     de.steamwar.db.Database.ensureConnected()
-    transaction(de.steamwar.db.Database.db, statement)
+    transaction(de.steamwar.db.Database.db, statement = statement)
 }

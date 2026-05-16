@@ -26,11 +26,6 @@ tasks.build {
     finalizedBy(tasks.shadowJar)
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
 dependencies {
     compileOnly(libs.classindex)
     annotationProcessor(libs.classindex)

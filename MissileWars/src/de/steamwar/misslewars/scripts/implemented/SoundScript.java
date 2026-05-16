@@ -23,6 +23,8 @@ import com.google.gson.JsonObject;
 import de.steamwar.misslewars.scripts.RunnableScript;
 import de.steamwar.misslewars.scripts.RunnableScriptEvent;
 import de.steamwar.misslewars.scripts.ScriptedItem;
+import net.kyori.adventure.key.Key;
+import org.bukkit.Registry;
 import org.bukkit.Sound;
 
 import static de.steamwar.misslewars.scripts.utils.JsonUtils.getFloat;
@@ -35,7 +37,7 @@ public class SoundScript implements RunnableScript {
     private float pitch;
 
     public SoundScript(JsonObject sound) {
-        getString(sound, "sound", value -> this.sound = Sound.valueOf(value));
+        getString(sound, "sound", value -> this.sound = Registry.SOUNDS.get(Key.key("minecraft", value)));
         volume = getFloat(sound, "volume", 100);
         pitch = getFloat(sound, "pitch", 1);
     }

@@ -38,7 +38,6 @@ public class EntityUtils {
     }
 
     public static void setProjectileOptions(Projectile projectile, JsonObject jsonObject) {
-        getBoolean(jsonObject, "bounce", projectile::setBounce);
         setEntityOptions(projectile, jsonObject);
     }
 
