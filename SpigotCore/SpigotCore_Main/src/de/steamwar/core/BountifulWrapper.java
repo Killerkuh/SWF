@@ -41,9 +41,7 @@ public class BountifulWrapper {
     }
 
     public void sendMessage(Player player, ChatMessageType type, BaseComponent... msg) {
-        if(type == ChatMessageType.CHAT)
-            type = ChatMessageType.SYSTEM;
-
+        if(type == ChatMessageType.CHAT) type = ChatMessageType.SYSTEM;
         player.spigot().sendMessage(type, msg);
     }
 
@@ -62,9 +60,7 @@ public class BountifulWrapper {
             Reflection.Field<PositionMoveRotation> field = Reflection.getField(packetClass, PositionMoveRotation.class, 0);
 
             return (packet, x, y, z, pitch, yaw) -> {
-                PositionMoveRotation pos = field.get(packet);
-
-                field.set(packet, new PositionMoveRotation(new Vec3(x, y, z), pos.deltaMovement(), yaw, pitch));
+                field.set(packet, new PositionMoveRotation(new Vec3(x, y, z), field.get(packet).deltaMovement(), yaw, pitch));
             };
         } catch (IllegalArgumentException e) {
             Reflection.Field<Double> posX = Reflection.getField(packetClass, double.class, fieldOffset);

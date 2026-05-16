@@ -82,6 +82,7 @@ public class REntity {
     private boolean bowDrawn;
     @Getter
     private boolean noGravity;
+    @Getter
     private boolean isGlowing;
     private int fireTick;
 
@@ -243,10 +244,6 @@ public class REntity {
     public void setGlowing(boolean glowing) {
         this.isGlowing = glowing;
         server.updateEntity(this,getDataWatcherPacket(entityStatusWatcher,getEntityStatus()));
-    }
-
-    public boolean isGlowing() {
-        return isGlowing;
     }
 
     private static final Function<REntity, Object> spawnPacketGenerator = entitySpawnPacketGenerator(ProtocolWrapper.spawnPacket, 2);

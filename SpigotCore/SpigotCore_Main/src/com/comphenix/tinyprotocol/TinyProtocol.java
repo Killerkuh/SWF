@@ -243,7 +243,7 @@ public class TinyProtocol {
 		}
 	}
 
-	public <T> void addTypedFilter(Class<T> packetType, BiFunction<Player, T, Object> filter) {
+	public <T> void addTypedFilter(Class<T> packetType, BiFunction<Player, ? super T, Object> filter) {
 		packetFilters.computeIfAbsent(packetType, c -> new CopyOnWriteArrayList<>()).add((BiFunction) filter);
 	}
 
