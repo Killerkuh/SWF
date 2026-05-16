@@ -21,7 +21,6 @@ package de.steamwar.sql
 
 import de.steamwar.sql.internal.useDb
 import org.jetbrains.exposed.v1.core.IntegerColumnType
-import org.jetbrains.exposed.v1.core.VarCharColumnType
 import java.sql.ResultSet
 
 private val getNum: (ResultSet) -> Int? = {

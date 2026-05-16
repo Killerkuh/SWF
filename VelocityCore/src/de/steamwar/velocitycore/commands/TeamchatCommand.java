@@ -19,12 +19,12 @@
 
 package de.steamwar.velocitycore.commands;
 
-import de.steamwar.linkage.Linked;
-import de.steamwar.velocitycore.listeners.ChatListener;
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.ChatterGroup;
 import de.steamwar.sql.SteamwarUser;
+import de.steamwar.velocitycore.listeners.ChatListener;
 
 @Linked
 public class TeamchatCommand extends SWCommand {

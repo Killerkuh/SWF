@@ -25,7 +25,6 @@ import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.game.TNTLeagueTeam
 import de.steamwar.tntleague.message
 import org.bukkit.entity.Player
-import kotlin.collections.HashMap
 
 data class TNTLeagueScoreboard(val p: Player): ScoreboardCallback {
     override fun getData(): HashMap<String, Int> {

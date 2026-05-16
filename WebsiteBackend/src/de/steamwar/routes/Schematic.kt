@@ -22,8 +22,11 @@ package de.steamwar.routes
 import de.steamwar.ResponseError
 import de.steamwar.plugins.SWAuthPrincipal
 import de.steamwar.plugins.SWPermissionCheck
-import de.steamwar.sql.*
+import de.steamwar.sql.NodeData
 import de.steamwar.sql.NodeData.SchematicFormat
+import de.steamwar.sql.NodeDownload
+import de.steamwar.sql.SWException
+import de.steamwar.sql.SchematicNode
 import dev.dewy.nbt.Nbt
 import dev.dewy.nbt.tags.collection.CompoundTag
 import io.ktor.http.*

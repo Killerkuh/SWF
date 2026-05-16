@@ -19,7 +19,6 @@
 
 package de.steamwar.tntleague.events
 
-import de.steamwar.message.SubMessage
 import de.steamwar.tntleague.config.TNTLeagueWorldConfig
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.game.TNTLeagueTeam

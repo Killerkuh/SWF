@@ -24,6 +24,7 @@ import de.steamwar.inventory.SWItem;
 import de.steamwar.inventory.SWListInv;
 import de.steamwar.lobby.LobbySystem;
 import de.steamwar.sql.UserConfig;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 import java.util.Collections;

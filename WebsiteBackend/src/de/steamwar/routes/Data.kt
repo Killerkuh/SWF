@@ -23,11 +23,7 @@ import de.steamwar.ResponseError
 import de.steamwar.data.getCachedSkin
 import de.steamwar.plugins.SWAuthPrincipal
 import de.steamwar.plugins.SWPermissionCheck
-import de.steamwar.sql.SchematicType
-import de.steamwar.sql.SteamwarUser
-import de.steamwar.sql.SteamwarUserTable
-import de.steamwar.sql.Team
-import de.steamwar.sql.UserPerm
+import de.steamwar.sql.*
 import de.steamwar.sql.internal.useDb
 import de.steamwar.util.fetchData
 import io.ktor.http.*

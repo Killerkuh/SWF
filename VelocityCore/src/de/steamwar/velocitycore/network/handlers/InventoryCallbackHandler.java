@@ -21,15 +21,15 @@ package de.steamwar.velocitycore.network.handlers;
 
 import com.velocitypowered.api.proxy.Player;
 import de.steamwar.linkage.Linked;
-import de.steamwar.velocitycore.inventory.InvCallback;
-import de.steamwar.velocitycore.inventory.SWInventory;
-import de.steamwar.velocitycore.network.NetworkSender;
-import de.steamwar.velocitycore.network.ServerMetaInfo;
 import de.steamwar.messages.Chatter;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.client.InventoryCallbackPacket;
 import de.steamwar.network.packets.server.CloseInventoryPacket;
 import de.steamwar.sql.SteamwarUser;
+import de.steamwar.velocitycore.inventory.InvCallback;
+import de.steamwar.velocitycore.inventory.SWInventory;
+import de.steamwar.velocitycore.network.NetworkSender;
+import de.steamwar.velocitycore.network.ServerMetaInfo;
 
 import java.util.HashMap;
 import java.util.Map;

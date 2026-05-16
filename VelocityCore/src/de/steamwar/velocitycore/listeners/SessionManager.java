@@ -24,9 +24,9 @@ import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import de.steamwar.linkage.Linked;
 import de.steamwar.sql.AuditLog;
-import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.sql.Session;
 import de.steamwar.sql.SteamwarUser;
+import de.steamwar.velocitycore.VelocityCore;
 
 import java.sql.Timestamp;
 import java.time.Instant;

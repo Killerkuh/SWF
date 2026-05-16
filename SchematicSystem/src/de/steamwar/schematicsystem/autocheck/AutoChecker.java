@@ -24,7 +24,6 @@ import com.sk89q.worldedit.entity.Entity;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.world.block.BaseBlock;
-import de.steamwar.core.Core;
 import de.steamwar.sql.GameModeConfig;
 import lombok.Getter;
 import lombok.ToString;

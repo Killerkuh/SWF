@@ -22,8 +22,8 @@ package de.steamwar.network;
 import de.steamwar.network.packets.NetworkPacket;
 import org.junit.Test;
 
-import static org.hamcrest.Matchers.*;
-import static org.hamcrest.MatcherAssert.*;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.equalTo;
 
 public class PacketTest {
 

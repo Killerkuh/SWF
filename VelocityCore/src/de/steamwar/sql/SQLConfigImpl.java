@@ -19,8 +19,8 @@
 
 package de.steamwar.sql;
 
-import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.sql.internal.SQLConfig;
+import de.steamwar.velocitycore.VelocityCore;
 
 import java.util.logging.Logger;
 

@@ -19,10 +19,10 @@
 
 package de.steamwar.velocitycore.commands;
 
-import de.steamwar.linkage.Linked;
-import de.steamwar.velocitycore.listeners.ChatListener;
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.PlayerChatter;
+import de.steamwar.velocitycore.listeners.ChatListener;
 
 @Linked
 public class LocalCommand extends SWCommand {
