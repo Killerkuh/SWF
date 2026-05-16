@@ -19,11 +19,11 @@
 
 package de.steamwar.velocitycore.discord.channels;
 
-import de.steamwar.velocitycore.listeners.ChatListener;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.ChatterGroup;
 import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SteamwarUser;
+import de.steamwar.velocitycore.listeners.ChatListener;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 
 import java.util.function.Supplier;

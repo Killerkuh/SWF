@@ -20,9 +20,7 @@
 package de.steamwar.entity;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.Reflection;
 import de.steamwar.core.Core;
-import de.steamwar.core.FlatteningWrapper;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -39,7 +37,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
@@ -47,17 +44,6 @@ public class REntityServer implements Listener {
 
     private static final HashSet<REntity> emptyEntities = new HashSet<>(0);
     private static final HashSet<Player> emptyPlayers = new HashSet<>(0);
-
-    private static final Class<?> useEntity = ServerboundInteractPacket.class;
-    private static final Reflection.Field<Integer> useEntityTarget = Reflection.getField(useEntity, int.class, 0);
-    private static final Class<?> useEntityEnumAction = Reflection.getClass("net.minecraft.network.protocol.game.ServerboundInteractPacket$Action");
-    private static final Reflection.Field<?> useEntityAction = Reflection.getField(useEntity, useEntityEnumAction, 0);
-    private static final Function<Object, Integer> getEntityAction;
-    static {
-        Class<?> useEntityEnumActionType = Reflection.getClass("net.minecraft.network.protocol.game.ServerboundInteractPacket$ActionType");
-        Reflection.Method useEntityGetAction = Reflection.getTypedMethod(useEntityEnumAction, null, useEntityEnumActionType);
-        getEntityAction = value -> ((Enum<?>) useEntityGetAction.invoke(value)).ordinal();
-    }
 
     private final ConcurrentHashMap<Integer, REntity> entityMap = new ConcurrentHashMap<>();
     private final HashMap<Long, HashSet<REntity>> entities = new HashMap<>();
@@ -68,8 +54,8 @@ public class REntityServer implements Listener {
     private EntityActionListener callback = null;
     private final Set<Player> playersThatClicked = Collections.synchronizedSet(new HashSet<>());
 
-    private final BiFunction<Player, Object, Object> filter = (player, packet) -> {
-        REntity entity = entityMap.get(useEntityTarget.get(packet));
+    private final BiFunction<Player, ServerboundInteractPacket, Object> filter = (player, packet) -> {
+        REntity entity = entityMap.get(packet.getEntityId());
         if (entity == null)
             return packet;
 
@@ -77,7 +63,7 @@ public class REntityServer implements Listener {
             return null;
 
         playersThatClicked.add(player);
-        EntityAction action = getEntityAction.apply(useEntityAction.get(packet)) == 1 ? EntityAction.ATTACK : EntityAction.INTERACT;
+        EntityAction action = packet.isAttack() ? EntityAction.ATTACK : EntityAction.INTERACT;
         Bukkit.getScheduler().runTask(Core.getInstance(), () -> {
             playersThatClicked.remove(player);
             callback.onAction(player, entity, action);
@@ -94,7 +80,7 @@ public class REntityServer implements Listener {
         this.callback = callback;
 
         if(uninitialized)
-            TinyProtocol.instance.addFilter(useEntity, filter);
+            TinyProtocol.instance.addTypedFilter(ServerboundInteractPacket.class, filter);
     }
 
     public void addPlayer(Player player) {
@@ -117,7 +103,7 @@ public class REntityServer implements Listener {
     }
 
     public void close() {
-        TinyProtocol.instance.removeFilter(useEntity, filter);
+        TinyProtocol.instance.removeFilter(ServerboundInteractPacket.class, filter);
         for(Player player : lastLocation.keySet().toArray(new Player[0])) {
             removePlayer(player);
         }
@@ -300,7 +286,7 @@ public class REntityServer implements Listener {
     }
 
     private int viewRadius(Player player) {
-        return FlatteningWrapper.impl.getViewDistance(player) / 2;
+        return player.getClientViewDistance() / 2;
     }
 
     private long entityToId(REntity entity) {

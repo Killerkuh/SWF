@@ -19,13 +19,13 @@
 
 package de.steamwar.velocitycore.inventory;
 
-import de.steamwar.messages.Message;
-import de.steamwar.velocitycore.network.NetworkSender;
-import de.steamwar.velocitycore.network.handlers.InventoryCallbackHandler;
 import de.steamwar.messages.Chatter;
+import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.network.packets.server.CloseInventoryPacket;
 import de.steamwar.network.packets.server.InventoryPacket;
+import de.steamwar.velocitycore.network.NetworkSender;
+import de.steamwar.velocitycore.network.handlers.InventoryCallbackHandler;
 import lombok.Getter;
 import lombok.Setter;
 

@@ -20,8 +20,12 @@
 package de.steamwar.network;
 
 import de.steamwar.network.packets.NetworkPacket;
-import de.steamwar.network.packets.client.*;
-import de.steamwar.network.packets.common.*;
+import de.steamwar.network.packets.client.ExecuteCommandPacket;
+import de.steamwar.network.packets.client.ImALobbyPacket;
+import de.steamwar.network.packets.client.InventoryCallbackPacket;
+import de.steamwar.network.packets.client.PrepareSchemPacket;
+import de.steamwar.network.packets.common.FightEndsPacket;
+import de.steamwar.network.packets.common.FightInfoPacket;
 import de.steamwar.network.packets.server.*;
 import lombok.SneakyThrows;
 
@@ -30,7 +34,7 @@ import java.lang.reflect.Parameter;
 import java.util.ArrayList;
 import java.util.List;
 
-import static de.steamwar.RandomGenerator.*;
+import static de.steamwar.RandomGenerator.generateRandom;
 
 public class AllPackets {
 

@@ -25,9 +25,9 @@ import com.google.gson.JsonParser;
 import com.velocitypowered.api.event.connection.PluginMessageEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.proxy.protocol.ProtocolUtils;
+import de.steamwar.sql.Mod;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.listeners.PluginMessage;
-import de.steamwar.sql.Mod;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 

@@ -21,7 +21,6 @@ package de.steamwar.command;
 
 import de.steamwar.command.dto.ExecutionIdentifier;
 import de.steamwar.command.dto.TestSWCommand;
-import de.steamwar.command.dto.TestTypeMapper;
 
 import java.util.Collections;
 

@@ -19,7 +19,6 @@
 
 package de.steamwar.schematicsystem.autocheck;
 
-import de.steamwar.core.Core;
 import de.steamwar.schematicsystem.SchematicSystem;
 import de.steamwar.sql.GameModeConfig;
 import lombok.Builder;

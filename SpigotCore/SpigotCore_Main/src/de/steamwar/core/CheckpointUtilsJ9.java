@@ -26,6 +26,7 @@ import io.netty.channel.ChannelFuture;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerConnectionListener;
 import org.bukkit.Bukkit;
+import org.bukkit.craftbukkit.CraftWorld;
 import org.eclipse.openj9.criu.CRIUSupport;
 import org.eclipse.openj9.criu.JVMCRIUException;
 import sun.misc.Signal;
@@ -96,7 +97,9 @@ class CheckpointUtilsJ9 {
     private static void freezeInternal(Path path) throws Exception {
         Bukkit.getPluginManager().callEvent(new CRIUSleepEvent());
 
-        Bukkit.getWorlds().forEach(FlatteningWrapper.impl::syncSave);
+        Bukkit.getWorlds().forEach(world -> {
+            ((CraftWorld) world).getHandle().save(null, true, false);
+        });
         Statement.closeAll();
 
         // Close socket

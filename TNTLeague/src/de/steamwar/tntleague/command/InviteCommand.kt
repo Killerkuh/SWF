@@ -24,7 +24,6 @@ import de.steamwar.command.TypeValidator
 import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.config.TNTLeagueConfig
 import de.steamwar.tntleague.game.TNTLeagueGame
-import de.steamwar.tntleague.message
 import net.md_5.bungee.api.chat.ClickEvent
 import org.bukkit.entity.Player
 

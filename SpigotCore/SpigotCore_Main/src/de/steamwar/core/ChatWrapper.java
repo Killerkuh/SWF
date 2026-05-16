@@ -19,6 +19,7 @@
 
 package de.steamwar.core;
 
+import lombok.experimental.UtilityClass;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
@@ -26,9 +27,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 
 import java.util.ArrayList;
 
+@UtilityClass
 public class ChatWrapper {
-    public static final ChatWrapper impl = new ChatWrapper();
-
     public Object stringToChatComponent(String text) {
         return MutableComponent.create(PlainTextContents.create(text));
     }

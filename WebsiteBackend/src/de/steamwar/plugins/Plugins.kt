@@ -21,23 +21,15 @@ package de.steamwar.plugins
 
 import de.steamwar.config
 import de.steamwar.sql.SteamwarUser
-import de.steamwar.sql.Token
-import de.steamwar.util.TokenType
-import de.steamwar.util.isValid
-import de.steamwar.util.type
 import io.ktor.http.*
-import io.ktor.http.auth.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.cors.routing.*
 import io.ktor.server.plugins.ratelimit.*
-import io.ktor.server.response.respond
-import io.ktor.server.sessions.SessionTransportTransformerEncrypt
-import io.ktor.server.sessions.Sessions
-import io.ktor.server.sessions.cookie
-import io.ktor.server.sessions.directorySessionStorage
+import io.ktor.server.response.*
+import io.ktor.server.sessions.*
 import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.time.Duration.Companion.seconds

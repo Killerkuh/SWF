@@ -23,10 +23,10 @@ import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.player.PlayerSettingsChangedEvent;
 import com.velocitypowered.api.proxy.Player;
 import de.steamwar.linkage.Linked;
+import de.steamwar.network.packets.server.LocaleInvalidationPacket;
+import de.steamwar.sql.SteamwarUser;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.network.NetworkSender;
-import de.steamwar.sql.SteamwarUser;
-import de.steamwar.network.packets.server.LocaleInvalidationPacket;
 
 @Linked
 public class SettingsChangedListener extends BasicListener {

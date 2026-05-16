@@ -22,7 +22,7 @@ package de.steamwar.plugins
 import de.steamwar.routes.catchException
 import de.steamwar.sql.SteamwarUser
 import io.ktor.server.request.*
-import java.util.UUID
+import java.util.*
 
 fun ApplicationRequest.getUser(key: String = "id"): SteamwarUser? {
     return SteamwarUser.get(call.parameters[key]?.let { catchException { UUID.fromString(it) } } ?: return null)

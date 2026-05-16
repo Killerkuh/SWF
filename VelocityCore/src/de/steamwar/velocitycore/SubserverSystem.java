@@ -20,14 +20,14 @@
 package de.steamwar.velocitycore;
 
 import com.velocitypowered.api.proxy.Player;
-import de.steamwar.velocitycore.network.NetworkSender;
-import de.steamwar.velocitycore.network.handlers.FightInfoHandler;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.network.packets.server.StartingServerPacket;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.IgnoreSystem;
 import de.steamwar.sql.SteamwarUser;
+import de.steamwar.velocitycore.network.NetworkSender;
+import de.steamwar.velocitycore.network.handlers.FightInfoHandler;
 import net.kyori.adventure.text.event.ClickEvent;
 
 import java.util.UUID;

@@ -20,7 +20,8 @@
 package de.steamwar.routes
 
 import de.steamwar.ResponseError
-import de.steamwar.sql.*
+import de.steamwar.sql.EventFight
+import de.steamwar.sql.Team
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.request.*

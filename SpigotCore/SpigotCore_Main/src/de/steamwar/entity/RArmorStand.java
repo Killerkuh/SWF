@@ -19,8 +19,9 @@
 
 package de.steamwar.entity;
 
-import de.steamwar.core.BountifulWrapper;
 import lombok.Getter;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 
@@ -28,7 +29,7 @@ import java.util.function.Consumer;
 
 public class RArmorStand extends REntity {
 
-    private static final Object sizeWatcher = BountifulWrapper.impl.getDataWatcherObject(15, Byte.class);
+    private static final EntityDataAccessor<Byte> sizeWatcher = new EntityDataAccessor<>(15, EntityDataSerializers.BYTE);
 
     @Getter
     private final Size size;
