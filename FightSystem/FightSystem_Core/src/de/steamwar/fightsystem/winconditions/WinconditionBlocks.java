@@ -25,7 +25,6 @@ import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentTask;
 import de.steamwar.fightsystem.utils.Message;
-import de.steamwar.inventory.SWItem;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 
@@ -37,7 +36,7 @@ import java.util.function.Predicate;
 
 public abstract class WinconditionBlocks extends Wincondition implements PrintableWincondition {
 
-    public static final Material PUMPKIN_LANTERN = SWItem.getMaterial("JACK_O_LANTERN");
+    public static final Material PUMPKIN_LANTERN = Material.JACK_O_LANTERN;
 
     private final Map<FightTeam, TeamBlocks> teamMap = new HashMap<>();
     private final String barMessage;

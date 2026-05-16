@@ -27,16 +27,19 @@ import de.steamwar.core.FlatteningWrapper;
 import de.steamwar.core.ProtocolWrapper;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import lombok.Getter;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.phys.Vec3;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
+import org.bukkit.craftbukkit.util.CraftNamespacedKey;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
 
@@ -77,7 +80,7 @@ public class REntity {
     @Getter
     private boolean invisible;
     @Getter
-    private FlatteningWrapper.EntityPose pose = FlatteningWrapper.EntityPose.NORMAL;
+    private Pose pose = Pose.STANDING;
     @Getter
     private boolean bowDrawn;
     @Getter
@@ -195,9 +198,9 @@ public class REntity {
         server.updateEntity(this, packet);
     }
 
-    public void setPose(FlatteningWrapper.EntityPose pose) {
+    public void setPose(Pose pose) {
         this.pose = pose;
-        server.updateEntity(this, getDataWatcherPacket(poseDataWatcher, FlatteningWrapper.impl.getPose(pose)));
+        server.updateEntity(this, getDataWatcherPacket(poseDataWatcher, pose));
     }
 
     public void setOnFire(boolean perma) {
@@ -222,7 +225,7 @@ public class REntity {
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
         server.updateEntity(this, getDataWatcherPacket(
-                nameWatcher, FlatteningWrapper.impl.formatDisplayName(displayName),
+                nameWatcher, FlatteningWrapper.formatDisplayName(displayName),
                 nameVisibleWatcher, displayName != null
         ));
     }
@@ -260,14 +263,8 @@ public class REntity {
         // empty for regular entity
     }
 
-    private static final Function<REntity, Object> livingSpawnPacketGenerator = REntity::spawnPacketGenerator;
     void spawn(Consumer<Object> packetSink) {
-        if(entityType.isAlive()) {
-            packetSink.accept(livingSpawnPacketGenerator.apply(this));
-        } else {
-            packetSink.accept(spawnPacketGenerator());
-        }
-
+        packetSink.accept(spawnPacketGenerator());
         postSpawn(packetSink);
     }
 
@@ -276,8 +273,8 @@ public class REntity {
             packetSink.accept(getHeadRotationPacket());
         }
 
-        if(pose != FlatteningWrapper.EntityPose.NORMAL) {
-            packetSink.accept(getDataWatcherPacket(poseDataWatcher, FlatteningWrapper.impl.getPose(pose)));
+        if(pose != Pose.STANDING) {
+            packetSink.accept(getDataWatcherPacket(poseDataWatcher, pose));
         }
 
         byte status = getEntityStatus();
@@ -286,7 +283,7 @@ public class REntity {
         }
 
         if(displayName != null) {
-            packetSink.accept(getDataWatcherPacket(nameWatcher, FlatteningWrapper.impl.formatDisplayName(displayName), nameVisibleWatcher, true));
+            packetSink.accept(getDataWatcherPacket(nameWatcher, FlatteningWrapper.formatDisplayName(displayName), nameVisibleWatcher, true));
         }
 
         if(noGravity) {
@@ -324,7 +321,7 @@ public class REntity {
 
         if(fireTick != 0)
             status |= 1;
-        if(pose == FlatteningWrapper.EntityPose.SNEAKING)
+        if(pose == Pose.CROUCHING)
             status |= 2;
         if(invisible)
             status |= 0x20;
@@ -335,7 +332,7 @@ public class REntity {
     }
 
     protected Object getDataWatcherPacket(Object... dataWatcherKeyValues) {
-        return ChatWrapper.impl.getDataWatcherPacket(entityId, dataWatcherKeyValues);
+        return ChatWrapper.getDataWatcherPacket(entityId, dataWatcherKeyValues);
     }
 
     private Object getTeleportPacket(){
@@ -374,6 +371,7 @@ public class REntity {
         return new ClientboundSetEquipmentPacket(entityId, Collections.singletonList(Pair.of((EquipmentSlot) slot, CraftItemStack.asNMSCopy(stack))));
     }
 
+    private static final Reflection.Field<net.minecraft.world.entity.EntityType> spawnType = Reflection.getField(ProtocolWrapper.spawnPacket, net.minecraft.world.entity.EntityType.class, 0);
     private static Function<REntity, Object> entitySpawnPacketGenerator(Class<?> spawnPacket, int posOffset) {
         BountifulWrapper.UUIDSetter uuid = BountifulWrapper.impl.getUUIDSetter(spawnPacket);
         Function<REntity, Object> packetGenerator = spawnPacketGenerator(spawnPacket, posOffset);
@@ -381,7 +379,8 @@ public class REntity {
         return entity -> {
             Object packet = packetGenerator.apply(entity);
             uuid.set(packet, entity.uuid);
-            FlatteningWrapper.impl.setSpawnPacketType(packet, entity.entityType);
+            ResourceLocation key = CraftNamespacedKey.toMinecraft(entity.entityType.getKey());
+            spawnType.set(packet, BuiltInRegistries.ENTITY_TYPE.get(key).get().value());
             return packet;
         };
     }

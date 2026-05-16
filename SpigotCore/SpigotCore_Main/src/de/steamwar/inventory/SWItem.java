@@ -19,15 +19,17 @@
 
 package de.steamwar.inventory;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import de.steamwar.core.FlatteningWrapper;
 import de.steamwar.core.TrickyTrialsWrapper;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -47,25 +49,27 @@ public class SWItem {
 
     public static SWItem getPlayerSkull(String playerName){
         SWItem p = new SWItem();
-        ItemStack head = FlatteningWrapper.impl.setSkullOwner(playerName);
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD, 1);
+        head.editMeta(SkullMeta.class, skullMeta -> {
+            try {
+                OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName.startsWith(".") ? playerName.substring(1) : playerName);
+                PlayerProfile playerProfile = offlinePlayer.getPlayerProfile();
+                playerProfile.complete();
+                skullMeta.setPlayerProfile(playerProfile);
+            } catch (Exception e) {
+                // Ignore
+            }
+        });
         p.setItemStack(head);
         return p;
     }
 
     public static Material getMaterial(String material){
         try{
-            Material m = FlatteningWrapper.impl.getMaterial(material);
-            if(m == null)
-                return Material.BARRIER;
-
-            return m;
+            return Material.valueOf(material);
         }catch(IllegalArgumentException e){
-            return Material.STONE;
+            return Material.BARRIER;
         }
-    }
-
-    public static Material getDye(int colorCode){
-        return FlatteningWrapper.impl.getDye(colorCode);
     }
 
     public SWItem() {
@@ -119,13 +123,7 @@ public class SWItem {
     public static SWItem getItemFromJson(JsonObject itemJson) {
         SWItem item = null;
         try {
-            if(itemJson.has("color")) {
-                item = new SWItem(SWItem.getDye(itemJson.get("color").getAsInt()),
-                        itemJson.has("color")?itemJson.get("color").getAsByte():0,
-                        itemJson.get("title").getAsString());
-            }else {
-                item = new SWItem(SWItem.getMaterial(itemJson.get("material").getAsString()), itemJson.get("title").getAsString());
-            }
+            item = new SWItem(SWItem.getMaterial(itemJson.get("material").getAsString()), itemJson.get("title").getAsString());
         }catch (IllegalArgumentException e) {
             item = new SWItem(Material.STONE, itemJson.get("title").getAsString());
         }

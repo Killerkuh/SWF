@@ -21,7 +21,6 @@ package de.steamwar.entity;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.core.Core;
-import de.steamwar.core.FlatteningWrapper;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -287,7 +286,7 @@ public class REntityServer implements Listener {
     }
 
     private int viewRadius(Player player) {
-        return FlatteningWrapper.impl.getViewDistance(player) / 2;
+        return player.getClientViewDistance() / 2;
     }
 
     private long entityToId(REntity entity) {

@@ -19,7 +19,6 @@
 
 package de.steamwar.fightsystem.utils;
 
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -35,10 +34,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 public class FlatteningWrapper {
     public static final FlatteningWrapper impl = new FlatteningWrapper();
-
-    public DyeColor getSilver() {
-        return DyeColor.LIGHT_GRAY;
-    }
 
     public boolean isWater(Block block) {
         if(block.getType() == Material.WATER)

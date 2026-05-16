@@ -21,8 +21,8 @@ package de.steamwar.velocitycore.inventory;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import de.steamwar.messages.Message;
 import de.steamwar.messages.Chatter;
+import de.steamwar.messages.Message;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -47,11 +47,6 @@ public class SWItem {
     public SWItem(String material, Message title) {
         this.material = material.toUpperCase();
         this.title = title;
-    }
-
-    public SWItem(Message title, int color) {
-        this.title = title;
-        this.color = color;
     }
 
     public static SWItem getSkull(String skullOwner) {

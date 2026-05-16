@@ -149,7 +149,7 @@ public class FightSchematic extends StateDependent {
 
     private void replaceTeamColor(Clipboard clipboard) {
         try {
-            WorldeditWrapper.impl.replaceTeamColor(clipboard, ArenaMode.AntiPrepare.contains(Config.mode) ? ColorConverter.chat2dye(team.getColor()) : DyeColor.PINK);
+            WorldeditWrapper.impl.replaceTeamColor(clipboard, ArenaMode.AntiPrepare.contains(Config.mode) ? ColorConverter.chat2dyeColor(team.getColor()) : DyeColor.PINK);
         } catch (WorldEditException e) {
             Bukkit.getLogger().log(Level.SEVERE, "Could not recolor schematic", e);
         }

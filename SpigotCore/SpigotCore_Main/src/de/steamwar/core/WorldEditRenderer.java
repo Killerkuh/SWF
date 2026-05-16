@@ -45,7 +45,7 @@ public class WorldEditRenderer implements Listener {
 
     private static WorldEditRenderer INSTANCE;
 
-    private static final Material WAND = FlatteningWrapper.impl.getMaterial("WOOD_AXE");
+    private static final Material WAND = Material.WOODEN_AXE;
 
     private final WorldEditPlugin we;
 

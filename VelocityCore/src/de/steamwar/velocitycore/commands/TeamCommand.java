@@ -424,25 +424,25 @@ public class TeamCommand extends SWCommand {
         DiscordBot.withBot(bot -> bot.getEventChannel().update());
     }
 
-    private static final Map<String, Integer> COLOR_CODES = new HashMap<>();
+    private static final Map<String, String> COLOR_CODES = new HashMap<>();
 
     static {
-        COLOR_CODES.put("4", 1);
-        COLOR_CODES.put("c", 15);
-        COLOR_CODES.put("6", 14);
-        COLOR_CODES.put("e", 11);
-        COLOR_CODES.put("2", 2);
-        COLOR_CODES.put("a", 10);
-        COLOR_CODES.put("b", 12);
-        COLOR_CODES.put("3", 6);
-        COLOR_CODES.put("1", 4);
-        COLOR_CODES.put("9", 6);
-        COLOR_CODES.put("d", 9);
-        COLOR_CODES.put("5", 5);
-        COLOR_CODES.put("f", 15);
-        COLOR_CODES.put("7", 7);
-        COLOR_CODES.put("8", 8);
-        COLOR_CODES.put("0", 16);
+        COLOR_CODES.put("4", "RED_DYE");
+        COLOR_CODES.put("c", "WHITE_DYE");
+        COLOR_CODES.put("6", "ORANGE_DYE");
+        COLOR_CODES.put("e", "YELLOW_DYE");
+        COLOR_CODES.put("2", "GREEN_DYE");
+        COLOR_CODES.put("a", "LIME_DYE");
+        COLOR_CODES.put("b", "LIGHT_BLUE_DYE");
+        COLOR_CODES.put("3", "CYAN_DYE");
+        COLOR_CODES.put("1", "LAPIS_LAZULI");
+        COLOR_CODES.put("9", "CYAN_DYE");
+        COLOR_CODES.put("d", "PINK_DYE");
+        COLOR_CODES.put("5", "PURPLE_DYE");
+        COLOR_CODES.put("f", "WHITE_DYE");
+        COLOR_CODES.put("7", "LIGHT_GRAY_DYE");
+        COLOR_CODES.put("8", "GRAY_DYE");
+        COLOR_CODES.put("0", "BLACK_DYE");
     }
 
     @Register("color")
@@ -453,7 +453,7 @@ public class TeamCommand extends SWCommand {
         if(notDuringEvent(sender))
             return;
 
-        SWListInv<String> inv = new SWListInv<>(sender, new Message("TEAM_COLOR_TITLE"), COLOR_CODES.entrySet().stream().map(entry -> new SWListInv.SWListEntry<>(new SWItem(new Message("PLAIN_STRING", "§" + entry.getKey() + team.getTeamKuerzel()), entry.getValue()), entry.getKey())).toList(), (click, element) -> {});
+        SWListInv<String> inv = new SWListInv<>(sender, new Message("TEAM_COLOR_TITLE"), COLOR_CODES.entrySet().stream().map(entry -> new SWListInv.SWListEntry<>(new SWItem(entry.getValue(), new Message("PLAIN_STRING", "§" + entry.getKey() + team.getTeamKuerzel())), entry.getKey())).toList(), (click, element) -> {});
         inv.setCallback((click, element) -> {
             inv.close();
             team.setTeamColor(element);

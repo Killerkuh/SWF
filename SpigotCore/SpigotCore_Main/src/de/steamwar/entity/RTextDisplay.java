@@ -77,7 +77,7 @@ public class RTextDisplay extends RDisplay {
     private static final EntityDataAccessor<Component> textWatcher = new EntityDataAccessor<>(23, EntityDataSerializers.COMPONENT);
     private void getText(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
         if (ignoreDefault || !text.isEmpty()) {
-            packetSink.accept(textWatcher, ChatWrapper.impl.stringToChatComponent(text));
+            packetSink.accept(textWatcher, ChatWrapper.stringToChatComponent(text));
         }
     }
 
