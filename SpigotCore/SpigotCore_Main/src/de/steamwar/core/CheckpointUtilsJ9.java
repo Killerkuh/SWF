@@ -23,6 +23,8 @@ import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.Reflection;
 import de.steamwar.sql.internal.Statement;
 import io.netty.channel.ChannelFuture;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerConnectionListener;
 import org.bukkit.Bukkit;
 import org.eclipse.openj9.criu.CRIUSupport;
 import org.eclipse.openj9.criu.JVMCRIUException;
@@ -56,7 +58,7 @@ class CheckpointUtilsJ9 {
 
         Bukkit.getOnlinePlayers().forEach(player -> player.kickPlayer(null));
 
-        List<?> networkManagers = TinyProtocol.networkManagers.get(TinyProtocol.getServerConnection(Core.getInstance()));
+        List<?> networkManagers = TinyProtocol.instance.networkManagers;
         if(!Bukkit.getOnlinePlayers().isEmpty() || !networkManagers.isEmpty()) {
             Core.getInstance().getLogger().log(Level.INFO, "Waiting for players to disconnect for checkpointing");
             Bukkit.getScheduler().runTaskLater(Core.getInstance(), CheckpointUtils::freeze, 1);
@@ -90,8 +92,8 @@ class CheckpointUtilsJ9 {
     }
 
 
-    private static final Reflection.Field<List> channelFutures = Reflection.getField(TinyProtocol.serverConnection, List.class, 0, ChannelFuture.class);
-    private static final Reflection.Method bind = Reflection.getMethod(TinyProtocol.serverConnection, null, InetAddress.class, int.class);
+    private static final Reflection.Field<List> channelFutures = Reflection.getField(ServerConnectionListener.class, List.class, 0, ChannelFuture.class);
+    private static final Reflection.Method bind = Reflection.getMethod(ServerConnectionListener.class, null, InetAddress.class, int.class);
     private static void freezeInternal(Path path) throws Exception {
         Bukkit.getPluginManager().callEvent(new CRIUSleepEvent());
 
@@ -99,7 +101,7 @@ class CheckpointUtilsJ9 {
         Statement.closeAll();
 
         // Close socket
-        Object serverConnection = TinyProtocol.getServerConnection(Core.getInstance());
+        ServerConnectionListener serverConnection = MinecraftServer.getServer().getConnection();
         List<?> channels = channelFutures.get(serverConnection);
         for(Object future : channels) {
             ((ChannelFuture) future).channel().close().syncUninterruptibly();
