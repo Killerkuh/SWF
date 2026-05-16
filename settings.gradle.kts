@@ -35,6 +35,14 @@ dependencyResolutionManagement {
         }
 
         maven {
+            url = URI("https://maven.enginehub.org/repo")
+            content {
+                includeGroup("com.sk89q.worldedit")
+                includeGroup("com.sk89q.worldedit.worldedit-libs")
+            }
+        }
+
+        maven {
             if (isInCi) {
                 url = URI("file:///var/www/maven/")
             } else {
@@ -101,33 +109,18 @@ dependencyResolutionManagement {
             library("hamcrest", "org.hamcrest:hamcrest:2.2")
             library("classindex", "org.atteo.classindex:classindex:3.13")
 
-
-            library("spigotapi", "org.spigotmc:spigot-api:1.20-R0.1-SNAPSHOT")
+            library("paperapi", "io.papermc.paper:paper-api:1.21.6-R0.1-SNAPSHOT")
             library("spigotannotations", "org.spigotmc:plugin-annotations:1.2.3-SNAPSHOT")
-            library("paperapi", "io.papermc.paper:paper-api:1.19.2-R0.1-SNAPSHOT")
-            library("paperapi21", "io.papermc.paper:paper-api:1.21.6-R0.1-SNAPSHOT")
-            library("authlib", "com.mojang:authlib:1.5.25")
-            library("authlib2", "com.mojang:authlib:6.0.58")
+            library("authlib", "com.mojang:authlib:6.0.58")
             library("datafixer", "com.mojang:datafixerupper:4.0.26")
             library("brigadier", "com.mojang:brigadier:1.0.18")
             library("anvilgui", "net.wesjd:anvilgui:1.10.6-SNAPSHOT")
 
-            library("nms8", "de.steamwar:spigot:1.8")
-            library("nms9", "de.steamwar:spigot:1.9")
-            library("nms10", "de.steamwar:spigot:1.10")
-            library("nms12", "de.steamwar:spigot:1.12")
-            library("nms14", "de.steamwar:spigot:1.14")
-            library("nms15", "de.steamwar:spigot:1.15")
-            library("nms18", "de.steamwar:spigot:1.18")
-            library("nms19", "de.steamwar:spigot:1.19")
-            library("nms20", "de.steamwar:spigot:1.20")
-            library("nms21", "de.steamwar:spigot:1.21.6")
+            library("nms", "de.steamwar:spigot:1.21.6")
 
             library("axiom", "de.steamwar:axiompaper:RELEASE")
-            library("worldedit12", "de.steamwar:worldedit:1.12")
-            library("worldedit15", "de.steamwar:worldedit:1.15")
-            library("fawe18", "de.steamwar:fastasyncworldedit:1.18")
-            library("fawe21", "de.steamwar:fastasyncworldedit:1.21")
+            library("worldedit", "com.sk89q.worldedit:worldedit-bukkit:7.3.16")
+            library("fawe", "de.steamwar:fastasyncworldedit:1.21")
 
             library("velocity", "de.steamwar:velocity:RELEASE")
             library("velocityapi", "com.velocitypowered:velocity-api:3.3.0-SNAPSHOT")
@@ -161,7 +154,7 @@ dependencyResolutionManagement {
 
             library("nbt", "dev.dewy:nbt:1.5.1")
 
-            val exposedVersion = "1.0.0-rc-2"
+            val exposedVersion = "1.3.0"
             library("exposedCore", "org.jetbrains.exposed:exposed-core:$exposedVersion")
             library("exposedDao", "org.jetbrains.exposed:exposed-dao:$exposedVersion")
             library("exposedJdbc", "org.jetbrains.exposed:exposed-jdbc:$exposedVersion")

@@ -38,10 +38,10 @@ dependencies {
     compileOnly(libs.axiom)
     compileOnly(libs.authlib)
 
-    compileOnly(libs.paperapi21)
-    compileOnly(libs.nms21)
+    compileOnly(libs.paperapi)
+    compileOnly(libs.nms)
 
-    compileOnly(libs.fawe21)
+    compileOnly(libs.fawe)
     compileOnly(libs.netty)
 
     implementation(libs.luaj)

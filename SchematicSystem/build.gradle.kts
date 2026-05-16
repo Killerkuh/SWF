@@ -27,16 +27,11 @@ tasks.build {
     finalizedBy(tasks.shadowJar)
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
 dependencies {
     compileOnly(libs.classindex)
     annotationProcessor(libs.classindex)
     compileOnly(project(":SpigotCore", "default"))
 
-    compileOnly(libs.paperapi21)
-    compileOnly(libs.worldedit15)
+    compileOnly(libs.paperapi)
+    compileOnly(libs.fawe)
 }
