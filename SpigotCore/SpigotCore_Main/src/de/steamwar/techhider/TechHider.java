@@ -369,7 +369,7 @@ public abstract class TechHider {
 
         // --- Particle packets ---
         // 7.1.47 Particle: particle type and position can reveal hidden machinery.
-        processors.put(ClientboundLevelParticlesPacket.class, tossPacket);
+        processors.put(ClientboundLevelParticlesPacket.class, (p, packet) -> processLevelParticlesPacket(p, (ClientboundLevelParticlesPacket) packet));
 
         // --- Lighting packets ---
         // 7.1.48 Update Light: lighting can reveal hidden blocks/operations.
@@ -602,6 +602,19 @@ public abstract class TechHider {
                 it.unimi.dsi.fastutil.shorts.ShortSets
                         .unmodifiable(new it.unimi.dsi.fastutil.shorts.ShortArraySet(newPos)),
                 newStates);
+    }
+
+    private Packet<?> processLevelParticlesPacket(Player player, ClientboundLevelParticlesPacket packet) {
+        int blockX = (int) packet.getX();
+        int blockY = (int) packet.getY();
+        int blockZ = (int) packet.getZ();
+
+        if(isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ)) {
+            return packet;
+        }
+        else {
+            return null;
+        }
     }
 
     private final ChunkHider chunkHider = new ChunkHider();
