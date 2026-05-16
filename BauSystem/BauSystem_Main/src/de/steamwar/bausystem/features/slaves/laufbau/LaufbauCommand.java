@@ -24,14 +24,51 @@ import de.steamwar.bausystem.SWUtils;
 import de.steamwar.bausystem.shared.Pair;
 import de.steamwar.bausystem.utils.WorldEditUtils;
 import de.steamwar.command.SWCommand;
+import de.steamwar.inventory.SWItem;
 import de.steamwar.linkage.Linked;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Registry;
+import org.bukkit.craftbukkit.block.CraftBlockType;
+import org.bukkit.craftbukkit.block.data.CraftBlockData;
+import org.bukkit.craftbukkit.util.CraftVoxelShape;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.VoxelShape;
+
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
 
 @Linked
 public class LaufbauCommand extends SWCommand {
+
+    static {
+        AtomicLong counter = new AtomicLong();
+        AtomicReference<VoxelShape> shape = new AtomicReference<>();
+        long time = System.currentTimeMillis();
+        Registry.BLOCK.forEach(blockType -> {
+            Block block = CraftBlockType.bukkitToMinecraftNew(blockType);
+            block.getStateDefinition().getPossibleStates().forEach(blockState -> {
+                VoxelShape voxelShape = new CraftVoxelShape(blockState.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty()));
+                shape.set(voxelShape);
+                Material material = blockType.asMaterial();
+                if (!material.isItem()) return;
+                new BlockBoundingBox(
+                        CraftBlockData.createData(blockState),
+                        voxelShape.getBoundingBoxes().stream().map(Cuboid::new).collect(Collectors.toList()),
+                        new SWItem(material, "Item")
+                );
+                counter.incrementAndGet();
+            });
+        });
+        System.out.println(System.currentTimeMillis() - time + "ms " + shape.get() + " " + counter.get());
+    }
 
     public LaufbauCommand() {
         super("laufbau", "laufsklave");
