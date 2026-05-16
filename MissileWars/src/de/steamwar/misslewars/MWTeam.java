@@ -39,10 +39,10 @@ public class MWTeam {
 
     static {
         ItemMeta bowMeta = Objects.requireNonNull(bow.getItemMeta());
-        bowMeta.addEnchant(Enchantment.ARROW_FIRE, 1, true);
-        bowMeta.addEnchant(Enchantment.ARROW_KNOCKBACK, 1, true);
+        bowMeta.addEnchant(Enchantment.FLAME, 1, true);
+        bowMeta.addEnchant(Enchantment.PUNCH, 1, true);
         bowMeta.addEnchant(Enchantment.KNOCKBACK, 1, true);
-        bowMeta.addEnchant(Enchantment.DAMAGE_ALL, 2, true);
+        bowMeta.addEnchant(Enchantment.POWER, 2, true);
         bowMeta.setUnbreakable(true);
         bow.setItemMeta(bowMeta);
     }
