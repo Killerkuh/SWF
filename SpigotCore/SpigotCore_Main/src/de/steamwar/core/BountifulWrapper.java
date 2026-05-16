@@ -90,24 +90,6 @@ public class BountifulWrapper {
         }
     }
 
-
-    public BountifulWrapper.PositionSetter getRelMoveSetter(Class<?> packetClass) {
-        Class<?> type = short.class;
-        Reflection.Field<?> moveX = Reflection.getField(packetClass, type, 0);
-        Reflection.Field<?> moveY = Reflection.getField(packetClass, type, 1);
-        Reflection.Field<?> moveZ = Reflection.getField(packetClass, type, 2);
-        Reflection.Field<Byte> moveYaw = Reflection.getField(packetClass,  byte.class, 0);
-        Reflection.Field<Byte> movePitch = Reflection.getField(packetClass, byte.class, 1);
-
-        return (packet, x, y, z, pitch, yaw) -> {
-            moveX.set(packet, (short)(x*4096));
-            moveY.set(packet, (short)(y*4096));
-            moveZ.set(packet, (short)(z*4096));
-            moveYaw.set(packet, (byte)(yaw*256/360));
-            movePitch.set(packet, (byte)(pitch*256/360));
-        };
-    }
-
     public BountifulWrapper.UUIDSetter getUUIDSetter(Class<?> packetClass) {
         Reflection.Field<UUID> uuidField = Reflection.getField(packetClass, UUID.class, 0);
 

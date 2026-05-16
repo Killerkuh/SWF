@@ -252,7 +252,7 @@ public class TinyProtocol {
 		packetFilters.computeIfAbsent(packetType, c -> new CopyOnWriteArrayList<>()).add(filter);
 	}
 
-	public void removeFilter(Class<?> packetType, BiFunction<Player, Object, Object> filter) {
+	public void removeFilter(Class<?> packetType, BiFunction<Player, ?, Object> filter) {
 		packetFilters.getOrDefault(packetType, Collections.emptyList()).remove(filter);
 	}
 

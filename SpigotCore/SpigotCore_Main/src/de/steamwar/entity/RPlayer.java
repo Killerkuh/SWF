@@ -28,6 +28,8 @@ import de.steamwar.network.CoreNetworkHandler;
 import de.steamwar.network.NetworkSender;
 import de.steamwar.network.packets.common.PlayerSkinRequestPacket;
 import lombok.Getter;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.world.phys.Vec3;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
@@ -95,6 +97,18 @@ public class RPlayer extends REntity {
     }
 
     private Object getNamedSpawnPacket() {
-        return PacketConstructor.impl.createRPlayerSpawn(this);
+        return new ClientboundAddEntityPacket(
+                entityId,
+                uuid,
+                x,
+                y,
+                z,
+                yaw,
+                pitch,
+                net.minecraft.world.entity.EntityType.PLAYER,
+                0,
+                Vec3.ZERO,
+                headYaw
+        );
     }
 }
