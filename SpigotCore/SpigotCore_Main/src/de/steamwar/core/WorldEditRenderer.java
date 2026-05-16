@@ -40,7 +40,7 @@ import org.bukkit.event.player.*;
 import org.bukkit.util.Vector;
 
 @Linked
-@PluginCheck("WorldEdit")
+@PluginCheck("FastAsyncWorldEdit")
 public class WorldEditRenderer implements Listener {
 
     private static WorldEditRenderer INSTANCE;

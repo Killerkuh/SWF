@@ -44,7 +44,7 @@ public class ItemBuilder {
 	}
 
 	public ItemBuilder enchant() {
-		meta.addEnchant(Enchantment.DURABILITY, 1, true);
+		meta.addEnchant(Enchantment.UNBREAKING, 1, true);
 		return this;
 	}
 	

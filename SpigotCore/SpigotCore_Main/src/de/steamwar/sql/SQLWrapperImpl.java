@@ -28,7 +28,6 @@ import org.bukkit.entity.Player;
 
 import java.io.File;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -46,9 +45,6 @@ public class SQLWrapperImpl implements SQLWrapper<Material> {
 
     @Override
     public List<Material> getMaterialWithGreaterBlastResistance(double maxBlastResistance) {
-        if (Core.getVersion() <= 12) {
-            return Collections.emptyList();
-        }
         return Arrays.stream(Material.values())
                 .filter(material -> !material.isLegacy())
                 .filter(Material::isBlock)

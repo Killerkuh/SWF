@@ -60,12 +60,12 @@ public class ArenaconfigCommand extends SWCommand {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
 
         config.set("UnderBorder", lowerPlayerBorder);
-        config.set("BlueCorner.x", pos1.getX());
-        config.set("BlueCorner.y", pos1.getY());
-        config.set("BlueCorner.z", pos1.getZ());
-        config.set("BlueToRed.x", pos2.getX() - pos1.getX());
-        config.set("BlueToRed.y", pos2.getY() - pos1.getY());
-        config.set("BlueToRed.z", pos2.getZ() - pos1.getZ());
+        config.set("BlueCorner.x", pos1.x());
+        config.set("BlueCorner.y", pos1.y());
+        config.set("BlueCorner.z", pos1.z());
+        config.set("BlueToRed.x", pos2.x() - pos1.x());
+        config.set("BlueToRed.y", pos2.y() - pos1.y());
+        config.set("BlueToRed.z", pos2.z() - pos1.z());
 
         config.save(file);
     }

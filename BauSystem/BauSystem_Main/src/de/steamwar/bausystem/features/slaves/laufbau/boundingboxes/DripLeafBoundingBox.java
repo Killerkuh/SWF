@@ -23,7 +23,6 @@ import de.steamwar.bausystem.features.slaves.laufbau.BlockBoundingBox;
 import de.steamwar.bausystem.features.slaves.laufbau.BoundingBoxLoader;
 import de.steamwar.bausystem.features.slaves.laufbau.Cuboid;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import org.bukkit.Material;
 import org.bukkit.block.data.type.BigDripleaf;
 
@@ -34,7 +33,6 @@ import static de.steamwar.bausystem.features.slaves.laufbau.LaufbauUtils.createI
 import static de.steamwar.bausystem.features.slaves.laufbau.LaufbauUtils.pixelCuboid;
 
 @Linked
-@MinVersion(19)
 public class DripLeafBoundingBox implements BoundingBoxLoader {
 
     @Override

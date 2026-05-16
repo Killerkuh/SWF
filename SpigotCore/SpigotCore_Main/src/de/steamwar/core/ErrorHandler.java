@@ -21,6 +21,7 @@ package de.steamwar.core;
 
 import de.steamwar.Reflection;
 import de.steamwar.sql.SWException;
+import org.spigotmc.WatchdogThread;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -39,10 +40,8 @@ public class ErrorHandler extends Handler {
     public ErrorHandler(){
         Logger.getLogger("").addHandler(this);
 
-        Class<?> watchdogThread = Reflection.getClass("org.spigotmc.WatchdogThread");
-        Reflection.Field<?> getInstance = Reflection.getField(watchdogThread, watchdogThread, 0);
-        Thread watchdog = (Thread) getInstance.get(null);
-        watchdogThreadId = watchdog.getId();
+        Reflection.Field<WatchdogThread> getInstance = Reflection.getField(WatchdogThread.class, WatchdogThread.class, 0);
+        watchdogThreadId = getInstance.get(null).getId();
     }
 
     void unregister() {

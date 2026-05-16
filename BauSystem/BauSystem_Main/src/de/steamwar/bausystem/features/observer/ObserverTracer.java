@@ -19,7 +19,6 @@
 
 package de.steamwar.bausystem.features.observer;
 
-import de.steamwar.Reflection;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.core.SWPlayer;
 import org.bukkit.Location;
@@ -29,8 +28,9 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.block.data.type.Observer;
 import org.bukkit.block.data.type.*;
+import org.bukkit.block.data.type.Observer;
+import org.bukkit.craftbukkit.block.impl.CraftPoweredRail;
 import org.bukkit.entity.Player;
 
 import java.util.*;
@@ -171,7 +171,6 @@ public class ObserverTracer implements SWPlayer.Component {
         }
     }
 
-    private static final Class<?> craftPoweredRail = Reflection.getClass("org.bukkit.craftbukkit.block.impl.CraftPoweredRail");
     private boolean checkAllowed(Block block, BlockData blockData) {
         if (checkMaterial(block)) return true;
         if (block.getType() == Material.BELL) {
@@ -180,7 +179,7 @@ public class ObserverTracer implements SWPlayer.Component {
 
         return blockData instanceof Door
                 || blockData instanceof Gate
-                || craftPoweredRail.isInstance(blockData)
+                || blockData instanceof CraftPoweredRail
                 || blockData instanceof TrapDoor
                 || blockData instanceof GlassPane;
     }

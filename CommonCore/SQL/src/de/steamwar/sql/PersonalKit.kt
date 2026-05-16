@@ -41,6 +41,7 @@ object PersonalKitTable: CompositeIdTable("PersonalKit") {
 
     init {
         addIdColumn(userId)
+        index(false, userId, gamemode)
     }
 }
 

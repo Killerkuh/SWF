@@ -116,9 +116,7 @@ public class WorldEditRendererCUIEditor implements Listener {
 
     public WorldEditRendererCUIEditor() {
         Bukkit.getPluginManager().registerEvents(this, Core.getInstance());
-        if (Core.getVersion() >= 20) {
-            new Command();
-        }
+        new Command();
     }
 
     private static class Command extends SWCommand {

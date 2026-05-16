@@ -21,7 +21,6 @@ package de.steamwar.bausystem.features.simulator.gui.base;
 
 import de.steamwar.bausystem.features.simulator.SimulatorWatcher;
 import de.steamwar.bausystem.features.simulator.data.Simulator;
-import de.steamwar.core.Core;
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;
 import org.bukkit.Bukkit;
@@ -47,10 +46,7 @@ public abstract class SimulatorBaseGui {
     public final void open() {
         if (!shouldOpen()) return;
 
-        String newTitle = title();
-        String originalTitle = player.getOpenInventory().getTitle();
-
-        if (inv != null && (Core.getVersion() > 19 || newTitle.equals(originalTitle))) {
+        if (inv != null) {
             // TODO: Flickering is better but not gone!
             for (int i = 9; i < size - 9; i++) {
                 inv.setItem(i, null);
@@ -60,9 +56,7 @@ public abstract class SimulatorBaseGui {
                 inventory.open();
                 SimulatorWatcher.watch(player, simulator, this::open);
             }
-            if (Core.getVersion() > 19) {
-                player.getOpenInventory().setTitle(title());
-            }
+            player.getOpenInventory().setTitle(title());
             if (simulator != null && simulator.getStabGenerator() != null) {
                 populateStabGenerator();
             } else {

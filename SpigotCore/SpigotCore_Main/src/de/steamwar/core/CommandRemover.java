@@ -19,22 +19,20 @@
 
 package de.steamwar.core;
 
-import de.steamwar.Reflection;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
-import org.bukkit.command.SimpleCommandMap;
+import org.bukkit.craftbukkit.CraftServer;
 
 import java.util.Map;
 
 @UtilityClass
 public class CommandRemover {
-    private static final Reflection.Field<SimpleCommandMap> commandMap = Reflection.getField("org.bukkit.craftbukkit.CraftServer", "commandMap", SimpleCommandMap.class);
-    private static final Reflection.Field<Map> knownCommands = Reflection.getField(SimpleCommandMap.class, "knownCommands", Map.class);
+    private static final Map<String, Command> knownCommands = ((CraftServer) Bukkit.getServer()).getCommandMap().getKnownCommands();
+
     public static void removeAll(String... cmds) {
-        Map<String, Command> knownCmds = knownCommands.get(commandMap.get(Bukkit.getServer()));
         for (String cmd : cmds) {
-            knownCmds.remove(cmd.toLowerCase());
+            knownCommands.remove(cmd.toLowerCase());
         }
     }
 }

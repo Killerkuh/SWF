@@ -19,8 +19,8 @@
 
 package de.steamwar.techhider;
 
-import de.steamwar.Reflection;
 import com.google.common.primitives.Bytes;
+import de.steamwar.Reflection;
 import io.netty.buffer.ByteBuf;
 
 import java.lang.reflect.Array;

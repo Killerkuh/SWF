@@ -19,37 +19,47 @@
 
 package de.steamwar.core;
 
-import de.steamwar.Reflection;
 import com.mojang.authlib.GameProfile;
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import org.bukkit.GameMode;
 
-import java.util.function.LongSupplier;
+import java.util.Collections;
+import java.util.EnumSet;
 
-public interface ProtocolWrapper {
+public class ProtocolWrapper {
 
-    Class<?> itemStack = Reflection.getClass("net.minecraft.world.item.ItemStack");
-    Class<?> spawnPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundAddEntityPacket");
-    Class<?> spawnLivingPacket = Core.getVersion() > 18 ? ProtocolWrapper.spawnPacket : Reflection.getClass("net.minecraft.network.protocol.game.PacketPlayOutSpawnEntityLiving");
-    Class<?> equipmentPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket");
-
-    Class<?> enumGamemode = Reflection.getClass(Core.getVersion() > 9 ? "net.minecraft.world.level.GameType" : "net.minecraft.WorldSettings$EnumGamemode");
-    Reflection.Method getGameModeById = Reflection.getTypedMethod(enumGamemode, null, enumGamemode, int.class);
+    public static final Class<?> itemStack = ItemStack.class;
+    public static final Class<?> spawnPacket = ClientboundAddEntityPacket.class;
+    public static final Class<?> spawnLivingPacket = ProtocolWrapper.spawnPacket;
+    public static final Class<?> equipmentPacket = ClientboundSetEquipmentPacket.class;
 
     // 0: hand, 1: offhand, 2: feet, 3: legs, 4: chest, 5: head
-    Object[] itemSlots = Core.getVersion() > 8 ? Reflection.getClass("net.minecraft.world.entity.EnumItemSlot").getEnumConstants() : new Integer[]{0, 0, 1, 2, 3, 4};
+    public static final EquipmentSlot[] itemSlots = EquipmentSlot.values();
 
-    ProtocolWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
+    public static final ProtocolWrapper impl = new ProtocolWrapper();
 
-    void setEquipmentPacketStack(Object packet, Object slot, Object stack);
-
-    Object playerInfoPacketConstructor(PlayerInfoAction action, GameProfile profile, GameMode mode);
-
-    default void initTPSWarp(LongSupplier longSupplier) {
-        Class<?> systemUtils = Reflection.getClass("net.minecraft.Util");
-        Reflection.getField(systemUtils, LongSupplier.class, 0).set(systemUtils, (LongSupplier) () -> System.nanoTime() + longSupplier.getAsLong());
+    public void setEquipmentPacketStack(Object packet, Object slot, Object stack) {
+        ClientboundSetEquipmentPacket setEquipmentPacket = (ClientboundSetEquipmentPacket) packet;
+        setEquipmentPacket.getSlots().add(Pair.of((EquipmentSlot) slot, (ItemStack) stack));
     }
 
-    enum PlayerInfoAction {
+    public Object playerInfoPacketConstructor(PlayerInfoAction action, GameProfile profile, GameMode mode) {
+        if(action == PlayerInfoAction.REMOVE)
+            return new ClientboundPlayerInfoRemovePacket(Collections.singletonList(profile.getId()));
+
+        return new ClientboundPlayerInfoUpdatePacket(action == PlayerInfoAction.ADD ?
+                EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER, ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE) : EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE),
+                Collections.singletonList(new ClientboundPlayerInfoUpdatePacket.Entry(profile.getId(), profile, false, 0, GameType.byId(mode.getValue()), null, false, 0, null)));
+    }
+
+    public enum PlayerInfoAction {
         ADD,
         GAMEMODE,
         REMOVE

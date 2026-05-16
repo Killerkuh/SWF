@@ -20,8 +20,6 @@
 package de.steamwar.inventory;
 
 import de.steamwar.core.Core;
-import de.steamwar.inventory.SWItem;
-import de.steamwar.inventory.SWListInv;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
