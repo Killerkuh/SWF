@@ -41,7 +41,7 @@ jobs:
         run: |
           echo "$SW_MAVEN_CREDENTIALS" > steamwar.properties
       - name: Build with Gradle
-        run: ./gradlew build --no-daemon
+        run: ./gradlew clean build --no-daemon --no-build-cache --refresh-dependencies 
 
       - name: Stage deploy artifacts
         shell: bash
