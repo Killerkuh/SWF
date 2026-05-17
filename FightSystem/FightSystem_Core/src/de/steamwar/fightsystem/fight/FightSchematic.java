@@ -136,10 +136,11 @@ public class FightSchematic extends StateDependent {
                 changeRotation = new Random().nextBoolean();
                 usedRotate = rotate ^ changeRotation;
             }
-            if (team.isBlue())
+            if (team.isBlue()) {
                 GlobalRecorder.getInstance().blueSchem(schematic, changeRotation);
-            else
+            } else {
                 GlobalRecorder.getInstance().redSchem(schematic, changeRotation);
+            }
         }
 
         Bukkit.getScheduler().runTask(FightSystem.getPlugin(), this::paste);

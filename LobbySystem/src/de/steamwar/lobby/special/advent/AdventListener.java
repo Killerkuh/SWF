@@ -42,8 +42,7 @@ public class AdventListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void handlePlayerInteract(PlayerInteractEvent event) {
         ItemStack item = event.getItem();
-        if (item == null)
-            return;
+        if (item == null) return;
 
         if (item.getType() == Material.PLAYER_HEAD && item.getItemMeta() != null && item.getItemMeta().getDisplayName().equals("§fAdvent")) {
             event.getPlayer().performCommand("advent");

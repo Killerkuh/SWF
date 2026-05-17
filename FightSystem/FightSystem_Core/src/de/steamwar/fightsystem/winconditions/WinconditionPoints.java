@@ -74,24 +74,22 @@ public class WinconditionPoints extends WinconditionBasePercent implements Liste
 
     private void handleDeath(Player player) {
         FightTeam team = isTarget(player);
-        if (team == null)
-            return;
+        if (team == null) return;
 
         TeamPoints enemy = teamMap.get(Fight.getOpposite(team));
         if (team.isPlayerLeader(player)) {
             enemy.points += 500;
             timeOver();
-        } else if (team.getPlayers().size() <= 5)
+        } else if (team.getPlayers().size() <= 5) {
             enemy.points += 300;
-        else
+        } else {
             enemy.points += 200;
-
+        }
     }
 
     private void pointInit(FightTeam team) {
         TeamPoints opponent = teamMap.get(Fight.getOpposite(team));
-        if (getTotalBlocks(team) == 0)
-            return;
+        if (getTotalBlocks(team) == 0) return;
 
         teamMap.get(team).setup(getTotalBlocks(Fight.getOpposite(team)));
         opponent.setup(getTotalBlocks(team));
@@ -120,10 +118,11 @@ public class WinconditionPoints extends WinconditionBasePercent implements Liste
             } else {
                 double f = 100.0 * getTotalBlocks(team) / enemyBlocks;
 
-                if (f > 100)
+                if (f > 100) {
                     f = 100;
-                else if (f < 40)
+                } else if (f < 40) {
                     f = 40;
+                }
 
                 this.factor = f;
             }
@@ -131,8 +130,7 @@ public class WinconditionPoints extends WinconditionBasePercent implements Liste
 
         public int getPoints() {
             int damagePoints = (int) (getPercent(Fight.getOpposite(team)) * factor);
-            if (damagePoints > MAX_POINTS)
-                damagePoints = MAX_POINTS;
+            if (damagePoints > MAX_POINTS) damagePoints = MAX_POINTS;
             return points + damagePoints;
         }
     }

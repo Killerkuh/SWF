@@ -124,11 +124,9 @@ public class Hull {
     public void checkREntity(REntity entity) {
         Location location = new Location(Config.world, entity.getX(), entity.getY(), entity.getZ());
         if (region.inRegion(location) && !visibility.get(new IntVector(location).toId(region))) {
-            if (rentities.add(entity))
-                entity.hide(true);
+            if (rentities.add(entity)) entity.hide(true);
         } else {
-            if (rentities.remove(entity))
-                entity.hide(false);
+            if (rentities.remove(entity)) entity.hide(false);
         }
     }
 
@@ -146,8 +144,9 @@ public class Hull {
         long start = System.currentTimeMillis();
         region.forEach((x, y, z) -> {
             IntVector block = new IntVector(x, y, z);
-            if (isOccluding(Config.world.getBlockAt(x, y, z).getType()))
+            if (isOccluding(Config.world.getBlockAt(x, y, z).getType())) {
                 occluding.set(block.toId(region));
+            }
         });
         forEachBorder((root, direction) -> uncoverBlocks(new NullList<>(), root, direction));
         FightSystem.getPlugin().getLogger().log(Level.INFO, () -> "[HullHider] initialisation finished: " + (System.currentTimeMillis() - start) + " ms, visible blocks: " + visibility.cardinality());
@@ -155,16 +154,13 @@ public class Hull {
 
     public void updateBlockVisibility(Block b, Material changedType) {
         IntVector root = new IntVector(b.getX(), b.getY(), b.getZ());
-        if (root.notInRegion(region))
-            return;
+        if (root.notInRegion(region)) return;
 
         int id = root.toId(region);
-        if (!occluding.get(id) || isOccluding(changedType))
-            return;
+        if (!occluding.get(id) || isOccluding(changedType)) return;
 
         occluding.clear(id);
-        if (!visibility.get(id))
-            return;
+        if (!visibility.get(id)) return;
 
         List<IntVector> uncovered = new ArrayList<>();
         for (Map.Entry<IntVector, BitSet> directionalVisibility : visibilityDirections.entrySet()) {
@@ -195,8 +191,9 @@ public class Hull {
     private void forEachBorder(BiConsumer<IntVector, IntVector> f) {
         for (int x = region.getMinX(); x < region.getMaxX(); x++) {
             for (int z = region.getMinZ(); z < region.getMaxZ(); z++) {
-                if (groundVisible)
+                if (groundVisible) {
                     f.accept(new IntVector(x, region.getMinY(), z), new IntVector(0, 1, 0));
+                }
                 f.accept(new IntVector(x, region.getMaxY() - 1, z), new IntVector(0, -1, 0));
             }
         }
@@ -228,12 +225,10 @@ public class Hull {
     }
 
     private void uncoverBlocks(List<IntVector> uncovered, IntVector block, IntVector direction, BitSet directionalVisibility, IntVector[] branchDirections) {
-        if (block.notInRegion(region))
-            return;
+        if (block.notInRegion(region)) return;
 
         int id = block.toId(region);
-        if (directionalVisibility.get(id))
-            return;
+        if (directionalVisibility.get(id)) return;
         directionalVisibility.set(id);
 
         if (!visibility.get(id)) {
@@ -241,8 +236,7 @@ public class Hull {
             uncovered.add(block);
         }
 
-        if (occluding.get(id))
-            return;
+        if (occluding.get(id)) return;
 
         uncoverBlocks(uncovered, block.add(direction), direction, directionalVisibility, branchDirections);
         for (IntVector branchDirection : branchDirections)
@@ -290,8 +284,9 @@ public class Hull {
 
         @Override
         public boolean equals(Object o) {
-            if (o == null || this.getClass() != o.getClass())
+            if (o == null || this.getClass() != o.getClass()) {
                 return false;
+            }
 
             IntVector v = (IntVector) o;
             return x == v.x && y == v.y && z == v.z;

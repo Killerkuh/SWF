@@ -58,13 +58,13 @@ public class WaterRemover implements Listener {
 
     @EventHandler
     public void handleEntitySpawn(EntitySpawnEvent event) {
-        if (event.getEntityType() != EntityType.TNT)
-            return;
+        if (event.getEntityType() != EntityType.TNT) return;
 
         Location location = event.getLocation();
         Fight.teams().forEach(team -> {
-            if (team.getExtendRegion().inRegion(location))
+            if (team.getExtendRegion().inRegion(location)) {
                 tnt.put(event.getEntity().getEntityId(), team);
+            }
         });
     }
 
@@ -98,15 +98,12 @@ public class WaterRemover implements Listener {
 
     private void checkBlock(Block b) {
         //do not remove outside teamareas
-        if (!Config.BlueExtendRegion.inRegion(b) && !Config.RedExtendRegion.inRegion(b))
-            return;
+        if (!Config.BlueExtendRegion.inRegion(b) && !Config.RedExtendRegion.inRegion(b)) return;
 
         //checks for water and removes it, if present
-        if (!FlatteningWrapper.impl.removeWater(b))
-            return;
+        if (!FlatteningWrapper.impl.removeWater(b)) return;
 
-        if (b.getY() < MIN_Y)
-            return;
+        if (b.getY() < MIN_Y) return;
 
         checkNeighbours(b);
     }

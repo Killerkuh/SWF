@@ -60,10 +60,11 @@ public class ModUtils {
         Iterator<Mod> it = mods.iterator();
         while (it.hasNext()) {
             Mod mod = it.next();
-            if (mod.getModType() == ModType.UNKLASSIFIED || mod.getModType() == ModType.GREEN || (mod.getModType() == ModType.YOUTUBER_ONLY && user.hasPerm(UserPerm.RESTRICTED_MODS)))
+            if (mod.getModType() == ModType.UNKLASSIFIED || mod.getModType() == ModType.GREEN || (mod.getModType() == ModType.YOUTUBER_ONLY && user.hasPerm(UserPerm.RESTRICTED_MODS))) {
                 it.remove();
-            else if (mod.getModType() == ModType.RED)
+            } else if (mod.getModType() == ModType.RED) {
                 max = ModType.RED;
+            }
         }
 
         if (mods.isEmpty()) {

@@ -208,8 +208,7 @@ public class GDPRQuery extends SWCommand {
 
     private void copyBauwelt(SteamwarUser user, ZipOutputStream out, String inDir, String outDir) throws IOException {
         File world = new File(inDir);
-        if (!world.exists())
-            return;
+        if (!world.exists()) return;
 
         copy(new File(world, "level.dat"), out, outDir + "/level.dat");
 
@@ -226,8 +225,9 @@ public class GDPRQuery extends SWCommand {
         }
 
         File playerdata = new File(world, "playerdata/" + user.getUUID().toString() + ".dat");
-        if (playerdata.exists())
+        if (playerdata.exists()) {
             copy(playerdata, out, outDir + "/playerdata/" + user.getUUID().toString() + ".dat");
+        }
     }
 
     private void copyPlayerdata(SteamwarUser user, ZipOutputStream out, String inDir, String outDir) throws IOException {
@@ -237,8 +237,7 @@ public class GDPRQuery extends SWCommand {
         int i = 0;
         for (File world : worlds.listFiles()) {
             File playerdata = new File(world, path);
-            if (!playerdata.exists())
-                continue;
+            if (!playerdata.exists()) continue;
 
             copy(playerdata, out, outDir + "/" + (i++) + "/" + user.getUUID().toString() + ".dat");
         }

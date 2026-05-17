@@ -53,8 +53,7 @@ public class EventRescheduleCommand extends SWCommand {
         Timestamp now = Timestamp.from(new Date().toInstant());
         while (it.hasPrevious()) {
             EventFight fight = it.previous();
-            if (fight.getStartTime().after(now))
-                continue;
+            if (fight.getStartTime().after(now)) continue;
 
             if (fight.getTeamBlue() == teamBlue.getTeamId() && fight.getTeamRed() == teamRed.getTeamId()) {
                 sender.system("EVENTRESCHEDULE_STARTING");

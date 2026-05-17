@@ -55,8 +55,9 @@ public class TeamArea implements Listener {
     @EventHandler
     public void playerJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
-        if (Fight.getPlayerTeam(player) != team && !Config.isReferee(player))
+        if (Fight.getPlayerTeam(player) != team && !Config.isReferee(player)) {
             spectatorBorder.addPlayer(player);
+        }
     }
 
     @EventHandler
@@ -74,8 +75,9 @@ public class TeamArea implements Listener {
     public void teamLeave(TeamLeaveEvent e) {
         FightPlayer fightPlayer = e.getFightPlayer();
         fightPlayer.ifPlayer(spectatorBorder::addPlayer);
-        if (fightPlayer.getTeam() == team)
+        if (fightPlayer.getTeam() == team) {
             fightPlayer.ifPlayer(bordingBorder::removePlayer);
+        }
     }
 
     @EventHandler

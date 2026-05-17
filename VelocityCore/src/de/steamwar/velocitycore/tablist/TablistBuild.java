@@ -38,8 +38,9 @@ public class TablistBuild implements TablistPart {
 
     public TablistBuild() {
         for (RegisteredServer server : VelocityCore.getProxy().getAllServers()) {
-            if (server.getPlayersConnected().isEmpty() || !Subserver.isBuild(Subserver.getSubserver(server.getServerInfo())))
+            if (server.getPlayersConnected().isEmpty() || !Subserver.isBuild(Subserver.getSubserver(server.getServerInfo()))) {
                 continue;
+            }
 
             servers.add(server);
             players.put(server, server.getPlayersConnected().stream().sorted(((p1, p2) -> p1.getUsername().compareToIgnoreCase(p2.getUsername()))).map(Item::new).toList());

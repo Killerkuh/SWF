@@ -44,8 +44,7 @@ public abstract class StateDependent implements IStateDependent {
     }
 
     public void register() {
-        if (register)
-            FightState.registerStateDependent(this);
+        if (register) FightState.registerStateDependent(this);
     }
 
     @Override

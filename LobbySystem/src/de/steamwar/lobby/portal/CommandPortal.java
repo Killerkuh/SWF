@@ -52,8 +52,7 @@ public class CommandPortal implements PortalHandler {
         int maxId = 0;
         for (int i = 1; i < parts.length; i++) {
             stackIds[i - 1] = Integer.parseInt(parts[i].substring(0, 1));
-            if (stackIds[i - 1] > maxId)
-                maxId = stackIds[i - 1];
+            if (stackIds[i - 1] > maxId) maxId = stackIds[i - 1];
         }
 
         Iterator<Portal> stack = Portals.getStack(player).iterator();
@@ -82,8 +81,9 @@ public class CommandPortal implements PortalHandler {
             cmd.append(pieces[i]).append(parts[i + 1].substring(1));
         }
 
-        if (ModifyCommand.modifying(player))
+        if (ModifyCommand.modifying(player)) {
             player.sendMessage("/" + cmd);
+        }
         NetworkSender.send(new ExecuteCommandPacket(SteamwarUser.get(player.getUniqueId()).getId(), cmd.toString()));
     }
 

@@ -43,22 +43,24 @@ public class SWListInv<T> extends SWInventory {
     @Override
     public void open() {
         if (elements.size() > 54) {
-            if (page != 0)
+            if (page != 0) {
                 addItem(45, new SWItem("LIME_DYE", new Message("INV_PAGE_BACK", "e")), (InvCallback.ClickType click) -> {
                     page--;
                     open();
                 });
-            else
+            } else {
                 addItem(45, new SWItem("GRAY_DYE", new Message("INV_PAGE_BACK", "7")), (InvCallback.ClickType click) -> {
                 });
-            if (page < elements.size() / 45)
+            }
+            if (page < elements.size() / 45) {
                 addItem(53, new SWItem("LIME_DYE", new Message("INV_PAGE_NEXT", "e")), (InvCallback.ClickType click) -> {
                     page++;
                     open();
                 });
-            else
+            } else {
                 addItem(53, new SWItem("GRAY_DYE", new Message("INV_PAGE_NEXT", "7")), (InvCallback.ClickType click) -> {
                 });
+            }
         }
 
         int ipageLimit = elements.size() - page * 45;

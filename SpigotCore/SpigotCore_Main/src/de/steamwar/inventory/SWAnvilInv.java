@@ -83,15 +83,13 @@ public class SWAnvilInv {
 
     private List<AnvilGUI.ResponseAction> onResult(Integer slot, AnvilGUI.StateSnapshot state) {
         if (slot != AnvilGUI.Slot.OUTPUT) {
-            if (slot == AnvilGUI.Slot.INPUT_LEFT && leftCallback != null)
-                leftCallback.run();
+            if (slot == AnvilGUI.Slot.INPUT_LEFT && leftCallback != null) leftCallback.run();
 
             return Collections.emptyList();
         }
 
         String s = state.getText();
-        if (s.startsWith("»"))
-            s = s.substring(1);
+        if (s.startsWith("»")) s = s.substring(1);
         callback.accept(s);
         player.setLevel(0);
         return Collections.singletonList(AnvilGUI.ResponseAction.close());

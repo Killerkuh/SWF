@@ -123,8 +123,7 @@ public class REntity {
     }
 
     public void hide(boolean hide) {
-        if (hidden == hide)
-            return;
+        if (hidden == hide) return;
 
         if (hide) {
             despawn(packet -> server.updateEntity(this, packet));
@@ -160,8 +159,9 @@ public class REntity {
         if (Math.abs(diffX) < MAX_REL_MOVE && Math.abs(diffY) < MAX_REL_MOVE && Math.abs(diffZ) < MAX_REL_MOVE) {
             Object packet = getMoveLookPacket(diffX, diffY, diffZ, rotEq);
 
-            if (packet != null)
+            if (packet != null) {
                 server.updateEntity(this, packet);
+            }
         } else {
             server.updateEntity(this, getTeleportPacket());
         }
@@ -321,15 +321,10 @@ public class REntity {
     private byte getEntityStatus() {
         byte status = 0;
 
-        if (fireTick != 0)
-            status |= 1;
-        if (pose == Pose.CROUCHING)
-            status |= 2;
-        if (invisible)
-            status |= 0x20;
-        if (isGlowing)
-            status |= 0x40;
-
+        if (fireTick != 0) status |= 1;
+        if (pose == Pose.CROUCHING) status |= 2;
+        if (invisible) status |= 0x20;
+        if (isGlowing) status |= 0x40;
         return status;
     }
 

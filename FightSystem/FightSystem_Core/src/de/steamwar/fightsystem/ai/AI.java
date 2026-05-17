@@ -133,18 +133,19 @@ public abstract class AI {
     public Vector getPosition() {
         Location location = entity.getLocation();
         Region extend = team.getExtendRegion();
-        if (Fight.getUnrotated() == team)
+        if (Fight.getUnrotated() == team) {
             return new Vector(
                     location.getX() - extend.getMinX(),
                     location.getY() - team.getSchemRegion().getMinY(),
                     location.getZ() - extend.getMinZ()
             );
-        else
+        } else {
             return new Vector(
                     extend.getMaxX() - location.getX(),
                     location.getY() - team.getSchemRegion().getMinY(),
                     extend.getMaxZ() - location.getZ()
             );
+        }
     }
 
     public Material getBlock(Vector pos) {
@@ -170,8 +171,7 @@ public abstract class AI {
                 }
 
                 Block block = location.getBlock();
-                if (block.getType() == Material.AIR)
-                    block.setType(Material.TNT);
+                if (block.getType() == Material.AIR) block.setType(Material.TNT);
             }
         });
     }
@@ -308,8 +308,7 @@ public abstract class AI {
             }
         }
 
-        if (!queue.isEmpty() && --queue.peek().delay == 0)
-            queue.poll().run();
+        if (!queue.isEmpty() && --queue.peek().delay == 0) queue.poll().run();
     }
 
     public Location translate(Vector pos) {

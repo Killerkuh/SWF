@@ -150,8 +150,9 @@ public class TraceManager implements Listener {
                 .map(Map.Entry::getKey)
                 .findFirst()
                 .orElse(null);
-        if (traceId == null)
+        if (traceId == null) {
             throw new RuntimeException("Trace not found while trying to remove see (c978eb98-b0b2-4009-91d8-acfa34e2831a)");
+        }
         traces.remove(traceId);
         trace.hide();
         trace.getRecordsSaveFile().delete();

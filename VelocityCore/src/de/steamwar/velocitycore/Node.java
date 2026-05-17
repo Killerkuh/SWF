@@ -54,8 +54,7 @@ public abstract class Node {
 
     public static Node getNode() {
         for (Node node : nodes) {
-            if (node.belowLoadLimit)
-                return node;
+            if (node.belowLoadLimit) return node;
         }
         return null;
     }
@@ -99,10 +98,11 @@ public abstract class Node {
     }
 
     protected void constructServerstart(File directory, List<String> cmd, String serverJar, String worldDir, String levelName, int port, String... dParams) {
-        if (JAVA_8.contains(serverJar))
+        if (JAVA_8.contains(serverJar)) {
             cmd.add("/usr/lib/jvm/openj9-8/bin/java");
-        else
+        } else {
             cmd.add("/usr/lib/jvm/openj9-21/bin/java");
+        }
 
         for (String param : dParams) {
             cmd.add("-D" + param);
@@ -203,14 +203,16 @@ public abstract class Node {
         protected void calcLoadLimit() {
             try {
                 Process process = prepareExecution("cat /proc/meminfo").start();
-                if (!process.waitFor(1, TimeUnit.SECONDS))
+                if (!process.waitFor(1, TimeUnit.SECONDS)) {
                     throw new IOException(hostname + " timeout");
+                }
                 try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
                     calcLoadLimit(reader);
                 }
             } catch (IOException e) {
-                if (belowLoadLimit)
+                if (belowLoadLimit) {
                     VelocityCore.getLogger().log(Level.SEVERE, "Could read remote load", e);
+                }
                 belowLoadLimit = false;
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

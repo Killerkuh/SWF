@@ -111,8 +111,7 @@ public class SWListInv<T> extends SWInventory {
     @Override
     public void setItem(int pos, SWItem item) {
         super.setItem(pos, item);
-        if (!opened)
-            customItems.put(pos, item);
+        if (!opened) customItems.put(pos, item);
     }
 
     public void setCallback(ListCallback<T> c) {
@@ -122,8 +121,7 @@ public class SWListInv<T> extends SWInventory {
     public static List<SWListEntry<UUID>> createPlayerList(UUID without) {
         List<SWListEntry<UUID>> onlinePlayers = new ArrayList<>();
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (without != null && player.getUniqueId().equals(without))
-                continue;
+            if (without != null && player.getUniqueId().equals(without)) continue;
 
             onlinePlayers.add(new SWListEntry<>(SWItem.getPlayerSkull(player), player.getUniqueId()));
         }
@@ -134,17 +132,19 @@ public class SWListInv<T> extends SWInventory {
         List<SWListEntry<SchematicNode>> schemList = new ArrayList<>();
 
         List<SchematicNode> schems;
-        if (type == null)
+        if (type == null) {
             schems = SchematicNode.getAllSchematicsAccessibleByUser(steamwarUserId);
-        else
+        } else {
             schems = SchematicNode.getAllAccessibleSchematicsOfType(steamwarUserId, type.toDB());
+        }
 
         for (SchematicNode s : schems) {
             Material m;
-            if (s.getItem().isEmpty())
+            if (s.getItem().isEmpty()) {
                 m = Material.CAULDRON;
-            else
+            } else {
                 m = SWItem.getMaterial(s.getItem());
+            }
             SWItem item = new SWItem(m, "§e" + s.getName());
             item.setEnchanted(s.isDir());
             schemList.add(new SWListEntry<>(item, s));

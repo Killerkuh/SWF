@@ -82,8 +82,7 @@ public class WorldeditWrapper {
                 for (int z = 0; z < clipboard.getDimensions().z(); z++) {
                     BlockVector3 pos = minimum.add(x, y, z);
                     BaseBlock replacement = replaceMap.get(clipboard.getFullBlock(pos));
-                    if (replacement != null)
-                        clipboard.setBlock(pos, replacement);
+                    if (replacement != null) clipboard.setBlock(pos, replacement);
                 }
             }
         }

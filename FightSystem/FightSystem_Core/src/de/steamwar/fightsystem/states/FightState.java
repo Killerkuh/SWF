@@ -55,12 +55,10 @@ public enum FightState {
     private static FightState fightState = PRE_LEADER_SETUP;
 
     public static void registerStateDependent(IStateDependent stateDependent) {
-        if (stateDependent.enabled().isEmpty())
-            return;
+        if (stateDependent.enabled().isEmpty()) return;
         boolean enabled = stateDependent.enabled().contains(fightState);
         stateDependentFeatures.put(stateDependent, enabled);
-        if (enabled)
-            stateDependent.enable();
+        if (enabled) stateDependent.enable();
     }
 
     public static void setFightState(FightState state) {

@@ -48,8 +48,7 @@ public abstract class Wincondition {
     }
 
     public static Countdown getTimeOverCountdown() {
-        if (timeOverCountdown == null)
-            return null;
+        if (timeOverCountdown == null) return null;
         return timeOverCountdown.getCountdown();
     }
 
@@ -58,8 +57,7 @@ public abstract class Wincondition {
     }
 
     protected FightTeam isTarget(Entity player) {
-        if (!(player instanceof LivingEntity))
-            return null;
+        if (!(player instanceof LivingEntity)) return null;
 
         return Fight.getPlayerTeam((LivingEntity) player);
     }
@@ -67,9 +65,10 @@ public abstract class Wincondition {
     protected void comparisonWin(ToDoubleFunction<FightTeam> evaluate, String winMessage, String tieMessage) {
         double max = Fight.teams().stream().mapToDouble(evaluate).max().orElseThrow(() -> new SecurityException("No teams present"));
         List<FightTeam> teams = Fight.teams().stream().filter(team -> evaluate.applyAsDouble(team) == max).collect(Collectors.toList());
-        if (teams.size() > 1)
+        if (teams.size() > 1) {
             win(null, tieMessage);
-        else
+        } else {
             win(teams.get(0), winMessage, teams.get(0).getColoredName());
+        }
     }
 }

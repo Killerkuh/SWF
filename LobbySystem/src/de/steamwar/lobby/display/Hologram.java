@@ -57,8 +57,7 @@ public class Hologram implements ConfigurationSerializable {
         entity.setInvisible(true);
         entity.setDisplayName(text);
 
-        if (id != null)
-            holograms.put(id, this);
+        if (id != null) holograms.put(id, this);
     }
 
     public void updateText(String text) {
@@ -76,8 +75,7 @@ public class Hologram implements ConfigurationSerializable {
 
     public void delete() {
         entity.die();
-        if (id != null)
-            holograms.remove(id);
+        if (id != null) holograms.remove(id);
     }
 
     @Override

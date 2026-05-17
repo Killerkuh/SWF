@@ -78,8 +78,7 @@ public class FML2 extends BasicListener {
         boolean fml2 = isFML(connection, "\0FML2\0");
         boolean fml3 = isFML(connection, "\0FML3\0");
         boolean forge = isFML(connection, "\0FORGE");
-        if (!fml2 && !fml3 && !forge)
-            return;
+        if (!fml2 && !fml3 && !forge) return;
 
         FML2LoginHandler handler = new FML2LoginHandler(connection, event.getUniqueId(), forge);
 
@@ -107,8 +106,9 @@ public class FML2 extends BasicListener {
             }
 
             ProtocolUtils.writeVarInt(packet, 0); // Registries amount
-            if (fml3)
+            if (fml3) {
                 ProtocolUtils.writeVarInt(packet, 0); // DataPacks amount
+            }
 
             ProtocolUtils.writeVarInt(buf, packet.readableBytes());
             buf.writeBytes(packet);

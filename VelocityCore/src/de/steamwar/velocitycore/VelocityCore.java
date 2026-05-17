@@ -206,8 +206,9 @@ public class VelocityCore implements ReloadablePlugin {
                 bot.getJda().getHttpClient().connectionPool().evictAll();
                 bot.getJda().getHttpClient().dispatcher().executorService().shutdown();
                 try {
-                    if (!bot.getJda().awaitShutdown(1, TimeUnit.SECONDS))
+                    if (!bot.getJda().awaitShutdown(1, TimeUnit.SECONDS)) {
                         logger.log(Level.SEVERE, "Could not await discord bot shutdown");
+                    }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
@@ -233,8 +234,9 @@ public class VelocityCore implements ReloadablePlugin {
             List<String> cmds = server.getCommands();
             String cmd = cmds.remove(0);
 
-            if (server.getSpectatePort() != 0)
+            if (server.getSpectatePort() != 0) {
                 EventStarter.addSpectateServer(server.getSpectatePort(), cmd);
+            }
 
             new ServerSwitchCommand(cmd, entry.getKey(), server.getSpectatePort() != 0, cmds.toArray(new String[0]));
         }

@@ -78,8 +78,7 @@ public class SWInventory {
     public void handleClose() {
         if (processingClick.compareAndSet(false, true)) {
             InventoryCallbackHandler.inventoryHashMap.remove(player.user().getId(), this);
-            if (close != null)
-                close.clicked(null);
+            if (close != null) close.clicked(null);
             processingClick.set(false);
         }
     }

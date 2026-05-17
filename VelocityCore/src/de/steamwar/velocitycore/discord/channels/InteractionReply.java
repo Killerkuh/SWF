@@ -53,10 +53,11 @@ public class InteractionReply extends DiscordChannel {
             return;
         }
 
-        if (interaction.getHook().isExpired())
+        if (interaction.getHook().isExpired()) {
             super.sendMessage(msg);
-        else
+        } else {
             interaction.getHook().sendMessage(PlainTextComponentSerializer.plainText().serialize(msg)).queue();
+        }
     }
 
     public void submit() {

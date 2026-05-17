@@ -65,7 +65,6 @@ public class StateDependentCountdown extends StateDependent {
     @Override
     public void disable() {
         countdown.disable();
-        if (mainCountdown == countdown)
-            mainCountdown = null;
+        if (mainCountdown == countdown) mainCountdown = null;
     }
 }

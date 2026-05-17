@@ -70,8 +70,7 @@ public class DiscordBot {
     private final OptionData commandArgument = new OptionData(OptionType.STRING, ARGUMENT_NAME, "Command arguments", false);
 
     public static void withBot(Consumer<DiscordBot> consumer) {
-        if (instance != null)
-            consumer.accept(instance);
+        if (instance != null) consumer.accept(instance);
     }
 
     public static Guild getGuild() {
@@ -143,8 +142,9 @@ public class DiscordBot {
                         ActionRow.of(Button.link("https://steamwar.de", "Website"), Button.link("https://steamwar.de/youtube", "YouTube")),
                         ActionRow.of(Button.primary("auth", Emoji.fromUnicode("U+2705")).withLabel("Minecraft verknüpfen"))
                 ), event -> {
-            if (event.getComponentId().equals("auth"))
+            if (event.getComponentId().equals("auth")) {
                 event.reply("Gebe innerhalb der nächsten 10 Minuten ``/verify " + AuthManager.createDiscordAuthToken(event.getUser()) + "`` auf dem Minecraft Server ein").setEphemeral(true).queue();
+            }
         });
 
         List<ActionRow> actionRows = new ArrayList<>();

@@ -52,8 +52,7 @@ public class DiscordSchemUpload extends ListenerAdapter {
         if (event.isFromGuild()) return;
 
         Message message = event.getMessage();
-        if (message.getAttachments().isEmpty())
-            return;
+        if (message.getAttachments().isEmpty()) return;
 
         DiscordChannel sender = new DiscordChannel(event.getAuthor());
         SteamwarUser user = sender.user();
@@ -82,8 +81,9 @@ public class DiscordSchemUpload extends ListenerAdapter {
             }
 
             SchematicNode node = SchematicNode.getSchematicNode(user.getId(), name, (Integer) null);
-            if (node == null)
+            if (node == null) {
                 node = SchematicNode.createSchematic(user.getId(), name, null);
+            }
 
             try (InputStream in = attachment.getProxy().download().get()) {
                 byte[] bytes = in.readAllBytes();

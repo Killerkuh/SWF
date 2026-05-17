@@ -107,8 +107,9 @@ public class TechHider {
             case SKIP:
                 return packet;
             case CHECK:
-                if (!iBlockDataHidden((BlockState) blockChangeBlockData.get(packet)))
+                if (!iBlockDataHidden((BlockState) blockChangeBlockData.get(packet))) {
                     return packet;
+                }
             case HIDE:
                 packet = blockChangeCloner.apply(packet);
                 blockChangeBlockData.set(packet, obfuscationTarget);
@@ -125,8 +126,9 @@ public class TechHider {
     private static final Reflection.Field<?> blockActionPosition = Reflection.getField(blockActionPacket, blockPosition, 0);
 
     private Object blockActionHider(Player p, Object packet) {
-        if (locationEvaluator.checkBlockPos(p, blockActionPosition.get(packet)) == State.SKIP)
+        if (locationEvaluator.checkBlockPos(p, blockActionPosition.get(packet)) == State.SKIP) {
             return packet;
+        }
         return null;
     }
 
@@ -138,8 +140,9 @@ public class TechHider {
             case SKIP:
                 return packet;
             case CHECK:
-                if (ProtocolWrapper.impl.unfilteredTileEntityDataAction(packet))
+                if (ProtocolWrapper.impl.unfilteredTileEntityDataAction(packet)) {
                     return packet;
+                }
             default:
                 return null;
         }

@@ -50,8 +50,7 @@ public class ArenaMode {
         allModes.clear();
 
         File folder = new File(VelocityCore.get().getDataDirectory().getParent().toFile(), "FightSystem");
-        if (!folder.exists())
-            return;
+        if (!folder.exists()) return;
 
         GameModeConfig.init();
         SchematicType.init();
@@ -82,8 +81,9 @@ public class ArenaMode {
     public static List<String> getAllChatNames(boolean historic) {
         List<String> chatNames = new LinkedList<>();
         for (GameModeConfig<String, String> mode : byInternal.values()) {
-            if (mode.isActive() && historic == mode.Server.Historic)
+            if (mode.isActive() && historic == mode.Server.Historic) {
                 chatNames.addAll(mode.Server.ChatNames);
+            }
         }
         return chatNames;
     }

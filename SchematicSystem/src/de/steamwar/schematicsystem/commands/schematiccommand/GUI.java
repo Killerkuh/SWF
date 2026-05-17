@@ -297,8 +297,7 @@ public class GUI {
         SWInventory inv = new SWInventory(p, 9, SchematicSystem.MESSAGE.parse("GUI_DELETE_MEMBER_TITLE", p, schem.generateBreadcrumbs(user)));
         inv.setItem(0, Material.RED_DYE, (byte) 1, SchematicSystem.MESSAGE.parse("CONFIRM", p), click -> {
             NodeMember member = NodeMember.getNodeMember(schem.getId(), user.getId());
-            if (member != null)
-                member.delete();
+            if (member != null) member.delete();
             SchematicSystem.MESSAGE.send("GUI_DELETE_MEMBER_DONE", p, schem.generateBreadcrumbs(user));
             if (back != null) {
                 if (schem.isDir()) {
@@ -314,10 +313,11 @@ public class GUI {
     }
 
     static void delete(Player p, SchematicNode schem, SchematicSelector back) {
-        if (SteamwarUser.get(p.getUniqueId()).getId() == schem.getOwner())
+        if (SteamwarUser.get(p.getUniqueId()).getId() == schem.getOwner()) {
             deleteOwn(p, schem, back);
-        else
+        } else {
             deleteMembership(p, schem, back);
+        }
     }
 
     static void delmembers(Player p, SchematicNode schem) {

@@ -53,21 +53,20 @@ public class ErrorLogger extends AbstractAppender {
 
     @Override
     public void append(LogEvent event) {
-        if (event.getLevel().intLevel() > Level.WARN.intLevel())
-            return;
+        if (event.getLevel().intLevel() > Level.WARN.intLevel()) return;
 
         String message = event.getMessage().getFormattedMessage();
-        for (String reason : filteredMessages)
-            if (message.contains(reason))
-                return;
+        for (String reason : filteredMessages) {
+            if (message.contains(reason)) return;
+        }
 
         ByteArrayOutputStream stacktraceOutput = new ByteArrayOutputStream();
         if (event.getThrown() != null)
             event.getThrown().printStackTrace(new PrintStream(stacktraceOutput));
         String stacktrace = stacktraceOutput.toString();
-        for (String reason : filteredStacktraces)
-            if (stacktrace.contains(reason))
-                return;
+        for (String reason : filteredStacktraces) {
+            if (stacktrace.contains(reason)) return;
+        }
 
         SWException.log(message, stacktrace);
     }

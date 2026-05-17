@@ -65,8 +65,7 @@ public class Subserver {
     public static Subserver getSubserver(Player p) {
         synchronized (serverList) {
             for (int i = serverList.size() - 1; i >= 0; i--) {
-                if (serverList.get(i).onServer(p))
-                    return serverList.get(i);
+                if (serverList.get(i).onServer(p)) return serverList.get(i);
             }
         }
         return null;
@@ -142,8 +141,9 @@ public class Subserver {
     public void stop() {
         try {
             long pid = process.pid();
-            if (checkpoint)
+            if (checkpoint) {
                 pid = process.children().findAny().map(ProcessHandle::pid).orElse(pid);
+            }
 
             Runtime.getRuntime().exec(new String[]{"kill", "-SIGUSR1", Long.toString(pid)});
         } catch (IOException e) {
@@ -156,8 +156,7 @@ public class Subserver {
                 process.destroyForcibly();
             }
 
-            if (thread.isAlive())
-                thread.join();
+            if (thread.isAlive()) thread.join();
         } catch (InterruptedException e) {
             logger.log(Level.SEVERE, "Subserver stop interrupted!", e);
             Thread.currentThread().interrupt();
@@ -186,8 +185,9 @@ public class Subserver {
                 started = test.test(line);
             }
 
-            if (line == null)
+            if (line == null) {
                 throw new IOException(serverName + " did not start correctly!");
+            }
         }
     }
 
@@ -225,18 +225,18 @@ public class Subserver {
             } else {
                 sendProgress(0);
                 start(process.getInputStream(), line -> {
-                    if (line.contains("Loading libraries, please wait"))
+                    if (line.contains("Loading libraries, please wait")) {
                         sendProgress(2);
-                    else if (line.contains("Starting Minecraft server on"))
+                    } else if (line.contains("Starting Minecraft server on")) {
                         sendProgress(5);
-                    else if (line.contains("Preparing start region"))
+                    } else if (line.contains("Preparing start region")) {
                         sendProgress(8);
+                    }
                     return line.contains("Done (");
                 });
             }
 
-            if (!started)
-                return;
+            if (!started) return;
 
             sendProgress(10);
             for (Player cachedPlayer : cachedPlayers) {
@@ -253,8 +253,7 @@ public class Subserver {
         } finally {
             unregister();
             shutdownCallback.run();
-            if (ex != null)
-                failureCallback.accept(ex);
+            if (ex != null) failureCallback.accept(ex);
         }
     }
 

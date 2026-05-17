@@ -520,8 +520,9 @@ public class PluginMessage extends BasicListener {
         String brand = event.getBrand();
 
         VelocityCore.getLogger().log(knownBrands.contains(brand) ? Level.INFO : Level.WARNING, () -> player.getUsername() + " joins with brand: " + brand);
-        if (brand.equals("badlion"))
+        if (brand.equals("badlion")) {
             badlion.sendRestrictions(player);
+        }
     }
 
     private void registerPassthroughToClient(String... channels) {
@@ -547,8 +548,9 @@ public class PluginMessage extends BasicListener {
 
     private void register(String channel, boolean clientSideRegister, Parser handler) {
         handlers.put(channel, handler);
-        if (clientSideRegister)
+        if (clientSideRegister) {
             VelocityCore.getProxy().getChannelRegistrar().register(channel.indexOf(':') != -1 ? MinecraftChannelIdentifier.from(channel) : new LegacyChannelIdentifier(channel));
+        }
     }
 
     private void serverRegistersChannel(PluginMessageEvent event) {
@@ -568,10 +570,11 @@ public class PluginMessage extends BasicListener {
 
     private Parser directional(Parser fromServer, Parser fromPlayer) {
         return event -> {
-            if (event.getSource() instanceof Player)
+            if (event.getSource() instanceof Player) {
                 fromPlayer.handle(event);
-            else
+            } else {
                 fromServer.handle(event);
+            }
         };
     }
 

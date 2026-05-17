@@ -166,10 +166,11 @@ public class ServerStarter {
             if (!world.exists()) {
                 File storage = new File(version.getWorldFolder(WORLDS_STORAGE_BASE_PATH), worldName);
 
-                if (storage.exists())
+                if (storage.exists()) {
                     node.execute("mv", storage.getPath(), world.getPath());
-                else
+                } else {
                     copyWorld(node, new File(directory, "Bauwelt").getPath(), world.getPath());
+                }
             }
         };
 
@@ -208,12 +209,10 @@ public class ServerStarter {
 
         // Stop existing build server
         startCondition = () -> {
-            if (startingBau(owner))
-                return false;
+            if (startingBau(owner)) return false;
 
             Bauserver subserver = Bauserver.get(owner.getUniqueId());
-            if (subserver != null && subserver.isStarted())
-                subserver.stop();
+            if (subserver != null && subserver.isStarted()) subserver.stop();
 
             return !startingBau(owner);
         };
@@ -261,8 +260,9 @@ public class ServerStarter {
     public ServerStarter send(Player player) {
         playersToSend.add(player);
 
-        if (!(responsible instanceof Player))
+        if (!(responsible instanceof Player)) {
             responsible = player;
+        }
 
         return this;
     }
@@ -275,8 +275,7 @@ public class ServerStarter {
     public void start() {
         VelocityCore.schedule(() -> {
             synchronized (responsible) {
-                if (!startCondition.getAsBoolean())
-                    return;
+                if (!startCondition.getAsBoolean()) return;
 
                 int port = portrange.freePort();
                 String serverName = serverNameProvider.apply(port);
@@ -285,21 +284,24 @@ public class ServerStarter {
                 if (node == null) {
                     node = Node.getNode();
                     if (node == null) {
-                        for (Player p : playersToSend)
+                        for (Player p : playersToSend) {
                             Chatter.of(p).system("SERVER_START_OVERLOAD");
+                        }
 
                         return;
                     }
                 }
-                if (worldName == null)
+                if (worldName == null) {
                     worldName = serverToWorldName(serverName);
+                }
 
                 worldSetup.run();
                 arguments.put("logPath", worldName);
 
                 File checkpointDir = new File("/tmp/" + System.getProperty("user.name") + ".checkpoints/" + directory.getName() + "/" + worldName);
-                if (checkpoint)
+                if (checkpoint) {
                     arguments.put("checkpoint", checkpointDir.getPath());
+                }
 
                 ((VelocityViaConfig) Via.getConfig()).getVelocityServerProtocols().put(serverName, version.getProtocolVersion().getProtocol());
                 if (checkpoint && checkpointDir.exists()) {
@@ -371,9 +373,7 @@ public class ServerStarter {
 
         private void increment() {
             current++;
-
-            if (current == end)
-                current = start;
+            if (current == end) current = start;
         }
 
         private synchronized int freePort() {

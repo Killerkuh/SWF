@@ -77,8 +77,7 @@ public class CheckCommand extends SWCommand {
 
     public static void sendReminder(Chatter chatter) {
         List<SchematicNode> schematics = getSchemsToCheck();
-        if (schematics.size() == currentCheckers.size())
-            return;
+        if (schematics.size() == currentCheckers.size()) return;
 
         chatter.system("CHECK_REMINDER", new Message("CHECK_REMINDER_HOVER"), ClickEvent.runCommand("/check list"), schematics.size() - currentCheckers.size());
     }
@@ -167,8 +166,7 @@ public class CheckCommand extends SWCommand {
     }
 
     public static void abort(Player player) {
-        if (notChecking(player))
-            return;
+        if (notChecking(player)) return;
 
         Chatter.of(player).system("CHECK_ABORT");
         currentCheckers.get(player.getUniqueId()).abort();
@@ -176,8 +174,7 @@ public class CheckCommand extends SWCommand {
 
     @Register(value = "next", description = "CHECK_HELP_NEXT")
     public void next(PlayerChatter sender) {
-        if (notChecking(sender.getPlayer()))
-            return;
+        if (notChecking(sender.getPlayer())) return;
 
         currentCheckers.get(sender.getPlayer().getUniqueId()).next();
     }
@@ -189,16 +186,14 @@ public class CheckCommand extends SWCommand {
 
     @Register(value = "decline", description = "CHECK_HELP_DECLINE")
     public void decline(PlayerChatter sender) {
-        if (notChecking(sender.getPlayer()))
-            return;
+        if (notChecking(sender.getPlayer())) return;
 
         currentCheckers.get(sender.getPlayer().getUniqueId()).markDeclined();
     }
 
     @Register(value = "decline", description = "CHECK_HELP_DECLINE")
     public void decline(PlayerChatter sender, String... message) {
-        if (notChecking(sender.getPlayer()))
-            return;
+        if (notChecking(sender.getPlayer())) return;
 
         currentCheckers.get(sender.getPlayer().getUniqueId()).decline(String.join(" ", message));
     }
@@ -207,8 +202,9 @@ public class CheckCommand extends SWCommand {
         List<SchematicNode> schematicList = new ArrayList<>();
 
         for (SchematicType type : SchematicType.values()) {
-            if (type.check())
+            if (type.check()) {
                 schematicList.addAll(SchematicNode.getAllSchematicsOfType(type));
+            }
         }
         return schematicList;
     }
@@ -395,8 +391,7 @@ public class CheckCommand extends SWCommand {
             remove();
             VelocityCore.schedule(() -> {
                 Bauserver subserver = Bauserver.get(checker.user().getUUID());
-                if (subserver != null)
-                    subserver.stop();
+                if (subserver != null) subserver.stop();
             }).schedule();
         }
 

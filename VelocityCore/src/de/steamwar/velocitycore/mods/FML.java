@@ -60,8 +60,9 @@ public class FML extends BasicListener {
         }
 
         //if(isFML(player, "\0FML\0"))
-        if (player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_13))
+        if (player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_13)) {
             player.sendPluginMessage(new LegacyChannelIdentifier(CHANNEL), helloPacket);
+        }
     }
 
     public void handlePluginMessage(PluginMessageEvent event) {

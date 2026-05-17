@@ -59,34 +59,29 @@ public class PlayerSeatListener implements Listener {
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
-        if (event.getPlayer().isGliding())
-            return;
+        if (event.getPlayer().isGliding()) return;
 
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK)
-            return;
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
 
-        if (!event.getClickedBlock().getType().name().toLowerCase().contains("stairs"))
-            return;
+        if (!event.getClickedBlock().getType().name().toLowerCase().contains("stairs")) return;
 
-        if (event.getPlayer().getGameMode() != GameMode.ADVENTURE && event.getPlayer().getGameMode() != GameMode.SURVIVAL)
+        if (event.getPlayer().getGameMode() != GameMode.ADVENTURE && event.getPlayer().getGameMode() != GameMode.SURVIVAL) {
             return;
+        }
 
-        if (((Stairs) event.getClickedBlock().getBlockData()).getHalf() != Bisected.Half.BOTTOM)
-            return;
+        if (((Stairs) event.getClickedBlock().getBlockData()).getHalf() != Bisected.Half.BOTTOM) return;
 
-        if (((Stairs) event.getClickedBlock().getBlockData()).getShape() != Stairs.Shape.STRAIGHT)
-            return;
+        if (((Stairs) event.getClickedBlock().getBlockData()).getShape() != Stairs.Shape.STRAIGHT) return;
 
-        if (event.getPlayer().isInsideVehicle() && isArrow(event.getPlayer().getVehicle()))
+        if (event.getPlayer().isInsideVehicle() && isArrow(event.getPlayer().getVehicle())) {
             event.getPlayer().getVehicle().remove();
+        }
 
-        if (event.getClickedBlock().getRelative(0, 1, 0).getType() != Material.AIR)
-            return;
+        if (event.getClickedBlock().getRelative(0, 1, 0).getType() != Material.AIR) return;
 
         Location location = event.getClickedBlock().getLocation();
         Location seatLocation = getSeatLocation(location);
-        if (seats.contains(seatLocation))
-            return;
+        if (seats.contains(seatLocation)) return;
         seats.add(seatLocation);
 
         Arrow arrow = (Arrow) event.getPlayer().getWorld().spawnEntity(location.add(0.5, 0, 0.5), EntityType.ARROW);
@@ -100,16 +95,16 @@ public class PlayerSeatListener implements Listener {
     public void onEntityDismount(EntityDismountEvent event) {
         seats.remove(getSeatLocation(event.getDismounted().getLocation()));
 
-        if (event.getEntityType() != EntityType.PLAYER && !isArrow(event.getDismounted()))
-            return;
+        if (event.getEntityType() != EntityType.PLAYER && !isArrow(event.getDismounted())) return;
 
         event.getDismounted().remove();
     }
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        if (event.getPlayer().isInsideVehicle() && isArrow(event.getPlayer().getVehicle()))
+        if (event.getPlayer().isInsideVehicle() && isArrow(event.getPlayer().getVehicle())) {
             event.getPlayer().getVehicle().remove();
+        }
     }
 
     public Location getSeatLocation(Location location) {

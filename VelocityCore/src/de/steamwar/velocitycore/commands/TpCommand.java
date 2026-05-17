@@ -115,8 +115,9 @@ public class TpCommand extends SWCommand {
         }
 
         if (Subserver.isArena(subserver)) {
-            if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer))
+            if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer)) {
                 return;
+            }
         } else if (Subserver.isBuild(subserver)) {
             Bauserver bauserver = (Bauserver) subserver;
             Player checker = VelocityCore.getProxy().getPlayer(bauserver.getOwner()).orElse(null);
@@ -149,16 +150,18 @@ public class TpCommand extends SWCommand {
 
         //Get target player server
         Player target = VelocityCore.getProxy().getPlayer(arg).orElse(null);
-        if (target != null)
+        if (target != null) {
             server = target.getCurrentServer().map(ServerConnection::getServer).orElse(server);
+        }
 
         //Get target team event arena
         if (server == null) {
             Team team = Team.get(arg);
             if (team != null) {
                 Subserver eventArena = EventStarter.getEventServer().get(team.getTeamId());
-                if (eventArena != null && Subserver.getServerList().contains(eventArena))
+                if (eventArena != null && Subserver.getServerList().contains(eventArena)) {
                     server = eventArena.getRegisteredServer();
+                }
             }
         }
 

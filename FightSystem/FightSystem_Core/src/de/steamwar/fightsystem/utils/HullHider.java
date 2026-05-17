@@ -99,8 +99,7 @@ public class HullHider implements Listener {
     }
 
     public void initialize(FightTeam team) {
-        if (!TechHiderWrapper.ENABLED)
-            return;
+        if (!TechHiderWrapper.ENABLED) return;
 
         hullMap.get(team).initialize();
     }
@@ -117,8 +116,7 @@ public class HullHider implements Listener {
     }
 
     public void updatePlayer(Player player) {
-        if (!TechHiderWrapper.ENABLED)
-            return;
+        if (!TechHiderWrapper.ENABLED) return;
 
         FightTeam team = Fight.getPlayerTeam(player);
         FightPlayer fp = Fight.getFightPlayer(player);
@@ -139,33 +137,37 @@ public class HullHider implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockPhysic(BlockPhysicsEvent e) {
-        if (FlatteningWrapper.impl.doRecord(e))
+        if (FlatteningWrapper.impl.doRecord(e)) {
             blockUpdate(e.getBlock(), e.getChangedType());
+        }
     }
 
     public void blockUpdate(Block block, Material changedType) {
-        for (Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.updateBlockVisibility(block, changedType);
+        }
     }
 
     public boolean isBlockHidden(Player player, int x, int y, int z) {
-        if (!TechHiderWrapper.ENABLED)
-            return false;
+        if (!TechHiderWrapper.ENABLED) return false;
 
-        for (Hull hull : hulls)
-            if (hull.isBlockHidden(player, x, y, z))
+        for (Hull hull : hulls) {
+            if (hull.isBlockHidden(player, x, y, z)) {
                 return true;
+            }
+        }
 
         return false;
     }
 
     public boolean blockPrecise(Player player, int chunkX, int chunkY, int chunkZ) {
-        if (!TechHiderWrapper.ENABLED)
-            return false;
+        if (!TechHiderWrapper.ENABLED) return false;
 
-        for (Hull hull : hulls)
-            if (hull.blockPrecise(player, chunkX, chunkY, chunkZ))
+        for (Hull hull : hulls) {
+            if (hull.blockPrecise(player, chunkX, chunkY, chunkZ)) {
                 return true;
+            }
+        }
 
         return false;
     }
@@ -231,8 +233,7 @@ public class HullHider implements Listener {
 
     private Object packetHider(Player player, Object packet, Location location) {
         for (Hull hull : hulls) {
-            if (hull.isLocationHidden(player, location))
-                return null;
+            if (hull.isLocationHidden(player, location)) return null;
         }
 
         return packet;

@@ -56,8 +56,7 @@ public class SpawnPlatformCreator {
 
         if (currentBlock == null || !currentBlock.getLocation().equals(playerLoc)) {
             if (currentBlock != null) {
-                if (currentBlock.getType() == Material.OBSIDIAN)
-                    currentBlock.setType(Material.AIR);
+                if (currentBlock.getType() == Material.OBSIDIAN) currentBlock.setType(Material.AIR);
                 currentBlock = null;
             }
 

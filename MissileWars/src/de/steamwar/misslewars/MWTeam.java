@@ -179,8 +179,9 @@ public class MWTeam {
         p.getInventory().setItem(0, bow);
         sbteam.addPlayer(p);
         p.setDisplayName(color + p.getName());
-        if (MissileWars.getFightState() == FightState.WAITING && !enemy().players.isEmpty())
+        if (MissileWars.getFightState() == FightState.WAITING && !enemy().players.isEmpty()) {
             MissileWars.startRound();
+        }
     }
 
     public void leave(Player p) {

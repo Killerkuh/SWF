@@ -70,17 +70,17 @@ public class ProtocolUtils {
     }
 
     private static BiConsumer<Object, Object> shallowFill(Class<?> clazz) {
-        if (clazz == null)
+        if (clazz == null) {
             return (source, clone) -> {
             };
+        }
 
         BiConsumer<Object, Object> superFiller = shallowFill(clazz.getSuperclass());
 
         Field[] fds = clazz.getDeclaredFields();
         List<Field> fields = new ArrayList<>();
         for (Field field : fds) {
-            if (Modifier.isStatic(field.getModifiers()))
-                continue;
+            if (Modifier.isStatic(field.getModifiers())) continue;
 
             field.setAccessible(true);
             fields.add(field);
@@ -101,8 +101,7 @@ public class ProtocolUtils {
 
     public static int posToChunk(int c) {
         int chunk = c / 16;
-        if (c < 0)
-            chunk--;
+        if (c < 0) chunk--;
         return chunk;
     }
 
@@ -134,8 +133,7 @@ public class ProtocolUtils {
             int value = (read & 0b01111111);
             result |= (value << (7 * numRead));
 
-            if (++numRead > 5)
-                throw new SecurityException("VarInt too long");
+            if (++numRead > 5) throw new SecurityException("VarInt too long");
         } while ((read & 0b10000000) != 0);
 
         return result;

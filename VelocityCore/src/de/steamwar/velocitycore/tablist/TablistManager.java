@@ -67,8 +67,9 @@ public class TablistManager extends BasicListener implements Disable {
             tablists.computeIfAbsent(event.getPlayer(), Tablist::new).onServerSwitch();
         }
 
-        if (event.getPlayer().getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_20))
+        if (event.getPlayer().getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_20)) {
             Tablist.sendPacket(event.getPlayer(), Tablist.createTeamPacket);
+        }
     }
 
     @Subscribe
@@ -96,14 +97,14 @@ public class TablistManager extends BasicListener implements Disable {
     private void updateTablist() {
         List<TablistPart> subservers = new ArrayList<>();
         for (RegisteredServer server : new ArrayList<>(VelocityCore.getProxy().getAllServers())) {
-            if (server.getPlayersConnected().isEmpty())
-                continue;
+            if (server.getPlayersConnected().isEmpty()) continue;
 
             Subserver subserver = Subserver.getSubserver(server.getServerInfo());
-            if (fightInfos.containsKey(server))
+            if (fightInfos.containsKey(server)) {
                 subservers.add(new TablistServer(server, fightInfos.get(server)));
-            else if (!Subserver.isBuild(subserver))
+            } else if (!Subserver.isBuild(subserver)) {
                 subservers.add(new TablistServer(server));
+            }
         }
         subservers.add(new TablistBuild());
         subservers.sort((s1, s2) -> s1.sortKey().compareToIgnoreCase(s2.sortKey()));

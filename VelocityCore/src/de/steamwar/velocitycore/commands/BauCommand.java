@@ -161,8 +161,9 @@ public class BauCommand extends SWCommand {
             setter.accept(target);
 
             Bauserver bauserver = Bauserver.get(owner.user().getUUID());
-            if (bauserver != null)
+            if (bauserver != null) {
                 bauserver.getRegisteredServer().getPlayersConnected().stream().findAny().ifPresent(player -> NetworkSender.send(player, new BaumemberUpdatePacket()));
+            }
 
             Chatter.of(user.getUUID()).system("BAU_MEMBER_SET_TARGET", owner, new Message(permName));
             owner.system("BAU_MEMBER_SET", new Message(permName));
@@ -177,12 +178,14 @@ public class BauCommand extends SWCommand {
             Bauserver bauserver = Bauserver.get(owner.user().getUUID());
             Chatter member = Chatter.of(user.getUUID());
             member.withPlayer(player -> {
-                if (bauserver != null && bauserver.getRegisteredServer().getPlayersConnected().contains(player))
+                if (bauserver != null && bauserver.getRegisteredServer().getPlayersConnected().contains(player)) {
                     player.createConnectionRequest(VelocityCore.get().getConfig().lobbyserver()).fireAndForget();
+                }
             });
 
-            if (bauserver != null)
+            if (bauserver != null) {
                 bauserver.getRegisteredServer().getPlayersConnected().stream().findAny().ifPresent(player -> NetworkSender.send(player, new BaumemberUpdatePacket()));
+            }
 
             member.system("BAU_DELMEMBER_DELETED_TARGET", owner);
             owner.system("BAU_DELMEMBER_DELETED");
@@ -211,8 +214,9 @@ public class BauCommand extends SWCommand {
         VelocityCore.schedule(() -> {
             sender.system("BAU_STOPPING");
             Bauserver subserver = Bauserver.get(sender.user().getUUID());
-            if (subserver != null)
+            if (subserver != null) {
                 subserver.stop();
+            }
 
             sender.system("BAU_STOPPED");
         }).schedule();
@@ -227,8 +231,9 @@ public class BauCommand extends SWCommand {
 
             VelocityCore.schedule(() -> {
                 Bauserver subserver = Bauserver.get(sender.user().getUUID());
-                if (subserver != null)
+                if (subserver != null) {
                     subserver.stop();
+                }
 
                 SubserverSystem.deleteFolder(VelocityCore.local, world);
                 sender.system("BAU_DELETE_DELETED");

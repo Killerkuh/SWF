@@ -36,8 +36,7 @@ public class WorldOfColorWrapper {
     }
 
     public boolean isInBlock(Projectile e) {
-        if (e instanceof Arrow)
-            return ((Arrow) e).isInBlock();
+        if (e instanceof Arrow arrow) return arrow.isInBlock();
         return false;
     }
 

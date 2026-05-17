@@ -44,12 +44,14 @@ public class CheckListener extends BasicListener {
 
         List<SchematicNode> uncheckedSchematics = new ArrayList<>();
         for (SchematicType type : SchematicType.values()) {
-            if (type.check())
+            if (type.check()) {
                 uncheckedSchematics.addAll(SchematicNode.getAllSchematicsOfType(sender.user().getId(), type.toDB()));
+            }
         }
 
-        if (!uncheckedSchematics.isEmpty())
+        if (!uncheckedSchematics.isEmpty()) {
             sender.system("CHECK_UNCHECKED", uncheckedSchematics.size());
+        }
     }
 
     @Subscribe
@@ -57,15 +59,17 @@ public class CheckListener extends BasicListener {
         Player player = e.getPlayer();
         if (CheckCommand.isChecking(player)) {
             Subserver server = Subserver.getSubserver(e.getServer().getServerInfo());
-            if (!Subserver.isBuild(server) || ((Bauserver) server).getOwner() != player.getUniqueId())
+            if (!Subserver.isBuild(server) || ((Bauserver) server).getOwner() != player.getUniqueId()) {
                 CheckCommand.abort(player);
+            }
         }
     }
 
     @Subscribe
     public void onPlayerDisconnect(DisconnectEvent e) {
         Player player = e.getPlayer();
-        if (CheckCommand.isChecking(player))
+        if (CheckCommand.isChecking(player)) {
             CheckCommand.abort(player);
+        }
     }
 }

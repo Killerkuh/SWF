@@ -263,8 +263,7 @@ public class Portal implements PortalHandler, ConfigurationSerializable {
 
         @Override
         public boolean equals(Object obj) {
-            if (!(obj instanceof ChunkCoords))
-                return false;
+            if (!(obj instanceof ChunkCoords)) return false;
 
             ChunkCoords coords = (ChunkCoords) obj;
             return x == coords.x && z == coords.z;

@@ -55,12 +55,12 @@ public class ReplayMod extends BasicListener {
     @Subscribe
     public void onPlayerJoin(ServerPostConnectEvent event) {
         Player player = event.getPlayer();
-        if (VelocityCore.get().getConfig().lobbyserver().getPlayersConnected().contains(player))
-            return;
+        if (VelocityCore.get().getConfig().lobbyserver().getPlayersConnected().contains(player)) return;
 
         Subserver subserver = Subserver.getSubserver(player.getCurrentServer().orElseThrow().getServerInfo());
-        if (subserver instanceof Builderserver || (subserver instanceof Bauserver bauserver && bauserver.getOwner().equals(player.getUniqueId())) || DevCommand.getDevServers().containsValue(player.getCurrentServer().orElseThrow().getServer()))
+        if (subserver instanceof Builderserver || (subserver instanceof Bauserver bauserver && bauserver.getOwner().equals(player.getUniqueId())) || DevCommand.getDevServers().containsValue(player.getCurrentServer().orElseThrow().getServer())) {
             return;
+        }
 
         PluginMessage.send(player, "Replay|Restrict", "replaymod:restrict", restrict);
     }

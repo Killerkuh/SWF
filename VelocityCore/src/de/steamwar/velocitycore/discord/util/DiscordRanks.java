@@ -38,8 +38,7 @@ public class DiscordRanks {
     private final Map<UserPerm.Prefix, String> prefixToPermName = UserPerm.prefixes.entrySet().stream().collect(Collectors.toMap(Map.Entry::getValue, entry -> entry.getKey().name().toLowerCase()));
 
     public void update(SteamwarUser user) {
-        if (user.getDiscordId() == null)
-            return;
+        if (user.getDiscordId() == null) return;
 
         Set<String> swRoles = new HashSet<>(DiscordBot.getInstance().getConfig().getRanks().values());
 
@@ -51,11 +50,13 @@ public class DiscordRanks {
                     .filter(role -> !role.getId().equals(prefixRole))
                     .forEach(role -> guild.removeRoleFromMember(member, role).queue());
 
-            if (prefixRole != null && member.getRoles().stream().noneMatch(role -> role.getId().equals(prefixRole)))
+            if (prefixRole != null && member.getRoles().stream().noneMatch(role -> role.getId().equals(prefixRole))) {
                 guild.addRoleToMember(member, guild.getRoleById(prefixRole)).queue();
+            }
         }, e -> {
-            if (e instanceof ErrorResponseException err && err.getErrorCode() == 10007)
+            if (e instanceof ErrorResponseException err && err.getErrorCode() == 10007) {
                 user.setDiscordId(null);
+            }
         });
     }
 }

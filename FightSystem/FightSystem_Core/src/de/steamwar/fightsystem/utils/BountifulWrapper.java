@@ -70,8 +70,7 @@ public class BountifulWrapper {
         return new Listener() {
             @EventHandler
             public void onArrowPickup(PlayerPickupArrowEvent e) {
-                if (Fight.fighting(e.getPlayer()))
-                    e.setCancelled(true);
+                if (Fight.fighting(e.getPlayer())) e.setCancelled(true);
             }
         };
     }
@@ -80,8 +79,7 @@ public class BountifulWrapper {
         return new Listener() {
             @EventHandler
             public void onSwapItems(PlayerSwapHandItemsEvent event) {
-                if (Fight.fighting(event.getPlayer()))
-                    event.setCancelled(true);
+                if (Fight.fighting(event.getPlayer())) event.setCancelled(true);
             }
         };
     }
@@ -122,14 +120,11 @@ public class BountifulWrapper {
 
         BossBar bar = barMap.get(player);
         BarColor color = chat2bar(team.getColor());
-        if (bar.getColor() != color)
-            bar.setColor(color);
+        if (bar.getColor() != color) bar.setColor(color);
 
-        if (bar.getProgress() != progress)
-            bar.setProgress(progress);
+        if (bar.getProgress() != progress) bar.setProgress(progress);
 
-        if (!bar.getTitle().equals(text))
-            bar.setTitle(text);
+        if (!bar.getTitle().equals(text)) bar.setTitle(text);
     }
 
     private BarColor chat2bar(ChatColor color) {

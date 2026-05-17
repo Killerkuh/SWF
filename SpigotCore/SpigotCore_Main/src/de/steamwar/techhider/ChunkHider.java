@@ -60,8 +60,9 @@ public class ChunkHider {
         return (p, packet) -> {
             int chunkX = chunkXField.get(packet);
             int chunkZ = chunkZField.get(packet);
-            if (techHider.getLocationEvaluator().skipChunk(p, chunkX, chunkZ))
+            if (techHider.getLocationEvaluator().skipChunk(p, chunkX, chunkZ)) {
                 return packet;
+            }
 
             packet = chunkPacketCloner.apply(packet);
             Object dataWrapper = chunkDataCloner.apply(chunkData.get(packet));
@@ -134,8 +135,9 @@ public class ChunkHider {
                         case SKIP:
                             break;
                         case CHECK:
-                            if (!section.getObfuscate().contains(values.get(pos)))
+                            if (!section.getObfuscate().contains(values.get(pos))) {
                                 break;
+                            }
                         case HIDE:
                             values.set(pos, section.getTarget());
                             break;
@@ -243,8 +245,7 @@ public class ChunkHider {
             }
 
             int paletteLength = copyVarInt();
-            if (paletteLength == 0)
-                return;
+            if (paletteLength == 0) return;
 
             paletted = true;
             air = 0;
@@ -252,13 +253,15 @@ public class ChunkHider {
 
             for (int i = 0; i < paletteLength; i++) {
                 int entry = ProtocolUtils.readVarInt(in);
-                if (obfuscate.contains(entry))
+                if (obfuscate.contains(entry)) {
                     entry = techHider.getObfuscationTargetId();
+                }
 
-                if (entry == TechHider.AIR_ID)
+                if (entry == TechHider.AIR_ID) {
                     air = i;
-                else if (entry == techHider.getObfuscationTargetId())
+                } else if (entry == techHider.getObfuscationTargetId()) {
                     target = i;
+                }
 
                 ProtocolUtils.writeVarInt(out, entry);
             }

@@ -995,8 +995,7 @@ public final class GameModeConfig<M, W> {
 
     public String convertToRealMapName(String map) {
         for (String m : Server.Maps) {
-            if (m.equalsIgnoreCase(map))
-                return m;
+            if (m.equalsIgnoreCase(map)) return m;
         }
         return null;
     }

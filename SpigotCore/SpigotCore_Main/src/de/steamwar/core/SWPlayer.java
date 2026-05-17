@@ -153,8 +153,9 @@ public class SWPlayer {
 
     private Message getMessage() {
         Message message = this.messageThreadLocal.get();
-        if (message == null)
+        if (message == null) {
             throw new IllegalStateException("Use #using(Message) before sending or parsing a message!");
+        }
         return message;
     }
 

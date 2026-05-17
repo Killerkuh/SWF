@@ -86,10 +86,11 @@ public interface Chatter {
 
     default <T> T withPlayerOrOffline(Function<Player, T> withPlayer, Supplier<T> withOffline) {
         Player player = getPlayer();
-        if (player == null)
+        if (player == null) {
             return withOffline.get();
-        else
+        } else {
             return withPlayer.apply(player);
+        }
     }
 
     default void withPlayerOrOffline(Consumer<Player> withPlayer, Runnable withOffline) {
@@ -128,10 +129,12 @@ public interface Chatter {
 
     default void send(boolean prefixed, Message onHover, ClickEvent onClick, Message message) {
         Component msg = parse(prefixed, message);
-        if (onHover != null)
+        if (onHover != null) {
             msg = msg.hoverEvent(HoverEvent.showText(parse(false, onHover)));
-        if (onClick != null)
+        }
+        if (onClick != null) {
             msg = msg.clickEvent(onClick);
+        }
         sendMessage(msg);
     }
 
@@ -167,8 +170,9 @@ public interface Chatter {
         Locale locale = getLocale();
         ResourceBundle resourceBundle = SteamwarResourceBundle.getResourceBundle(locale);
         String pattern = "";
-        if (prefixed)
+        if (prefixed) {
             pattern = resourceBundle.getObject("PREFIX") + " ";
+        }
         pattern += (String) resourceBundle.getObject(message.format());
 
         MessageFormat format = new MessageFormat(pattern, locale);
@@ -200,8 +204,7 @@ public interface Chatter {
     }
 
     static Chatter of(CommandSource sender) {
-        if (sender instanceof Player player)
-            return of(player);
+        if (sender instanceof Player player) return of(player);
 
         //Console
         return new PlayerlessChatter() {
@@ -232,8 +235,7 @@ public interface Chatter {
 
     static Chatter of(UUID uuid, boolean playerlessChatShown) {
         Player player = VelocityCore.getProxy().getPlayer(uuid).orElse(null);
-        if (player != null)
-            return Chatter.of(player);
+        if (player != null) return Chatter.of(player);
 
         return new PlayerlessChatter() {
             @Override

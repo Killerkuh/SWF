@@ -34,15 +34,16 @@ public class Broadcaster {
     private int lastBroadCast = 0;
 
     public Broadcaster() {
-        if (!broadcasts.isEmpty())
+        if (!broadcasts.isEmpty()) {
             VelocityCore.schedule(this::broadcast).repeat(10, TimeUnit.MINUTES).schedule();
+        }
     }
 
     private void broadcast() {
-        if (!VelocityCore.getProxy().getAllPlayers().isEmpty())
+        if (!VelocityCore.getProxy().getAllPlayers().isEmpty()) {
             Chatter.broadcast().system("PLAIN_STRING", broadcasts.get(lastBroadCast++));
+        }
 
-        if (lastBroadCast == broadcasts.size())
-            lastBroadCast = 0;
+        if (lastBroadCast == broadcasts.size()) lastBroadCast = 0;
     }
 }

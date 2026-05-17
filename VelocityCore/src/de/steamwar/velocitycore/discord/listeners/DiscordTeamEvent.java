@@ -33,8 +33,7 @@ public class DiscordTeamEvent extends ListenerAdapter {
 
     @Override
     public void onStringSelectInteraction(@NotNull StringSelectInteractionEvent event) {
-        if (!event.getChannel().getId().equals(eventsChannel))
-            return;
+        if (!event.getChannel().getId().equals(eventsChannel)) return;
 
         if (event.getSelectedOptions().isEmpty()) {
             event.deferReply(true).queue();

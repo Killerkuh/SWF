@@ -131,7 +131,6 @@ public class Core extends JavaPlugin {
     public void onDisable() {
         TinyProtocol.instance.close();
         errorHandler.unregister();
-        if (crashDetector.onMainThread())
-            Statement.closeAll();
+        if (crashDetector.onMainThread()) Statement.closeAll();
     }
 }

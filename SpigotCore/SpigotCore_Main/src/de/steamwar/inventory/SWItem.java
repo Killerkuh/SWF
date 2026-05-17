@@ -132,8 +132,9 @@ public class SWItem {
             item.setName(itemJson.get("title").getAsString());
         }
 
-        if (itemJson.has("enchanted"))
+        if (itemJson.has("enchanted")) {
             item.setEnchanted(true);
+        }
         if (itemJson.has("lore")) {
             List<String> lore = new ArrayList<>();
             JsonArray loreArray = itemJson.getAsJsonArray("lore");
@@ -141,8 +142,9 @@ public class SWItem {
             item.setLore(lore);
         }
 
-        if (itemJson.has("customModelData"))
+        if (itemJson.has("customModelData")) {
             item.setCustomModelData(itemJson.get("customModelData").getAsInt());
+        }
         return item;
     }
 

@@ -190,10 +190,11 @@ public class PacketProcessor implements Listener {
 
         execSync(() -> {
             FightTeam winner = null;
-            if (team == 0x01)
+            if (team == 0x01) {
                 winner = Fight.getBlueTeam();
-            else if (team == 0x02)
+            } else if (team == 0x02) {
                 winner = Fight.getRedTeam();
+            }
 
             FightSystem.setSpectateState(winner, "Replay ends", message.getMsg(), message.getParams());
         });
@@ -248,8 +249,9 @@ public class PacketProcessor implements Listener {
             addREntity(entityId, new RPlayer(entityServer, user.getUUID(), user.getUserName(), Config.SpecSpawn));
             team.addEntry(user.getUserName());
 
-            if (ArenaMode.Test.contains(Config.mode))
+            if (ArenaMode.Test.contains(Config.mode)) {
                 entities.get(entityId).setGlowing(true);
+            }
         });
     }
 
@@ -318,8 +320,9 @@ public class PacketProcessor implements Listener {
 
         execSync(() -> {
             REntity entity = entities.get(entityId);
-            if (entity != null)
+            if (entity != null) {
                 entity.setVelocity(dX, dY, dZ);
+            }
         });
     }
 
@@ -330,8 +333,9 @@ public class PacketProcessor implements Listener {
         String slotName = source.readUTF();
 
         ItemStack stack = new ItemStack(Material.valueOf(item.replace("minecraft:", "").toUpperCase()), 1);
-        if (enchanted)
+        if (enchanted) {
             stack.addUnsafeEnchantment(Enchantment.UNBREAKING, 1);
+        }
 
         EquipmentSlot slot;
         switch (slotName) {
@@ -452,8 +456,7 @@ public class PacketProcessor implements Listener {
     }
 
     private void setBlock(int x, int y, int z, int blockState) {
-        if (!Config.ArenaRegion.in2dRegion(x, z))
-            return; //Outside of the arena
+        if (!Config.ArenaRegion.in2dRegion(x, z)) return; //Outside of the arena
 
         execSync(() -> {
             BlockIdWrapper.impl.setBlock(Config.world, x, y, z, TechHiderWrapper.ENABLED && hiddenBlockIds.contains(blockState) ? obfuscateWith : blockState);
@@ -514,8 +517,7 @@ public class PacketProcessor implements Listener {
 
     private void pasteSchem(FightTeam team) throws IOException {
         int schemId = source.readInt();
-        if (schemId == 0)
-            return;
+        if (schemId == 0) return;
 
         execSync(() -> team.pasteSchem(SchematicNode.getSchematicNode(schemId)));
     }
@@ -652,8 +654,9 @@ public class PacketProcessor implements Listener {
     private void tick() {
         execSync(entityServer::tick);
 
-        if (!source.async() && !skipToSubtitle)
+        if (!source.async() && !skipToSubtitle) {
             tickFinished = true;
+        }
     }
 
     private void process() {
@@ -663,8 +666,7 @@ public class PacketProcessor implements Listener {
                 int packetType = Byte.toUnsignedInt(source.readByte());
 
                 lastPackets.add(packetType);
-                if (lastPackets.size() > 10)
-                    lastPackets.remove(0);
+                if (lastPackets.size() > 10) lastPackets.remove(0);
 
                 PacketParser parser = packetDecoder[packetType];
                 if (parser != null) {

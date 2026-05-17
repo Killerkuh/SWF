@@ -44,8 +44,9 @@ public class PresentClickListener implements Listener {
         }
         AdventsCalendar.getPresentList().forEach(present -> {
             if (present.getDay() != day) return;
-            if (NodeMember.getNodeMember(present.getSchematicId(), SteamwarUser.get(event.getPlayer().getUniqueId()).getId()) != null)
+            if (NodeMember.getNodeMember(present.getSchematicId(), SteamwarUser.get(event.getPlayer().getUniqueId()).getId()) != null) {
                 return;
+            }
             LobbySystem.getMessage().send("ADVENT_CALENDAR_MESSAGE", event.getPlayer());
         });
     }

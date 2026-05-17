@@ -82,8 +82,7 @@ public class ModifyCommand extends SWCommand implements Listener {
     @Register("waitinghallspawn")
     public void setWaitingHallSpawn(Player player) {
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
-        if (!user.hasPerm(UserPerm.ADMINISTRATION))
-            return;
+        if (!user.hasPerm(UserPerm.ADMINISTRATION)) return;
 
         LobbySystem.config().setWaitingHallSpawn(player.getLocation());
     }

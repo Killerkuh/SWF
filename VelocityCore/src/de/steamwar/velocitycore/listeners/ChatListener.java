@@ -67,10 +67,11 @@ public class ChatListener extends BasicListener {
             command = "/" + command.substring(1);
 
             CommandExecuteEvent.CommandResult result = e.getResult();
-            if (result.isForwardToServer())
+            if (result.isForwardToServer()) {
                 result = CommandExecuteEvent.CommandResult.forwardToServer(command);
-            else if (result.isAllowed())
+            } else if (result.isAllowed()) {
                 result = CommandExecuteEvent.CommandResult.command(command);
+            }
 
             e.setResult(result);
         }
@@ -132,8 +133,9 @@ public class ChatListener extends BasicListener {
             return;
         }
 
-        if (isMistypedCommand(player, message))
+        if (isMistypedCommand(player, message)) {
             return;
+        }
 
         Subserver subserver = Subserver.getSubserver(player);
         String serverName = AuditLog.SERVER_NAME_VELOCITY;
@@ -156,12 +158,12 @@ public class ChatListener extends BasicListener {
         String command = message.substring(1);
         boolean isCommand = message.startsWith("7") && command.matches("^[7/]?[A-Za-z]+");
         if (isCommand && Boolean.FALSE.equals(VelocityCore.getProxy().getCommandManager().executeAsync(player, command).join())) {
-            if (command.startsWith("7"))
+            if (command.startsWith("7")) {
                 command = "/" + command.substring(1);
+            }
             message = "/" + command;
 
-            if (filteredCommand(Chatter.of(player), message))
-                return true;
+            if (filteredCommand(Chatter.of(player), message)) return true;
 
             player.spoofChatInput(message);
         }
@@ -172,15 +174,13 @@ public class ChatListener extends BasicListener {
     public static void sendChat(Chatter sender, ChatterGroup receivers, String format, Chatter msgReceiver, String message) {
         SteamwarUser user = sender.user();
         final String coloredMessage = user.hasPerm(UserPerm.COLOR_CHAT) ? message.replace('&', '§') : message;
-        if (chatFilter(sender, coloredMessage))
-            return;
+        if (chatFilter(sender, coloredMessage)) return;
 
         boolean noReceiver = true;
         for (Chatter player : receivers.getChatters()) {
             if (player.chatShown()) {
                 chatToReciever(player, msgReceiver, user, format, coloredMessage);
-                if (sender.user().getId() != player.user().getId())
-                    noReceiver = false;
+                if (sender.user().getId() != player.user().getId()) noReceiver = false;
             }
 
         }
@@ -200,11 +200,9 @@ public class ChatListener extends BasicListener {
             return;
         }
 
-        if (ChatListener.filteredCommand(sender, message))
-            return;
+        if (ChatListener.filteredCommand(sender, message)) return;
 
-        if (!message.startsWith("/") && chatFilter(sender, message))
-            return;
+        if (!message.startsWith("/") && chatFilter(sender, message)) return;
 
         sender.getPlayer().spoofChatInput(message);
     }
@@ -226,15 +224,17 @@ public class ChatListener extends BasicListener {
             return true;
         }
 
-        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.Mute))
-            return true;
+        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.Mute)) return true;
 
-        if (message.contains("LIXFEL"))
+        if (message.contains("LIXFEL")) {
             specialAlert(sender, "Lixfel", "CHAT_LIXFEL_", 3, 6, 11, 12, 15);
-        if (message.contains("YOYONOW"))
+        }
+        if (message.contains("YOYONOW")) {
             specialAlert(sender, "YoyoNow", "CHAT_YOYONOW_", 3, 6, 11, 12);
-        if (message.contains("CHAOSCAOT"))
+        }
+        if (message.contains("CHAOSCAOT")) {
             specialAlert(sender, "Chaoscaot", "CHAT_CHAOSCAOT_", 3, 6, 11, 12, 15, 17);
+        }
 
         return false;
     }
@@ -271,8 +271,7 @@ public class ChatListener extends BasicListener {
     }
 
     private static String highlightMentions(String message, String returnColor, Chatter player) {
-        if (!message.contains("@"))
-            return message;
+        if (!message.contains("@")) return message;
 
         String mark = "@" + player.user().getUserName();
         return Arrays.stream(message.split(" ")).map(cur -> {
@@ -290,10 +289,11 @@ public class ChatListener extends BasicListener {
         int i = 0;
         while (i < suggestions.size()) {
             String suggestion = suggestions.get(i);
-            if (suggestion.startsWith("/") && suggestion.contains(":"))
+            if (suggestion.startsWith("/") && suggestion.contains(":")) {
                 suggestions.remove(i);
-            else
+            } else {
                 i++;
+            }
         }
     }
 }

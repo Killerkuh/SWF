@@ -49,8 +49,9 @@ public class InfoCommand implements CommandExecutor {
         if (!SteamwarUser.get(player.getUniqueId()).hasPerm(UserPerm.CHECK)) return false;
 
         for (FightTeam team : Fight.teams()) {
-            if (!team.isLeaderless())
+            if (!team.isLeaderless()) {
                 FightSystem.getMessage().send("INFO_LEADER", player, team.getColoredName(), team.getLeader().getEntity().getName());
+            }
 
             if (team.getSchematic() != 0) {
                 SchematicNode schematic = SchematicNode.getSchematicNode(team.getSchematic());

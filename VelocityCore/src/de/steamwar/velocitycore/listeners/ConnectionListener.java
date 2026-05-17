@@ -60,16 +60,18 @@ public class ConnectionListener extends BasicListener {
     @Subscribe
     public void onPermissionSetup(PermissionsSetupEvent event) {
         event.setProvider(subject -> {
-            if (!(subject instanceof Player player))
+            if (!(subject instanceof Player player)) {
                 return perm -> Tristate.TRUE;
+            }
 
             Set<UserPerm> perms = SteamwarUser.getOrCreate(player.getUniqueId(), player.getUsername(), ConnectionListener::newPlayer).perms();
-            if (perms.contains(UserPerm.ADMINISTRATION))
+            if (perms.contains(UserPerm.ADMINISTRATION)) {
                 return perm -> Tristate.TRUE;
-            else if (perms.contains(UserPerm.TEAM))
+            } else if (perms.contains(UserPerm.TEAM)) {
                 return perm -> Tristate.fromBoolean(TEAM_PERMISSIONS.contains(perm));
-            else
+            } else {
                 return perm -> Tristate.FALSE;
+            }
         });
     }
 
@@ -79,8 +81,7 @@ public class ConnectionListener extends BasicListener {
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
         Chatter chatter = Chatter.of(player);
 
-        if (user.hasPerm(UserPerm.CHECK))
-            CheckCommand.sendReminder(chatter);
+        if (user.hasPerm(UserPerm.CHECK)) CheckCommand.sendReminder(chatter);
 
         for (Subserver subserver : Subserver.getServerList()) {
             if (Subserver.isArena(subserver)) {

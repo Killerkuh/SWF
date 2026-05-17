@@ -57,8 +57,9 @@ public class AFKStopperListener implements Listener {
         if (to == null) return;
 
         Location from = event.getFrom();
-        if (from.getPitch() != to.getPitch() || from.getYaw() != to.getYaw())
+        if (from.getPitch() != to.getPitch() || from.getYaw() != to.getYaw()) {
             lastMovementTime = System.currentTimeMillis();
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

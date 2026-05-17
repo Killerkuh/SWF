@@ -96,8 +96,9 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
     @EventHandler
     public void teamLeave(TeamLeaveEvent e) {
         e.getFightPlayer().ifPlayer(player -> {
-            if (player.isOnline())
+            if (player.isOnline()) {
                 hiddenRegion.put(player, getHiddenRegion(player));
+            }
         });
     }
 
@@ -108,8 +109,7 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
     }
 
     public void reloadChunks(Player player, Region region, Region exclusion) {
-        if (!ENABLED || !FightState.Schem.contains(FightState.getFightState()) || !player.isOnline())
-            return;
+        if (!ENABLED || !FightState.Schem.contains(FightState.getFightState()) || !player.isOnline()) return;
 
         region.forEachChunk((chunkX, chunkZ) -> {
             if (exclusion.chunkOutside(chunkX, chunkZ)) {
@@ -185,15 +185,12 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
     }
 
     private Region getHiddenRegion(Player player) {
-        if (Config.isReferee(player))
-            return Region.EMPTY;
+        if (Config.isReferee(player)) return Region.EMPTY;
 
         FightTeam team = Fight.getPlayerTeam(player);
-        if (team == null)
-            return Config.ArenaRegion;
+        if (team == null) return Config.ArenaRegion;
 
-        if (team.canPlayerEntern(player))
-            return Region.EMPTY;
+        if (team.canPlayerEntern(player)) return Region.EMPTY;
 
         return Fight.getOpposite(team).getExtendRegion();
     }

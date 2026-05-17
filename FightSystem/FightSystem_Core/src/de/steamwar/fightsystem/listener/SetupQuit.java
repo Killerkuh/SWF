@@ -41,8 +41,7 @@ public class SetupQuit implements Listener {
     public void handlePlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         FightTeam team = Fight.getPlayerTeam(player);
-        if (team == null)
-            return;
+        if (team == null) return;
 
         team.removePlayer(player);
     }

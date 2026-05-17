@@ -105,8 +105,7 @@ public class FabricModSender extends BasicListener {
             return;
         }
 
-        if (!ModUtils.handleMods(player, mods))
-            return;
+        if (!ModUtils.handleMods(player, mods)) return;
 
         if (!Storage.fabricCheckedPlayers.containsKey(player)) {
             Storage.fabricCheckedPlayers.put(player, data.hashCode());

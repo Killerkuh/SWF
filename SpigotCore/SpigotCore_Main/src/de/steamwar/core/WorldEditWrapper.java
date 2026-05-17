@@ -187,8 +187,7 @@ public class WorldEditWrapper {
         }
 
         Clipboard clipboard = clipboardHolder.getClipboard();
-        if (clipboard == null)
-            throw new NoClipboardException();
+        if (clipboard == null) throw new NoClipboardException();
 
         PipedOutputStream outputStream = new PipedOutputStream();
         PipedInputStream inputStream;

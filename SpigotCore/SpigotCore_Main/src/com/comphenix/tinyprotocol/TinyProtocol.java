@@ -165,8 +165,7 @@ public class TinyProtocol {
 
             @EventHandler(priority = EventPriority.LOWEST)
             public final void onPlayerLogin(PlayerLoginEvent e) {
-                if (closed)
-                    return;
+                if (closed) return;
 
                 Channel channel = getChannel(e.getPlayer());
 
@@ -201,8 +200,7 @@ public class TinyProtocol {
             List<Object> list = Reflection.getField(serverConnection.getClass(), List.class, i).get(serverConnection);
 
             for (Object item : list) {
-                if (!(item instanceof ChannelFuture))
-                    break;
+                if (!(item instanceof ChannelFuture)) break;
 
                 // Channel future that contains the server connection
                 Channel serverChannel = ((ChannelFuture) item).channel();
@@ -215,8 +213,7 @@ public class TinyProtocol {
     }
 
     private void unregisterChannelHandler() {
-        if (serverChannelHandler == null)
-            return;
+        if (serverChannelHandler == null) return;
 
         for (Channel serverChannel : serverChannels) {
             final ChannelPipeline pipeline = serverChannel.pipeline();

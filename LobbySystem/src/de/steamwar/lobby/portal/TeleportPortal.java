@@ -74,8 +74,9 @@ public class TeleportPortal implements PortalHandler {
             player.sendMessage("§cAus unbekannten Gründen führt dieses Portal zurzeit in den Limbus");
             return;
         }
-        if (ModifyCommand.modifying(player))
+        if (ModifyCommand.modifying(player)) {
             player.sendMessage("teleport " + portal.getId() + " -> " + target.getId());
+        }
 
         Vector normalized = portal.normalize(to);
         if (target.getDepth() != 0.0) {

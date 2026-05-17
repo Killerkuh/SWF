@@ -61,8 +61,7 @@ public class LabyMod {
 
         ByteBuf buf = Unpooled.wrappedBuffer(event.getData());
         String purpose = ProtocolUtils.readString(buf);
-        if (!"INFO".equals(purpose))
-            return;
+        if (!"INFO".equals(purpose)) return;
 
         JsonObject message = JsonParser.parseString(ProtocolUtils.readString(buf)).getAsJsonObject();
         List<Mod> mods = new LinkedList<>();

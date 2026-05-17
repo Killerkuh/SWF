@@ -50,8 +50,7 @@ public class FightCommand extends SWCommand {
     private static void getModes(Chatter sender, String precommand, boolean historic) {
         Component start = Component.empty();
         for (GameModeConfig<String, String> mode : ArenaMode.getAllModes()) {
-            if (!mode.isActive() || mode.Server.Historic != historic)
-                continue;
+            if (!mode.isActive() || mode.Server.Historic != historic) continue;
 
             String command = precommand + mode.getChatName();
             start = start.append(Component
@@ -71,8 +70,9 @@ public class FightCommand extends SWCommand {
             return;
         }
 
-        if (map == null)
+        if (map == null) {
             map = arenaMode.getRandomMap();
+        }
 
         if (!allowMerging) {
             callback.run(sender, arenaMode, map);

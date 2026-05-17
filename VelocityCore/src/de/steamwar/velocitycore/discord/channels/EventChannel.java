@@ -42,8 +42,7 @@ import java.util.stream.Collectors;
 public class EventChannel {
 
     public MessageCreateBuilder get() {
-        if (Event.get() == null)
-            return updateComing();
+        if (Event.get() == null) return updateComing();
 
         return updateCurrent();
     }

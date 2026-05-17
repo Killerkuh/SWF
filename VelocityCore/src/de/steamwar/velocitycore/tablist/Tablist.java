@@ -67,8 +67,7 @@ public class Tablist extends ChannelInboundHandlerAdapter {
     }
 
     public void update(TablistPart global, int seconds) {
-        if (connection == null)
-            return;
+        if (connection == null) return;
 
         player.sendPlayerListHeaderAndFooter(header(viewer, seconds), viewer.parse(false, "TABLIST_FOOTER", connection.getServerInfo().getName(), ping(), VelocityCore.getProxy().getPlayerCount()));
 
@@ -203,8 +202,9 @@ public class Tablist extends ChannelInboundHandlerAdapter {
 
             if (packet.containsAction(UpsertPlayerInfoPacket.Action.UPDATE_GAME_MODE)) {
                 for (UpsertPlayerInfoPacket.Entry entry : packet.getEntries()) {
-                    if (!entry.getProfileId().equals(player.getUniqueId()) && entry.getGameMode() == 3)
+                    if (!entry.getProfileId().equals(player.getUniqueId()) && entry.getGameMode() == 3) {
                         entry.setGameMode(1);
+                    }
                 }
             }
         } else if (msg instanceof RemovePlayerInfoPacket packet) {
@@ -234,8 +234,9 @@ public class Tablist extends ChannelInboundHandlerAdapter {
                 }
             } else if (packet.getAction() == LegacyPlayerListItemPacket.UPDATE_GAMEMODE) {
                 for (LegacyPlayerListItemPacket.Item entry : packet.getItems()) {
-                    if (!player.getUniqueId().equals(entry.getUuid()) && entry.getGameMode() == 3)
+                    if (!player.getUniqueId().equals(entry.getUuid()) && entry.getGameMode() == 3) {
                         entry.setGameMode(1);
+                    }
                 }
             } else if (packet.getAction() == LegacyPlayerListItemPacket.REMOVE_PLAYER) {
                 for (LegacyPlayerListItemPacket.Item entry : packet.getItems()) {
@@ -253,15 +254,15 @@ public class Tablist extends ChannelInboundHandlerAdapter {
     }
 
     private void sendTabPacket(List<UpsertPlayerInfoPacket.Entry> items, UpsertPlayerInfoPacket.Action action) { //Breaks in 1.19.3 if action != UPDATE_DISPLAY_NAME, ADD_PLAYER or REMOVE_PLAYER
-        if (items.isEmpty())
-            return;
+        if (items.isEmpty()) return;
 
         if (player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_19_3)) {
             int legacyAction = LegacyPlayerListItemPacket.REMOVE_PLAYER;
-            if (action == UpsertPlayerInfoPacket.Action.UPDATE_DISPLAY_NAME)
+            if (action == UpsertPlayerInfoPacket.Action.UPDATE_DISPLAY_NAME) {
                 legacyAction = LegacyPlayerListItemPacket.UPDATE_DISPLAY_NAME;
-            else if (action == UpsertPlayerInfoPacket.Action.ADD_PLAYER)
+            } else if (action == UpsertPlayerInfoPacket.Action.ADD_PLAYER) {
                 legacyAction = LegacyPlayerListItemPacket.ADD_PLAYER;
+            }
 
             sendPacket(player, new LegacyPlayerListItemPacket(legacyAction, items.stream().map(item -> new LegacyPlayerListItemPacket
                     .Item(item.getProfileId())
@@ -286,10 +287,11 @@ public class Tablist extends ChannelInboundHandlerAdapter {
 
     private Component header(Chatter p, int seconds) {
         int phase = (seconds % 10) / 5;
-        if (phase == 0)
+        if (phase == 0) {
             return p.parse(false, "TABLIST_PHASE_DISCORD");
-        else
+        } else {
             return p.parse(false, "TABLIST_PHASE_WEBSITE");
+        }
     }
 
     private String ping() {
@@ -307,8 +309,7 @@ public class Tablist extends ChannelInboundHandlerAdapter {
 
     private Component getDisplayName(UpsertPlayerInfoPacket.Entry entry) {
         ComponentHolder displayName = entry.getDisplayName();
-        if (displayName == null)
-            return null;
+        if (displayName == null) return null;
 
         return displayName.getComponent();
     }

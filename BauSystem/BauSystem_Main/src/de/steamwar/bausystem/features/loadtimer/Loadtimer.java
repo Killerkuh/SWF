@@ -183,8 +183,7 @@ public class Loadtimer implements Listener {
 
         long ignTime = ignite - activate;
         long explTime = explode - ignTime - activate;
-        if (explTime < 0)
-            explTime = loadTime;
+        if (explTime < 0) explTime = loadTime;
 
         int finalAllTnt = allTnt;
         long finalExplTime = explTime;

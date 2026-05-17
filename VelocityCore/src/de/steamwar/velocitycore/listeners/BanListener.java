@@ -65,8 +65,9 @@ public class BanListener extends BasicListener {
                         perma = true;
                         break;
                     }
-                    if (ban.getEndTime().after(highestBan))
+                    if (ban.getEndTime().after(highestBan)) {
                         highestBan = ban.getEndTime();
+                    }
                 }
             }
             ClickEvent clickEvent = ClickEvent.runCommand("/ban " + user.getUserName() + " "

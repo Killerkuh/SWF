@@ -84,8 +84,7 @@ public class WinconditionPointsAirShip extends WinconditionBasePercent implement
             teamMap.get(team).points += 1;
             possibleEnd.compareAndSet(false, teamMap.get(team).getPoints() >= TeamPoints.WIN_POINTS);
         });
-        if (possibleEnd.get())
-            end();
+        if (possibleEnd.get()) end();
     }
 
     @EventHandler
@@ -100,20 +99,17 @@ public class WinconditionPointsAirShip extends WinconditionBasePercent implement
 
     private void handleDeath(Player player) {
         FightTeam team = isTarget(player);
-        if (team == null)
-            return;
+        if (team == null) return;
 
         TeamPoints enemy = teamMap.get(Fight.getOpposite(team));
         enemy.points += 200.0 / team.getPlayerCount();
 
-        if (enemy.getPoints() >= TeamPoints.WIN_POINTS)
-            end();
+        if (enemy.getPoints() >= TeamPoints.WIN_POINTS) end();
     }
 
     private void pointInit(FightTeam team) {
         TeamPoints opponent = teamMap.get(Fight.getOpposite(team));
-        if (getTotalBlocks(team) == 0)
-            return;
+        if (getTotalBlocks(team) == 0) return;
 
         teamMap.get(team).setup(getTotalBlocks(Fight.getOpposite(team)));
         opponent.setup(getTotalBlocks(team));

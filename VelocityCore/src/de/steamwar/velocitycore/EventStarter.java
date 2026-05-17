@@ -97,11 +97,9 @@ public class EventStarter {
 
     private EventFight nextFight(Queue<EventFight> fights) {
         EventFight next = fights.peek();
-        if (next == null)
-            return null;
+        if (next == null) return null;
 
-        if (!next.getStartTime().before(new Timestamp(System.currentTimeMillis())))
-            return null;
+        if (!next.getStartTime().before(new Timestamp(System.currentTimeMillis()))) return null;
 
         return fights.poll();
     }

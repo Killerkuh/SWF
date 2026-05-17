@@ -58,15 +58,15 @@ public class Message {
 
     private String parse(String message, boolean prefixed, CommandSender sender, Object... params) {
         Locale locale;
-        if (sender instanceof Player)
+        if (sender instanceof Player) {
             locale = getLocale((Player) sender);
-        else
+        } else {
             locale = Locale.getDefault();
+        }
 
         ResourceBundle resourceBundle = ResourceBundle.getBundle(resourceBundleName, locale, classLoader);
         String pattern = "";
-        if (prefixed)
-            pattern = fromRB(resourceBundle, "PREFIX") + " ";
+        if (prefixed) pattern = fromRB(resourceBundle, "PREFIX") + " ";
         pattern += fromRB(resourceBundle, message);
 
         for (int i = 0; i < params.length; i++) {
@@ -115,15 +115,18 @@ public class Message {
 
     public void send(String message, boolean prefixed, CommandSender sender, ChatMessageType type, String onHover, ClickEvent onClick, Object... params) {
         TextComponent msg = parseToComponent(message, prefixed, sender, params);
-        if (onHover != null)
+        if (onHover != null) {
             msg.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, TextComponent.fromLegacyText(onHover)));
-        if (onClick != null)
+        }
+        if (onClick != null) {
             msg.setClickEvent(onClick);
+        }
 
-        if (sender instanceof Player)
+        if (sender instanceof Player) {
             BountifulWrapper.impl.sendMessage((Player) sender, type, msg);
-        else
+        } else {
             sender.sendMessage(msg.toPlainText());
+        }
     }
 
     /* Send message to all players */

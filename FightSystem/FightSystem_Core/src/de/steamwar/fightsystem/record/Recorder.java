@@ -60,10 +60,11 @@ public interface Recorder {
 
     default void enableTeam(FightTeam team) {
         if (FightState.Schem.contains(FightState.getFightState())) {
-            if (team.isBlue())
+            if (team.isBlue()) {
                 blueSchem(team.getSchematic(), false);
-            else
+            } else {
                 redSchem(team.getSchematic(), false);
+            }
         }
 
         if (FightState.AntiSpectate.contains(FightState.getFightState())) {
@@ -192,8 +193,7 @@ public interface Recorder {
         write(0x08, e.getEntityId());
         entityMoves(e);
         entitySpeed(e);
-        if (e.getFireTicks() > 0)
-            setOnFire(e, true);
+        if (e.getFireTicks() > 0) setOnFire(e, true);
     }
 
     default void fireballSpawn(Entity e) {
@@ -339,51 +339,53 @@ public interface Recorder {
     }
 
     default void writeObject(DataOutputStream stream, Object o) throws IOException {
-        if (o instanceof Boolean)
+        if (o instanceof Boolean) {
             stream.writeBoolean((Boolean) o);
-        else if (o instanceof Byte)
+        } else if (o instanceof Byte) {
             stream.writeByte((Byte) o);
-        else if (o instanceof Short)
+        } else if (o instanceof Short) {
             stream.writeShort((Short) o);
-        else if (o instanceof Integer)
+        } else if (o instanceof Integer) {
             stream.writeInt((Integer) o);
-        else if (o instanceof Long)
+        } else if (o instanceof Long) {
             stream.writeLong((Long) o);
-        else if (o instanceof Float)
+        } else if (o instanceof Float) {
             stream.writeFloat((Float) o);
-        else if (o instanceof Double)
+        } else if (o instanceof Double) {
             stream.writeDouble((Double) o);
-        else if (o instanceof String)
+        } else if (o instanceof String) {
             stream.writeUTF((String) o);
-        else if (o instanceof byte[])
+        } else if (o instanceof byte[]) {
             stream.write((byte[]) o);
-        else if (o instanceof Message)
+        } else if (o instanceof Message) {
             writeMessage(stream, (Message) o);
-        else
+        } else {
             throw new SecurityException("Undefined write for: " + o.getClass().getName());
+        }
     }
 
     default void writeMessage(DataOutputStream stream, Message message) throws IOException {
         stream.writeUTF(message.getMsg());
         for (Object o : message.getParams()) {
-            if (o instanceof Boolean)
+            if (o instanceof Boolean) {
                 stream.writeByte(0x01);
-            else if (o instanceof Byte)
+            } else if (o instanceof Byte) {
                 stream.writeByte(0x02);
-            else if (o instanceof Short)
+            } else if (o instanceof Short) {
                 stream.writeByte(0x03);
-            else if (o instanceof Integer)
+            } else if (o instanceof Integer) {
                 stream.writeByte(0x04);
-            else if (o instanceof Float)
+            } else if (o instanceof Float) {
                 stream.writeByte(0x05);
-            else if (o instanceof Double)
+            } else if (o instanceof Double) {
                 stream.writeByte(0x06);
-            else if (o instanceof String)
+            } else if (o instanceof String) {
                 stream.writeByte(0x07);
-            else if (o instanceof Message)
+            } else if (o instanceof Message) {
                 stream.writeByte(0x08);
-            else
+            } else {
                 throw new SecurityException("Undefined message serialization for: " + o.getClass().getName());
+            }
             writeObject(stream, o);
         }
         stream.writeByte(0x00);

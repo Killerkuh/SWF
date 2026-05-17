@@ -56,8 +56,7 @@ public class ReplayCommand extends SWCommand {
 
     @Register
     public void genericCommand(PlayerChatter sender, @OptionalValue("") String optionalMap) {
-        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer))
-            return;
+        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer)) return;
 
         new SWStreamInv<>(sender, new Message("REPLAY_TITLE"), (click, fight) -> {
             startReplay(sender, click.isShiftClick(), optionalMap, fight);
@@ -65,8 +64,7 @@ public class ReplayCommand extends SWCommand {
     }
 
     private void startReplay(PlayerChatter sender, boolean isAdmin, String optionalMap, Fight fight) {
-        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer))
-            return;
+        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer)) return;
 
         GameModeConfig<String, String> mode = ArenaMode.getBySchemType(fight.getSchemType());
         ServerStarter starter = new ServerStarter().replay(fight.getFightID()).blueLeader(sender.getPlayer());
@@ -96,12 +94,14 @@ public class ReplayCommand extends SWCommand {
         lore.add(new Message("REPLAY_TIME", fight.getStartTime()));
         lore.add(new Message("SPACER"));
         lore.add(new Message("REPLAY_SERVER", fight.getServer(), Integer.toString(fight.getFightID())));
-        if (!fight.replayAllowed())
+        if (!fight.replayAllowed()) {
             lore.add(new Message("REPLAY_UNAVAILABLE"));
+        }
         item.setLore(lore);
 
-        if (fight.replayAllowed())
+        if (fight.replayAllowed()) {
             item.setEnchanted(true);
+        }
 
         return item;
     }

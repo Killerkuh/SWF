@@ -85,8 +85,7 @@ public class PersonalKit {
 
     public static PersonalKit get(int userID, String gamemode, String name) {
         InternalKit kit = InternalKit.get(userID, gamemode, name);
-        if (kit == null)
-            return null;
+        if (kit == null) return null;
         return new PersonalKit(kit);
     }
 
@@ -97,8 +96,7 @@ public class PersonalKit {
 
     public static PersonalKit getKitInUse(int userID, String gamemode) {
         InternalKit kit = InternalKit.getKitInUse(userID, gamemode);
-        if (kit == null)
-            return null;
+        if (kit == null) return null;
         return new PersonalKit(kit);
     }
 

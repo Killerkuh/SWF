@@ -136,10 +136,11 @@ public class FightStatistics {
     }
 
     private int getLeader(FightTeam team) {
-        if (team.getLeader() != null)
+        if (team.getLeader() != null) {
             return team.getLeader().getUser().getId();
-        else if (team.getDesignatedLeader() != null)
+        } else if (team.getDesignatedLeader() != null) {
             return SteamwarUser.get(team.getDesignatedLeader()).getId();
+        }
         return 0;
     }
 

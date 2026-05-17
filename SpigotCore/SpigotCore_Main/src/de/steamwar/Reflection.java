@@ -226,25 +226,25 @@ public final class Reflection {
         }
 
         // Search in parent classes
-        if (target.getSuperclass() != null)
+        if (target.getSuperclass() != null) {
             return getField(target.getSuperclass(), name, fieldType, index);
+        }
 
         throw new IllegalArgumentException("Cannot find field with type " + fieldType);
     }
 
     private static <T> boolean matching(java.lang.reflect.Field field, String name, Class<T> fieldType, Class<?>... parameters) {
-        if (name != null && !field.getName().equals(name))
-            return false;
+        if (name != null && !field.getName().equals(name)) return false;
 
-        if (!fieldType.isAssignableFrom(field.getType()))
-            return false;
+        if (!fieldType.isAssignableFrom(field.getType())) return false;
 
         if (parameters.length > 0) {
             Type[] arguments = ((ParameterizedType) field.getGenericType()).getActualTypeArguments();
 
             for (int i = 0; i < parameters.length; i++) {
-                if (arguments[i] instanceof ParameterizedType ? ((ParameterizedType) arguments[i]).getRawType() != parameters[i] : arguments[i] != parameters[i])
+                if (arguments[i] instanceof ParameterizedType ? ((ParameterizedType) arguments[i]).getRawType() != parameters[i] : arguments[i] != parameters[i]) {
                     return false;
+                }
             }
         }
         return true;
@@ -274,8 +274,9 @@ public final class Reflection {
         }
 
         // Search in every superclass
-        if (clazz.getSuperclass() != null)
+        if (clazz.getSuperclass() != null) {
             return getTypedMethod(clazz.getSuperclass(), methodName, returnType, params);
+        }
 
         throw new IllegalArgumentException(String.format("Cannot find method %s (%s).", methodName, Arrays.asList(params)));
     }

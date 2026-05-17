@@ -69,15 +69,15 @@ public class WhoisCommand extends SWCommand {
         sender.system("WHOIS_PREFIX", user.prefix().getColorCode() + user.prefix().getChatPrefix());
         sender.system("WHOIS_TEAM", new Message("WHOIS_TEAM_HOVER", team.getTeamName()), ClickEvent.runCommand("/team info " + team.getTeamName()), team.getTeamColor(), team.getTeamKuerzel(), team.getTeamName());
 
-        if (!sender.user().hasPerm(UserPerm.TEAM))
-            return;
+        if (!sender.user().hasPerm(UserPerm.TEAM)) return;
 
         sender.system("WHOIS_STREAMING", !StreamingCommand.isNotStreaming(user));
         if (sender.user().hasPerm(UserPerm.MODERATION) || sender.user().hasPerm(UserPerm.PREFIX_DEVELOPER)) {
             sender.system("WHOIS_ID", user.getId());
             sender.system("WHOIS_UUID", new Message("WHOIS_UUID_HOVER"), ClickEvent.copyToClipboard(user.getUUID().toString()), user.getUUID().toString());
-            if (user.getDiscordId() != null)
+            if (user.getDiscordId() != null) {
                 sender.system("WHOIS_DISCORD_ID", user.getDiscordId());
+            }
 
             sender.system("WHOIS_PERMS", user.perms().stream().map(Enum::name).collect(Collectors.joining(", ")));
         }
@@ -90,10 +90,12 @@ public class WhoisCommand extends SWCommand {
         }
         Timestamp lastOnline = user.getLastOnline();
 
-        if (firstJoin != null)
+        if (firstJoin != null) {
             sender.system("WHOIS_JOINED_FIRST", firstJoin.toString());
-        if (lastOnline != null)
+        }
+        if (lastOnline != null) {
             sender.system("WHOIS_LAST_ONLINE", lastOnline.toString());
+        }
         sender.system("WHOIS_HOURS_PLAYED", new DecimalFormat("###.##").format(onlineTime / 3600d));
 
         if (target != null) {
@@ -102,8 +104,9 @@ public class WhoisCommand extends SWCommand {
             sender.system("WHOIS_CURRENT_PROTOCOL", target.getProtocolVersion().getMostRecentSupportedVersion());
 
             List<Mod> mods = ModUtils.getPlayerModMap().get(user.getUUID());
-            if (mods == null)
+            if (mods == null) {
                 mods = Collections.emptyList();
+            }
 
             sender.system("WHOIS_PLATFORM", mods.isEmpty() ? "Vanilla" : mods.get(0).getPlatform().toString());
 
@@ -137,10 +140,11 @@ public class WhoisCommand extends SWCommand {
     }
 
     private Message duration(Chatter sender, Timestamp timestamp, boolean perma) {
-        if (perma)
+        if (perma) {
             return new Message("PUNISHMENT_PERMA");
-        else
+        } else {
             return new Message("PLAIN_STRING", timestamp.toLocalDateTime().format(DateTimeFormatter.ofPattern(sender.parseToPlain("TIMEFORMAT"))));
+        }
     }
 
     @ClassMapper(value = WhoisParameterTypes.class, local = true)

@@ -156,8 +156,7 @@ public class SWInventory implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent e) {
-        if (!player.equals(e.getWhoClicked()))
-            return;
+        if (!player.equals(e.getWhoClicked())) return;
 
         if (callbacks.containsKey(e.getRawSlot()) && callbacks.get(e.getRawSlot()) != null) {
             e.setCancelled(true);
@@ -169,8 +168,7 @@ public class SWInventory implements Listener {
 
     @EventHandler
     public void onInventoryClose(InventoryCloseEvent e) {
-        if (!player.equals(e.getPlayer()))
-            return;
+        if (!player.equals(e.getPlayer())) return;
 
         InventoryClickEvent.getHandlerList().unregister(this);
         InventoryCloseEvent.getHandlerList().unregister(this);

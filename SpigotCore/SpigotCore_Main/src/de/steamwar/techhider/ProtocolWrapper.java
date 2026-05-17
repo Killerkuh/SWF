@@ -43,8 +43,9 @@ public class ProtocolWrapper {
             int chunkX = TechHider.blockPositionX.get(chunkCoords);
             int chunkY = TechHider.blockPositionY.get(chunkCoords);
             int chunkZ = TechHider.blockPositionZ.get(chunkCoords);
-            if (locationEvaluator.skipChunkSection(p, chunkX, chunkY, chunkZ))
+            if (locationEvaluator.skipChunkSection(p, chunkX, chunkY, chunkZ)) {
                 return packet;
+            }
 
             packet = TechHider.multiBlockChangeCloner.apply(packet);
             final short[] oldPos = multiBlockChangePos.get(packet);
@@ -68,8 +69,7 @@ public class ProtocolWrapper {
                 }
             }
 
-            if (blocks.isEmpty())
-                return null;
+            if (blocks.isEmpty()) return null;
 
             short[] newPos = new short[poss.size()];
             for (int i = 0; i < newPos.length; i++)

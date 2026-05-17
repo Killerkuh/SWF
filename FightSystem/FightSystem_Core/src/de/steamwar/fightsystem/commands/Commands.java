@@ -102,8 +102,7 @@ public class Commands {
     }
 
     static void leaveTeam(Player p) {
-        if (checkSetup(p))
-            return;
+        if (checkSetup(p)) return;
 
         FightTeam fightTeam = checkGetTeam(p);
         if (fightTeam == null) return;
@@ -112,8 +111,7 @@ public class Commands {
     }
 
     static void kick(Player p, String kicked) {
-        if (checkSetup(p))
-            return;
+        if (checkSetup(p)) return;
 
         FightTeam fightTeam = checkGetTeam(p);
         if (fightTeam == null) return;

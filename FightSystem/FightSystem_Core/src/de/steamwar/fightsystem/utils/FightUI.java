@@ -110,10 +110,11 @@ public class FightUI {
             case SPECTATE:
             default:
                 generator = (l, r, lP, rP, lW, rW) -> {
-                    if (FightSystem.getLastWinner() == null)
+                    if (FightSystem.getLastWinner() == null) {
                         return new Message("BAR_TIE", time, l.getColoredName(), r.getColoredName());
-                    else
+                    } else {
                         return new Message("BAR_WIN", time, l.getColoredName(), r.getColoredName(), FightSystem.getLastWinner().getColoredName());
+                    }
                 };
                 break;
         }
@@ -159,8 +160,7 @@ public class FightUI {
 
     private void tpsWatcher() {
         double tps = TPSWatcher.getTPS();
-        if (tps < 15.0)
-            FightSystem.getMessage().broadcastActionbar("TPS_WARNING", tps);
+        if (tps < 15.0) FightSystem.getMessage().broadcastActionbar("TPS_WARNING", tps);
     }
 
     public enum BossBarType {
@@ -183,13 +183,13 @@ public class FightUI {
         }
 
         private static BossBarType byAngle(double angle) {
-            if (BLUE_NEG_Z)
-                angle += 180;
+            if (BLUE_NEG_Z) angle += 180;
             angle = ((angle % 360) + 360) % 360;
 
             for (BossBarType type : values()) {
-                if (type.minAngle < type.maxAngle ? type.minAngle <= angle && angle < type.maxAngle : type.minAngle <= angle || angle < type.maxAngle)
+                if (type.minAngle < type.maxAngle ? type.minAngle <= angle && angle < type.maxAngle : type.minAngle <= angle || angle < type.maxAngle) {
                     return type;
+                }
             }
 
             throw new SecurityException("No boss bar for angle " + angle + " found");
@@ -207,23 +207,22 @@ public class FightUI {
         GlobalRecorder.getInstance().winMessage(winner, subtitle, params);
 
         Bukkit.getOnlinePlayers().forEach(Player::resetTitle);
-        if (winner != null)
+        if (winner != null) {
             Bukkit.getOnlinePlayers().forEach(p -> WorldOfColorWrapper.impl.sendTitle(p, FightSystem.getMessage().parse("UI_WIN", p, winner.getColor(), winner.getName()), FightSystem.getMessage().parse(subtitle, p, params), 5, 40, 5));
-        else
+        } else {
             Bukkit.getOnlinePlayers().forEach(p -> WorldOfColorWrapper.impl.sendTitle(p, FightSystem.getMessage().parse("UI_DRAW", p), FightSystem.getMessage().parse(subtitle, p, params), 5, 40, 5));
+        }
     }
 
     public static void addSubtitle(String msg, Object... params) {
-        if (FightState.Spectate.contains(FightState.getFightState()))
-            return;
+        if (FightState.Spectate.contains(FightState.getFightState())) return;
 
         Message message = new Message(msg, params);
         queue.add(message);
         GlobalRecorder.getInstance().subtitle(message);
         FightSystem.getPlugin().getLogger().log(Level.INFO, FightSystem.getMessage().parse(msg, null, params));
 
-        if (!subtitleScheduled)
-            printSubtitle();
+        if (!subtitleScheduled) printSubtitle();
     }
 
     private static void printSubtitle() {

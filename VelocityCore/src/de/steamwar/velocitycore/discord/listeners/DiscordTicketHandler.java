@@ -151,14 +151,14 @@ public class DiscordTicketHandler extends ListenerAdapter {
                         !channel.getId().equals(TICKET_CHANNEL) &&
                         !channel.getId().equals(TICKET_LOG)
         ) {
-            if (event.getAuthor().isBot())
-                return;
+            if (event.getAuthor().isBot()) return;
 
             ChatterGroup receivers = new ChatterGroup(Chatter.allStream().filter(player -> player.user().hasPerm(UserPerm.TICKET_LOG)));
             try {
                 SteamwarUser user = SteamwarUser.get(Long.parseLong(textChannel.getTopic()));
-                if (user != null && !user.perms().contains(UserPerm.TEAM))
+                if (user != null && !user.perms().contains(UserPerm.TEAM)) {
                     receivers = new ChatterGroup(receivers, Chatter.of(user));
+                }
             } catch (NumberFormatException e) {
                 //ignored
             }
