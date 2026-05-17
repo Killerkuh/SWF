@@ -258,23 +258,23 @@ object TNTLeagueGame {
     fun updateFightinfo() {
         NetworkSender.send(
             FightInfoPacket(
-            plugin.server.worlds.first().name,
-            "TNTLeague",
-            "",
-            blueTeam.name.message.colorByTeam(blueTeam),
-            redTeam.name.message.colorByTeam(redTeam),
-            state.lobbyName,
-            TNTLeagueConfig.config.gameTime - gameTimeRemaining,
-            blueTeam.leader?.let { SteamwarUser.get(it.uniqueId)!!.getId() }
-                ?: 0,
-            redTeam.leader?.let { SteamwarUser.get(it.uniqueId)!!.getId() }
-                ?: 0,
-            0,
-            0,
-            blueTeam.members.map { SteamwarUser.get(it.uniqueId)!!.getId() },
-            redTeam.members.map { SteamwarUser.get(it.uniqueId)!!.getId() },
-            plugin.server.onlinePlayers.filter { !blueTeam.members.contains(it) && !redTeam.members.contains(it) }.map { SteamwarUser.get(it.uniqueId)!!.getId() }
-        ))
+                plugin.server.worlds.first().name,
+                "TNTLeague",
+                "",
+                blueTeam.name.message.colorByTeam(blueTeam),
+                redTeam.name.message.colorByTeam(redTeam),
+                state.lobbyName,
+                TNTLeagueConfig.config.gameTime - gameTimeRemaining,
+                blueTeam.leader?.let { SteamwarUser.get(it.uniqueId)!!.getId() }
+                    ?: 0,
+                redTeam.leader?.let { SteamwarUser.get(it.uniqueId)!!.getId() }
+                    ?: 0,
+                0,
+                0,
+                blueTeam.members.map { SteamwarUser.get(it.uniqueId)!!.getId() },
+                redTeam.members.map { SteamwarUser.get(it.uniqueId)!!.getId() },
+                plugin.server.onlinePlayers.filter { !blueTeam.members.contains(it) && !redTeam.members.contains(it) }.map { SteamwarUser.get(it.uniqueId)!!.getId() }
+            ))
     }
 
     enum class GameState(val listener: Listener, val lobbyName: String) {
