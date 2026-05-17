@@ -44,46 +44,47 @@ public class InFightDamage implements Listener {
 
     @EventHandler
     public void handleEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        if(!(event.getEntity() instanceof LivingEntity))
+        if (!(event.getEntity() instanceof LivingEntity)) {
             //Target is not a player
             return;
+        }
 
         LivingEntity player = ((LivingEntity) event.getEntity());
-        if(!Fight.fighting(player))
-            return;
+        if (!Fight.fighting(player)) return;
 
         LivingEntity damager;
 
-        if(event.getDamager() instanceof LivingEntity) {
+        if (event.getDamager() instanceof LivingEntity) {
             damager = (LivingEntity) event.getDamager();
-        }else if(event.getDamager() instanceof Arrow) {
+        } else if (event.getDamager() instanceof Arrow) {
             Arrow damagerArrow = (Arrow) event.getDamager();
-            if(!(damagerArrow.getShooter() instanceof LivingEntity))
+            if (!(damagerArrow.getShooter() instanceof LivingEntity)) {
                 //Shooter is not a player
                 return;
+            }
 
             damager = (LivingEntity) damagerArrow.getShooter();
-        }else{
+        } else {
             //Damager is not a player
             return;
         }
 
-        if(!Fight.fighting(damager)){
+        if (!Fight.fighting(damager)) {
             event.setCancelled(true);
             //Damager is not fighting
             return;
         }
 
-        if(Fight.getPlayerTeam(player) == Fight.getPlayerTeam(damager)) {
+        if (Fight.getPlayerTeam(player) == Fight.getPlayerTeam(damager)) {
             event.setCancelled(true);
-            if(event.getDamager() instanceof Arrow){
+            if (event.getDamager() instanceof Arrow) {
                 event.getDamager().setFireTicks(0);
                 player.setFireTicks(0);
             }
             FightSystem.getMessage().sendPrefixless("NO_FRIENDLY_FIRE", damager, ChatMessageType.ACTION_BAR);
         }
 
-        if(player.getHealth() - event.getFinalDamage() <= 0){
+        if (player.getHealth() - event.getFinalDamage() <= 0) {
             Objects.requireNonNull(Fight.getFightPlayer(damager)).addKill();
         }
     }

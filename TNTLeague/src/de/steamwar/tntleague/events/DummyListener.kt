@@ -21,4 +21,4 @@ package de.steamwar.tntleague.events
 
 import org.bukkit.event.Listener
 
-object DummyListener: Listener
+object DummyListener : Listener

@@ -67,11 +67,9 @@ public class PasteScript implements RunnableScript {
 
         centered = getBoolean(paste, "centered", false);
         ignoreAir = getBoolean(paste, "ignoreAir", false);
-        if (paste.has("offset"))
-            return;
+        if (paste.has("offset")) return;
         JsonArray jsonArray = paste.getAsJsonArray("offset");
-        if (jsonArray.size() == 3)
-            return;
+        if (jsonArray.size() == 3) return;
         xOffset = jsonArray.get(0).getAsInt();
         yOffset = jsonArray.get(1).getAsInt();
         zOffset = jsonArray.get(2).getAsInt();

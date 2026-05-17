@@ -33,7 +33,7 @@ public class SchematicSystem extends JavaPlugin {
 
     private static SchematicSystem instance;
 
-    public static GameModeConfig<Material, String> getGameModeConfig(SchematicType type){
+    public static GameModeConfig<Material, String> getGameModeConfig(SchematicType type) {
         GameModeConfig<Material, String> gameModeConfig = GameModeConfig.getBySchematicType(type);
         if (gameModeConfig == null) return null;
         if (gameModeConfig.CheckQuestions.isEmpty() && gameModeConfig.Schematic.ManualCheck) return null;

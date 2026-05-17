@@ -61,7 +61,7 @@ public class TeleportPortal implements PortalHandler {
     @Override
     public void handle(Player player, Location from, Location to) {
         Deque<Portal> stack = Portals.getStack(player);
-        if(!stack.isEmpty() && sources.contains(stack.peek().getHandler())) {
+        if (!stack.isEmpty() && sources.contains(stack.peek().getHandler())) {
             teleport(player, from, to, stack.pop());
         } else {
             teleport(player, from, to, Portal.getPortal(target));
@@ -69,13 +69,14 @@ public class TeleportPortal implements PortalHandler {
     }
 
     private void teleport(Player player, Location from, Location to, Portal target) {
-        if(target == null) {
+        if (target == null) {
             LobbySystem.getInstance().getLogger().log(Level.WARNING, "Portal with unknown target: " + portal.getId());
             player.sendMessage("§cAus unbekannten Gründen führt dieses Portal zurzeit in den Limbus");
             return;
         }
-        if(ModifyCommand.modifying(player))
+        if (ModifyCommand.modifying(player)) {
             player.sendMessage("teleport " + portal.getId() + " -> " + target.getId());
+        }
 
         Vector normalized = portal.normalize(to);
         if (target.getDepth() != 0.0) {

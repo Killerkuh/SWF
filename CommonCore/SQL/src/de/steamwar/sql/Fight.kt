@@ -50,7 +50,8 @@ object FightTable : IntIdTable("Fight", "FightId") {
 class Fight(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<Fight>(FightTable) {
         @JvmStatic
-        fun getById(id: Int) = useDb { get(id) }
+        fun getById(id: Int) =
+            useDb { get(id) }
 
         @JvmStatic
         fun create(
@@ -64,40 +65,43 @@ class Fight(id: EntityID<Int>) : IntEntity(id) {
             redschem: Int?,
             win: Int,
             wincondition: String
-        ): Int = useDb {
-            FightTable.insertAndGetId {
-                it[FightTable.gamemode] = gamemode
-                it[FightTable.server] = server
-                it[FightTable.startTime] = starttime.toInstant()
-                it[FightTable.duration] = duration
-                it[FightTable.blueLeader] = EntityID(blueleader, SteamwarUserTable)
-                it[FightTable.redLeader] = EntityID(redleader, SteamwarUserTable)
-                it[FightTable.blueSchem] = blueschem?.let { EntityID(it, SchematicNodeTable) }
-                it[FightTable.redSchem] = redschem?.let { EntityID(it, SchematicNodeTable) }
-                it[FightTable.win] = WinningTeam.entries[win]
-                it[FightTable.winCondition] = wincondition
-            }.value
-        }
-
-        @JvmStatic
-        fun getPage(page: Int, pageSize: Int): List<Fight> = useDb {
-            val fights = all().orderBy(FightTable.startTime to SortOrder.DESC).limit(pageSize).offset((pageSize * page).toLong())
-
-            val fightPlayer = FightPlayer.batchGet(fights.map { it.id.value })
-            for (fight in fights) {
-                fight.initPlayers(fightPlayer)
+        ): Int =
+            useDb {
+                FightTable.insertAndGetId {
+                    it[FightTable.gamemode] = gamemode
+                    it[FightTable.server] = server
+                    it[FightTable.startTime] = starttime.toInstant()
+                    it[FightTable.duration] = duration
+                    it[FightTable.blueLeader] = EntityID(blueleader, SteamwarUserTable)
+                    it[FightTable.redLeader] = EntityID(redleader, SteamwarUserTable)
+                    it[FightTable.blueSchem] = blueschem?.let { EntityID(it, SchematicNodeTable) }
+                    it[FightTable.redSchem] = redschem?.let { EntityID(it, SchematicNodeTable) }
+                    it[FightTable.win] = WinningTeam.entries[win]
+                    it[FightTable.winCondition] = wincondition
+                }.value
             }
 
-            SteamwarUser.batchCache(fightPlayer.map { it.userID }.toMutableSet())
-            fights.toList()
-        }
+        @JvmStatic
+        fun getPage(page: Int, pageSize: Int): List<Fight> =
+            useDb {
+                val fights = all().orderBy(FightTable.startTime to SortOrder.DESC).limit(pageSize).offset((pageSize * page).toLong())
+
+                val fightPlayer = FightPlayer.batchGet(fights.map { it.id.value })
+                for (fight in fights) {
+                    fight.initPlayers(fightPlayer)
+                }
+
+                SteamwarUser.batchCache(fightPlayer.map { it.userID }.toMutableSet())
+                fights.toList()
+            }
 
         @JvmStatic
-        fun markReplayAvailable(id: Int) = useDb {
-            FightTable.update({ FightTable.id eq id }) {
-                it[replayAvailable] = true
+        fun markReplayAvailable(id: Int) =
+            useDb {
+                FightTable.update({ FightTable.id eq id }) {
+                    it[replayAvailable] = true
+                }
             }
-        }
     }
 
     val fightID by FightTable.id.transform({ EntityID(it, FightTable) }, { it.value })
@@ -131,12 +135,16 @@ class Fight(id: EntityID<Int>) : IntEntity(id) {
                 } else {
                     false
                 }
-            } ?: false
+            }
+                ?: false
         }
     }
 
-    fun replayExists() = schemType != null && replayAvailable
-    fun replayAllowed() = replayAllowed
+    fun replayExists() =
+        schemType != null && replayAvailable
+
+    fun replayAllowed() =
+        replayAllowed
 
     lateinit var bluePlayers: List<FightPlayer>
     lateinit var redPlayers: List<FightPlayer>
@@ -146,10 +154,11 @@ class Fight(id: EntityID<Int>) : IntEntity(id) {
         val red = mutableListOf<FightPlayer>()
 
         for (player in fightPlayers.filter { it.fightID == id.value }) {
-            if (player.team == 1)
+            if (player.team == 1) {
                 blue.add(player)
-            else
+            } else {
                 red.add(player)
+            }
         }
 
         bluePlayers = blue

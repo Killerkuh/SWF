@@ -42,7 +42,7 @@ public class WinCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if(!(sender instanceof Player)) {
+        if (!(sender instanceof Player)) {
             return false;
         }
         Player p = (Player) sender;
@@ -52,18 +52,18 @@ public class WinCommand implements CommandExecutor {
             return false;
         }
 
-        if(args.length == 0){
+        if (args.length == 0) {
             FightSystem.getMessage().sendPrefixless("WIN_HELP", p);
             return false;
         }
 
-        if(args[0].equalsIgnoreCase("tie")){
+        if (args[0].equalsIgnoreCase("tie")) {
             FightSystem.setSpectateState(null, "Referee", "WIN_FIGHTLEADER");
             return false;
         }
 
-        for(FightTeam team : Fight.teams()) {
-            if(args[0].equalsIgnoreCase(team.getName())){
+        for (FightTeam team : Fight.teams()) {
+            if (args[0].equalsIgnoreCase(team.getName())) {
                 FightSystem.setSpectateState(team, "Referee", "WIN_FIGHTLEADER");
                 return false;
             }

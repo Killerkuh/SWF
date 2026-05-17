@@ -32,16 +32,17 @@ import java.security.SecureRandom
 import java.sql.Timestamp
 import java.util.*
 
-object TokenTable: IntIdTable("Token") {
+object TokenTable : IntIdTable("Token") {
     val name = varchar("Name", 64).uniqueIndex()
     val owner = reference("Owner", SteamwarUserTable).index()
     val created = timestamp("Created").defaultExpression(CurrentTimestamp)
     val hash = varchar("Hash", 88).uniqueIndex()
 }
 
-class Token(id: EntityID<Int>): IntEntity(id) {
+class Token(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<Token>(TokenTable) {
-        private fun getHash(code: String) = Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-512").digest(code.toByteArray()))
+        private fun getHash(code: String) =
+            Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-512").digest(code.toByteArray()))
 
         @JvmStatic
         fun createToken(name: String, owner: SteamwarUser): String {
@@ -65,17 +66,20 @@ class Token(id: EntityID<Int>): IntEntity(id) {
         }
 
         @JvmStatic
-        fun getTokenByCode(code: String) = get(getHash(code))
+        fun getTokenByCode(code: String) =
+            get(getHash(code))
 
         @JvmStatic
-        fun get(hash: String) = useDb {
-            find { TokenTable.hash eq hash }.firstOrNull()
-        }
+        fun get(hash: String) =
+            useDb {
+                find { TokenTable.hash eq hash }.firstOrNull()
+            }
 
         @JvmStatic
-        fun listUser(user: SteamwarUser) = useDb {
-            find { TokenTable.owner eq user.id }.toList()
-        }
+        fun listUser(user: SteamwarUser) =
+            useDb {
+                find { TokenTable.owner eq user.id }.toList()
+            }
     }
 
     var name by TokenTable.name
@@ -87,7 +91,8 @@ class Token(id: EntityID<Int>): IntEntity(id) {
     var hash by TokenTable.hash
         private set
 
-    override fun delete() = useDb {
-        super.delete()
-    }
+    override fun delete() =
+        useDb {
+            super.delete()
+        }
 }

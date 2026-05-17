@@ -97,7 +97,7 @@ public class RegionCommand extends SWCommand {
     @Register(value = "restore", description = "REGION_REGION_HELP_RESTORE")
     public void genericRestoreCommand(@Validator Player p) {
         Region region = Region.getRegion(p.getLocation());
-        if(checkGlobalRegion(region, p)) return;
+        if (checkGlobalRegion(region, p)) return;
 
         try {
             PasteBuilder pasteBuilder = new PasteBuilder(new PasteBuilder.FileProvider(region.getArea().getResetFile()))
@@ -116,7 +116,7 @@ public class RegionCommand extends SWCommand {
         Region region = Region.getRegion(p.getLocation());
         if (checkGlobalRegion(region, p)) return;
 
-        if(node.isDir()) {
+        if (node.isDir()) {
             BauSystem.MESSAGE.send("ONLY_SCHEMS", p);
             return;
         }

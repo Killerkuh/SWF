@@ -47,9 +47,9 @@ public class SavePart extends SWCommand {
     @Register("save")
     public void saveSchem(Player player) {
         SchematicSelector selector = new SchematicSelector(player, SchematicSelector.selectSchematicNode(), schematicNode -> {
-            if(schematicNode == null || schematicNode.isDir()) {
+            if (schematicNode == null || schematicNode.isDir()) {
                 SWAnvilInv anvilInv = new SWAnvilInv(player, SchematicSystem.MESSAGE.parse("COMMAND_ENTER_NAME", player));
-                anvilInv.setCallback(s -> saveSchem(player, schematicNode==null?s:(schematicNode.generateBreadcrumbs(getUser(player)) + s)));
+                anvilInv.setCallback(s -> saveSchem(player, schematicNode == null ? s : (schematicNode.generateBreadcrumbs(getUser(player)) + s)));
                 anvilInv.setItem(Material.CAULDRON);
                 anvilInv.open();
             } else {
@@ -63,7 +63,7 @@ public class SavePart extends SWCommand {
     @Register("save")
     public void saveSchem(Player player, @AbstractSWCommand.Mapper("stringMapper") String name) {
         SteamwarUser user = getUser(player);
-        if(BauServerInfo.isBauServer() && BauServerInfo.getOwnerId() != user.getId() &&
+        if (BauServerInfo.isBauServer() && BauServerInfo.getOwnerId() != user.getId() &&
                 (Punishment.isPunished(user, Punishment.PunishmentType.NoSchemReceiving, punishment ->
                         SchematicSystem.MESSAGE.send("COMMAND_PUNISHMENT_NO_SAVE_EXTERNAL", player)) ||
                         Punishment.isPunished(SteamwarUser.byId(BauServerInfo.getOwnerId()), Punishment.PunishmentType.NoSchemSharing, punishment ->
@@ -81,7 +81,7 @@ public class SavePart extends SWCommand {
 
         SchematicNode node = SchematicNode.getNodeFromPath(user, String.join("/", layers));
         if (node != null) {
-            if(node.isDir()) {
+            if (node.isDir()) {
                 SchematicSystem.MESSAGE.send("COMMAND_SAVE_FOLDER", player);
                 return;
             } else if (!node.getSchemtype().writeable() || node.getOwner() != user.getId()) {
@@ -100,18 +100,16 @@ public class SavePart extends SWCommand {
             SchematicData.saveFromPlayer(player, node);
         } catch (NoClipboardException e) {
             SchematicSystem.MESSAGE.send("COMMAND_SAVE_CLIPBOARD_EMPTY", player);
-            if (newSchem)
-                node.delete();
+            if (newSchem) node.delete();
             return;
         } catch (Exception ex) {
             Bukkit.getLogger().log(Level.SEVERE, "Could not save schematic", ex);
             SchematicSystem.MESSAGE.send("COMMAND_SAVE_ERROR", player);
-            if (newSchem)
-                node.delete();
+            if (newSchem) node.delete();
             return;
         }
 
-        SchematicSystem.MESSAGE.send(newSchem?"COMMAND_SAVE_DONE":"COMMAND_SAVE_OVERWRITE", player, node.generateBreadcrumbs(user));
+        SchematicSystem.MESSAGE.send(newSchem ? "COMMAND_SAVE_DONE" : "COMMAND_SAVE_OVERWRITE", player, node.generateBreadcrumbs(user));
     }
 
     @Register("dir")

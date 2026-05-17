@@ -28,7 +28,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.CompositeEntity
 import org.jetbrains.exposed.v1.dao.CompositeEntityClass
 
-object RefereeTable: CompositeIdTable("Referee") {
+object RefereeTable : CompositeIdTable("Referee") {
     val eventId = reference("EventId", EventTable)
     val userId = reference("UserId", SteamwarUserTable).index()
 
@@ -40,25 +40,28 @@ object RefereeTable: CompositeIdTable("Referee") {
     }
 }
 
-class Referee(id: EntityID<CompositeID>): CompositeEntity(id) {
-    companion object: CompositeEntityClass<Referee>(RefereeTable) {
+class Referee(id: EntityID<CompositeID>) : CompositeEntity(id) {
+    companion object : CompositeEntityClass<Referee>(RefereeTable) {
         @JvmStatic
-        fun add(eventId: Int, userId: Int) = useDb {
-            new {
-                this.eventID = eventId
-                this.userID = userId
+        fun add(eventId: Int, userId: Int) =
+            useDb {
+                new {
+                    this.eventID = eventId
+                    this.userID = userId
+                }
             }
-        }
 
         @JvmStatic
-        fun remove(eventId: Int, userId: Int) = useDb {
-            find { (RefereeTable.eventId eq eventId) and (RefereeTable.userId eq userId) }.firstOrNull()?.delete()
-        }
+        fun remove(eventId: Int, userId: Int) =
+            useDb {
+                find { (RefereeTable.eventId eq eventId) and (RefereeTable.userId eq userId) }.firstOrNull()?.delete()
+            }
 
         @JvmStatic
-        fun get(event: Int) = useDb {
-            find { RefereeTable.eventId eq event }.map { it.userID }.toSet()
-        }
+        fun get(event: Int) =
+            useDb {
+                find { RefereeTable.eventId eq event }.map { it.userID }.toSet()
+            }
     }
 
     var eventID by RefereeTable.eventId.transform({ EntityID(it, EventTable) }, { it.value })

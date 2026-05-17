@@ -34,12 +34,12 @@ public class Alpine {
     public static final String HANDSHAKE = "ac:handshake";
     public static final String PLAY = "ac:play";
 
-    private final byte[] magicHandshakeResponse = new byte[] {0x3A, 0x3D}; //https://github.com/alpine-client/alpine-client-api/blob/master/src/main/java/com/alpineclient/plugin/listener/plugin/HandshakeListener.java#L19
+    private final byte[] magicHandshakeResponse = new byte[]{0x3A, 0x3D}; //https://github.com/alpine-client/alpine-client-api/blob/master/src/main/java/com/alpineclient/plugin/listener/plugin/HandshakeListener.java#L19
     private final byte[] modulesPacket;
 
     public Alpine() {
         //https://github.com/alpine-client/alpine-client-api/blob/master/MODULES.md
-        String[] disabledModules = new String[] {
+        String[] disabledModules = new String[]{
                 "armor_status", "cannon_playback", "cannon_view", "clear_water", "explosion_boxes", "fullbright",
                 "hit_color", "inventory_tweaks", "low_hp_tint", "minimap", "perspective_mod", "potion_status",
                 "reach_display", "schematica", "tnt_timer", "toggle_sneak_sprint"

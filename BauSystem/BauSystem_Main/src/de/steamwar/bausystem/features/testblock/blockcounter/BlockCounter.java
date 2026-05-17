@@ -50,7 +50,7 @@ public class BlockCounter {
     }
 
     public String getMessage(Player player, int count, int tntCount, long tick, long lastTick) {
-        if(!Permission.BUILD.hasPermission(player)) return null;
+        if (!Permission.BUILD.hasPermission(player)) return null;
 
         double countPerTNT = (double) count / tntCount;
         double countPerTick = (double) count / Math.max((lastTick - tick), 1);

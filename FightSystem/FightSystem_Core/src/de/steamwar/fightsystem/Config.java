@@ -40,7 +40,8 @@ import java.util.logging.Level;
 
 public class Config {
 
-    private Config(){}
+    private Config() {
+    }
 
     public static final World world = Bukkit.getWorlds().get(0);
 
@@ -97,13 +98,13 @@ public class Config {
     public static final int SpectatePort;
     public static final int ReplayID;
 
-    static{
+    static {
         CheckSchemID = Integer.parseInt(System.getProperty("checkSchemID", "0"));
         PrepareSchemID = Integer.parseInt(System.getProperty("prepareSchemID", "0"));
         ReplayID = Integer.parseInt(System.getProperty("replay", "0"));
 
         String configFile = System.getProperty("config", "config.yml");
-        if(!new File(FightSystem.getPlugin().getDataFolder(), configFile).exists()) {
+        if (!new File(FightSystem.getPlugin().getDataFolder(), configFile).exists()) {
             FightSystem.getPlugin().saveDefaultConfig();
             Bukkit.getLogger().log(Level.SEVERE, "Arenaconfig fehlt!");
             Bukkit.shutdown();
@@ -111,7 +112,7 @@ public class Config {
         GameModeConfig = new GameModeConfig<>(new File(FightSystem.getPlugin().getDataFolder(), configFile), GameModeConfigUtils.ToMaterial, Winconditions::valueOf, de.steamwar.sql.GameModeConfig.ToStaticWarGear, false);
 
         File worldConfigFile = new File(world.getWorldFolder(), "config.yml");
-        if(!worldConfigFile.exists()) {
+        if (!worldConfigFile.exists()) {
             Bukkit.getLogger().log(Level.SEVERE, "Weltconfig fehlt!");
             Bukkit.shutdown();
         }
@@ -146,9 +147,9 @@ public class Config {
                 teamRedPasteZ + 0.5 - GameModeConfig.Arena.SpawnOffset.z);
 
         SpecSpawn = new Location(world,
-                teamBluePasteX + BlueToRedX /2.0,
-                blueCornerY + BlueToRedY /2.0 + GameModeConfig.Schematic.Size.y/2.0,
-                teamBluePasteZ + BlueToRedZ /2.0);
+                teamBluePasteX + BlueToRedX / 2.0,
+                blueCornerY + BlueToRedY / 2.0 + GameModeConfig.Schematic.Size.y / 2.0,
+                teamBluePasteZ + BlueToRedZ / 2.0);
 
         Vector v1 = TeamBlueSpawn.toVector().subtract(TeamRedSpawn.toVector());
         double pitch = Math.toDegrees(v1.angle(v1.clone().setY(0)));
@@ -167,31 +168,31 @@ public class Config {
         int arenaMaxX;
         int arenaMinZ;
         int arenaMaxZ;
-        if(BlueToRedX > 0){
+        if (BlueToRedX > 0) {
             arenaMinX = blueCornerX - GameModeConfig.Arena.Schem2Border.x;
             arenaMaxX = teamRedCornerX + GameModeConfig.Schematic.Size.x + GameModeConfig.Arena.Schem2Border.x;
             teamRedRotate = true;
             teamBlueRotate = false;
-        }else{
+        } else {
             arenaMinX = teamRedCornerX - GameModeConfig.Arena.Schem2Border.x;
             arenaMaxX = blueCornerX + GameModeConfig.Schematic.Size.x + GameModeConfig.Arena.Schem2Border.x;
             teamRedRotate = false;
             teamBlueRotate = true;
         }
-        if(BlueToRedZ > 0){
+        if (BlueToRedZ > 0) {
             arenaMinZ = blueCornerZ - GameModeConfig.Arena.Schem2Border.z;
             arenaMaxZ = teamRedCornerZ + GameModeConfig.Schematic.Size.z + GameModeConfig.Arena.Schem2Border.z;
             teamRedRotate = true;
             teamBlueRotate = false;
-        }else{
+        } else {
             arenaMinZ = teamRedCornerZ - GameModeConfig.Arena.Schem2Border.z;
             arenaMaxZ = blueCornerZ + GameModeConfig.Schematic.Size.z + GameModeConfig.Arena.Schem2Border.z;
-            if(BlueToRedZ != 0){
+            if (BlueToRedZ != 0) {
                 teamRedRotate = false;
                 teamBlueRotate = true;
             }
         }
-        if(!GameModeConfig.Schematic.Rotate){
+        if (!GameModeConfig.Schematic.Rotate) {
             teamRedRotate = false;
             teamBlueRotate = false;
         }
@@ -209,9 +210,9 @@ public class Config {
         BlueInsetRegion = new Region(BluePasteRegion.getMinX() + GameModeConfig.Schematic.Inset.x, BluePasteRegion.getMinY() + GameModeConfig.Schematic.Inset.bottom, BluePasteRegion.getMinZ() + GameModeConfig.Schematic.Inset.z, BluePasteRegion.getMaxX() - GameModeConfig.Schematic.Inset.x, BluePasteRegion.getMaxY() - GameModeConfig.Schematic.Inset.top, BluePasteRegion.getMaxZ() - GameModeConfig.Schematic.Inset.z);
 
         int eventKampfID = Integer.parseInt(System.getProperty("fightID", "0"));
-        if(eventKampfID >= 1){
+        if (eventKampfID >= 1) {
             EventKampf = EventFight.byId(eventKampfID);
-            if(EventKampf == null){
+            if (EventKampf == null) {
                 Bukkit.getLogger().log(Level.SEVERE, "Failed to load EventFight");
                 Bukkit.shutdown();
             }
@@ -220,7 +221,7 @@ public class Config {
             Team team1 = Team.byId(EventKampf.getTeamBlue());
             Team team2 = Team.byId(EventKampf.getTeamRed());
 
-            if(team1 == null || team2 == null){
+            if (team1 == null || team2 == null) {
                 Bukkit.getLogger().log(Level.SEVERE, "Failed to load Team");
                 Bukkit.shutdown();
             }
@@ -239,14 +240,14 @@ public class Config {
             Referees = Referee.get(Config.EventKampf.getEventID());
 
             Event event = Event.byId(EventKampf.getEventID());
-            if(BothTeamsPublic) {
+            if (BothTeamsPublic) {
                 OnlyPublicSchematics = true;
                 MaximumTeamMembers = Integer.MAX_VALUE;
-            }else{
+            } else {
                 OnlyPublicSchematics = event.publicSchemsOnly();
                 MaximumTeamMembers = event.getMaximumTeamMembers();
             }
-        }else{
+        } else {
             //No event
             TeamRedColor = GameModeConfig.Red.Prefix;
             TeamBlueColor = GameModeConfig.Blue.Prefix;
@@ -265,37 +266,41 @@ public class Config {
 
         String blueLeader = System.getProperty("blueLeader", null);
         String redLeader = System.getProperty("redLeader", null);
-        if(blueLeader != null)
+        if (blueLeader != null) {
             BlueLeader = UUID.fromString(blueLeader);
-        else
+        } else {
             BlueLeader = null;
-        if(redLeader != null)
+        }
+        if (redLeader != null) {
             RedLeader = UUID.fromString(redLeader);
-        else
+        } else {
             RedLeader = null;
+        }
 
-        if(CheckSchemID != 0){
+        if (CheckSchemID != 0) {
             mode = ArenaMode.CHECK;
-        }else if(PrepareSchemID != 0){
+        } else if (PrepareSchemID != 0) {
             mode = ArenaMode.PREPARE;
-        }else if(eventKampfID >= 1){
+        } else if (eventKampfID >= 1) {
             mode = ArenaMode.EVENT;
-        }else if(eventKampfID == -1){
+        } else if (eventKampfID == -1) {
             mode = ArenaMode.TEST;
-        }else if(ReplayID != 0){
+        } else if (ReplayID != 0) {
             mode = ArenaMode.REPLAY;
-        }else{
+        } else {
             mode = ArenaMode.NORMAL;
         }
     }
 
-    public static boolean test(){
+    public static boolean test() {
         return ArenaMode.Test.contains(mode);
     }
-    public static boolean replayserver(){
+
+    public static boolean replayserver() {
         return ReplayID < 0;
     }
-    public static boolean blueNegZ(){
+
+    public static boolean blueNegZ() {
         return BlueToRedZ > 0;
     }
 

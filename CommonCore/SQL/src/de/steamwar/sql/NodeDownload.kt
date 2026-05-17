@@ -32,7 +32,7 @@ import java.security.MessageDigest
 import java.sql.Timestamp
 import java.time.Instant
 
-object NodeDownloadTable: IdTable<Int>("NodeDownload") {
+object NodeDownloadTable : IdTable<Int>("NodeDownload") {
     override val id = reference("NodeId", SchematicNodeTable, onDelete = ReferenceOption.CASCADE).uniqueIndex()
     val link = varchar("Link", 255).uniqueIndex()
     val timestamp = timestamp("Timestamp").defaultExpression(CurrentTimestamp)
@@ -44,8 +44,7 @@ class NodeDownload(id: EntityID<Int>) : IntEntity(id) {
 
         @JvmStatic
         fun getLink(schem: SchematicNode): String {
-            if (schem.isDir())
-                throw IllegalArgumentException("Cannot get link for directory")
+            if (schem.isDir()) throw IllegalArgumentException("Cannot get link for directory")
 
             val digest = MessageDigest.getInstance("SHA-1")
             digest.update("${Instant.now()}${schem.owner}${schem.nodeId}".toByteArray())
@@ -53,25 +52,28 @@ class NodeDownload(id: EntityID<Int>) : IntEntity(id) {
             useDb {
                 findByIdAndUpdate(schem.id.value) {
                     it.link = hash
-                } ?: new {
-                    nodeId = schem.id.value
-                    link = hash
                 }
+                    ?: new {
+                        nodeId = schem.id.value
+                        link = hash
+                    }
             }
             return "${LINK_BASE}${hash}"
         }
 
         @JvmStatic
-        fun get(link: String) = useDb {
-            find { NodeDownloadTable.link eq link }.firstOrNull()
-        }
+        fun get(link: String) =
+            useDb {
+                find { NodeDownloadTable.link eq link }.firstOrNull()
+            }
     }
 
     var nodeId by NodeDownloadTable.id.transform({ EntityID(it, SchematicNodeTable) }, { it.value })
     var link by NodeDownloadTable.link
     var timestamp by NodeDownloadTable.timestamp.transform({ it.toInstant() }, { Timestamp.from(it) })
 
-    override fun delete() = useDb {
-        super.delete()
-    }
+    override fun delete() =
+        useDb {
+            super.delete()
+        }
 }

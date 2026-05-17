@@ -102,8 +102,7 @@ public abstract class ViewFlag {
                     }
                 }
 
-                if (!hasMicromotion)
-                    toRemove.add(uniqueRecord);
+                if (!hasMicromotion) toRemove.add(uniqueRecord);
 
                 seen.add(uniqueRecord.getTntId());
             }
@@ -126,7 +125,7 @@ public abstract class ViewFlag {
 
                 TNTPoint previous = prev.get();
                 Location delta = representative.getLocation().clone().subtract(previous.getLocation());
-                Vector previousVelocity  = previous.isAfterFirstExplosion() ? previous.getVelocity() : delta.toVector().clone().divide(DRAG_FACTOR).subtract(GRAVATY);
+                Vector previousVelocity = previous.isAfterFirstExplosion() ? previous.getVelocity() : delta.toVector().clone().divide(DRAG_FACTOR).subtract(GRAVATY);
 
                 Location yLocation = previous.getLocation().clone().add(0, delta.getY(), 0);
                 if (yLocation.distanceSquared(representative.getLocation()) >= 1.0 / 256.0 && yLocation.distanceSquared(previous.getLocation()) >= 1.0 / 256.0) {

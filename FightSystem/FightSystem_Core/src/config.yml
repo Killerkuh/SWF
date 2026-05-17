@@ -4,9 +4,9 @@ Server:
   # Server java archive
   ServerJar: ""
   # Available arenas
-  Maps: []
+  Maps: [ ]
   # Names to address the game mode in the chat interface
-  ChatNames: []
+  ChatNames: [ ]
   # If the game mode should be marked as a historic game mode
   Historic: false # defaults to false if missing
   # If ranked matches should be available for the game mode
@@ -16,7 +16,7 @@ Server:
 Deadline: null # defaults to null if missing
 
 # The questions that have to be answered to accept the schematic
-CheckQuestions: [] # Disables check schem type if missing
+CheckQuestions: [ ] # Disables check schem type if missing
 
 Times:
   # Time in seconds the server stops after starting if nobody joins
@@ -70,7 +70,7 @@ Schematic:
   # The schematic type that can be chosen in this arena
   Type: Normal # defaults to Normal if missing
   # The schematic types that are also allowed to be chosen in this arena
-  SubTypes: [] # defaults to empty List
+  SubTypes: [ ] # defaults to empty List
   # Shortcut of the schematic type
   Shortcut: "" # defaults to "" if missing
   # Spigot (1.8) material for GUIs
@@ -100,14 +100,14 @@ Schematic:
   # List of limited material (combinations)
   # List contains tags Amount (integer) and Materials (List of material names in Spigot 1.12 AND Spigot 1.15 format)
   Limited:
-    - Materials: []
+    - Materials: [ ]
       Amount: 0
 
 # The name of the game mode presented to the players
 GameName: WarGear # defaults to WarGear if missing
 # The months this game mode should be active and playable
 # The empty List means all of them
-ActiveMonths: [] # defaults to none if missing
+ActiveMonths: [ ] # defaults to none if missing
 # The prefix used for team chats
 TeamChatPrefix: + # defaults to + if missing
 Blue:
@@ -149,7 +149,7 @@ WinConditionParams:
   # Is Blocks a whitelist (true) or blacklist (false)
   BlocksWhitelist: false # defaults to false if missing
   # Special Blocks (Valid spigot material values) used by the percent win conditions
-  Blocks: [] # defaults to none if missing
+  Blocks: [ ] # defaults to none if missing
   # Time for being declared TechKo without a shot given.
   TechKoTime: 90 # defaults to 90 if missing
 
@@ -163,10 +163,10 @@ Kits:
   # If the personal kit system is active
   PersonalKits: false # defaults to false if missing
   # Items (Valid spigot material values) that are not allowed in the personal kit
-  ForbiddenItems: [] # defaults to none if missing
+  ForbiddenItems: [ ] # defaults to none if missing
 
 # A list of integers containing the waiting time of this enter stage in the fight
-EnterStages: [] # defaults to no enter stages (empty list) if missing
+EnterStages: [ ] # defaults to no enter stages (empty list) if missing
 
 Techhider:
   # The tech hider blocks/materials have to be valid lowercase minecraft material names
@@ -175,9 +175,9 @@ Techhider:
   # Which block the tech hider replaces to.
   ObfuscateWith: end_stone # defaults to end_stone if missing
   # A list of all hidden blocks. "water" results in the hiding of all waterlogged blocks as well.
-  HiddenBlocks: [] # defaults to none if missing
+  HiddenBlocks: [ ] # defaults to none if missing
   # The block entity contents that are hidden (here with minecraft:nametag)
-  HiddenBlockEntites: [] # defaults to none if missing
+  HiddenBlockEntites: [ ] # defaults to none if missing
 
 # The following configuration must be in the world folder/config.yml
 #

@@ -35,7 +35,7 @@ public class HullHiderWrapper {
 
     public Object generateBlockChangePacket(List<Hull.IntVector> changes) {
         Object[] blockdata = new Object[changes.size()];
-        for(int i = 0; i < blockdata.length; i++) {
+        for (int i = 0; i < blockdata.length; i++) {
             Hull.IntVector change = changes.get(i);
             blockdata[i] = ((CraftBlockData) Config.world.getBlockData(change.getX(), change.getY(), change.getZ())).getState();
         }
@@ -44,18 +44,18 @@ public class HullHiderWrapper {
     }
 
     private Object generateBlockChangePacket(List<Hull.IntVector> changes, Object[] blockdata) {
-        if(changes.size() > 1) {
+        if (changes.size() > 1) {
             Hull.IntVector section = changes.get(0);
             section = new Hull.IntVector(section.getX() >> 4, section.getY() >> 4, section.getZ() >> 4);
-            int xOffset = 16*section.getX();
-            int yOffset = 16*section.getY();
-            int zOffset = 16*section.getZ();
+            int xOffset = 16 * section.getX();
+            int yOffset = 16 * section.getY();
+            int zOffset = 16 * section.getZ();
 
             short[] pos = new short[changes.size()];
-            for(int i = 0; i < changes.size(); i++) {
+            for (int i = 0; i < changes.size(); i++) {
                 Hull.IntVector change = changes.get(i);
 
-                pos[i] = (short) (((change.getX()-xOffset) << 8) + ((change.getZ()-zOffset) << 4) + (change.getY()-yOffset));
+                pos[i] = (short) (((change.getX() - xOffset) << 8) + ((change.getZ() - zOffset) << 4) + (change.getY() - yOffset));
             }
 
             return constructMultiBlockChange(section, pos, blockdata);

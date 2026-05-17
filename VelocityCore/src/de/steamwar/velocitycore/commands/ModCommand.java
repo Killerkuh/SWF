@@ -58,7 +58,7 @@ public class ModCommand extends SWCommand {
             openGui(player);
         }), page -> {
             Mod.ModType filtertype = playerFilterType.get(player.user().getUUID());
-            return Mod.getAllModsFiltered(page,45, filtertype).stream().map(mod -> new SWListInv.SWListEntry<>(new SWItem("NAME_TAG", new Message("PLAIN_STRING", mod.getModName())).addLore(new Message("PLAIN_STRING", mod.getPlatform().name())), mod)).toList();
+            return Mod.getAllModsFiltered(page, 45, filtertype).stream().map(mod -> new SWListInv.SWListEntry<>(new SWItem("NAME_TAG", new Message("PLAIN_STRING", mod.getModName())).addLore(new Message("PLAIN_STRING", mod.getPlatform().name())), mod)).toList();
         });
 
         swStreamInv.addItem(52, new SWItem("NAME_TAG", new Message("MOD_TITLE_FILTER")), click -> {
@@ -86,10 +86,10 @@ public class ModCommand extends SWCommand {
         inv.open();
     }
 
-    @Register(value = {"set"},description = "MOD_COMMAND_SET_USAGE")
+    @Register(value = {"set"}, description = "MOD_COMMAND_SET_USAGE")
     public void set(Chatter sender, String modName, Mod.Platform platform, Mod.ModType newModType) {
         Mod mod = Mod.get(modName, platform);
-        if(mod == null) {
+        if (mod == null) {
             sender.system("MOD_COMMAND_NOT_FOUND_IN_DATABASE", modName, platform.name());
             return;
         }
@@ -98,10 +98,10 @@ public class ModCommand extends SWCommand {
         sender.system("MOD_CHANGED_TYPE", modName, platform.name(), newModType.name());
     }
 
-    @Register(value = {"get"},description = "MOD_COMMAND_GET_USAGE")
+    @Register(value = {"get"}, description = "MOD_COMMAND_GET_USAGE")
     public void get(Chatter sender, String modName, Mod.Platform platform) {
         Mod mod = Mod.get(modName, platform);
-        if(mod == null) {
+        if (mod == null) {
             sender.system("MOD_COMMAND_NOT_FOUND_IN_DATABASE", modName, platform.name());
             return;
         }
@@ -112,7 +112,7 @@ public class ModCommand extends SWCommand {
     @Register(value = {"next"})
     public void next(Chatter sender) {
         Mod mod = Mod.findFirstMod();
-        if(mod == null) {
+        if (mod == null) {
             sender.system("MOD_NO_MORE_UNCLASSIFIED_MODS");
             return;
         }

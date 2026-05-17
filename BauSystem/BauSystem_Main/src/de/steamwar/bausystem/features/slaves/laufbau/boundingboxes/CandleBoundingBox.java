@@ -56,7 +56,7 @@ public class CandleBoundingBox implements BoundingBoxLoader {
         Candle candle = (Candle) Material.CYAN_CANDLE.createBlockData();
         candle.setCandles(1);
         List<Cuboid> cuboidList = new ArrayList<>();
-        cuboidList.add(pixelCuboid(7, 0,7, 2, 6, 2));
+        cuboidList.add(pixelCuboid(7, 0, 7, 2, 6, 2));
         new BlockBoundingBox(candle, cuboidList, createItem("LAUFBAU_BLOCK_CANDLE", Material.CYAN_CANDLE, "LAUFBAU_COUNT_1"));
     }
 }

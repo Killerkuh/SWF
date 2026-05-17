@@ -68,12 +68,10 @@ public class IngameDeath implements Listener {
     }
 
     private void onPlayerEnd(Entity player, Consumer<FightPlayer> withLivingPlayer) {
-        if(!(player instanceof LivingEntity))
-            return;
+        if (!(player instanceof LivingEntity)) return;
 
         FightPlayer fightPlayer = Fight.getFightPlayer((LivingEntity) player);
-        if(fightPlayer == null || !fightPlayer.isLiving())
-            return;
+        if (fightPlayer == null || !fightPlayer.isLiving()) return;
 
         withLivingPlayer.accept(fightPlayer);
     }

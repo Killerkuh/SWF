@@ -45,7 +45,7 @@ public class SkullBauGuiItem extends BauGuiItem {
     @Override
     public boolean click(ClickType click, Player p) {
         p.closeInventory();
-        SWAnvilInv inv = new SWAnvilInv(p, BauSystem.MESSAGE.parse("ANVIL_INV_NAME",p));
+        SWAnvilInv inv = new SWAnvilInv(p, BauSystem.MESSAGE.parse("ANVIL_INV_NAME", p));
         inv.setItem(Material.NAME_TAG);
         inv.setCallback(s -> p.performCommand("skull " + s));
         inv.open();

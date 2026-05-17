@@ -94,15 +94,15 @@ public class REntity {
     protected final Map<Object, ItemStack> itemSlots;
 
     public REntity(REntityServer server, EntityType entityType, Location location) {
-        this(server,entityType,location,0);
+        this(server, entityType, location, 0);
         server.addEntity(this);
     }
 
-    protected REntity(REntityServer server, EntityType entityType, Location location,int objectData) {
-        this(server, entityType, new UUID(random.nextLong() & -61441L | 16384L, random.nextLong() & 4611686018427387903L | -9223372036854775808L), location,objectData);
+    protected REntity(REntityServer server, EntityType entityType, Location location, int objectData) {
+        this(server, entityType, new UUID(random.nextLong() & -61441L | 16384L, random.nextLong() & 4611686018427387903L | -9223372036854775808L), location, objectData);
     }
 
-    protected REntity(REntityServer server, EntityType entityType, UUID uuid, Location location,int objectData) {
+    protected REntity(REntityServer server, EntityType entityType, UUID uuid, Location location, int objectData) {
         this.server = server;
         this.entityType = entityType;
         this.entityId = entityIdCounter--;
@@ -123,10 +123,9 @@ public class REntity {
     }
 
     public void hide(boolean hide) {
-        if(hidden == hide)
-            return;
+        if (hidden == hide) return;
 
-        if(hide) {
+        if (hide) {
             despawn(packet -> server.updateEntity(this, packet));
             hidden = true;
         } else {
@@ -140,6 +139,7 @@ public class REntity {
     }
 
     private static final double MAX_REL_MOVE = 8.0;
+
     public void move(double locX, double locY, double locZ, float pitch, float yaw, byte headYaw) {
         server.preEntityMove(this, locX, locZ);
 
@@ -156,16 +156,17 @@ public class REntity {
         this.yaw = rotToByte(yaw);
         this.pitch = rotToByte(pitch);
 
-        if(Math.abs(diffX) < MAX_REL_MOVE && Math.abs(diffY) < MAX_REL_MOVE && Math.abs(diffZ) < MAX_REL_MOVE) {
-            Object packet = getMoveLookPacket(diffX, diffY, diffZ,rotEq);
+        if (Math.abs(diffX) < MAX_REL_MOVE && Math.abs(diffY) < MAX_REL_MOVE && Math.abs(diffZ) < MAX_REL_MOVE) {
+            Object packet = getMoveLookPacket(diffX, diffY, diffZ, rotEq);
 
-            if(packet != null)
+            if (packet != null) {
                 server.updateEntity(this, packet);
+            }
         } else {
             server.updateEntity(this, getTeleportPacket());
         }
 
-        if(this.headYaw != headYaw) {
+        if (this.headYaw != headYaw) {
             this.headYaw = headYaw;
             server.updateEntity(this, getHeadRotationPacket());
         }
@@ -176,6 +177,7 @@ public class REntity {
     private static final Class<?> animationPacket = ClientboundAnimatePacket.class;
     private static final Reflection.Field<Integer> animationEntity = Reflection.getField(animationPacket, int.class, 5);
     private static final Reflection.Field<Integer> animationAnimation = Reflection.getField(animationPacket, int.class, 6);
+
     public void showAnimation(byte animation) {
         Object packet = Reflection.newInstance(animationPacket);
         animationEntity.set(packet, entityId);
@@ -190,6 +192,7 @@ public class REntity {
     private static final Class<?> statusPacket = ClientboundEntityEventPacket.class;
     private static final Reflection.Field<Integer> statusEntity = Reflection.getField(statusPacket, int.class, 0);
     private static final Reflection.Field<Byte> statusStatus = Reflection.getField(statusPacket, byte.class, 0);
+
     public void showDamage() {
         Object packet = Reflection.newInstance(statusPacket);
         statusEntity.set(packet, entityId);
@@ -240,12 +243,12 @@ public class REntity {
 
     public void setNoGravity(boolean noGravity) {
         this.noGravity = noGravity;
-        server.updateEntity(this,getDataWatcherPacket(noGravityDataWatcher,noGravity));
+        server.updateEntity(this, getDataWatcherPacket(noGravityDataWatcher, noGravity));
     }
 
     public void setGlowing(boolean glowing) {
         this.isGlowing = glowing;
-        server.updateEntity(this,getDataWatcherPacket(entityStatusWatcher,getEntityStatus()));
+        server.updateEntity(this, getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
     }
 
     private static final Function<REntity, Object> spawnPacketGenerator = entitySpawnPacketGenerator(ClientboundAddEntityPacket.class, 2);
@@ -268,38 +271,38 @@ public class REntity {
     }
 
     protected void postSpawn(Consumer<Object> packetSink) {
-        if(headYaw != 0) {
+        if (headYaw != 0) {
             packetSink.accept(getHeadRotationPacket());
         }
 
-        if(pose != Pose.STANDING) {
+        if (pose != Pose.STANDING) {
             packetSink.accept(getDataWatcherPacket(poseDataWatcher, pose));
         }
 
         byte status = getEntityStatus();
-        if(status != 0) {
+        if (status != 0) {
             packetSink.accept(getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
         }
 
-        if(displayName != null) {
+        if (displayName != null) {
             packetSink.accept(getDataWatcherPacket(nameWatcher, FlatteningWrapper.formatDisplayName(displayName), nameVisibleWatcher, true));
         }
 
-        if(noGravity) {
+        if (noGravity) {
             packetSink.accept(getDataWatcherPacket(noGravityDataWatcher, true));
         }
     }
 
     void tick() {
-        if(fireTick > 0) {
+        if (fireTick > 0) {
             fireTick--;
-            if(fireTick == 0) {
+            if (fireTick == 0) {
                 server.updateEntity(this, getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
             }
         }
     }
 
-    void despawn(Consumer<Object> packetSink){
+    void despawn(Consumer<Object> packetSink) {
         packetSink.accept(new ClientboundRemoveEntitiesPacket(new IntArrayList(new int[]{entityId})));
     }
 
@@ -318,41 +321,36 @@ public class REntity {
     private byte getEntityStatus() {
         byte status = 0;
 
-        if(fireTick != 0)
-            status |= 1;
-        if(pose == Pose.CROUCHING)
-            status |= 2;
-        if(invisible)
-            status |= 0x20;
-        if(isGlowing)
-            status |= 0x40;
-
+        if (fireTick != 0) status |= 1;
+        if (pose == Pose.CROUCHING) status |= 2;
+        if (invisible) status |= 0x20;
+        if (isGlowing) status |= 0x40;
         return status;
     }
 
     protected Object getDataWatcherPacket(Object... dataWatcherKeyValues) {
         ArrayList<SynchedEntityData.DataValue<?>> nativeWatchers = new ArrayList<>(1);
-        for(int i = 0; i < dataWatcherKeyValues.length; i+=2) {
-            nativeWatchers.add(((SynchedEntityData.DataItem<?>) BountifulWrapper.impl.getDataWatcherItem(dataWatcherKeyValues[i], dataWatcherKeyValues[i+1])).value());
+        for (int i = 0; i < dataWatcherKeyValues.length; i += 2) {
+            nativeWatchers.add(((SynchedEntityData.DataItem<?>) BountifulWrapper.impl.getDataWatcherItem(dataWatcherKeyValues[i], dataWatcherKeyValues[i + 1])).value());
         }
 
         return new ClientboundSetEntityDataPacket(entityId, nativeWatchers);
     }
 
-    private Object getTeleportPacket(){
+    private Object getTeleportPacket() {
         PositionMoveRotation rot = new PositionMoveRotation(new Vec3(x, y, z), Vec3.ZERO, pitch, yaw);
         return new ClientboundTeleportEntityPacket(entityId, rot, Collections.emptySet(), false);
     }
 
     private Object getMoveLookPacket(double diffX, double diffY, double diffZ, boolean rotEq) {
-        short x = (short)(this.x*4096);
-        short y = (short)(this.y*4096);
-        short z = (short)(this.z*4096);
-        byte yaw = (byte)(this.yaw*256/360);
-        byte pitch = (byte)(this.pitch*256/360);
+        short x = (short) (this.x * 4096);
+        short y = (short) (this.y * 4096);
+        short z = (short) (this.z * 4096);
+        byte yaw = (byte) (this.yaw * 256 / 360);
+        byte pitch = (byte) (this.pitch * 256 / 360);
 
-        if(diffX == 0 && diffY == 0 && diffZ == 0) {
-            if(rotEq) return null;
+        if (diffX == 0 && diffY == 0 && diffZ == 0) {
+            if (rotEq) return null;
             return new ClientboundMoveEntityPacket.Rot(entityId, pitch, yaw, false);
         } else if (rotEq) {
             return new ClientboundMoveEntityPacket.Pos(entityId, x, y, z, false);
@@ -364,7 +362,8 @@ public class REntity {
     private static final Class<?> headRotationPacket = ClientboundRotateHeadPacket.class;
     private static final Reflection.Field<Integer> headRotationEntity = Reflection.getField(headRotationPacket, int.class, 0);
     private static final Reflection.Field<Byte> headRotationYaw = Reflection.getField(headRotationPacket, byte.class, 0);
-    private Object getHeadRotationPacket(){
+
+    private Object getHeadRotationPacket() {
         Object packet = Reflection.newInstance(headRotationPacket);
         headRotationEntity.set(packet, entityId);
         headRotationYaw.set(packet, headYaw);
@@ -376,6 +375,7 @@ public class REntity {
     }
 
     private static final Reflection.Field<net.minecraft.world.entity.EntityType> spawnType = Reflection.getField(ClientboundAddEntityPacket.class, net.minecraft.world.entity.EntityType.class, 0);
+
     private static Function<REntity, Object> entitySpawnPacketGenerator(Class<?> spawnPacket, int posOffset) {
         BountifulWrapper.UUIDSetter uuid = BountifulWrapper.impl.getUUIDSetter(spawnPacket);
         Function<REntity, Object> packetGenerator = spawnPacketGenerator(spawnPacket, posOffset);
@@ -402,10 +402,10 @@ public class REntity {
     }
 
     private byte rotToByte(float rot) {
-        return (byte)((int)(rot * 256.0F / 360.0F));
+        return (byte) ((int) (rot * 256.0F / 360.0F));
     }
 
     private int calcVelocity(double value) {
-        return (int)(Math.max(-3.9, Math.min(value, 3.9)) * 8000);
+        return (int) (Math.max(-3.9, Math.min(value, 3.9)) * 8000);
     }
 }

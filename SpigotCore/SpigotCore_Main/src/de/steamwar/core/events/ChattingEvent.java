@@ -29,9 +29,9 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 @Linked
 public class ChattingEvent implements Listener {
 
-	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-	private void onChat(AsyncPlayerChatEvent event) {
-		event.setCancelled(true);
-		Core.MESSAGE.broadcastPrefixless("LOCAL_CHAT", event.getPlayer().getDisplayName(), event.getMessage());
-	}
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    private void onChat(AsyncPlayerChatEvent event) {
+        event.setCancelled(true);
+        Core.MESSAGE.broadcastPrefixless("LOCAL_CHAT", event.getPlayer().getDisplayName(), event.getMessage());
+    }
 }

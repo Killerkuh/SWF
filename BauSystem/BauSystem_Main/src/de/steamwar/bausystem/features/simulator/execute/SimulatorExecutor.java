@@ -140,7 +140,7 @@ public class SimulatorExecutor implements Listener {
     private void runActions(List<SimulatorAction> actionsToRun) {
         while (!actionsToRun.isEmpty()) {
             Collections.shuffle(actionsToRun);
-            for (int i = actionsToRun.size() - 1 ; i >= 0; i--) {
+            for (int i = actionsToRun.size() - 1; i >= 0; i--) {
                 SimulatorAction action = actionsToRun.get(i);
                 action.accept(WORLD);
                 action.setCount(action.getCount() - 1);

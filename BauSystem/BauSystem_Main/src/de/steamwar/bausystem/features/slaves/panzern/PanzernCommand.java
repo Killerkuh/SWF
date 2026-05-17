@@ -121,7 +121,7 @@ public class PanzernCommand extends SWCommand {
             if (!material.isBlock()) {
                 continue;
             }
-            if (material.name().contains("STAIRS") || material.name().contains("SLAB") ||  material.name().contains("GLASS")) {
+            if (material.name().contains("STAIRS") || material.name().contains("SLAB") || material.name().contains("GLASS")) {
                 strings.add(material.name().toLowerCase());
             }
         }

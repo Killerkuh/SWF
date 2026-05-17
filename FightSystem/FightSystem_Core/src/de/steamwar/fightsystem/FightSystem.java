@@ -63,7 +63,7 @@ public class FightSystem extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        if(Core.getInstance() == null) {
+        if (Core.getInstance() == null) {
             Core.setInstance(this);
             TinyProtocol.init();
         }
@@ -105,9 +105,9 @@ public class FightSystem extends JavaPlugin {
 
         FileSource.startReplay();
 
-        if(Config.mode == ArenaMode.EVENT) {
+        if (Config.mode == ArenaMode.EVENT) {
             FightState.setFightState(FightState.PRE_SCHEM_SETUP);
-        }else if(Config.mode == ArenaMode.CHECK){
+        } else if (Config.mode == ArenaMode.CHECK) {
             SchematicNode checkSchematicNode = SchematicNode.getSchematicNode(Config.CheckSchemID);
             Fight.getBlueTeam().setSchem(checkSchematicNode);
 
@@ -116,7 +116,7 @@ public class FightSystem extends JavaPlugin {
             }
 
             new TechareaCommand();
-        }else if(Config.mode == ArenaMode.PREPARE) {
+        } else if (Config.mode == ArenaMode.PREPARE) {
             Fight.getUnrotated().setSchem(SchematicNode.getSchematicNode(Config.PrepareSchemID));
         }
 
@@ -160,7 +160,7 @@ public class FightSystem extends JavaPlugin {
 
     public static void shutdown() {
         //Staggered kick to prevent lobby overloading
-        if(Bukkit.getOnlinePlayers().isEmpty()){
+        if (Bukkit.getOnlinePlayers().isEmpty()) {
             Bukkit.shutdown();
             return;
         }

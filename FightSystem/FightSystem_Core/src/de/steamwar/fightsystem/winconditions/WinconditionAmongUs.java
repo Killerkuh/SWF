@@ -74,10 +74,9 @@ public class WinconditionAmongUs extends Wincondition implements Listener {
         handleDeath(event.getPlayer());
     }
 
-    private void handleDeath(Player player){
+    private void handleDeath(Player player) {
         FightTeam team = isTarget(player);
-        if(team == null)
-            return;
+        if (team == null) return;
 
         FightPlayer current = team.getFightPlayer(player);
         if (current == imposter.get(team)) {

@@ -29,11 +29,13 @@ import io.ktor.server.routing.*
 fun Route.configureEventTeams() {
     route("/teams") {
         get {
-            val event = call.receiveEvent() ?: return@get
+            val event = call.receiveEvent()
+                ?: return@get
             call.respond(TeamTeilnahme.getTeams(event.eventID).map { ResponseTeam(it) })
         }
         put {
-            val event = call.receiveEvent() ?: return@put
+            val event = call.receiveEvent()
+                ?: return@put
             val team = call.receive<List<Int>>()
             team.forEach {
                 TeamTeilnahme.teilnehmen(it, event.eventID)
@@ -41,7 +43,8 @@ fun Route.configureEventTeams() {
             call.respond(HttpStatusCode.NoContent)
         }
         delete {
-            val event = call.receiveEvent() ?: return@delete
+            val event = call.receiveEvent()
+                ?: return@delete
             val team = call.receive<List<Int>>()
             team.forEach {
                 TeamTeilnahme.notTeilnehmen(it, event.eventID)

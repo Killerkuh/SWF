@@ -30,24 +30,24 @@ import org.bukkit.inventory.ItemStack;
 @Linked
 public class CountingwandGuiItem extends BauGuiItem {
 
-	public CountingwandGuiItem() {
-		super(22);
-	}
+    public CountingwandGuiItem() {
+        super(22);
+    }
 
-	@Override
-	public ItemStack getItem(Player player) {
-		return Countingwand.getWandItem(player);
-	}
+    @Override
+    public ItemStack getItem(Player player) {
+        return Countingwand.getWandItem(player);
+    }
 
-	@Override
-	public boolean click(ClickType click, Player p) {
-		p.closeInventory();
-		p.performCommand("countingwand");
-		return false;
-	}
+    @Override
+    public boolean click(ClickType click, Player p) {
+        p.closeInventory();
+        p.performCommand("countingwand");
+        return false;
+    }
 
-	@Override
-	public Permission permission() {
-		return Permission.MEMBER;
-	}
+    @Override
+    public Permission permission() {
+        return Permission.MEMBER;
+    }
 }

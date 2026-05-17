@@ -89,11 +89,13 @@ data class CreateEventFight(
 fun Route.configureEventFightRoutes() {
     route("/fights") {
         get {
-            val event = call.receiveEvent() ?: return@get
+            val event = call.receiveEvent()
+                ?: return@get
             call.respond(EventFight.getEvent(event.eventID).map { ResponseEventFight(it) })
         }
         post {
-            val event = call.receiveEvent() ?: return@post
+            val event = call.receiveEvent()
+                ?: return@post
 
             val fight = call.receiveNullable<CreateEventFight>()
             if (fight == null) {
@@ -117,19 +119,26 @@ fun Route.configureEventFightRoutes() {
         }
         route("/{fight}") {
             put {
-                val fight = call.receiveFight() ?: return@put
+                val fight = call.receiveFight()
+                    ?: return@put
                 val updateFight = call.receiveNullable<UpdateEventFight>()
                 if (updateFight == null) {
                     call.respond(HttpStatusCode.BadRequest, ResponseError("Invalid body"))
                     return@put
                 }
 
-                val teamBlue = updateFight.blueTeam ?: fight.teamBlue
-                val teamRed = updateFight.redTeam ?: fight.teamRed
-                val start = updateFight.start?.let { Timestamp.from(Instant.ofEpochMilli(it)) } ?: fight.startTime
-                val spielmodus = updateFight.spielmodus ?: fight.spielmodus
-                val map = updateFight.map ?: fight.map
-                val spectatePort = updateFight.spectatePort ?: fight.spectatePort
+                val teamBlue = updateFight.blueTeam
+                    ?: fight.teamBlue
+                val teamRed = updateFight.redTeam
+                    ?: fight.teamRed
+                val start = updateFight.start?.let { Timestamp.from(Instant.ofEpochMilli(it)) }
+                    ?: fight.startTime
+                val spielmodus = updateFight.spielmodus
+                    ?: fight.spielmodus
+                val map = updateFight.map
+                    ?: fight.map
+                val spectatePort = updateFight.spectatePort
+                    ?: fight.spectatePort
 
                 if (updateFight.group != null) {
                     if (updateFight.group == -1) {
@@ -147,7 +156,8 @@ fun Route.configureEventFightRoutes() {
                 call.respond(HttpStatusCode.OK, ResponseEventFight(fight))
             }
             delete {
-                val fight = call.receiveFight() ?: return@delete
+                val fight = call.receiveFight()
+                    ?: return@delete
                 fight.delete()
                 call.respond(HttpStatusCode.OK)
             }

@@ -43,19 +43,19 @@ public class InventoryCallbackHandler extends PacketHandler {
     public void handle(InventoryCallbackPacket packet) {
         SteamwarUser owner = SteamwarUser.byId(packet.getOwner());
         InventoryCallbackPacket.CallbackType type = packet.getType();
-        if(!inventoryHashMap.containsKey(owner.getId())) {
+        if (!inventoryHashMap.containsKey(owner.getId())) {
             Chatter.of(owner).system("UPDATE_INTERRUPTION");
-            if(type == InventoryCallbackPacket.CallbackType.CLICK) {
+            if (type == InventoryCallbackPacket.CallbackType.CLICK) {
                 NetworkSender.send((Player) ((ServerMetaInfo) packet.getMetaInfos()).sender(), new CloseInventoryPacket(owner.getId()));
             }
             return;
         }
-        if(type == InventoryCallbackPacket.CallbackType.CLICK) {
+        if (type == InventoryCallbackPacket.CallbackType.CLICK) {
             int pos = packet.getPosition();
             InvCallback.ClickType clickType = InvCallback.ClickType.valueOf(packet.getClickType().name());
             inventoryHashMap.get(owner.getId()).handleCallback(clickType, pos);
-        }else if(type == InventoryCallbackPacket.CallbackType.CLOSE) {
-            if(inventoryHashMap.get(owner.getId()).isNext()) {
+        } else if (type == InventoryCallbackPacket.CallbackType.CLOSE) {
+            if (inventoryHashMap.get(owner.getId()).isNext()) {
                 inventoryHashMap.get(owner.getId()).handleClose();
                 return;
             }

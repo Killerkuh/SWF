@@ -31,9 +31,11 @@ java {
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.compilerArgs.addAll(listOf(
-        "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED"
-    ))
+    options.compilerArgs.addAll(
+        listOf(
+            "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED"
+        )
+    )
 }
 
 tasks.withType<Test>().configureEach {

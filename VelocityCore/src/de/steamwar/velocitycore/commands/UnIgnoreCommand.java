@@ -36,7 +36,7 @@ public class UnIgnoreCommand extends SWCommand {
     public void genericCommand(Chatter sender, @ErrorMessage("UNIGNORE_NOT_PLAYER") SteamwarUser target) {
         SteamwarUser user = sender.user();
 
-        if(!IgnoreSystem.isIgnored(user, target)){
+        if (!IgnoreSystem.isIgnored(user, target)) {
             sender.system("UNIGNORE_NOT_IGNORED");
             return;
         }

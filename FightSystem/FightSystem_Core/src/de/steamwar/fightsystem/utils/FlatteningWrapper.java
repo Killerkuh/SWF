@@ -36,29 +36,26 @@ public class FlatteningWrapper {
     public static final FlatteningWrapper impl = new FlatteningWrapper();
 
     public boolean isWater(Block block) {
-        if(block.getType() == Material.WATER)
-            return true;
+        if (block.getType() == Material.WATER) return true;
 
         BlockData data = block.getBlockData();
-        if(!(data instanceof Waterlogged))
-            return false;
+        if (!(data instanceof Waterlogged)) return false;
 
         return ((Waterlogged) data).isWaterlogged();
     }
 
     public boolean removeWater(Block block) {
         Material type = block.getType();
-        if(type == Material.WATER || type == Material.LAVA){
+        if (type == Material.WATER || type == Material.LAVA) {
             block.setType(Material.AIR);
             return true;
         }
 
         BlockData data = block.getBlockData();
-        if(!(data instanceof Waterlogged))
-            return false;
+        if (!(data instanceof Waterlogged)) return false;
 
         Waterlogged waterlogged = (Waterlogged) data;
-        if(waterlogged.isWaterlogged()){
+        if (waterlogged.isWaterlogged()) {
             block.setType(Material.AIR);
             return true;
         }
@@ -67,7 +64,7 @@ public class FlatteningWrapper {
     }
 
     public boolean containsBlockMeta(ItemMeta meta) {
-        return meta instanceof BlockDataMeta && ((BlockDataMeta)meta).hasBlockData();
+        return meta instanceof BlockDataMeta && ((BlockDataMeta) meta).hasBlockData();
     }
 
     public boolean hasAttributeModifier(ItemStack stack) {

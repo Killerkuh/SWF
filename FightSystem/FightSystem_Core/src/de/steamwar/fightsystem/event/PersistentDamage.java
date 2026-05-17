@@ -37,13 +37,12 @@ import java.util.logging.Level;
 public class PersistentDamage {
 
     public PersistentDamage() {
-        if(!ArenaMode.SeriousFight.contains(Config.mode))
-            return;
+        if (!ArenaMode.SeriousFight.contains(Config.mode)) return;
 
         new OneShotStateDependent(Winconditions.PERSISTENT_DAMAGE, FightState.Spectate, () -> Fight.teams().forEach(team -> {
-            try{
+            try {
                 WorldeditWrapper.impl.saveSchem(SchematicNode.getSchematicNode(team.getSchematic()), team.getExtendRegion(), team.getSchemRegion().getMinY());
-            }catch(WorldEditException e){
+            } catch (WorldEditException e) {
                 FightSystem.getPlugin().getLogger().log(Level.SEVERE, "Could not persist schematic state", e);
             }
         }));

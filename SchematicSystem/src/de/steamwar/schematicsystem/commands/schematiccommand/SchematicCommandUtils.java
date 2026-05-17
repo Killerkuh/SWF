@@ -65,7 +65,7 @@ public class SchematicCommandUtils {
                 SchematicSystem.MESSAGE.send("UTIL_NAME_REQUIRED", player);
                 return true;
             }
-            if(layer.length() > 64) {
+            if (layer.length() > 64) {
                 SchematicSystem.MESSAGE.send("UTIL_NAME_TOO_LONG", player);
                 return true;
             }
@@ -157,7 +157,7 @@ public class SchematicCommandUtils {
         if (parent != null && parent.getOwner() != user.getId() && NodeMember.getNodeMember(parent.getId(), user.getId()) != null) {
             TextComponent deadd = SchematicSystem.MESSAGE.parseToComponent("UTIL_LIST_REMOVE", false, player);
             deadd.setColor(ChatColor.RED);
-            deadd.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,  new TextComponent[] {SchematicSystem.MESSAGE.parseToComponent("UTIL_LIST_REMOVE_HOVER", false, player)}));
+            deadd.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{SchematicSystem.MESSAGE.parseToComponent("UTIL_LIST_REMOVE_HOVER", false, player)}));
             deadd.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/schem delete " + parent.generateBreadcrumbs(user)));
             player.spigot().sendMessage(deadd);
         }
@@ -166,7 +166,7 @@ public class SchematicCommandUtils {
         beforePage.addExtra(" ");
         if (chunk > 0) {
             beforePage.setColor(ChatColor.YELLOW);
-            beforePage.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[] {SchematicSystem.MESSAGE.parseToComponent("UTIL_LIST_BACK_ARROW_HOVER", false, player)}));
+            beforePage.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{SchematicSystem.MESSAGE.parseToComponent("UTIL_LIST_BACK_ARROW_HOVER", false, player)}));
             beforePage.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, behavior.getPageCommandGen().apply(chunk)));
         } else {
             beforePage.setColor(ChatColor.RED);
@@ -175,7 +175,7 @@ public class SchematicCommandUtils {
         TextComponent nextPage = SchematicSystem.MESSAGE.parseToComponent("UTIL_LIST_NEXT", false, player, chunk + 1, Math.max(pageCount, 1));
         if (chunk < pageCount - 1) {
             nextPage.setColor(ChatColor.YELLOW);
-            nextPage.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[] {SchematicSystem.MESSAGE.parseToComponent("UTIL_LIST_NEXT_HOVER", false, player)}));
+            nextPage.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{SchematicSystem.MESSAGE.parseToComponent("UTIL_LIST_NEXT_HOVER", false, player)}));
             nextPage.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, behavior.getPageCommandGen().apply(chunk + 2)));
         } else {
             nextPage.setColor(ChatColor.RED);
@@ -191,20 +191,25 @@ public class SchematicCommandUtils {
     public static class SchematicListBehavior {
         public static final SchematicListBehavior DEFAULT = SchematicListBehavior.builder().build();
 
-        @Builder.Default private boolean showPath = true;
-        @Builder.Default private boolean publics = false;
-        @Builder.Default private boolean nonCachedBreadcrumbs = false;
-        @Builder.Default private UnaryOperator<String> renderHook = s -> s;
-        @Builder.Default private IntFunction<String> pageCommandGen = value -> "/schem list " + value;
+        @Builder.Default
+        private boolean showPath = true;
+        @Builder.Default
+        private boolean publics = false;
+        @Builder.Default
+        private boolean nonCachedBreadcrumbs = false;
+        @Builder.Default
+        private UnaryOperator<String> renderHook = s -> s;
+        @Builder.Default
+        private IntFunction<String> pageCommandGen = value -> "/schem list " + value;
     }
 
     public static void printSchemInfo(Player player, SchematicNode node) {
         SteamwarUser user = getUser(player);
         SchematicSystem.MESSAGE.sendPrefixless("UTIL_INFO_SCHEM", player, node.generateBreadcrumbs(user));
-        if(node.getOwner() == user.getId()) {
+        if (node.getOwner() == user.getId()) {
             player.spigot().sendMessage(
                     new ComponentBuilder(SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_NAME", false, player, node.getName()))
-                            .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[] {SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_ACTION_RENAME_HOVER", false, player)}))
+                            .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_ACTION_RENAME_HOVER", false, player)}))
                             .event(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/schem rename " + node.generateBreadcrumbs(user) + " "))
                             .create()
             );
@@ -212,10 +217,10 @@ public class SchematicCommandUtils {
             SchematicSystem.MESSAGE.sendPrefixless("UTIL_INFO_NAME", player, node.getName());
         }
         SchematicSystem.MESSAGE.sendPrefixless("UTIL_INFO_OWNER", player, node.getOwner() == user.getId() ? user.getUserName() : SteamwarUser.byId(node.getOwner()).getUserName());
-        if(node.getOwner() == user.getId()) {
+        if (node.getOwner() == user.getId()) {
             player.spigot().sendMessage(
                     new ComponentBuilder(SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_PARENT", false, player, node.getParent() == null ? "/" : node.getParentNode().generateBreadcrumbs(user)))
-                            .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[] {SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_ACTION_MOVE_HOVER", false, player)}))
+                            .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_ACTION_MOVE_HOVER", false, player)}))
                             .event(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/schem move " + node.generateBreadcrumbs(user) + " " + node.generateBreadcrumbs(user).replace("/" + node.getName(), "")))
                             .create()
             );
@@ -224,15 +229,15 @@ public class SchematicCommandUtils {
         }
         player.spigot().sendMessage(
                 new ComponentBuilder(SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_REVISIONS", false, player, NodeData.getRevisions(node)))
-                        .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[] {SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_ACTION_REVISIONS_HOVER", false, player)}))
+                        .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_ACTION_REVISIONS_HOVER", false, player)}))
                         .event(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/schem revisions " + node.generateBreadcrumbs(user)))
                         .create());
         SchematicSystem.MESSAGE.sendPrefixless("UTIL_INFO_UPDATED", player, node.getLastUpdate());
         if (!node.isDir()) {
-            if(node.getOwner() == user.getId()) {
+            if (node.getOwner() == user.getId()) {
                 player.spigot().sendMessage(
                         new ComponentBuilder(SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_TYPE", false, player, node.getSchemtype().name()))
-                                .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[] {SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_ACTION_TYPE_HOVER", false, player)}))
+                                .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{SchematicSystem.MESSAGE.parseToComponent("UTIL_INFO_ACTION_TYPE_HOVER", false, player)}))
                                 .event(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/schem changetype " + node.generateBreadcrumbs(user)))
                                 .create()
                 );
@@ -255,7 +260,7 @@ public class SchematicCommandUtils {
         }
 
 
-        if(node.getOwner() == user.getId()) {
+        if (node.getOwner() == user.getId()) {
             ComponentBuilder memberBuilder = new ComponentBuilder(SchematicSystem.MESSAGE.parse("UTIL_INFO_MEMBER_STRING", player) + " ").color(ChatColor.GRAY);
             NodeMember.getNodeMembers(node.getId()).forEach(nodeMember -> {
                 SteamwarUser member = SteamwarUser.byId(nodeMember.getMember());
@@ -273,7 +278,7 @@ public class SchematicCommandUtils {
         } else {
             List<String> schematicMembers = new ArrayList<>();
             NodeMember.getNodeMembers(node.getId()).forEach(nodeMember -> schematicMembers.add(SteamwarUser.byId(nodeMember.getMember()).getUserName()));
-            if(!schematicMembers.isEmpty()) {
+            if (!schematicMembers.isEmpty()) {
                 SchematicSystem.MESSAGE.sendPrefixless("UTIL_INFO_MEMBER", player, schematicMembers.stream().reduce((s, s2) -> s + ", " + s2).orElse(""));
             }
         }
@@ -311,7 +316,7 @@ public class SchematicCommandUtils {
 
     public static void check(Player player, Clipboard clipboard, GameModeConfig<Material, String> type, String schemName, boolean gui) {
         AutoCheckerResult result = AutoChecker.impl.check(clipboard, type);
-        if(!result.isOk()) {
+        if (!result.isOk()) {
             result.sendErrorMessage(player, schemName);
         } else {
             SchematicSystem.MESSAGE.send("UTIL_CHECK_SUCCESS", player, schemName);
@@ -328,7 +333,7 @@ public class SchematicCommandUtils {
             if (nodes.isEmpty()) {
                 currentNode = Optional.ofNullable(SchematicNode.byIdAndUser(user, SchematicNode.createSchematicDirectory(user.getId(), layers[i], currentNode.map(SchematicNode::getId).orElse(null)).getId()));
             } else {
-                if(nodes.stream().anyMatch(SchematicNode::isDir)) {
+                if (nodes.stream().anyMatch(SchematicNode::isDir)) {
                     currentNode = nodes.stream().filter(SchematicNode::isDir).findFirst();
                 } else {
                     currentNode = Optional.ofNullable(SchematicNode.byIdAndUser(user, SchematicNode.createSchematicDirectory(user.getId(), layers[i] + "-dir-" + System.currentTimeMillis() % 100, currentNode.map(SchematicNode::getId).orElse(null)).getId()));
@@ -362,11 +367,11 @@ public class SchematicCommandUtils {
 
     public static void loadSchem(Player player, SchematicNode node, int revision) {
         SteamwarUser user = getUser(player);
-        if(BauServerInfo.isBauServer() && BauServerInfo.getOwnerId() != user.getId() &&
+        if (BauServerInfo.isBauServer() && BauServerInfo.getOwnerId() != user.getId() &&
                 (Punishment.isPunished(user, Punishment.PunishmentType.NoSchemSharing, punishment ->
                         SchematicSystem.MESSAGE.send("UTIL_LOAD_NOT_HERE", player)) ||
-                Punishment.isPunished(SteamwarUser.byId(BauServerInfo.getOwnerId()), Punishment.PunishmentType.NoSchemReceiving, punishment ->
-                        SchematicSystem.MESSAGE.send("UTIL_LOAD_NOT_HERE_ALL", player)))) {
+                        Punishment.isPunished(SteamwarUser.byId(BauServerInfo.getOwnerId()), Punishment.PunishmentType.NoSchemReceiving, punishment ->
+                                SchematicSystem.MESSAGE.send("UTIL_LOAD_NOT_HERE_ALL", player)))) {
             return;
         }
         if (node.isDir()) {
@@ -486,11 +491,11 @@ public class SchematicCommandUtils {
 
     private static void submitSchemGUI(Player player, SchematicNode node, SchematicType type) {
         SWInventory inv = new SWInventory(player, 9, SchematicSystem.MESSAGE.parse("UTIL_SUBMIT_TITLE", player));
-        inv.setItem(0, Material.OAK_SIGN, SchematicSystem.MESSAGE.parse(node.allowReplay()?"UTIL_SUBMIT_REPLAY_ON":"UTIL_SUBMIT_REPLAY_OFF", player), click -> {
+        inv.setItem(0, Material.OAK_SIGN, SchematicSystem.MESSAGE.parse(node.allowReplay() ? "UTIL_SUBMIT_REPLAY_ON" : "UTIL_SUBMIT_REPLAY_OFF", player), click -> {
             node.setAllowReplay(!node.allowReplay());
             submitSchemGUI(player, node, type);
         });
-        inv.setItem(1, node.replaceColor() ? Material.PINK_WOOL : Material.LIGHT_GRAY_WOOL, SchematicSystem.MESSAGE.parse(node.replaceColor()?"UTIL_SUBMIT_COLOR_ON":"UTIL_SUBMIT_COLOR_OFF", player), click -> {
+        inv.setItem(1, node.replaceColor() ? Material.PINK_WOOL : Material.LIGHT_GRAY_WOOL, SchematicSystem.MESSAGE.parse(node.replaceColor() ? "UTIL_SUBMIT_COLOR_ON" : "UTIL_SUBMIT_COLOR_OFF", player), click -> {
             node.setReplaceColor(!node.replaceColor());
             submitSchemGUI(player, node, type);
         });

@@ -156,7 +156,7 @@ public class MaterialLazyInit {
                     } else if (string.startsWith(">=")) {
                         if (blastResistance < Double.parseDouble(string.substring(2))) return false;
                     } else if (string.startsWith("<=")) {
-                        if (blastResistance > Double.parseDouble(string.substring(2)))return false;
+                        if (blastResistance > Double.parseDouble(string.substring(2))) return false;
                     } else if (string.startsWith(">")) {
                         if (blastResistance <= Double.parseDouble(string.substring(1))) return false;
                     } else if (string.startsWith("<")) {

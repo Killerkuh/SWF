@@ -33,38 +33,42 @@ public class SWListInv<T> extends SWInventory {
     private final List<SWListEntry<T>> elements;
     private int page;
 
-    public SWListInv(PlayerChatter p, Message t, List<SWListEntry<T>> l, ListCallback<T> c){
-        super(p, (l.size()>45) ? 54 : (l.size() + 9-l.size()%9), t);
+    public SWListInv(PlayerChatter p, Message t, List<SWListEntry<T>> l, ListCallback<T> c) {
+        super(p, (l.size() > 45) ? 54 : (l.size() + 9 - l.size() % 9), t);
         callback = c;
         elements = l;
         page = 0;
     }
 
     @Override
-    public void open(){
-        if(elements.size() > 54){
-            if(page != 0)
+    public void open() {
+        if (elements.size() > 54) {
+            if (page != 0) {
                 addItem(45, new SWItem("LIME_DYE", new Message("INV_PAGE_BACK", "e")), (InvCallback.ClickType click) -> {
                     page--;
                     open();
                 });
-            else
-                addItem(45, new SWItem("GRAY_DYE", new Message("INV_PAGE_BACK", "7")), (InvCallback.ClickType click) -> {});
-            if(page < elements.size()/45)
+            } else {
+                addItem(45, new SWItem("GRAY_DYE", new Message("INV_PAGE_BACK", "7")), (InvCallback.ClickType click) -> {
+                });
+            }
+            if (page < elements.size() / 45) {
                 addItem(53, new SWItem("LIME_DYE", new Message("INV_PAGE_NEXT", "e")), (InvCallback.ClickType click) -> {
                     page++;
                     open();
                 });
-            else
-                addItem(53, new SWItem("GRAY_DYE", new Message("INV_PAGE_NEXT", "7")), (InvCallback.ClickType click) -> {});
+            } else {
+                addItem(53, new SWItem("GRAY_DYE", new Message("INV_PAGE_NEXT", "7")), (InvCallback.ClickType click) -> {
+                });
+            }
         }
 
-        int ipageLimit = elements.size() - page*45;
-        if(ipageLimit > 45 && elements.size() > 54){
+        int ipageLimit = elements.size() - page * 45;
+        if (ipageLimit > 45 && elements.size() > 54) {
             ipageLimit = 45;
         }
-        int i = page*45;
-        for(int ipage=0; ipage < ipageLimit; ipage++ ){
+        int i = page * 45;
+        for (int ipage = 0; ipage < ipageLimit; ipage++) {
             SWItem e = elements.get(i).getItem();
 
             final int pos = i;
@@ -75,7 +79,7 @@ public class SWListInv<T> extends SWInventory {
         super.open();
     }
 
-    public interface ListCallback<T>{
+    public interface ListCallback<T> {
         void clicked(InvCallback.ClickType click, T element);
     }
 

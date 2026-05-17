@@ -27,8 +27,9 @@ import de.steamwar.tntleague.inventory.DealerInventory.Companion.itemsByCategory
 import de.steamwar.tntleague.message
 import org.bukkit.entity.Player
 
-class CategoryInventory(player: Player, category: TNTLeagueConfig.ItemCategory): KotlinInventory(player) {
-    override fun createInventory() = SWInventory(player, 9 * 6, message.parse("DEALER", player))
+class CategoryInventory(player: Player, category: TNTLeagueConfig.ItemCategory) : KotlinInventory(player) {
+    override fun createInventory() =
+        SWInventory(player, 9 * 6, message.parse("DEALER", player))
 
     init {
         itemsByCategory[category]!!.forEachIndexed { index, item ->

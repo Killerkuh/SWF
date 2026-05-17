@@ -76,7 +76,8 @@ object TNTLeagueWorldConfig {
 }
 
 fun ConfigurationSection.getWorldLocation(s: String, default: Location? = null): Location {
-    val section = getConfigurationSection(s) ?: return default!!
+    val section = getConfigurationSection(s)
+        ?: return default!!
 
     val x = section.getDouble("x")
     val y = section.getDouble("y")

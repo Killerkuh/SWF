@@ -52,37 +52,42 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
         val PERMA_TIME: Timestamp = Timestamp.from(Instant.ofEpochSecond(946674800))
 
         @JvmStatic
-        fun getPunsihmentOfPlayer(user: Int, type: PunishmentType) = useDb {
-            find { (PunishmentTable.userId eq user) and (PunishmentTable.type eq type) }.orderBy(PunishmentTable.id to SortOrder.DESC)
-                .firstOrNull()
-        }
-
-        @JvmStatic
-        fun getPunishmentsOfPlayer(user: Int) = useDb {
-            find {
-                PunishmentTable.id inSubQuery PunishmentTable.select(PunishmentTable.id.max())
-                    .where { PunishmentTable.userId eq user }.groupBy(
-                        PunishmentTable.type
-                    )
-            }.associateBy { it.type }.toMutableMap()
-        }
-
-        @JvmStatic
-        fun getAllPunishmentsOfPlayer(user: Int) = useDb {
-            find { PunishmentTable.userId eq user }.orderBy(PunishmentTable.id to SortOrder.DESC).toList()
-        }
-
-        @JvmStatic
-        fun isPunished(user: SteamwarUser, type: PunishmentType, callback: Consumer<Punishment>): Boolean = useDb {
-            val punishment = getPunsihmentOfPlayer(user.id.value, type) ?: return@useDb false
-
-            if (punishment.isCurrent()) {
-                callback.accept(punishment)
-                return@useDb true
+        fun getPunsihmentOfPlayer(user: Int, type: PunishmentType) =
+            useDb {
+                find { (PunishmentTable.userId eq user) and (PunishmentTable.type eq type) }.orderBy(PunishmentTable.id to SortOrder.DESC)
+                    .firstOrNull()
             }
 
-            return@useDb false
-        }
+        @JvmStatic
+        fun getPunishmentsOfPlayer(user: Int) =
+            useDb {
+                find {
+                    PunishmentTable.id inSubQuery PunishmentTable.select(PunishmentTable.id.max())
+                        .where { PunishmentTable.userId eq user }.groupBy(
+                            PunishmentTable.type
+                        )
+                }.associateBy { it.type }.toMutableMap()
+            }
+
+        @JvmStatic
+        fun getAllPunishmentsOfPlayer(user: Int) =
+            useDb {
+                find { PunishmentTable.userId eq user }.orderBy(PunishmentTable.id to SortOrder.DESC).toList()
+            }
+
+        @JvmStatic
+        fun isPunished(user: SteamwarUser, type: PunishmentType, callback: Consumer<Punishment>): Boolean =
+            useDb {
+                val punishment = getPunsihmentOfPlayer(user.id.value, type)
+                    ?: return@useDb false
+
+                if (punishment.isCurrent()) {
+                    callback.accept(punishment)
+                    return@useDb true
+                }
+
+                return@useDb false
+            }
 
         @JvmStatic
         fun createPunishment(
@@ -92,17 +97,18 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
             reason: String,
             endTime: Timestamp,
             perma: Boolean
-        ) = useDb {
-            new {
-                this.userId = user
-                this.punisher = executor
-                this.type = type
-                this.startTime = Timestamp.from(Instant.now())
-                this.endTime = endTime
-                this.perma = perma
-                this.reason = reason
+        ) =
+            useDb {
+                new {
+                    this.userId = user
+                    this.punisher = executor
+                    this.type = type
+                    this.startTime = Timestamp.from(Instant.now())
+                    this.endTime = endTime
+                    this.perma = perma
+                    this.reason = reason
+                }
             }
-        }
     }
 
     var userId by PunishmentTable.userId.transform({ EntityID(it, SteamwarUserTable) }, { it.value })
@@ -120,9 +126,11 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
     var reason by PunishmentTable.reason
         private set
 
-    fun isPerma() = perma
+    fun isPerma() =
+        perma
 
-    fun isCurrent() = perma || endTime.after(Date())
+    fun isCurrent() =
+        perma || endTime.after(Date())
 
     enum class PunishmentType(
         val teamMessage: String?,
@@ -185,6 +193,7 @@ class Punishment(id: EntityID<Int>) : IntEntity(id) {
         ),
         Note("NOTE_TEAM", null, null, null, null, UserPerm.PUNISHMENTS, true);
 
-        fun isMulti() = multi
+        fun isMulti() =
+            multi
     }
 }

@@ -38,6 +38,7 @@ import java.util.stream.Collectors;
 public interface ParticleRequirement {
 
     String getRequirementName(Player player);
+
     boolean test(SteamwarUser user, Set<Integer> eventTeilname, String eggHuntConfig);
 
     ParticleRequirement SERVER_TEAM = new ParticleRequirement() {

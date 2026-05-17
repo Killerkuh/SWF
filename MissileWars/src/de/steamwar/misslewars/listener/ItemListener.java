@@ -43,83 +43,80 @@ import java.util.Set;
 @Linked
 public class ItemListener extends BasicListener {
 
-	private Set<Integer> RED_ITEMS = new HashSet<>();
-	private Set<Integer> BLUE_ITEMS = new HashSet<>();
+    private Set<Integer> RED_ITEMS = new HashSet<>();
+    private Set<Integer> BLUE_ITEMS = new HashSet<>();
 
-	public ItemListener() {
-		super(EnumSet.of(FightState.FIGHTING));
-	}
+    public ItemListener() {
+        super(EnumSet.of(FightState.FIGHTING));
+    }
 
-	@Override
-	public void enable() {
-		super.enable();
-		RED_ITEMS.clear();
-		BLUE_ITEMS.clear();
-	}
+    @Override
+    public void enable() {
+        super.enable();
+        RED_ITEMS.clear();
+        BLUE_ITEMS.clear();
+    }
 
-	@EventHandler
-	public void onItemClick(PlayerInteractEvent e) {
-		ItemStack item = e.getItem();
-		if (item == null)
-			return;
-		if (e.getPlayer().hasCooldown(item.getType())) return;
+    @EventHandler
+    public void onItemClick(PlayerInteractEvent e) {
+        ItemStack item = e.getItem();
+        if (item == null) return;
+        if (e.getPlayer().hasCooldown(item.getType())) return;
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK && e.getAction() != Action.RIGHT_CLICK_AIR) return;
 
-		if (e.getAction() != Action.RIGHT_CLICK_BLOCK && e.getAction() != Action.RIGHT_CLICK_AIR)
-			return;
+        if (SpecialItem.handleUse(item, e.getPlayer()) && item.getType() != Material.SPLASH_POTION) {
+            item.setAmount(item.getAmount() - 1);
+            e.getPlayer().updateInventory();
+            e.setCancelled(true);
+        }
+    }
 
-		if (SpecialItem.handleUse(item, e.getPlayer()) && item.getType() != Material.SPLASH_POTION) {
-			item.setAmount(item.getAmount()-1);
-			e.getPlayer().updateInventory();
-			e.setCancelled(true);
-		}
-	}
+    @EventHandler
+    public void onThrow(ProjectileLaunchEvent e) {
+        SpecialItem.handleThrow(e);
+    }
 
-	@EventHandler
-	public void onThrow(ProjectileLaunchEvent e) {
-		SpecialItem.handleThrow(e);
-	}
+    @EventHandler
+    public void onHit(ProjectileHitEvent e) {
+        SpecialItem.handleHit(e);
+    }
 
-	@EventHandler
-	public void onHit(ProjectileHitEvent e) {
-		SpecialItem.handleHit(e);
-	}
+    @EventHandler
+    public void onItemDrop(PlayerDropItemEvent e) {
+        MWTeam mwTeam = MissileWars.getTeam(e.getPlayer());
+        if (mwTeam == null) {
+            e.setCancelled(true);
+            return;
+        }
+        if (e.getItemDrop().getItemStack().isSimilar(MWTeam.bow)) {
+            e.setCancelled(true);
+            return;
+        }
+        if (mwTeam == MissileWars.getRedTeam()) {
+            RED_ITEMS.add(e.getItemDrop().getEntityId());
+        } else {
+            BLUE_ITEMS.add(e.getItemDrop().getEntityId());
+        }
+    }
 
-	@EventHandler
-	public void onItemDrop(PlayerDropItemEvent e){
-		MWTeam mwTeam = MissileWars.getTeam(e.getPlayer());
-		if (mwTeam == null) {
-			e.setCancelled(true);
-			return;
-		}
-		if (e.getItemDrop().getItemStack().isSimilar(MWTeam.bow)) {
-			e.setCancelled(true);
-			return;
-		}
-		if (mwTeam == MissileWars.getRedTeam()) {
-			RED_ITEMS.add(e.getItemDrop().getEntityId());
-		} else {
-			BLUE_ITEMS.add(e.getItemDrop().getEntityId());
-		}
-	}
+    @EventHandler
+    public void onEntityPickupItem(EntityPickupItemEvent e) {
+        Player player = (Player) e.getEntity();
+        MWTeam mwTeam = MissileWars.getTeam(player);
+        if (mwTeam == null) {
+            e.setCancelled(true);
+            return;
+        }
+        if (mwTeam == MissileWars.getRedTeam() && !RED_ITEMS.contains(e.getItem().getEntityId())) {
+            e.setCancelled(true);
+        } else if (mwTeam == MissileWars.getBlueTeam() && !BLUE_ITEMS.contains(e.getItem().getEntityId())) {
+            e.setCancelled(true);
+        }
+    }
 
-	@EventHandler
-	public void onEntityPickupItem(EntityPickupItemEvent e) {
-		Player player = (Player) e.getEntity();
-		MWTeam mwTeam = MissileWars.getTeam(player);
-		if (mwTeam == null) {
-			e.setCancelled(true);
-			return;
-		}
-		if (mwTeam == MissileWars.getRedTeam() && !RED_ITEMS.contains(e.getItem().getEntityId())) {
-			e.setCancelled(true);
-		} else if (mwTeam == MissileWars.getBlueTeam() && !BLUE_ITEMS.contains(e.getItem().getEntityId())) {
-			e.setCancelled(true);
-		}
-	}
-
-	@EventHandler
-	public void onItemDespawn(ItemDespawnEvent event) {
-		RED_ITEMS.remove(event.getEntity().getEntityId());
-		BLUE_ITEMS.remove(event.getEntity().getEntityId());
-	}
+    @EventHandler
+    public void onItemDespawn(ItemDespawnEvent event) {
+        RED_ITEMS.remove(event.getEntity().getEntityId());
+        BLUE_ITEMS.remove(event.getEntity().getEntityId());
+    }
 }

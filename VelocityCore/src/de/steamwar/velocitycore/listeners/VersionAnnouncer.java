@@ -56,11 +56,9 @@ public class VersionAnnouncer extends BasicListener {
             }).delay(Duration.of(100, ChronoUnit.MILLIS)).schedule();
         }
 
-        if(playerVersion == serverVersion)
-            return;
+        if (playerVersion == serverVersion) return;
 
-        if(!Subserver.isBuild(Subserver.getSubserver(server)))
-            return;
+        if (!Subserver.isBuild(Subserver.getSubserver(server))) return;
 
         player.sendActionBar(Chatter.of(player).parse("SERVER_VERSION", ProtocolVersion.getProtocolVersion(serverVersion).getMostRecentSupportedVersion()));
     }

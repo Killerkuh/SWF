@@ -64,10 +64,11 @@ public class MWTeam {
         this.color = color;
         this.spawn = spawn;
         this.portalZ = portalZ;
-        if (FightScoreboard.getScoreboard().getTeam(teamName) == null)
+        if (FightScoreboard.getScoreboard().getTeam(teamName) == null) {
             sbteam = FightScoreboard.getScoreboard().registerNewTeam(teamName);
-        else
+        } else {
             sbteam = FightScoreboard.getScoreboard().getTeam(teamName);
+        }
         assert sbteam != null;
         sbteam.setAllowFriendlyFire(false);
         sbteam.setColor(ChatColor.getByChar(color.charAt(1)));
@@ -178,8 +179,9 @@ public class MWTeam {
         p.getInventory().setItem(0, bow);
         sbteam.addPlayer(p);
         p.setDisplayName(color + p.getName());
-        if (MissileWars.getFightState() == FightState.WAITING && !enemy().players.isEmpty())
+        if (MissileWars.getFightState() == FightState.WAITING && !enemy().players.isEmpty()) {
             MissileWars.startRound();
+        }
     }
 
     public void leave(Player p) {
@@ -196,8 +198,9 @@ public class MWTeam {
         p.getInventory().clear();
 
         p.setDisplayName("§7" + p.getName());
-        if (players.isEmpty() && MissileWars.getFightState() == FightState.FIGHTING)
+        if (players.isEmpty() && MissileWars.getFightState() == FightState.FIGHTING) {
             MissileWars.end(WinReasons.NO_ENEMY, enemy());
+        }
 
         sbteam.removePlayer(p);
     }
@@ -223,9 +226,7 @@ public class MWTeam {
     }
 
     private MWTeam enemy() {
-        if (this == MissileWars.getRedTeam())
-            return MissileWars.getBlueTeam();
-
+        if (this == MissileWars.getRedTeam()) return MissileWars.getBlueTeam();
         return MissileWars.getRedTeam();
     }
 

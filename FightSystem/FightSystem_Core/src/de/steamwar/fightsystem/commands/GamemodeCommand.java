@@ -58,7 +58,7 @@ public class GamemodeCommand extends BukkitCommand {
     public boolean execute(CommandSender sender, String currentAlias, String[] args) {
         if (!(sender instanceof Player)) {
             return false;
-        }else if (args.length == 0) {
+        } else if (args.length == 0) {
             FightSystem.getMessage().sendPrefixless("GAMEMODE_HELP", sender);
             return false;
         }
@@ -72,7 +72,7 @@ public class GamemodeCommand extends BukkitCommand {
 
         GameMode mode = createMode(args[0]);
 
-        if(mode == null){
+        if (mode == null) {
             FightSystem.getMessage().sendPrefixless("GAMEMODE_UNKNOWN", p, ChatMessageType.ACTION_BAR, args[0]);
             return false;
         }
@@ -82,26 +82,28 @@ public class GamemodeCommand extends BukkitCommand {
     }
 
     @SuppressWarnings("deprecation")
-    private GameMode createMode(String modeArg){
+    private GameMode createMode(String modeArg) {
         try {
             return GameMode.getByValue(Integer.parseInt(modeArg));
         } catch (NumberFormatException ignored) {
-            if ((modeArg.equalsIgnoreCase("creative")) || (modeArg.equalsIgnoreCase("c")))
+            if ((modeArg.equalsIgnoreCase("creative")) || (modeArg.equalsIgnoreCase("c"))) {
                 return GameMode.CREATIVE;
-            else if ((modeArg.equalsIgnoreCase("adventure")) || (modeArg.equalsIgnoreCase("a")))
+            } else if ((modeArg.equalsIgnoreCase("adventure")) || (modeArg.equalsIgnoreCase("a"))) {
                 return GameMode.ADVENTURE;
-            else if ((modeArg.equalsIgnoreCase("spectator")) || (modeArg.equalsIgnoreCase("sp")))
+            } else if ((modeArg.equalsIgnoreCase("spectator")) || (modeArg.equalsIgnoreCase("sp"))) {
                 return GameMode.SPECTATOR;
-            else if ((modeArg.equalsIgnoreCase("survival")) || (modeArg.equalsIgnoreCase("s")))
+            } else if ((modeArg.equalsIgnoreCase("survival")) || (modeArg.equalsIgnoreCase("s"))) {
                 return GameMode.SURVIVAL;
+            }
         }
         return null;
     }
 
     @Override
     public List<String> tabComplete(CommandSender sender, String alias, String[] args) {
-        if (args.length == 1)
+        if (args.length == 1) {
             return StringUtil.copyPartialMatches(args[0], GAMEMODE_NAMES, new ArrayList<>(GAMEMODE_NAMES.size()));
+        }
         return ImmutableList.of();
     }
 

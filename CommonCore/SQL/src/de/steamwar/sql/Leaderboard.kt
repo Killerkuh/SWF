@@ -48,37 +48,42 @@ object LeaderboardTable : CompositeIdTable("Leaderboard") {
 class Leaderboard(id: EntityID<CompositeID>) : CompositeEntity(id) {
     companion object : CompositeEntityClass<Leaderboard>(LeaderboardTable) {
         @JvmStatic
-        fun getLeaderboard(name: String) = useDb {
-            find { LeaderboardTable.name eq name }.orderBy(LeaderboardTable.time to SortOrder.ASC).limit(5).toList()
-        }
-
-        @JvmStatic
-        fun getPlayerTime(user: SteamwarUser, name: String) = useDb {
-            find { (LeaderboardTable.userId eq user.id.value) and (LeaderboardTable.name eq name) }.firstOrNull()
-        }
-
-        @JvmStatic
-        fun getPlayerPlacement(user: SteamwarUser, name: String) = useDb {
-            LeaderboardTable.select(LeaderboardTable.time.count())
-                .where {
-                    (LeaderboardTable.name eq name) and (LeaderboardTable.time lessSubQuery LeaderboardTable.select(
-                        LeaderboardTable.time
-                    ).where { (LeaderboardTable.userId eq user.id.value) and (LeaderboardTable.name eq name) })
-                }
-                .firstOrNull()?.get(LeaderboardTable.time.count())?.toInt() ?: Int.MAX_VALUE
-        }
-
-        @JvmStatic
-        fun upsert(userId: Int, name: String, time: Long, bestTime: Boolean) = useDb {
-            LeaderboardTable.upsert(
-                onUpdateExclude = listOf(LeaderboardTable.updatedAt, LeaderboardTable.userId, LeaderboardTable.name)
-            ) {
-                it[LeaderboardTable.userId] = userId
-                it[LeaderboardTable.name] = name
-                it[LeaderboardTable.time] = time
-                it[LeaderboardTable.bestTime] = bestTime
+        fun getLeaderboard(name: String) =
+            useDb {
+                find { LeaderboardTable.name eq name }.orderBy(LeaderboardTable.time to SortOrder.ASC).limit(5).toList()
             }
-        }
+
+        @JvmStatic
+        fun getPlayerTime(user: SteamwarUser, name: String) =
+            useDb {
+                find { (LeaderboardTable.userId eq user.id.value) and (LeaderboardTable.name eq name) }.firstOrNull()
+            }
+
+        @JvmStatic
+        fun getPlayerPlacement(user: SteamwarUser, name: String) =
+            useDb {
+                LeaderboardTable.select(LeaderboardTable.time.count())
+                    .where {
+                        (LeaderboardTable.name eq name) and (LeaderboardTable.time lessSubQuery LeaderboardTable.select(
+                            LeaderboardTable.time
+                        ).where { (LeaderboardTable.userId eq user.id.value) and (LeaderboardTable.name eq name) })
+                    }
+                    .firstOrNull()?.get(LeaderboardTable.time.count())?.toInt()
+                    ?: Int.MAX_VALUE
+            }
+
+        @JvmStatic
+        fun upsert(userId: Int, name: String, time: Long, bestTime: Boolean) =
+            useDb {
+                LeaderboardTable.upsert(
+                    onUpdateExclude = listOf(LeaderboardTable.updatedAt, LeaderboardTable.userId, LeaderboardTable.name)
+                ) {
+                    it[LeaderboardTable.userId] = userId
+                    it[LeaderboardTable.name] = name
+                    it[LeaderboardTable.time] = time
+                    it[LeaderboardTable.bestTime] = bestTime
+                }
+            }
     }
 
     val user by LeaderboardTable.userId.transform({ EntityID(it, SteamwarUserTable) }, { it.value })

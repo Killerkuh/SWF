@@ -101,13 +101,15 @@ public class TechHider {
     private static final Function<Object, Object> blockChangeCloner = ProtocolUtils.shallowCloneGenerator(blockChangePacket);
     private static final Reflection.Field<?> blockChangePosition = Reflection.getField(blockChangePacket, blockPosition, 0);
     private static final Reflection.Field<?> blockChangeBlockData = Reflection.getField(blockChangePacket, iBlockData, 0);
+
     private Object blockChangeHider(Player p, Object packet) {
         switch (locationEvaluator.checkBlockPos(p, blockChangePosition.get(packet))) {
             case SKIP:
                 return packet;
             case CHECK:
-                if(!iBlockDataHidden((BlockState) blockChangeBlockData.get(packet)))
+                if (!iBlockDataHidden((BlockState) blockChangeBlockData.get(packet))) {
                     return packet;
+                }
             case HIDE:
                 packet = blockChangeCloner.apply(packet);
                 blockChangeBlockData.set(packet, obfuscationTarget);
@@ -122,21 +124,25 @@ public class TechHider {
 
     private static final Class<?> blockActionPacket = ClientboundBlockEventPacket.class;
     private static final Reflection.Field<?> blockActionPosition = Reflection.getField(blockActionPacket, blockPosition, 0);
+
     private Object blockActionHider(Player p, Object packet) {
-        if (locationEvaluator.checkBlockPos(p, blockActionPosition.get(packet)) == State.SKIP)
+        if (locationEvaluator.checkBlockPos(p, blockActionPosition.get(packet)) == State.SKIP) {
             return packet;
+        }
         return null;
     }
 
     public static final Class<?> tileEntityDataPacket = ClientboundBlockEntityDataPacket.class;
     private static final Reflection.Field<?> tileEntityDataPosition = Reflection.getField(tileEntityDataPacket, blockPosition, 0);
+
     private Object tileEntityDataHider(Player p, Object packet) {
         switch (locationEvaluator.checkBlockPos(p, tileEntityDataPosition.get(packet))) {
             case SKIP:
                 return packet;
             case CHECK:
-                if(ProtocolWrapper.impl.unfilteredTileEntityDataAction(packet))
+                if (ProtocolWrapper.impl.unfilteredTileEntityDataAction(packet)) {
                     return packet;
+                }
             default:
                 return null;
         }
@@ -155,9 +161,11 @@ public class TechHider {
         }
 
         boolean skipChunk(Player player, int x, int z);
+
         default boolean skipChunkSection(Player player, int x, int y, int z) {
             return skipChunk(player, x, z);
         }
+
         default State check(Player player, int x, int y, int z) {
             return skipChunkSection(player, ProtocolUtils.posToChunk(x), ProtocolUtils.posToChunk(y), ProtocolUtils.posToChunk(z)) ? State.SKIP : State.CHECK;
         }

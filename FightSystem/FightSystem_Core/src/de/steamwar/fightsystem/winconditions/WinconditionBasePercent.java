@@ -44,7 +44,8 @@ public abstract class WinconditionBasePercent extends Wincondition implements Pr
             win(Fight.getOpposite(team), "WIN_PERCENT", team.getColoredName());
         }
     };
-    protected Consumer<FightTeam> postEnable = team -> {};
+    protected Consumer<FightTeam> postEnable = team -> {
+    };
 
     public WinconditionBasePercent(Winconditions wincondition, String windescription) {
         super(windescription);
@@ -92,8 +93,8 @@ public abstract class WinconditionBasePercent extends Wincondition implements Pr
         public void onEntityExplode(EntityExplodeEvent event) {
             if (
                     event.getEntityType() != EntityType.TNT ||
-                    !team.getExtendRegion().inRegion(event.getEntity().getLocation()) ||
-                    (!Config.GameModeConfig.WinConditionParams.PercentEntern && !Config.GameModeConfig.EnterStages.isEmpty() && Config.GameModeConfig.EnterStages.get(0) >= Wincondition.getTimeOverCountdown().getTimeLeft())
+                            !team.getExtendRegion().inRegion(event.getEntity().getLocation()) ||
+                            (!Config.GameModeConfig.WinConditionParams.PercentEntern && !Config.GameModeConfig.EnterStages.isEmpty() && Config.GameModeConfig.EnterStages.get(0) >= Wincondition.getTimeOverCountdown().getTimeLeft())
             ) {
                 return;
             }
@@ -111,8 +112,9 @@ public abstract class WinconditionBasePercent extends Wincondition implements Pr
             totalBlocks = 0;
             countAnyBlock = false;
             team.getSchemRegion().forEach((x, y, z) -> {
-                if (Config.GameModeConfig.WinConditionParams.Blocks.contains(Config.world.getBlockAt(x, y, z).getType()) == Config.GameModeConfig.WinConditionParams.BlocksWhitelist)
+                if (Config.GameModeConfig.WinConditionParams.Blocks.contains(Config.world.getBlockAt(x, y, z).getType()) == Config.GameModeConfig.WinConditionParams.BlocksWhitelist) {
                     totalBlocks++;
+                }
             });
             // Edge Case for DirtBlock
             if (totalBlocks == 0) {

@@ -32,13 +32,11 @@ public class SchematicData {
 
     public SchematicData(SchematicNode node) {
         this.data = NodeData.getLatest(node);
-        if(node.isDir())
-            throw new SecurityException("Node is Directory");
+        if (node.isDir()) throw new SecurityException("Node is Directory");
     }
 
     public SchematicData(SchematicNode node, int revision) {
-        if(node.isDir())
-            throw new SecurityException("Node is Directory");
+        if (node.isDir()) throw new SecurityException("Node is Directory");
 
         if (revision < 1) {
             this.data = NodeData.getLatest(node);

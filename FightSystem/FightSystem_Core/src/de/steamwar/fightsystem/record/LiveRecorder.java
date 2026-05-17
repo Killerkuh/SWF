@@ -37,7 +37,7 @@ public class LiveRecorder extends StateDependent implements Recorder {
     private DataOutputStream outputStream;
     private Socket socket;
 
-    public LiveRecorder(){
+    public LiveRecorder() {
         super(Config.LiveReplay, FightState.AntiSpectate);
         register();
     }

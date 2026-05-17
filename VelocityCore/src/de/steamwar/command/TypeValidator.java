@@ -21,4 +21,5 @@ package de.steamwar.command;
 
 import de.steamwar.messages.Chatter;
 
-public interface TypeValidator<T> extends AbstractValidator<Chatter, T> {}
+public interface TypeValidator<T> extends AbstractValidator<Chatter, T> {
+}

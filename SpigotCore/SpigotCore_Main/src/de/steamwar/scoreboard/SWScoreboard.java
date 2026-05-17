@@ -38,7 +38,7 @@ public class SWScoreboard {
 
     static {
         Bukkit.getScheduler().runTaskTimer(Core.getInstance(), () -> {
-            for(Map.Entry<Player, ScoreboardCallback> scoreboard : playerBoards.entrySet()) {
+            for (Map.Entry<Player, ScoreboardCallback> scoreboard : playerBoards.entrySet()) {
                 render(scoreboard.getKey(), scoreboard.getValue());
             }
         }, 10, 5);

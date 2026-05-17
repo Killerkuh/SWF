@@ -43,13 +43,13 @@ import java.util.Map;
 @Linked
 public class WinconditionTimeTechKO extends Wincondition implements Listener {
 
-    private static final int TECH_KO_HALF_TIME = Config.GameModeConfig.WinConditionParams.TechKoTime/2;
+    private static final int TECH_KO_HALF_TIME = Config.GameModeConfig.WinConditionParams.TechKoTime / 2;
 
     private final Map<Integer, FightTeam> spawnLocations = new HashMap<>();
     private final Map<FightTeam, TechKOCountdown> countdowns = new HashMap<>();
     private final Map<FightTeam, Integer> currentTime = new HashMap<>();
 
-    public WinconditionTimeTechKO(){
+    public WinconditionTimeTechKO() {
         super("TechKO");
 
         new StateDependentListener(Winconditions.TIME_TECH_KO, FightState.Running, this);
@@ -72,12 +72,11 @@ public class WinconditionTimeTechKO extends Wincondition implements Listener {
 
     @EventHandler
     public void onSpawn(EntitySpawnEvent e) {
-        if(e.getEntityType() != EntityType.TNT)
-            return;
+        if (e.getEntityType() != EntityType.TNT) return;
 
         Location location = e.getLocation();
-        for(FightTeam team : Fight.teams()) {
-            if(team.getExtendRegion().inRegion(location)) {
+        for (FightTeam team : Fight.teams()) {
+            if (team.getExtendRegion().inRegion(location)) {
                 spawnLocations.put(e.getEntity().getEntityId(), team);
                 break;
             }
@@ -86,29 +85,27 @@ public class WinconditionTimeTechKO extends Wincondition implements Listener {
 
     @EventHandler
     public void onExplode(EntityExplodeEvent e) {
-        if(e.getEntityType() != EntityType.TNT)
-            return;
+        if (e.getEntityType() != EntityType.TNT) return;
 
         FightTeam spawn = spawnLocations.remove(e.getEntity().getEntityId());
-        if(spawn == null)
-            return;
+        if (spawn == null) return;
 
         Location location = e.getLocation();
-        for(FightTeam team : Fight.teams()) {
-            if(team != spawn && team.getExtendRegion().inRegion(location)) {
+        for (FightTeam team : Fight.teams()) {
+            if (team != spawn && team.getExtendRegion().inRegion(location)) {
                 currentTime.put(spawn, TECH_KO_HALF_TIME);
                 TechKOCountdown countdown = countdowns.remove(spawn);
-                if(countdown != null)
-                    countdown.disable();
+                if (countdown != null) countdown.disable();
             }
         }
     }
 
-    private void run(){
+    private void run() {
         currentTime.entrySet().forEach(entry -> {
             entry.setValue(entry.getValue() - 1);
-            if(entry.getValue() == 0)
+            if (entry.getValue() == 0) {
                 countdowns.put(entry.getKey(), new TechKOCountdown(entry.getKey(), TECH_KO_HALF_TIME));
+            }
         });
     }
 

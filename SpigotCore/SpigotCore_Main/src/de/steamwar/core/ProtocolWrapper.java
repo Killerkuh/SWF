@@ -33,7 +33,7 @@ import java.util.EnumSet;
 public class ProtocolWrapper {
 
     public Object playerInfoPacketConstructor(PlayerInfoAction action, GameProfile profile, GameMode mode) {
-        if(action == PlayerInfoAction.REMOVE) {
+        if (action == PlayerInfoAction.REMOVE) {
             return new ClientboundPlayerInfoRemovePacket(Collections.singletonList(profile.getId()));
         }
 

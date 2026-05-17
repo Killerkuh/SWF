@@ -42,17 +42,18 @@ public class WinconditionPoints extends WinconditionBasePercent implements Liste
 
     private final Map<FightTeam, TeamPoints> teamMap = new HashMap<>();
 
-    public WinconditionPoints(){
+    public WinconditionPoints() {
         super(Winconditions.POINTS, "Points");
 
-        checkWin = team -> {};
+        checkWin = team -> {
+        };
         postEnable = this::pointInit;
 
         Fight.teams().forEach(team -> teamMap.put(team, new TeamPoints(team)));
 
         new StateDependentListener(Winconditions.POINTS, FightState.Ingame, this);
 
-        if(Config.GameModeConfig.WinConditions.contains(Winconditions.POINTS)){
+        if (Config.GameModeConfig.WinConditions.contains(Winconditions.POINTS)) {
             timeOverCountdown = new StateDependentCountdown(Winconditions.POINTS, FightState.Running, new TimeOverCountdown(this::timeOver));
         }
     }
@@ -71,26 +72,24 @@ public class WinconditionPoints extends WinconditionBasePercent implements Liste
         handleDeath(event.getPlayer());
     }
 
-    private void handleDeath(Player player){
+    private void handleDeath(Player player) {
         FightTeam team = isTarget(player);
-        if(team == null)
-            return;
+        if (team == null) return;
 
         TeamPoints enemy = teamMap.get(Fight.getOpposite(team));
-        if(team.isPlayerLeader(player)) {
+        if (team.isPlayerLeader(player)) {
             enemy.points += 500;
             timeOver();
-        }else if(team.getPlayers().size() <= 5)
+        } else if (team.getPlayers().size() <= 5) {
             enemy.points += 300;
-        else
+        } else {
             enemy.points += 200;
-
+        }
     }
 
     private void pointInit(FightTeam team) {
         TeamPoints opponent = teamMap.get(Fight.getOpposite(team));
-        if(getTotalBlocks(team) == 0)
-            return;
+        if (getTotalBlocks(team) == 0) return;
 
         teamMap.get(team).setup(getTotalBlocks(Fight.getOpposite(team)));
         opponent.setup(getTotalBlocks(team));
@@ -108,30 +107,30 @@ public class WinconditionPoints extends WinconditionBasePercent implements Liste
         private double factor;
         private int points;
 
-        TeamPoints(FightTeam team){
+        TeamPoints(FightTeam team) {
             this.team = team;
         }
 
-        private void setup(int enemyBlocks){
+        private void setup(int enemyBlocks) {
             points = 0;
-            if(enemyBlocks < getTotalBlocks(team)) {
+            if (enemyBlocks < getTotalBlocks(team)) {
                 this.factor = 100; //Original mit 20 (20% = 0.2 ergeben 2000 Punkte
             } else {
                 double f = 100.0 * getTotalBlocks(team) / enemyBlocks;
 
-                if(f > 100)
+                if (f > 100) {
                     f = 100;
-                else if(f < 40)
+                } else if (f < 40) {
                     f = 40;
+                }
 
                 this.factor = f;
             }
         }
 
-        public int getPoints(){
-            int damagePoints = (int)(getPercent(Fight.getOpposite(team)) * factor);
-            if(damagePoints > MAX_POINTS)
-                damagePoints = MAX_POINTS;
+        public int getPoints() {
+            int damagePoints = (int) (getPercent(Fight.getOpposite(team)) * factor);
+            if (damagePoints > MAX_POINTS) damagePoints = MAX_POINTS;
             return points + damagePoints;
         }
     }

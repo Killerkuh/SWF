@@ -46,12 +46,12 @@ public class MemberPart extends SWCommand {
     @Register("addmember")
     public void addMember(Player player, @Validator("isOwnerValidator") SchematicNode node, SteamwarUser... targets) {
         SteamwarUser user = getUser(player);
-        if(Punishment.isPunished(user, Punishment.PunishmentType.NoSchemSharing, punishment -> SchematicSystem.MESSAGE.send("COMMAND_ADD_PUNISH", player, punishment.getReason()))) {
+        if (Punishment.isPunished(user, Punishment.PunishmentType.NoSchemSharing, punishment -> SchematicSystem.MESSAGE.send("COMMAND_ADD_PUNISH", player, punishment.getReason()))) {
             return;
         }
         List<SteamwarUser> added = new ArrayList<>();
-        for (SteamwarUser target: targets) {
-            if(Punishment.isPunished(target,
+        for (SteamwarUser target : targets) {
+            if (Punishment.isPunished(target,
                     Punishment.PunishmentType.NoSchemReceiving,
                     punishment -> SchematicSystem.MESSAGE.send("COMMAND_ADD_USER_PUNISHED", player, target.getUserName()))) {
                 continue;
@@ -83,7 +83,7 @@ public class MemberPart extends SWCommand {
 
         Optional<String> reduced = added.stream().map(SteamwarUser::getUserName).reduce((s, s2) -> s + ", " + s2);
         if (reduced.isPresent()) {
-            SchematicSystem.MESSAGE.send(added.size()>1?"COMMAND_ADD_MANY":"COMMAND_ADD_ONE", player, reduced.get());
+            SchematicSystem.MESSAGE.send(added.size() > 1 ? "COMMAND_ADD_MANY" : "COMMAND_ADD_ONE", player, reduced.get());
         } else {
             SchematicSystem.MESSAGE.send("COMMAND_ADD_NONE", player);
         }
@@ -98,7 +98,7 @@ public class MemberPart extends SWCommand {
         if (!nodes.isEmpty()) {
             for (SchematicNode schematicNode : nodes) {
                 SchematicNode newNode = mkdirs(schematicNode.generateBreadcrumbs(user).split("/"), target, 1);
-                if(SchematicNode.getSchematicNode(schematicNode.getName(), newNode == null ? 0 : newNode.getId()) != null) {
+                if (SchematicNode.getSchematicNode(schematicNode.getName(), newNode == null ? 0 : newNode.getId()) != null) {
                     schematicNode.setName(schematicNode.getName() + "-" + Instant.now().getEpochSecond() % 1000);
                 }
                 schematicNode.setParent(newNode == null ? null : newNode.getId());

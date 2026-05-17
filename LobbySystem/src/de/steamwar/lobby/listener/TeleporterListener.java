@@ -35,10 +35,10 @@ public class TeleporterListener implements Listener {
     private static final World world = Bukkit.getWorlds().get(0);
 
     private static final Location spawn = world.getSpawnLocation().clone().add(0.5, 0, 0.5);
-    private static final Location team = new Location(world,2719.5, 59, 1311.5, -90, -5);
-    private static final Location map = new Location(world,2336.5,38,1423.5);
-    private static final Location bau = new Location(world,1951,66.1,1337, -38, -5);
-    private static final Location arenen = new Location(world,2255.5,21,1450.5);
+    private static final Location team = new Location(world, 2719.5, 59, 1311.5, -90, -5);
+    private static final Location map = new Location(world, 2336.5, 38, 1423.5);
+    private static final Location bau = new Location(world, 1951, 66.1, 1337, -38, -5);
+    private static final Location arenen = new Location(world, 2255.5, 21, 1450.5);
 
     @EventHandler
     public void handlePlayerInteract(PlayerInteractEvent event) {

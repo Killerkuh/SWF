@@ -27,7 +27,7 @@ import org.jetbrains.exposed.v1.javatime.timestamp
 import org.jetbrains.exposed.v1.jdbc.insert
 import java.sql.Timestamp
 
-object SessionTable: Table("Session") {
+object SessionTable : Table("Session") {
     val userId = reference("UserId", SteamwarUserTable).index()
     val startTime = timestamp("StartTime")
     val endTime = timestamp("EndTime").defaultExpression(CurrentTimestamp)
@@ -35,10 +35,11 @@ object SessionTable: Table("Session") {
 
 object Session {
     @JvmStatic
-    fun insertSession(userId: Int, startTime: Timestamp) = useDb {
-        SessionTable.insert {
-            it[SessionTable.userId] = EntityID(userId, SteamwarUserTable)
-            it[SessionTable.startTime] = startTime.toInstant()
+    fun insertSession(userId: Int, startTime: Timestamp) =
+        useDb {
+            SessionTable.insert {
+                it[SessionTable.userId] = EntityID(userId, SteamwarUserTable)
+                it[SessionTable.startTime] = startTime.toInstant()
+            }
         }
-    }
 }

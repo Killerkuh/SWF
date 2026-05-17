@@ -48,25 +48,25 @@ public class HelpCommand extends SWCommand {
                 "HELP_LOCAL", "/local");
     }
 
-    @Register({"build","world"})
+    @Register({"build", "world"})
     public void buildWorld(Chatter sender) {
         printPage(sender, "HELP_BAU_GROUP_WORLD_TITLE", "HELP_TNT", "HELP_FIRE", "HELP_FREEZE", "HELP_TPSLIMIT", "HELP_PROTECT", "HELP_RESET");
     }
 
-    @Register({"build","player"})
+    @Register({"build", "player"})
     public void buildPlayer(Chatter sender) {
         printPage(sender, "HELP_BAU_GROUP_PLAYER_TITLE", "HELP_SPEED", "HELP_NV", "HELP_DEBUGSTICK", "HELP_TRACE", "HELP_LOADER");
     }
 
-    @Register({"build","worldedit"})
-    @Register({"build","we"})
-    @Register({"build","world-edit"})
-    @Register({"build","edit"})
+    @Register({"build", "worldedit"})
+    @Register({"build", "we"})
+    @Register({"build", "world-edit"})
+    @Register({"build", "edit"})
     public void buildWorldedit(Chatter sender) {
         printPage(sender, "HELP_BAU_GROUP_WE_TITLE", "HELP_WE_POS1", "HELP_WE_POS2", "HELP_WE_COPY", "HELP_WE_PASTE", "HELP_WE_FLOPY", "HELP_WE_FLOPYP", "HELP_WE_ROTATE_90", "HELP_WE_ROTATE_180", "HELP_WE_ROTATE_N90");
     }
 
-    @Register({"build","other"})
+    @Register({"build", "other"})
     public void buildOther(Chatter sender) {
         printPage(sender, "HELP_BAU_GROUP_OTHER_TITLE", "HELP_TESTBLOCK", "HELP_SKULL", "HELP_BAUINFO");
         sender.prefixless("HELP_SCHEMSUBMIT", new Message("HELP_SCHEMSUBMIT_HOVER"), ClickEvent.openUrl("https://www.youtube.com/watch?v=9QrQ3UBWveE"));
@@ -83,9 +83,9 @@ public class HelpCommand extends SWCommand {
     }
 
     @Register("buildserver")
-    @Register({"build","admin"})
-    @Register({"build","owner"})
-    @Register({"build","bauwelt"})
+    @Register({"build", "admin"})
+    @Register({"build", "owner"})
+    @Register({"build", "bauwelt"})
     public void sendBauHelp(Chatter sender) {
         printPage(sender, ClickEvent::suggestCommand,
                 "HELP_BAU_TP", "/build tp ",
@@ -102,10 +102,10 @@ public class HelpCommand extends SWCommand {
     }
 
     private static void printPage(Chatter sender, Function<String, ClickEvent> action, String... args) {
-        for(int i = 0; i < args.length; i += 2) {
+        for (int i = 0; i < args.length; i += 2) {
             String message = args[i];
             String hoverMessage = message + "_HOVER";
-            String command = args[i+1];
+            String command = args[i + 1];
 
             sender.system(message, new Message(hoverMessage), action.apply(command));
         }

@@ -28,7 +28,8 @@ public class BauServerInfo {
     static {
         try {
             bauOwner = Integer.parseInt(Bukkit.getWorlds().get(0).getName());
-        } catch (NumberFormatException ignored) {}
+        } catch (NumberFormatException ignored) {
+        }
     }
 
     public static Integer getOwnerId() {

@@ -41,6 +41,7 @@ public class LabyMod {
     // https://dl.labymod.net/addons.json
 
     private final byte[] gameInfoPacket;
+
     public LabyMod() {
         gameInfoPacket = PluginMessage.genBufPacket(buf -> {
             ProtocolUtils.writeString(buf, "discord_rpc");
@@ -60,20 +61,19 @@ public class LabyMod {
 
         ByteBuf buf = Unpooled.wrappedBuffer(event.getData());
         String purpose = ProtocolUtils.readString(buf);
-        if(!"INFO".equals(purpose))
-            return;
+        if (!"INFO".equals(purpose)) return;
 
         JsonObject message = JsonParser.parseString(ProtocolUtils.readString(buf)).getAsJsonObject();
         List<Mod> mods = new LinkedList<>();
 
-        if(message.has("addons")) {
-            for(JsonElement element : message.getAsJsonArray("addons")) {
+        if (message.has("addons")) {
+            for (JsonElement element : message.getAsJsonArray("addons")) {
                 JsonObject addon = element.getAsJsonObject();
                 mods.add(Mod.getOrCreate(addon.get("name").getAsString(), Mod.Platform.LABYMOD));
             }
         }
 
-        if(message.has("mods")) {
+        if (message.has("mods")) {
             VelocityCore.getLogger().log(Level.WARNING, () -> "LabyMod External Mods for debugging: " + message.getAsJsonArray("mods"));
             //for(JsonElement element : message.getAsJsonArray("mods")) {
             //    JsonObject addon = element.getAsJsonObject();

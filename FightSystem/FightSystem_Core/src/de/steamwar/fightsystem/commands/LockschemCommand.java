@@ -45,14 +45,12 @@ public class LockschemCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if(!(sender instanceof Player))
-            return false;
+        if (!(sender instanceof Player)) return false;
         Player player = (Player) sender;
 
-        if(!SteamwarUser.get(player.getUniqueId()).hasPerm(UserPerm.CHECK))
-            return false;
+        if (!SteamwarUser.get(player.getUniqueId()).hasPerm(UserPerm.CHECK)) return false;
 
-        if(args.length != 1) {
+        if (args.length != 1) {
             FightSystem.getMessage().sendPrefixless("LOCKSCHEM_HELP", player);
             return false;
         }
@@ -60,7 +58,7 @@ public class LockschemCommand implements CommandExecutor {
         String teamName = args[0];
         FightTeam fightTeam = Fight.getTeamByName(teamName);
 
-        if(fightTeam == null) {
+        if (fightTeam == null) {
             FightSystem.getMessage().sendPrefixless("UNKNOWN_TEAM", player, ChatMessageType.ACTION_BAR);
             return false;
         }

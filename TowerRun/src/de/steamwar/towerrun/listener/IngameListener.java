@@ -278,7 +278,7 @@ public class IngameListener extends GameStateBukkitListener {
                 break;
         }
         Pos pos = new Pos(block.getLocation().getBlockX(), block.getLocation().getBlockY(), block.getLocation().getBlockZ());
-        int delay = meltingTime + 1 + RANDOM.nextInt(30*20)-30*10;
+        int delay = meltingTime + 1 + RANDOM.nextInt(30 * 20) - 30 * 10;
         if (delay < 0) delay = meltingTime + 1;
         blocksToMelt.putIfAbsent(pos, time + delay);
     }

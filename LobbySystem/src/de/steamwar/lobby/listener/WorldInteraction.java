@@ -47,7 +47,7 @@ public class WorldInteraction implements Listener {
         if (!(event.getDamager() instanceof Player)) {
             return;
         }
-        if(!ModifyCommand.modifying((Player) event.getDamager())) {
+        if (!ModifyCommand.modifying((Player) event.getDamager())) {
             event.setCancelled(true);
             return;
         }
@@ -71,29 +71,28 @@ public class WorldInteraction implements Listener {
 
     @EventHandler
     public void handleBlockBreak(BlockBreakEvent event) {
-        if(!ModifyCommand.modifying(event.getPlayer()))
-            event.setCancelled(true);
+        if (!ModifyCommand.modifying(event.getPlayer())) event.setCancelled(true);
     }
 
     @EventHandler
     public void handleBlockPlace(BlockPlaceEvent event) {
-        if(!ModifyCommand.modifying(event.getPlayer()))
-            event.setCancelled(true);
+        if (!ModifyCommand.modifying(event.getPlayer())) event.setCancelled(true);
     }
 
     @EventHandler
     public void handleHangingBreak(HangingBreakByEntityEvent event) {
-        if(!ModifyCommand.modifying((HumanEntity) event.getRemover()))
-            event.setCancelled(true);
+        if (!ModifyCommand.modifying((HumanEntity) event.getRemover())) event.setCancelled(true);
     }
 
     @EventHandler
     public void handleGoldenPressurePlate(PlayerInteractEvent event) {
-        if(!ModifyCommand.modifying(event.getPlayer()) && (event.getAction() == Action.RIGHT_CLICK_BLOCK || event.getAction() == Action.LEFT_CLICK_BLOCK))
+        if (!ModifyCommand.modifying(event.getPlayer()) && (event.getAction() == Action.RIGHT_CLICK_BLOCK || event.getAction() == Action.LEFT_CLICK_BLOCK)) {
             event.setCancelled(true);
+        }
 
-        if(!event.hasBlock() || event.getAction() != Action.PHYSICAL || event.getClickedBlock().getType() != Material.LIGHT_WEIGHTED_PRESSURE_PLATE)
+        if (!event.hasBlock() || event.getAction() != Action.PHYSICAL || event.getClickedBlock().getType() != Material.LIGHT_WEIGHTED_PRESSURE_PLATE) {
             return;
+        }
 
         Player player = event.getPlayer();
         player.setVelocity(player.getLocation().getDirection().multiply(5).add(new Vector(0, 1, 0)));
@@ -106,8 +105,7 @@ public class WorldInteraction implements Listener {
 
     @EventHandler
     public void onPlayerArmorStandManipulate(PlayerArmorStandManipulateEvent event) {
-        if(!ModifyCommand.modifying(event.getPlayer()))
-            event.setCancelled(true);
+        if (!ModifyCommand.modifying(event.getPlayer())) event.setCancelled(true);
     }
 }
 

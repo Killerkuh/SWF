@@ -41,8 +41,7 @@ public class BlockPlaceCollision implements Listener {
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event) {
         Block block = event.getBlock();
-        if(!block.getType().isSolid())
-            return;
+        if (!block.getType().isSolid()) return;
 
         // Hitbox size: 0.6xz, 1.8y, 1.5y when sneaking
         Player player = event.getPlayer();
@@ -51,12 +50,13 @@ public class BlockPlaceCollision implements Listener {
 
         Location blockmin = block.getLocation();
         Location blockmax = block.getLocation().add(1.0, 1.0, 1.0);
-        if(
+        if (
                 max.getX() <= blockmin.getX() || min.getX() >= blockmax.getX() ||
-                max.getY() <= blockmin.getY() || min.getY() >= blockmax.getY() ||
-                max.getZ() <= blockmin.getZ() || min.getZ() >= blockmax.getZ()
-        )
+                        max.getY() <= blockmin.getY() || min.getY() >= blockmax.getY() ||
+                        max.getZ() <= blockmin.getZ() || min.getZ() >= blockmax.getZ()
+        ) {
             return;
+        }
 
         event.setCancelled(true);
     }

@@ -30,34 +30,34 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum FreezeMode implements Flag.Value<FreezeMode> {
 
-	ACTIVE("FLAG_FREEZE_ACTIVE"),
-	INACTIVE("FLAG_FREEZE_INACTIVE");
+    ACTIVE("FLAG_FREEZE_ACTIVE"),
+    INACTIVE("FLAG_FREEZE_INACTIVE");
 
-	private static FreezeMode[] values;
-	private final String chatValue;
+    private static FreezeMode[] values;
+    private final String chatValue;
 
-	@Override
-	public FreezeMode[] getValues() {
-		if (FreezeMode.values == null) {
-			FreezeMode.values = FreezeMode.values();
-		}
-		return FreezeMode.values;
-	}
+    @Override
+    public FreezeMode[] getValues() {
+        if (FreezeMode.values == null) {
+            FreezeMode.values = FreezeMode.values();
+        }
+        return FreezeMode.values;
+    }
 
-	@Override
-	public FreezeMode getValue() {
-		return this;
-	}
+    @Override
+    public FreezeMode getValue() {
+        return this;
+    }
 
-	@Override
-	public FreezeMode getValueOf(final String name) {
-		try {
-			return FreezeMode.valueOf(name.toUpperCase());
-		} catch (IllegalArgumentException e) {
-			if (name.equalsIgnoreCase("false")) {
-				return FreezeMode.INACTIVE;
-			}
-			return FreezeMode.INACTIVE;
-		}
-	}
+    @Override
+    public FreezeMode getValueOf(final String name) {
+        try {
+            return FreezeMode.valueOf(name.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            if (name.equalsIgnoreCase("false")) {
+                return FreezeMode.INACTIVE;
+            }
+            return FreezeMode.INACTIVE;
+        }
+    }
 }

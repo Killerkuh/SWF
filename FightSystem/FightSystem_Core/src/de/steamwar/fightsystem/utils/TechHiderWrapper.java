@@ -96,8 +96,9 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
     @EventHandler
     public void teamLeave(TeamLeaveEvent e) {
         e.getFightPlayer().ifPlayer(player -> {
-            if(player.isOnline())
+            if (player.isOnline()) {
                 hiddenRegion.put(player, getHiddenRegion(player));
+            }
         });
     }
 
@@ -108,8 +109,7 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
     }
 
     public void reloadChunks(Player player, Region region, Region exclusion) {
-        if(!ENABLED || !FightState.Schem.contains(FightState.getFightState()) || !player.isOnline())
-            return;
+        if (!ENABLED || !FightState.Schem.contains(FightState.getFightState()) || !player.isOnline()) return;
 
         region.forEachChunk((chunkX, chunkZ) -> {
             if (exclusion.chunkOutside(chunkX, chunkZ)) {
@@ -135,9 +135,9 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
 
     @Override
     public TechHider.State check(Player player, int x, int y, int z) {
-        if(hiddenRegion.computeIfAbsent(player, this::getHiddenRegion).inRegion(x, y, z)) {
-            if(FightSystem.getHullHider().isBlockHidden(player, x, y, z)) {
-                int id = ((y&3) << 4) + ((z&3) << 2) + (x&3);
+        if (hiddenRegion.computeIfAbsent(player, this::getHiddenRegion).inRegion(x, y, z)) {
+            if (FightSystem.getHullHider().isBlockHidden(player, x, y, z)) {
+                int id = ((y & 3) << 4) + ((z & 3) << 2) + (x & 3);
                 return (patterns.computeIfAbsent(player, this::getPattern) & (1L << id)) == 0 ? TechHider.State.HIDE_AIR : TechHider.State.HIDE;
             } else {
                 return TechHider.State.CHECK;
@@ -161,7 +161,8 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
             Cipher cipher = Cipher.getInstance("AES_256/CFB/NoPadding");
             cipher.init(Cipher.ENCRYPT_MODE, key);
             bytes = cipher.doFinal(bytes);
-        } catch (IllegalBlockSizeException | BadPaddingException | NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException e) {
+        } catch (IllegalBlockSizeException | BadPaddingException | NoSuchAlgorithmException | NoSuchPaddingException |
+                 InvalidKeyException e) {
             throw new SecurityException(e);
         }
 
@@ -171,9 +172,9 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
                 ((bytes[3] & 0xFFL) << 24);
 
         /* XXXO   OOOX
-        *  XXXO   OOOX
-        *  XXOX   OOXO
-        *  OOXX   XXOO */
+         *  XXXO   OOOX
+         *  XXOX   OOXO
+         *  OOXX   XXOO */
         pattern |= 0b1110_1110_1101_0011___0001_0001_0010_1100___0000_0000_0000_0000___0000_0000_0000_0000L;
         return pattern;
     }
@@ -184,15 +185,12 @@ public class TechHiderWrapper extends StateDependent implements TechHider.Locati
     }
 
     private Region getHiddenRegion(Player player) {
-        if(Config.isReferee(player))
-            return Region.EMPTY;
+        if (Config.isReferee(player)) return Region.EMPTY;
 
         FightTeam team = Fight.getPlayerTeam(player);
-        if(team == null)
-            return Config.ArenaRegion;
+        if (team == null) return Config.ArenaRegion;
 
-        if(team.canPlayerEntern(player))
-            return Region.EMPTY;
+        if (team.canPlayerEntern(player)) return Region.EMPTY;
 
         return Fight.getOpposite(team).getExtendRegion();
     }

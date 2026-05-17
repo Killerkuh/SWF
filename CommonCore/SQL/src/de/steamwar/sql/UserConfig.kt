@@ -30,7 +30,7 @@ import org.jetbrains.exposed.v1.dao.CompositeEntityClass
 import org.jetbrains.exposed.v1.jdbc.upsert
 import java.util.*
 
-object UserConfigTable: CompositeIdTable("UserConfig") {
+object UserConfigTable : CompositeIdTable("UserConfig") {
     val userId = reference("User", SteamwarUserTable)
     val config = varchar("Config", 32).entityId()
     val value = text("Value", eagerLoading = true)
@@ -42,42 +42,48 @@ object UserConfigTable: CompositeIdTable("UserConfig") {
     }
 }
 
-class UserConfig(id: EntityID<CompositeID>): CompositeEntity(id) {
+class UserConfig(id: EntityID<CompositeID>) : CompositeEntity(id) {
     val userId by UserConfigTable.userId
     val config by UserConfigTable.config
     var value by UserConfigTable.value
 
-    companion object: CompositeEntityClass<UserConfig>(UserConfigTable) {
+    companion object : CompositeEntityClass<UserConfig>(UserConfigTable) {
         @JvmStatic
-        fun getConfig(userId: Int, config: String) = useDb {
-            find { (UserConfigTable.userId eq userId) and (UserConfigTable.config eq config) }.firstOrNull()?.value
-        }
+        fun getConfig(userId: Int, config: String) =
+            useDb {
+                find { (UserConfigTable.userId eq userId) and (UserConfigTable.config eq config) }.firstOrNull()?.value
+            }
 
         @JvmStatic
-        fun getConfig(user: UUID, config: String) = getConfig(SteamwarUser.get(user)!!.id.value, config)
+        fun getConfig(user: UUID, config: String) =
+            getConfig(SteamwarUser.get(user)!!.id.value, config)
 
         @JvmStatic
-        fun updatePlayerConfig(id: Int, config: String, value: String?) = useDb {
-            if (value == null) {
-                removePlayerConfig(id, config)
-            } else {
-                UserConfigTable.upsert {
-                    it[UserConfigTable.userId] = id
-                    it[UserConfigTable.config] = config
-                    it[UserConfigTable.value] = value
+        fun updatePlayerConfig(id: Int, config: String, value: String?) =
+            useDb {
+                if (value == null) {
+                    removePlayerConfig(id, config)
+                } else {
+                    UserConfigTable.upsert {
+                        it[UserConfigTable.userId] = id
+                        it[UserConfigTable.config] = config
+                        it[UserConfigTable.value] = value
+                    }
                 }
             }
-        }
 
         @JvmStatic
-        fun updatePlayerConfig(user: UUID, config: String, value: String?) = updatePlayerConfig(SteamwarUser.get(user)!!.id.value, config, value)
+        fun updatePlayerConfig(user: UUID, config: String, value: String?) =
+            updatePlayerConfig(SteamwarUser.get(user)!!.id.value, config, value)
 
         @JvmStatic
-        fun removePlayerConfig(id: Int, config: String) = useDb {
-            find { (UserConfigTable.userId eq id) and (UserConfigTable.config eq config) }.firstOrNull()?.delete()
-        }
+        fun removePlayerConfig(id: Int, config: String) =
+            useDb {
+                find { (UserConfigTable.userId eq id) and (UserConfigTable.config eq config) }.firstOrNull()?.delete()
+            }
 
         @JvmStatic
-        fun removePlayerConfig(user: UUID, config: String) = removePlayerConfig(SteamwarUser.get(user)!!.id.value, config)
+        fun removePlayerConfig(user: UUID, config: String) =
+            removePlayerConfig(SteamwarUser.get(user)!!.id.value, config)
     }
 }

@@ -32,26 +32,30 @@ import java.sql.SQLException
 data class Statement(val statement: String) {
     companion object {
         @JvmStatic
-        fun closeAll() = KotlinDatabase.close()
+        fun closeAll() =
+            KotlinDatabase.close()
 
         @JvmStatic
-        fun productionDatabase() = TransactionManager.defaultDatabase?.name == "production"
+        fun productionDatabase() =
+            TransactionManager.defaultDatabase?.name == "production"
     }
 
-    fun <T> select(user: ResultSetUser<T>, vararg args: Any): T? = useDb {
-        exec(statement, args = args.map { getArgType(it) }) {
-            user.use(it)
+    fun <T> select(user: ResultSetUser<T>, vararg args: Any): T? =
+        useDb {
+            exec(statement, args = args.map { getArgType(it) }) {
+                user.use(it)
+            }
         }
-    }
 
-    private fun getArgType(obj: Any) = when(obj) {
-        is String -> VarCharColumnType() to obj
-        is Int -> IntegerColumnType() to obj
-        is Long -> LongColumnType() to obj
-        is Boolean -> BooleanColumnType() to obj
-        is SteamwarUser -> IntegerColumnType() to obj.id.value
-        else -> error("Unknown type: ${obj::class.simpleName}")
-    }
+    private fun getArgType(obj: Any) =
+        when (obj) {
+            is String -> VarCharColumnType() to obj
+            is Int -> IntegerColumnType() to obj
+            is Long -> LongColumnType() to obj
+            is Boolean -> BooleanColumnType() to obj
+            is SteamwarUser -> IntegerColumnType() to obj.id.value
+            else -> error("Unknown type: ${obj::class.simpleName}")
+        }
 
     interface ResultSetUser<T> {
         @Throws(SQLException::class)

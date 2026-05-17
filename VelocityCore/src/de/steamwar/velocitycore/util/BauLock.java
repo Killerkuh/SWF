@@ -34,18 +34,19 @@ import lombok.experimental.UtilityClass;
 public class BauLock {
 
     private static final String BAU_LOCK_CONFIG_NAME = "baulockstate";
+
     public static void setLocked(Chatter owner, BauLockState state) {
         UserConfig.updatePlayerConfig(owner.user().getId(), BAU_LOCK_CONFIG_NAME, state == BauLockState.OPEN ? null : state.name());
         owner.system("BAU_LOCKED_" + state.name());
 
         Bauserver bauserver = Bauserver.get(owner.user().getUUID());
-        if(bauserver != null)
+        if (bauserver != null) {
             bauserver.getRegisteredServer().getPlayersConnected().stream().findAny().ifPresent(player -> NetworkSender.send(player, new BaulockUpdatePacket()));
+        }
     }
 
     public static boolean isLocked(SteamwarUser owner, SteamwarUser target) {
-        if (owner.getId() == target.getId())
-            return false;
+        if (owner.getId() == target.getId()) return false;
 
         boolean locked;
         String state = UserConfig.getConfig(owner.getId(), BAU_LOCK_CONFIG_NAME);

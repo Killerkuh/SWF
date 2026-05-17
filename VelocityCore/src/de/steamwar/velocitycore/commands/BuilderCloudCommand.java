@@ -54,7 +54,7 @@ public class BuilderCloudCommand extends SWCommand {
 
     @Register(description = "BUILDERCLOUD_USAGE")
     public void start(PlayerChatter sender, @ErrorMessage("BUILDERCLOUD_VERSION") ServerVersion version, @Mapper("map") String map) {
-        if(!mapFile(version, map).exists()) {
+        if (!mapFile(version, map).exists()) {
             sender.system("BUILDERCLOUD_UNKNOWN_MAP");
             return;
         }
@@ -65,13 +65,13 @@ public class BuilderCloudCommand extends SWCommand {
     @Register(value = "rename", description = "BUILDERCLOUD_RENAME_USAGE")
     public void rename(Chatter sender, @ErrorMessage("BUILDERCLOUD_VERSION") ServerVersion version, @Mapper("map") String oldName, String newName) {
         File oldMap = mapFile(version, oldName);
-        if(!oldMap.exists()) {
+        if (!oldMap.exists()) {
             sender.system("BUILDERCLOUD_UNKNOWN_MAP");
             return;
         }
 
         File newMap = mapFile(version, newName);
-        if(newMap.exists()) {
+        if (newMap.exists()) {
             sender.system("BUILDERCLOUD_EXISTING_MAP");
             return;
         }
@@ -87,7 +87,7 @@ public class BuilderCloudCommand extends SWCommand {
 
     @Register(value = "deploy", description = "BUILDERCLOUD_DEPLOY_USAGE")
     public void deploy(Chatter sender, @Mapper("nonHistoricArenaMode") GameModeConfig<String, String> arenaMode, @ErrorMessage("BUILDERCLOUD_VERSION") ServerVersion version, @Mapper("map") String map) {
-        if(!mapFile(version, map).exists()) {
+        if (!mapFile(version, map).exists()) {
             sender.system("BUILDERCLOUD_UNKNOWN_MAP");
             return;
         }
@@ -114,8 +114,9 @@ public class BuilderCloudCommand extends SWCommand {
                 File folder = getWorldFolder(previousArguments, 1);
 
                 String[] files;
-                if(folder == null || (files = folder.list()) == null)
+                if (folder == null || (files = folder.list()) == null) {
                     return Collections.emptyList();
+                }
 
                 return Arrays.stream(files).filter(file -> new File(folder, file).isDirectory()).filter(file -> s.startsWith(".") || !file.startsWith(".")).toList();
             }
@@ -129,17 +130,16 @@ public class BuilderCloudCommand extends SWCommand {
         return new TypeMapper<File>() {
             @Override
             public File map(Chatter sender, PreviousArguments previousArguments, String s) {
-                if(s.isEmpty())
-                    return null;
+                if (s.isEmpty()) return null;
 
                 File folder = getWorldFolder(previousArguments, 2);
 
-                if(folder == null)
-                    throw new SecurityException();
+                if (folder == null) throw new SecurityException();
 
                 File generator = new File(folder, s + ".dat");
-                if(!generator.exists() || !generator.isFile())
+                if (!generator.exists() || !generator.isFile()) {
                     throw new SecurityException();
+                }
 
                 return generator;
             }
@@ -149,8 +149,9 @@ public class BuilderCloudCommand extends SWCommand {
                 File folder = getWorldFolder(previousArguments, 2);
 
                 String[] files;
-                if(folder == null || (files = folder.list()) == null)
+                if (folder == null || (files = folder.list()) == null) {
                     return Collections.emptyList();
+                }
 
                 return Arrays.stream(files).filter(file -> new File(folder, file).isFile()).filter(file -> file.endsWith(".dat")).map(file -> file.substring(0, file.length() - 4)).toList();
             }
@@ -163,8 +164,7 @@ public class BuilderCloudCommand extends SWCommand {
 
     private File getWorldFolder(PreviousArguments previousArguments, int offset) {
         ServerVersion v = ServerVersion.get(previousArguments.userArgs[previousArguments.userArgs.length - offset]);
-        if(v == null)
-            return null;
+        if (v == null) return null;
         return new File(v.getWorldFolder(ServerStarter.BUILDER_BASE_PATH));
     }
 }

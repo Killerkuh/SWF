@@ -27,12 +27,13 @@ import java.util.EnumMap;
 import java.util.Map;
 
 public class ColorConverter {
-    private ColorConverter(){}
+    private ColorConverter() {
+    }
 
     private static final Map<ChatColor, DyeColor> chat2dyeColor = new EnumMap<>(ChatColor.class);
     private static final Map<ChatColor, Material> chat2dye = new EnumMap<>(ChatColor.class);
 
-    static{
+    static {
         chat2dyeColor.put(ChatColor.WHITE, DyeColor.WHITE);
         chat2dyeColor.put(ChatColor.GOLD, DyeColor.ORANGE);
         chat2dyeColor.put(ChatColor.LIGHT_PURPLE, DyeColor.MAGENTA);
@@ -68,11 +69,11 @@ public class ColorConverter {
         chat2dye.put(ChatColor.GRAY, Material.LIGHT_GRAY_DYE);
     }
 
-    public static DyeColor chat2dyeColor(ChatColor color){
+    public static DyeColor chat2dyeColor(ChatColor color) {
         return chat2dyeColor.get(color);
     }
 
-    public static Material chat2dye(ChatColor color){
+    public static Material chat2dye(ChatColor color) {
         return chat2dye.get(color);
     }
 }

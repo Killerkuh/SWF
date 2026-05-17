@@ -41,34 +41,38 @@ public class AFKStopperListener implements Listener {
     public AFKStopperListener() {
         Bukkit.getScheduler().runTaskTimer(BauSystem.getInstance(), () -> {
             long currentTime = System.currentTimeMillis();
-            if(currentTime - lastMovementTime > 10*60000) { // 10 Minutes
-                for (Player p : Bukkit.getOnlinePlayers())
+            if (currentTime - lastMovementTime > 10 * 60000) { // 10 Minutes
+                for (Player p : Bukkit.getOnlinePlayers()) {
                     p.kickPlayer(BauSystem.MESSAGE.parse("AFK_KICK_MESSAGE", p));
-            } else if(currentTime - lastMovementTime > 9*60000)
+                }
+            } else if (currentTime - lastMovementTime > 9 * 60000) {
                 BauSystem.MESSAGE.broadcast("AFK_WARNING_MESSAGE");
+            }
         }, 1200, 1200); //every minute
     }
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         Location to = event.getTo();
-        if (to == null)
-            return;
+        if (to == null) return;
 
         Location from = event.getFrom();
-        if (from.getPitch() != to.getPitch() || from.getYaw() != to.getYaw())
+        if (from.getPitch() != to.getPitch() || from.getYaw() != to.getYaw()) {
             lastMovementTime = System.currentTimeMillis();
+        }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST) //Potential fix for potential race condition with WE axe spontaneously not working
+    @EventHandler(priority = EventPriority.LOWEST)
+    //Potential fix for potential race condition with WE axe spontaneously not working
     public void onPlayerJoin(PlayerJoinEvent event) {
         event.getPlayer().setOp(true);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent event) {
-        if(Bukkit.getOnlinePlayers().isEmpty() || (Bukkit.getOnlinePlayers().size() == 1 && Bukkit.getOnlinePlayers().contains(event.getPlayer())))
+        if (Bukkit.getOnlinePlayers().isEmpty() || (Bukkit.getOnlinePlayers().size() == 1 && Bukkit.getOnlinePlayers().contains(event.getPlayer()))) {
             CheckpointUtils.freeze();
+        }
     }
 
     @EventHandler

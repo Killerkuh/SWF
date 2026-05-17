@@ -69,7 +69,7 @@ public class SimulatorData {
         strings.remove("");
         return strings;
     }
-    
+
     public void saveSimulator(Player player, String name) {
         YAPIONObject yapionObject = getSimulator(player);
         yapionObject.put(name, yapionObject.getArray("").copy());
@@ -81,7 +81,7 @@ public class SimulatorData {
         yapionObject.put("", simulator);
         internalSaveSimulator(player, yapionObject);
     }
-    
+
     public void loadSimulator(Player player, String name) {
         YAPIONObject yapionObject = getSimulator(player);
         yapionObject.put("", yapionObject.getArray(name).copy());

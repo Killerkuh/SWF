@@ -30,13 +30,13 @@ import java.util.EnumSet;
 @Linked
 public class EndListener extends BasicListener {
 
-	public EndListener(){
-		super(EnumSet.of(FightState.END));
-	}
+    public EndListener() {
+        super(EnumSet.of(FightState.END));
+    }
 
-	@EventHandler
-	public void onJoin(PlayerJoinEvent e) {
-		e.setJoinMessage(null);
-		e.getPlayer().setGameMode(GameMode.SPECTATOR);
-	}
+    @EventHandler
+    public void onJoin(PlayerJoinEvent e) {
+        e.setJoinMessage(null);
+        e.getPlayer().setGameMode(GameMode.SPECTATOR);
+    }
 }

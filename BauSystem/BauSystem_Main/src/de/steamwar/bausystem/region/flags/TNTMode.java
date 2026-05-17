@@ -29,32 +29,32 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum TNTMode implements Flag.Value<TNTMode> {
 
-	ALLOW("FLAG_TNT_ALLOW"),
-	DENY("FLAG_TNT_DENY"),
-	ONLY_TB("FLAG_TNT_ONLY_TB");
+    ALLOW("FLAG_TNT_ALLOW"),
+    DENY("FLAG_TNT_DENY"),
+    ONLY_TB("FLAG_TNT_ONLY_TB");
 
-	private static TNTMode[] values;
-	private final String chatValue;
+    private static TNTMode[] values;
+    private final String chatValue;
 
-	@Override
-	public TNTMode[] getValues() {
-		if (TNTMode.values == null) {
-			TNTMode.values = TNTMode.values();
-		}
-		return TNTMode.values;
-	}
+    @Override
+    public TNTMode[] getValues() {
+        if (TNTMode.values == null) {
+            TNTMode.values = TNTMode.values();
+        }
+        return TNTMode.values;
+    }
 
-	@Override
-	public TNTMode getValue() {
-		return this;
-	}
+    @Override
+    public TNTMode getValue() {
+        return this;
+    }
 
-	@Override
-	public TNTMode getValueOf(final String name) {
-		try {
-			return TNTMode.valueOf(name.toUpperCase());
-		} catch (IllegalArgumentException e) {
-			return TNTMode.ALLOW;
-		}
-	}
+    @Override
+    public TNTMode getValueOf(final String name) {
+        try {
+            return TNTMode.valueOf(name.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return TNTMode.ALLOW;
+        }
+    }
 }

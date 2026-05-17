@@ -57,11 +57,13 @@ public class SQLWrapperImpl implements SQLWrapper<Material> {
     @Override
     public void additionalExceptionMetadata(StringBuilder builder) {
         builder.append("\nPlayers: ");
-        for (Player player : Bukkit.getOnlinePlayers())
+        for (Player player : Bukkit.getOnlinePlayers()) {
             builder.append(player.getName()).append(" ");
+        }
         builder.append("\nWorlds: ");
-        for (World world : Bukkit.getWorlds())
+        for (World world : Bukkit.getWorlds()) {
             builder.append(world.getName()).append(" ");
+        }
         builder.append("\nServer: ").append(SERVER_VERSION);
     }
 }

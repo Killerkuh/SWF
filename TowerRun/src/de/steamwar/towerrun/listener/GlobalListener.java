@@ -52,7 +52,7 @@ public class GlobalListener extends GameStateBukkitListener implements Listener 
         }
         TowerRunPlayer.remove(event.getPlayer());
 
-        if(Bukkit.getOnlinePlayers().isEmpty() || (Bukkit.getOnlinePlayers().size() == 1 && Bukkit.getOnlinePlayers().stream().allMatch(player -> player == event.getPlayer()))) {
+        if (Bukkit.getOnlinePlayers().isEmpty() || (Bukkit.getOnlinePlayers().size() == 1 && Bukkit.getOnlinePlayers().stream().allMatch(player -> player == event.getPlayer()))) {
             Bukkit.shutdown();
         }
     }

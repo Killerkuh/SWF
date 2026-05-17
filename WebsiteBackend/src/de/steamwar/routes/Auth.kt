@@ -55,7 +55,8 @@ fun Route.configureAuth() {
 
             SteamwarUser.clear()
             val user = SteamwarUser.get(request.name)
-            val valid = user?.verifyPassword(request.password) ?: false
+            val valid = user?.verifyPassword(request.password)
+                ?: false
 
             if (!valid) {
                 call.respond(HttpStatusCode.Forbidden, ResponseError("Invalid username or password", "invalid"))

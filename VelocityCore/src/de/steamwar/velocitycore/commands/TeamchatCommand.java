@@ -37,7 +37,7 @@ public class TeamchatCommand extends SWCommand {
     public void genericCommand(Chatter sender, @ErrorMessage(value = "TC_USAGE", allowEAs = false) String... args) {
         SteamwarUser user = sender.user();
 
-        if(user.getTeam() == 0){
+        if (user.getTeam() == 0) {
             sender.system("TC_NO_TEAM");
             return;
         }

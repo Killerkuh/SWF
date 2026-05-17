@@ -39,15 +39,17 @@ object EventRelationTable : IntIdTable("EventRelation") {
 class EventRelation(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<EventRelation>(EventRelationTable) {
         @JvmStatic
-        fun get(event: Event) = useDb {
-            EventRelationTable.innerJoin(EventFightTable)
-                .select(EventRelationTable.columns)
-                .where { EventFightTable.eventId eq event.id }
-                .map { wrapRow(it) }
-        }
+        fun get(event: Event) =
+            useDb {
+                EventRelationTable.innerJoin(EventFightTable)
+                    .select(EventRelationTable.columns)
+                    .where { EventFightTable.eventId eq event.id }
+                    .map { wrapRow(it) }
+            }
 
         @JvmStatic
-        fun byId(id: Int) = useDb { findById(id) }
+        fun byId(id: Int) =
+            useDb { findById(id) }
 
         @JvmStatic
         fun getFightRelations(fight: EventFight) =
@@ -58,15 +60,16 @@ class EventRelation(id: EntityID<Int>) : IntEntity(id) {
             useDb { find { (EventRelationTable.fromId eq group.id.value) and (EventRelationTable.fromType eq FromType.GROUP) }.toList() }
 
         @JvmStatic
-        fun create(fight: EventFight, fightTeam: FightTeam, fromType: FromType, fromId: Int, fromPlace: Int) = useDb {
-            new {
-                this.fightEntityId = fight.id
-                this.fightTeam = fightTeam
-                this.fromType = fromType
-                this.fromId = fromId
-                this.fromPlace = fromPlace
+        fun create(fight: EventFight, fightTeam: FightTeam, fromType: FromType, fromId: Int, fromPlace: Int) =
+            useDb {
+                new {
+                    this.fightEntityId = fight.id
+                    this.fightTeam = fightTeam
+                    this.fromType = fromType
+                    this.fromId = fromId
+                    this.fromPlace = fromPlace
+                }
             }
-        }
     }
 
     var fightEntityId by EventRelationTable.fightId
@@ -100,33 +103,42 @@ class EventRelation(id: EntityID<Int>) : IntEntity(id) {
     var fromPlace by EventRelationTable.fromPlace
         private set
 
-    fun getId() = id.value
-    fun setUpdateTeam(team: FightTeam) = useDb {
-        fightTeam = team
-    }
+    fun getId() =
+        id.value
 
-    fun setFromFight(fight: EventFight, place: Int) = useDb {
-        fromType = FromType.FIGHT
-        fromId = fight.id.value
-        fromPlace = place
-    }
+    fun setUpdateTeam(team: FightTeam) =
+        useDb {
+            fightTeam = team
+        }
 
-    fun setFromGroup(group: EventGroup, place: Int) = useDb {
-        fromType = FromType.GROUP
-        fromId = group.id.value
-        fromPlace = place
-    }
+    fun setFromFight(fight: EventFight, place: Int) =
+        useDb {
+            fromType = FromType.FIGHT
+            fromId = fight.id.value
+            fromPlace = place
+        }
 
-    fun getAdvancingTeam(): Team? = useDb { when(fromType) {
-        FromType.FIGHT -> if (fromPlace == 0) fromFight?.winner else fromFight?.losser
-        FromType.GROUP -> fromGroup?.calculatePoints()?.toList()?.sortedBy { (_, v) -> v }?.reversed()?.elementAt(fromPlace)?.first
-    } }
+    fun setFromGroup(group: EventGroup, place: Int) =
+        useDb {
+            fromType = FromType.GROUP
+            fromId = group.id.value
+            fromPlace = place
+        }
+
+    fun getAdvancingTeam(): Team? =
+        useDb {
+            when (fromType) {
+                FromType.FIGHT -> if (fromPlace == 0) fromFight?.winner else fromFight?.losser
+                FromType.GROUP -> fromGroup?.calculatePoints()?.toList()?.sortedBy { (_, v) -> v }?.reversed()?.elementAt(fromPlace)?.first
+            }
+        }
 
     fun apply(): Boolean {
-        val team = getAdvancingTeam() ?: return false
+        val team = getAdvancingTeam()
+            ?: return false
 
         useDb {
-            when(fightTeam) {
+            when (fightTeam) {
                 FightTeam.BLUE -> fight.teamBlue = team.teamId
                 FightTeam.RED -> fight.teamRed = team.teamId
             }
@@ -135,9 +147,10 @@ class EventRelation(id: EntityID<Int>) : IntEntity(id) {
         return true
     }
 
-    override fun delete() = useDb {
-        super.delete()
-    }
+    override fun delete() =
+        useDb {
+            super.delete()
+        }
 
     enum class FightTeam {
         BLUE, RED

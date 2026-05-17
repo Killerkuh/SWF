@@ -45,17 +45,15 @@ public class RequestsCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if(!(sender instanceof Player))
-            return false;
+        if (!(sender instanceof Player)) return false;
         Player player = (Player) sender;
         FightPlayer fp = Fight.getFightPlayer(player);
-        if(fp == null || !(fp.isLeader() || fp.isLiving())) {
+        if (fp == null || !(fp.isLeader() || fp.isLiving())) {
             GUI.joinRequest(player);
             return false;
         }
 
-        if(Commands.checkGetLeader(player) == null)
-            return false;
+        if (Commands.checkGetLeader(player) == null) return false;
 
         GUI.chooseJoinRequests(player);
         return false;
@@ -63,7 +61,7 @@ public class RequestsCommand implements CommandExecutor {
 
     public static void onJoinRequest(Player player, JoinRequest request, BiConsumer<JoinRequest, FightTeam> handleJoinRequest) {
         FightTeam team = Fight.getPlayerTeam(player);
-        if(!request.required(team)) {
+        if (!request.required(team)) {
             FightSystem.getMessage().send("NO_CONFIRMATION", player);
             return;
         }

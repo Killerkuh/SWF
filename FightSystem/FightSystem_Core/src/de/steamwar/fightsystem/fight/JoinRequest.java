@@ -37,6 +37,7 @@ public class JoinRequest {
 
     private static final Map<Player, JoinRequest> playerRequests = new HashMap<>();
     private static final List<JoinRequest> activeRequests = new ArrayList<>();
+
     public static JoinRequest get(Player player) {
         return playerRequests.get(player);
     }
@@ -63,17 +64,37 @@ public class JoinRequest {
 
     public static void forPlayer(Player player, FightTeam team) {
         new JoinRequest(new Enquirer() {
-            @Override public String name() { return player.getName(); }
-            @Override public void ifPlayer(Consumer<Player> function) { function.accept(player); }
-            @Override public void ifAI(Consumer<AIManager> function) {}
+            @Override
+            public String name() {
+                return player.getName();
+            }
+
+            @Override
+            public void ifPlayer(Consumer<Player> function) {
+                function.accept(player);
+            }
+
+            @Override
+            public void ifAI(Consumer<AIManager> function) {
+            }
         }, team, FightState.ingame() ? Fight.teams() : Collections.singleton(team));
     }
 
     public static void forAI(AIManager manager, FightTeam team) {
         new JoinRequest(new Enquirer() {
-            @Override public String name() { return manager.name(); }
-            @Override public void ifPlayer(Consumer<Player> function) {}
-            @Override public void ifAI(Consumer<AIManager> function) { function.accept(manager); }
+            @Override
+            public String name() {
+                return manager.name();
+            }
+
+            @Override
+            public void ifPlayer(Consumer<Player> function) {
+            }
+
+            @Override
+            public void ifAI(Consumer<AIManager> function) {
+                function.accept(manager);
+            }
         }, team, Collections.singleton(Fight.getOpposite(team)));
     }
 
@@ -89,18 +110,17 @@ public class JoinRequest {
 
         enquirer.ifPlayer(player -> playerRequests.put(player, this));
         activeRequests.add(this);
-        for(FightTeam t : waitOnApproval) {
+        for (FightTeam t : waitOnApproval) {
             FightPlayer leader = t.getLeader();
-            if(leader == null)
-                continue;
+            if (leader == null) continue;
 
-            if(leader.getEntity() == null)
-                continue;
+            if (leader.getEntity() == null) continue;
 
             leader.ifPlayer(leaderPlayer -> FightSystem.getMessage().sendPrefixless("JOIN_REQUEST_NOTIFICATION", leaderPlayer, "REQUESTS", new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/requests"), enquirer.name(), team.getColoredName()));
             leader.ifAI(ai -> {
-                if(ai.acceptJoinRequest(enquirer, team))
+                if (ai.acceptJoinRequest(enquirer, team)) {
                     alreadyAccepted.add(t);
+                }
             });
         }
 
@@ -115,7 +135,7 @@ public class JoinRequest {
     public void accept(FightTeam acceptor) {
         waitOnApproval.remove(acceptor);
 
-        if(waitOnApproval.isEmpty()) {
+        if (waitOnApproval.isEmpty()) {
             enquirer.ifPlayer(team::addMember);
             enquirer.ifAI(manager -> manager.join(team));
             close();
@@ -135,7 +155,9 @@ public class JoinRequest {
 
     public interface Enquirer {
         String name();
+
         void ifPlayer(Consumer<Player> function);
+
         void ifAI(Consumer<AIManager> function);
     }
 }

@@ -37,16 +37,17 @@ import java.util.logging.Level;
 public class Hostname extends BasicListener {
 
     private static final Reflection.Field<LoginInboundConnection, InitialInboundConnection> delegate = new Reflection.Field<>(LoginInboundConnection.class, "delegate");
+
     public static InitialInboundConnection getInitialInboundConnection(LoginInboundConnection loginInboundConnection) {
         return delegate.get(loginInboundConnection);
     }
 
     private static final Reflection.Field<InitialInboundConnection, HandshakePacket> handshake = new Reflection.Field<>(InitialInboundConnection.class, "handshake");
+
     public static String getExtraHandshakeData(LoginInboundConnection loginInboundConnection) {
         HandshakePacket handshakePacket = handshake.get(getInitialInboundConnection(loginInboundConnection));
         int i = handshakePacket.getServerAddress().indexOf('\0');
-        if(i == -1)
-            return "";
+        if (i == -1) return "";
 
         return handshakePacket.getServerAddress().substring(i);
     }
@@ -77,11 +78,13 @@ public class Hostname extends BasicListener {
     @Subscribe
     public void onHandshake(ConnectionHandshakeEvent event) {
         String hostname = event.getConnection().getVirtualHost().orElseThrow().getHostName().toLowerCase();
-        if (!knownHostnames.contains(hostname) && !hostname.endsWith(".steamwar.de"))
+        if (!knownHostnames.contains(hostname) && !hostname.endsWith(".steamwar.de")) {
             VelocityCore.getLogger().log(Level.WARNING, () -> event.getConnection().getRemoteAddress() + " connected with unknown hostname " + hostname);
+        }
 
         String extraData = getExtraHandshakeData((LoginInboundConnection) event.getConnection());
-        if (!knownExtraData.contains(extraData))
+        if (!knownExtraData.contains(extraData)) {
             VelocityCore.getLogger().log(Level.WARNING, () -> event.getConnection().getRemoteAddress() + " connected with unknown extra data " + extraData);
+        }
     }
 }

@@ -43,18 +43,17 @@ public class InfoCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if(!(sender instanceof Player))
-            return false;
+        if (!(sender instanceof Player)) return false;
 
         Player player = (Player) sender;
-        if(!SteamwarUser.get(player.getUniqueId()).hasPerm(UserPerm.CHECK))
-            return false;
+        if (!SteamwarUser.get(player.getUniqueId()).hasPerm(UserPerm.CHECK)) return false;
 
-        for(FightTeam team : Fight.teams()) {
-            if(!team.isLeaderless())
+        for (FightTeam team : Fight.teams()) {
+            if (!team.isLeaderless()) {
                 FightSystem.getMessage().send("INFO_LEADER", player, team.getColoredName(), team.getLeader().getEntity().getName());
+            }
 
-            if(team.getSchematic() != 0) {
+            if (team.getSchematic() != 0) {
                 SchematicNode schematic = SchematicNode.getSchematicNode(team.getSchematic());
                 FightSystem.getMessage().send("INFO_SCHEMATIC", player, team.getColoredName(), schematic.getName(), SteamwarUser.byId(schematic.getOwner()).getUserName(), schematic.getRank());
             }

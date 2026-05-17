@@ -37,14 +37,14 @@ public class KitCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if(!(sender instanceof Player)) {
+        if (!(sender instanceof Player)) {
             return false;
         }
         Player player = (Player) sender;
 
-        if(args.length != 1)
+        if (args.length != 1) {
             GUI.kitSelection(player, "");
-        else{
+        } else {
             Commands.kit(player, args[0]);
         }
         return false;

@@ -33,10 +33,9 @@ public class DiscordTeamEvent extends ListenerAdapter {
 
     @Override
     public void onStringSelectInteraction(@NotNull StringSelectInteractionEvent event) {
-        if(!event.getChannel().getId().equals(eventsChannel))
-            return;
+        if (!event.getChannel().getId().equals(eventsChannel)) return;
 
-        if(event.getSelectedOptions().isEmpty()) {
+        if (event.getSelectedOptions().isEmpty()) {
             event.deferReply(true).queue();
             return;
         }
@@ -50,13 +49,13 @@ public class DiscordTeamEvent extends ListenerAdapter {
                 return;
             }
 
-            if(reply.user().getId() == 0) {
+            if (reply.user().getId() == 0) {
                 reply.system("DC_UNLINKED");
                 return;
             }
 
             Event tournament = Event.byId(eventId);
-            if(tournament == null){
+            if (tournament == null) {
                 reply.system("UNKNOWN_EVENT");
                 return;
             }

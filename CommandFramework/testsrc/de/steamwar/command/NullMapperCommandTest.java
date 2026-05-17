@@ -32,7 +32,7 @@ public class NullMapperCommandTest {
     public void testNull() {
         NullMapperCommand command = new NullMapperCommand();
         try {
-            command.execute("test", "", new String[] {"Hello World"});
+            command.execute("test", "", new String[]{"Hello World"});
             assertThat(true, is(false));
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "null");
@@ -43,7 +43,7 @@ public class NullMapperCommandTest {
     public void testNonNull() {
         NullMapperCommand command = new NullMapperCommand();
         try {
-            command.execute("test", "", new String[] {"Hello"});
+            command.execute("test", "", new String[]{"Hello"});
             assertThat(true, is(false));
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "notnull");

@@ -36,7 +36,7 @@ public class ScriptHelper {
     public static ItemStack getScriptItem(Script script, boolean writeable) {
         ItemStack itemStack = new ItemStack(writeable ? Material.WRITABLE_BOOK : Material.WRITTEN_BOOK);
         BookMeta meta = (BookMeta) itemStack.getItemMeta();
-        if(!writeable) {
+        if (!writeable) {
             meta.setTitle(script.getName());
             meta.setAuthor(SteamwarUser.byId(script.getUserId()).getUserName());
         }

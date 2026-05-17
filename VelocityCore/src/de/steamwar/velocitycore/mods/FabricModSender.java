@@ -71,7 +71,7 @@ public class FabricModSender extends BasicListener {
         }).repeat(1, TimeUnit.SECONDS).schedule();
     }
 
-    public void handlePluginMessage(PluginMessageEvent e){
+    public void handlePluginMessage(PluginMessageEvent e) {
         Player player = (Player) e.getSource();
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
 
@@ -88,25 +88,24 @@ public class FabricModSender extends BasicListener {
         List<Mod> mods = new ArrayList<>();
 
         ByteBuf buf = Unpooled.wrappedBuffer(e.getData());
-        String data = ProtocolUtils.readString(buf, 1024*1024);
-        if(buf.readableBytes() > 0) {
+        String data = ProtocolUtils.readString(buf, 1024 * 1024);
+        if (buf.readableBytes() > 0) {
             logMessage(user, "Invalid message length", Arrays.toString(e.getData()));
             return;
         }
 
         JsonArray array = JsonParser.parseString(data).getAsJsonArray();
 
-        for(JsonElement mod : array) {
+        for (JsonElement mod : array) {
             mods.add(Mod.getOrCreate(mod.getAsString(), Mod.Platform.FABRIC));
         }
 
-        if(!neededModsContained(neededFabricMods, mods) && !neededModsContained(neededQuiltMods, mods)) {
+        if (!neededModsContained(neededFabricMods, mods) && !neededModsContained(neededQuiltMods, mods)) {
             logMessage(user, "Needed mods are not contained", data);
             return;
         }
 
-        if(!ModUtils.handleMods(player,mods))
-            return;
+        if (!ModUtils.handleMods(player, mods)) return;
 
         if (!Storage.fabricCheckedPlayers.containsKey(player)) {
             Storage.fabricCheckedPlayers.put(player, data.hashCode());

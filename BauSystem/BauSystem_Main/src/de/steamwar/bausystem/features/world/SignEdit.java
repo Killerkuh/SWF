@@ -105,8 +105,9 @@ public class SignEdit implements Listener {
             Bukkit.getScheduler().runTask(BauSystem.getInstance(), () -> {
                 ServerLevel serverLevel = ((CraftWorld) player.getWorld()).getHandle();
                 Block signLoc = CraftBlock.at(serverLevel, o.getPos());
-                if (!signLoc.getType().name().contains("SIGN"))
+                if (!signLoc.getType().name().contains("SIGN")) {
                     return;
+                }
 
                 String[] lines = o.getLines();
                 Sign sign = ((Sign) signLoc.getState());

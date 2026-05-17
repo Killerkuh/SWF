@@ -32,7 +32,7 @@ import org.bukkit.event.Listener;
 @Linked
 public class WinconditionCaptainDead extends Wincondition implements Listener {
 
-    public WinconditionCaptainDead(){
+    public WinconditionCaptainDead() {
         super("LeaderDead");
         new StateDependentListener(Winconditions.CAPTAIN_DEAD, FightState.Ingame, this);
     }
@@ -40,8 +40,7 @@ public class WinconditionCaptainDead extends Wincondition implements Listener {
     @EventHandler
     public void handlePlayerDeath(TeamDeathEvent event) {
         FightPlayer leader = event.getFightPlayer();
-        if(!leader.isLeader())
-            return;
+        if (!leader.isLeader()) return;
 
         FightTeam team = leader.getTeam();
         win(Fight.getOpposite(team), "WIN_LEADER_DEAD", team.getPrefix() + leader.getEntity().getName());

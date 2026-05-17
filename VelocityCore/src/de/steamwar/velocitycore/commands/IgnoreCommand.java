@@ -36,11 +36,11 @@ public class IgnoreCommand extends SWCommand {
     public void genericCommand(Chatter player, @ErrorMessage("UNKNOWN_PLAYER") SteamwarUser target) {
         SteamwarUser user = player.user();
 
-        if(target.equals(user)){
+        if (target.equals(user)) {
             player.system("IGNORE_YOURSELF");
             return;
         }
-        if(IgnoreSystem.isIgnored(user, target)){
+        if (IgnoreSystem.isIgnored(user, target)) {
             player.system("IGNORE_ALREADY");
             return;
         }

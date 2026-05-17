@@ -48,16 +48,16 @@ public class SteamwarGameProfileRepository implements GameProfileRepository {
     @Override
     public void findProfilesByNames(String[] strings, ProfileLookupCallback profileLookupCallback) {
         List<String> unknownNames = new ArrayList<>();
-        for (String name:strings) {
+        for (String name : strings) {
             SteamwarUser user = SteamwarUser.get(name);
-            if(user == null) {
+            if (user == null) {
                 unknownNames.add(name);
                 continue;
             }
 
             profileLookupCallback.onProfileLookupSucceeded(new GameProfile(user.getUUID(), user.getUserName()));
         }
-        if(!unknownNames.isEmpty()) {
+        if (!unknownNames.isEmpty()) {
             fallback.findProfilesByNames(unknownNames.toArray(new String[0]), profileLookupCallback);
         }
     }

@@ -36,8 +36,9 @@ public class TPSWatcher {
         Bukkit.getScheduler().runTaskTimer(Core.getInstance(), () -> {
             long currentTime = System.currentTimeMillis();
 
-            if (currentTime > lastTime)
+            if (currentTime > lastTime) {
                 tps = (timeInterval / (double) (currentTime - lastTime)) * TICK_DEFAULT;
+            }
 
             lastTime = currentTime;
         }, timeInterval / 50, timeInterval / 50);

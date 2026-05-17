@@ -20,7 +20,7 @@
 package de.steamwar.misslewars;
 
 public enum FightState {
-	WAITING,    // waiting for at least 2 players
-	FIGHTING,   // no one has won
-	END         // fight ended for some reason
+    WAITING,    // waiting for at least 2 players
+    FIGHTING,   // no one has won
+    END         // fight ended for some reason
 }

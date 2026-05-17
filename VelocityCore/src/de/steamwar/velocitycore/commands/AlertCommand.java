@@ -42,7 +42,8 @@ public class AlertCommand extends SWCommand {
         String s = String.join(" ", message);
         Chatter.broadcast().system("ALERT", s.replace('&', '§'));
 
-        if ("-discord".equals(sendToDiscord))
+        if ("-discord".equals(sendToDiscord)) {
             DiscordBot.withBot(bot -> bot.getAnnouncementChannel().send(s));
+        }
     }
 }

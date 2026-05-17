@@ -20,6 +20,6 @@
 package de.steamwar.misslewars;
 
 public enum WinReasons {
-	NO_ENEMY,
-	PORTAL_DESTROYED
+    NO_ENEMY,
+    PORTAL_DESTROYED
 }

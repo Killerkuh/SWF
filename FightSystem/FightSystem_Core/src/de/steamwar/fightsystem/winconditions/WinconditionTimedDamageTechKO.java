@@ -72,8 +72,7 @@ public class WinconditionTimedDamageTechKO extends Wincondition implements Print
 
     @EventHandler
     public void onExplode(EntityExplodeEvent e) {
-        if (e.getEntityType() != EntityType.TNT)
-            return;
+        if (e.getEntityType() != EntityType.TNT) return;
 
         Location location = e.getLocation();
         TechKOCountdown countdown = null;

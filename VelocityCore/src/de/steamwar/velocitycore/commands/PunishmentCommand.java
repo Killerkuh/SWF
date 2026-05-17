@@ -60,7 +60,8 @@ public class PunishmentCommand {
             return null;
         }
 
-        return SteamwarUser.getOrCreate(uuid, name, u -> {});
+        return SteamwarUser.getOrCreate(uuid, name, u -> {
+        });
     }
 
     private static UUID getUUIDofOfflinePlayer(String playerName) {
@@ -114,8 +115,7 @@ public class PunishmentCommand {
     public PunishmentCommand(String command, Punishment.PunishmentType punishmentType) {
         new PunishCommand(command, punishmentType);
 
-        if (punishmentType.getUnpunishmentMessage() == null)
-            return;
+        if (punishmentType.getUnpunishmentMessage() == null) return;
 
         new UnpunishCommand("un" + command, punishmentType);
     }
@@ -187,29 +187,25 @@ public class PunishmentCommand {
 
         private SteamwarUser unsafeUser(Chatter sender, String arg) {
             SteamwarUser target = getOrCreateOfflinePlayer(arg);
-            if(target == null)
-                sender.system("UNKNOWN_PLAYER");
+            if (target == null) sender.system("UNKNOWN_PLAYER");
             return target;
         }
 
         @Register
         public void genericCommand(Chatter sender, @Mapper("toPunish") String toPunish, String date, @ErrorMessage(allowEAs = false, value = "PUNISHMENT_USAGE_REASON") String... message) {
             SteamwarUser punisher = sender.user();
-            if (!punisher.hasPerm(punishmentType.getUserPerm()))
-                return;
+            if (!punisher.hasPerm(punishmentType.getUserPerm())) return;
 
             SteamwarUser target = unsafeUser(sender, toPunish);
-            if (target == null)
-                return;
+            if (target == null) return;
 
             Timestamp banTime = parseTime(sender, date);
-            if (banTime == null)
-                return;
+            if (banTime == null) return;
 
             boolean isPerma = date.equalsIgnoreCase("perma");
             String msg = String.join(" ", message);
             target.punish(punishmentType, banTime, msg, punisher.getId(), isPerma);
-            if(punishmentType == Punishment.PunishmentType.Ban)
+            if (punishmentType == Punishment.PunishmentType.Ban)
                 ban(target, banTime, msg, punisher, isPerma);
             Chatter.serverteam().system(punishmentType.getTeamMessage(), target, sender, new Message((isPerma ? "PUNISHMENT_PERMA" : "PUNISHMENT_UNTIL"), banTime), msg);
         }
@@ -253,8 +249,7 @@ public class PunishmentCommand {
         @Register
         public void genericCommand(Chatter sender, @ErrorMessage("UNKNOWN_PLAYER") SteamwarUser target) {
             SteamwarUser punisher = sender.user();
-            if (!punisher.hasPerm(punishmentType.getUserPerm()))
-                return;
+            if (!punisher.hasPerm(punishmentType.getUserPerm())) return;
 
             if (!target.isPunished(punishmentType)) {
                 sender.system(punishmentType.getUsageNotPunished());
@@ -262,8 +257,9 @@ public class PunishmentCommand {
             }
 
             target.punish(punishmentType, Timestamp.from(new Date().toInstant()), command, sender.user().getId(), false);
-            if(punishmentType == Punishment.PunishmentType.Ban)
+            if (punishmentType == Punishment.PunishmentType.Ban) {
                 BannedUserIPs.unbanIPs(target.getId());
+            }
 
             sender.system(punishmentType.getUnpunishmentMessage(), target.getUserName());
         }

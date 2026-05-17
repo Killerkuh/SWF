@@ -40,17 +40,15 @@ public class FightScoreboard implements Listener, ScoreboardCallback {
     public static Team getBukkitTeam(String name) {
         Scoreboard scoreboard = Objects.requireNonNull(Bukkit.getScoreboardManager()).getMainScoreboard();
         Team team = scoreboard.getTeam(name);
-        if(team != null)
-            return team;
+        if (team != null) return team;
 
         return scoreboard.registerNewTeam(name);
     }
 
     private static FightScoreboard scoreboard;
 
-    public static FightScoreboard getScoreboard(){
-        if(scoreboard == null)
-            scoreboard = new FightScoreboard();
+    public static FightScoreboard getScoreboard() {
+        if (scoreboard == null) scoreboard = new FightScoreboard();
         return scoreboard;
     }
 
@@ -58,7 +56,7 @@ public class FightScoreboard implements Listener, ScoreboardCallback {
     private final HashMap<String, Integer> scores = new HashMap<>();
 
 
-    private FightScoreboard(){
+    private FightScoreboard() {
         new StateDependentListener(ArenaMode.Replay, FightState.All, this);
         Bukkit.getOnlinePlayers().forEach(player -> SWScoreboard.impl.createScoreboard(player, this));
     }

@@ -58,7 +58,7 @@ val SWPermissionCheck = createRouteScopedPlugin("SWAuth", ::SWAuthConfig) {
     pluginConfig.apply {
         on(AuthenticationChecked) { call ->
             if (call.request.httpMethod in allowedMethods) {
-                if(mustAuth) {
+                if (mustAuth) {
                     val token = call.principal<SWAuthPrincipal>()
 
                     if (token == null) {

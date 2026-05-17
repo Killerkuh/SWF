@@ -107,7 +107,7 @@ public enum CustomEasterParticle implements ParticleEnum {
                             0.7,
                             0.5), location -> location.add(0, 0.6, 0)
                     ))))
-            )
+    )
     ),
     // TODO: Implement Gehfxhler!
     // TODO: Implement SchwarzerFuerst

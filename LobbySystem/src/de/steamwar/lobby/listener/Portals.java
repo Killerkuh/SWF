@@ -55,13 +55,11 @@ public class Portals implements Listener {
         assert to != null;
 
         Portal portal = Portal.getPortal(from, to);
-        if (portal == null)
-            return;
+        if (portal == null) return;
 
         Player player = e.getPlayer();
         Deque<Portal> lastPortals = portalStack.get(player);
-        if(!lastPortals.isEmpty() && lastPortals.peek() == portal)
-            return;
+        if (!lastPortals.isEmpty() && lastPortals.peek() == portal) return;
 
         portal.handle(player, from, to);
     }
