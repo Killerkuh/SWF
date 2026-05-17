@@ -87,8 +87,9 @@ public abstract class SpecialItem {
     }
 
     private static boolean handleUse(ItemStack item, Player player, List<SpecialItem> items) {
-        for (SpecialItem specialItem : items)
+        for (SpecialItem specialItem : items) {
             if (item.isSimilar(specialItem.getItem())) return specialItem.handleUse(player);
+        }
         return false;
     }
 

@@ -60,9 +60,11 @@ public class FightWorld {
     }
 
     private static void forEachChunk(ObjIntConsumer<Integer> executor) {
-        for (int x = getMinChunkX(); x <= getMaxChunkX(); x++)
-            for (int z = getMinChunkZ(); z <= getMaxChunkZ(); z++)
+        for (int x = getMinChunkX(); x <= getMaxChunkX(); x++) {
+            for (int z = getMinChunkZ(); z <= getMaxChunkZ(); z++) {
                 executor.accept(x, z);
+            }
+        }
     }
 
     public static void resetWorld() {

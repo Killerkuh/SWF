@@ -172,9 +172,11 @@ public class TowerRunGame {
     }
 
     private static void forEachChunk(ObjIntConsumer<Integer> executor) {
-        for (int x = getMinChunkX(); x <= getMaxChunkX(); x++)
-            for (int z = getMinChunkZ(); z <= getMaxChunkZ(); z++)
+        for (int x = getMinChunkX(); x <= getMaxChunkX(); x++) {
+            for (int z = getMinChunkZ(); z <= getMaxChunkZ(); z++) {
                 executor.accept(x, z);
+            }
+        }
     }
 
     private static void resetWorld() {

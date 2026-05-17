@@ -72,8 +72,9 @@ public class ProtocolWrapper {
             if (blocks.isEmpty()) return null;
 
             short[] newPos = new short[poss.size()];
-            for (int i = 0; i < newPos.length; i++)
+            for (int i = 0; i < newPos.length; i++) {
                 newPos[i] = poss.get(i);
+            }
 
             multiBlockChangePos.set(packet, newPos);
             multiBlockChangeBlocks.set(packet, blocks.toArray(new BlockState[0]));

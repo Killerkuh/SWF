@@ -166,8 +166,9 @@ public class PacketProcessor implements Listener {
             task = Bukkit.getScheduler().runTaskTimer(FightSystem.getPlugin(), this::process, 1, 1);
 
         Bukkit.getPluginManager().registerEvents(this, FightSystem.getPlugin());
-        for (Player player : Bukkit.getOnlinePlayers())
+        for (Player player : Bukkit.getOnlinePlayers()) {
             entityServer.addPlayer(player);
+        }
     }
 
     private void addREntity(int entityId, REntity entity) {

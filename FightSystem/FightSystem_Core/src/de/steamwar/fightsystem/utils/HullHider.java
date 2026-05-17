@@ -130,8 +130,9 @@ public class HullHider implements Listener {
     }
 
     private void removePlayer(Player player, boolean activeRemoval) {
-        for (Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.removePlayer(player, activeRemoval);
+        }
     }
 
 
@@ -174,34 +175,40 @@ public class HullHider implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSpawn(EntitySpawnEvent e) {
-        for (Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.checkEntity(e.getEntity());
+        }
     }
 
     private void onTick() {
         Recording.iterateOverEntities(Objects::nonNull, entity -> {
-            for (Hull hull : hulls)
+            for (Hull hull : hulls) {
                 hull.checkEntity(entity);
+            }
         });
 
-        for (Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.sendUncoveredBlocks();
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent e) {
-        for (Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.removeEntity(e.getEntity());
+        }
     }
 
     public void updateREntity(REntity e) {
-        for (Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.checkREntity(e);
+        }
     }
 
     public void despawnREntity(REntity e) {
-        for (Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.removeREntity(e);
+        }
     }
 
 

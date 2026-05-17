@@ -72,8 +72,9 @@ public class TeamCommand extends SWCommand {
     }
 
     private void helpMessages(Chatter sender, String... messages) {
-        for (String message : messages)
+        for (String message : messages) {
             sender.system(message);
+        }
     }
 
     @Register(value = "create", description = "TEAM_CREATE_USAGE")
@@ -392,8 +393,9 @@ public class TeamCommand extends SWCommand {
         if (!events.isEmpty()) {
             sender.system("TEAM_EVENT_HEADER");
             DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern(sender.parseToPlain("EVENT_DATE_FORMAT"));
-            for (Event e : events)
+            for (Event e : events) {
                 sender.prefixless("TEAM_EVENT_EVENT", e.getStart().toLocalDateTime().format(dateFormat), e.getEventName());
+            }
         }
     }
 

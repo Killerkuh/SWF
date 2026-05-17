@@ -118,10 +118,12 @@ public class FightStatistics {
             int fightId = create(gameMode, Config.world.getName(), starttime, remainingTime,
                     blueLeader, redLeader, blueSchem, redSchem, win, windescription);
 
-            for (FightPlayer fp : Fight.getBlueTeam().getPlayers())
+            for (FightPlayer fp : Fight.getBlueTeam().getPlayers()) {
                 savePlayerStats(fp, fightId);
-            for (FightPlayer fp : Fight.getRedTeam().getPlayers())
+            }
+            for (FightPlayer fp : Fight.getRedTeam().getPlayers()) {
                 savePlayerStats(fp, fightId);
+            }
 
             if (ArenaMode.Event.contains(Config.mode)) {
                 Config.EventKampf.setFight(fightId);

@@ -178,8 +178,9 @@ public class ServerStarter {
         startCondition = () -> {
             Bauserver subserver = Bauserver.get(owner);
             if (subserver != null) {
-                for (Player p : playersToSend)
+                for (Player p : playersToSend) {
                     SubserverSystem.sendPlayer(subserver, p);
+                }
                 return false;
             }
             boolean atLeastOneSupervisor = playersToSend.stream().anyMatch(player -> {
@@ -236,8 +237,9 @@ public class ServerStarter {
         startCondition = () -> {
             Builderserver subserver = Builderserver.get(worldName);
             if (subserver != null) {
-                for (Player p : playersToSend)
+                for (Player p : playersToSend) {
                     SubserverSystem.sendPlayer(subserver, p);
+                }
                 return false;
             }
             return true;
@@ -328,8 +330,9 @@ public class ServerStarter {
     }
 
     private void postStart(Subserver subserver) {
-        for (Player p : playersToSend)
+        for (Player p : playersToSend) {
             SubserverSystem.sendPlayer(subserver, p);
+        }
 
         callback.accept(subserver);
     }

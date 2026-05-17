@@ -170,11 +170,13 @@ public class Subserver {
     private void fatalError(Exception e) {
         logger.log(Level.SEVERE, e, () -> serverName + " did not run correctly!");
 
-        for (Player cached : cachedPlayers)
+        for (Player cached : cachedPlayers) {
             cached.sendMessage(PREFIX.append(Component.text("Unexpected error during server startup.").color(NamedTextColor.RED)));
+        }
         if (registeredServer != null) {
-            for (Player player : registeredServer.getPlayersConnected())
+            for (Player player : registeredServer.getPlayersConnected()) {
                 player.sendMessage(PREFIX.append(Component.text("Lost connection to server.").color(NamedTextColor.RED)));
+            }
         }
     }
 
@@ -264,7 +266,8 @@ public class Subserver {
 
     private void sendProgress(int progress) {
         Component tc = generateBar(progress);
-        for (Player cached : cachedPlayers)
+        for (Player cached : cachedPlayers) {
             cached.sendActionBar(tc);
+        }
     }
 }

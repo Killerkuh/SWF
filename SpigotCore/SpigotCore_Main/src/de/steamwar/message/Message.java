@@ -132,32 +132,38 @@ public class Message {
     /* Send message to all players */
 
     public void broadcastPrefixless(String message, String onHover, ClickEvent onClick, Object... params) {
-        for (Player player : Bukkit.getOnlinePlayers())
+        for (Player player : Bukkit.getOnlinePlayers()) {
             sendPrefixless(message, player, parse(onHover, false, player), onClick, params);
+        }
     }
 
     public void broadcastPrefixless(String message, Object... params) {
-        for (Player player : Bukkit.getOnlinePlayers())
+        for (Player player : Bukkit.getOnlinePlayers()) {
             sendPrefixless(message, player, ChatMessageType.SYSTEM, params);
+        }
     }
 
     public void broadcastActionbar(String message, Object... params) {
-        for (Player player : Bukkit.getOnlinePlayers())
+        for (Player player : Bukkit.getOnlinePlayers()) {
             send(message, player, ChatMessageType.ACTION_BAR, params);
+        }
     }
 
     public void broadcast(String message, String onHover, ClickEvent onClick, Object... params) {
-        for (Player player : Bukkit.getOnlinePlayers())
+        for (Player player : Bukkit.getOnlinePlayers()) {
             send(message, player, parse(onHover, false, player), onClick, params);
+        }
     }
 
     public void broadcast(String message, Object... params) {
-        for (Player player : Bukkit.getOnlinePlayers())
+        for (Player player : Bukkit.getOnlinePlayers()) {
             send(message, player, ChatMessageType.SYSTEM, params);
+        }
     }
 
     public void chat(String message, Object... params) {
-        for (Player player : Bukkit.getOnlinePlayers())
+        for (Player player : Bukkit.getOnlinePlayers()) {
             sendPrefixless(message, player, ChatMessageType.CHAT, params);
+        }
     }
 }

@@ -234,8 +234,9 @@ public class ChunkHider {
 
         public void skipPalette() {
             int paletteLength = copyVarInt();
-            for (int i = 0; i < paletteLength; i++)
+            for (int i = 0; i < paletteLength; i++) {
                 copyVarInt();
+            }
         }
 
         public void processPalette() {
@@ -285,8 +286,9 @@ public class ChunkHider {
 
         public long[] readDataArray() {
             long[] array = new long[copyVarInt()];
-            for (int i = 0; i < array.length; i++)
+            for (int i = 0; i < array.length; i++) {
                 array[i] = in.readLong();
+            }
 
             return array;
         }
@@ -299,15 +301,17 @@ public class ChunkHider {
             char valuesPerLong = (char) (64 / bitsPerBlock);
             int i1 = (entries + valuesPerLong - 1) / valuesPerLong;
             long[] array = new long[i1];
-            for (int i = 0; i < i1; i++)
+            for (int i = 0; i < i1; i++) {
                 array[i] = in.readLong();
+            }
 
             return array;
         }
 
         public void writeDataArray(long[] array) {
-            for (long l : array)
+            for (long l : array) {
                 out.writeLong(l);
+            }
         }
     }
 }

@@ -42,8 +42,9 @@ public class ProtocolUtils {
             int length = Array.getLength(array);
             Object result = Array.newInstance(elementClass, length);
 
-            for (int i = 0; i < length; i++)
+            for (int i = 0; i < length; i++) {
                 Array.set(result, i, worker.apply(Array.get(array, i)));
+            }
 
             return result;
         };

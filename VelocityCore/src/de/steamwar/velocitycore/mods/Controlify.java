@@ -48,7 +48,8 @@ public class Controlify {
     }
 
     public void onRegister(Player player) {
-        for (byte[] packet : packets)
+        for (byte[] packet : packets) {
             player.sendPluginMessage(MinecraftChannelIdentifier.from(CHANNEL), packet);
+        }
     }
 }

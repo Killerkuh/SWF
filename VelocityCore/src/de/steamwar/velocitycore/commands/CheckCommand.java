@@ -241,8 +241,9 @@ public class CheckCommand extends SWCommand {
                 currentCheckers.put(checker.user().getUUID(), this);
                 currentSchems.put(schematic.getId(), this);
 
-                for (CheckedSchematic previous : CheckedSchematic.previousChecks(schematic))
+                for (CheckedSchematic previous : CheckedSchematic.previousChecks(schematic)) {
                     checker.prefixless("CHECK_SCHEMATIC_PREVIOUS", previous.getEndTime(), SteamwarUser.byId(previous.getValidator()).getUserName(), previous.getDeclineReason());
+                }
                 next();
             }).start();
         }

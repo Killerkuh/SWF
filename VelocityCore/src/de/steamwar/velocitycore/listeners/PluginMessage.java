@@ -395,8 +395,10 @@ public class PluginMessage extends BasicListener {
                 }
             });
 
-        for (String channel : Arrays.asList("bedrockify:cauldron_particles", "bedrockify:eat-particles")) //https://github.com/juancarloscp52/BedrockIfy (Bedrock features on Java, banned for reach-around block placement)
+        for (String channel : Arrays.asList("bedrockify:cauldron_particles", "bedrockify:eat-particles")) {
+            //https://github.com/juancarloscp52/BedrockIfy (Bedrock features on Java, banned for reach-around block placement)
             channelRegisterHandlers.put(channel, player -> Chatter.disconnect(player).prefixless("MOD_YELLOW_SING", "bedrockify"));
+        }
 
         registerBiDirPassthrough("WECUI", "worldedit:cui", "worldedit:internal", "minecraft:wecui");
 
@@ -534,8 +536,9 @@ public class PluginMessage extends BasicListener {
     }
 
     private void registerPassthroughToServer(String... channels) {
-        for (String channel : channels)
+        for (String channel : channels) {
             register(channel, false, directional(UNKNOWN, PASS_THROUGH));
+        }
     }
 
     private void registerBiDirPassthrough(String... channels) {

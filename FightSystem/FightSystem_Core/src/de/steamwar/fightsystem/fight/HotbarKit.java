@@ -38,8 +38,9 @@ public class HotbarKit extends Kit {
     public static final HotbarKit SPECTATOR_KIT = new HotbarKit();
 
     static {
-        for (int i = 0; i < 9; i++)
+        for (int i = 0; i < 9; i++) {
             SPECTATOR_KIT.setItem(i, "JOIN_REQUEST", new ItemBuilder(Material.PAPER).build(), GUI::joinRequest);
+        }
     }
 
     protected static final int HOTBAR_SIZE = 9;
