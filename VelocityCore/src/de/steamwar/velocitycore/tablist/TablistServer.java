@@ -71,7 +71,7 @@ public class TablistServer implements TablistPart {
         boolean onServer = player.getCurrentServer().map(ServerConnection::getServer).orElse(null) == server;
         List<Item> items = onServer ? direct : tablist;
 
-        if(!onServer) {
+        if (!onServer) {
             items.add(new Item(null, "", GRAY));
             items.add(new Item(null, "§7§l" + server.getServerInfo().getName(), LIGHT_GRAY));
         }
@@ -93,7 +93,9 @@ public class TablistServer implements TablistPart {
         return players.stream().map(item -> {
             Player p = VelocityCore.getProxy().getPlayer(item.getUuid()).orElse(null);
             if (p == null) return item;
-            if (Subserver.isArena(Subserver.getSubserver(p.getCurrentServer().map(ServerConnection::getServerInfo).orElse(null)))) return item;
+            if (Subserver.isArena(Subserver.getSubserver(p.getCurrentServer().map(ServerConnection::getServerInfo).orElse(null)))) {
+                return item;
+            }
             if (SteamwarUser.get(p.getUniqueId()).getTeam() != team) return item;
             return new Item(p, true);
         });

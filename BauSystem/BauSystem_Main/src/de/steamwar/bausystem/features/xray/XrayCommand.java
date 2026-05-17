@@ -20,19 +20,20 @@
 package de.steamwar.bausystem.features.xray;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.Reflection;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.features.techhider.TechHiderCommand;
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.utils.PlayerMovementWrapper;
 import de.steamwar.bausystem.utils.ScoreboardElement;
 import de.steamwar.command.SWCommand;
 import de.steamwar.core.CraftbukkitWrapper;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.LinkedInstance;
 import net.md_5.bungee.api.ChatMessageType;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.server.level.ServerPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -90,27 +91,31 @@ public class XrayCommand extends SWCommand implements Listener, ScoreboardElemen
             BauSystem.MESSAGE.sendPrefixless("XRAY_ON", player, ChatMessageType.ACTION_BAR);
         }
         region.getBuildArea().forEachChunk((x, z) -> {
-            CraftbukkitWrapper.impl.sendChunk(player, x, z);
+            CraftbukkitWrapper.sendChunk(player, x, z);
         });
     }
 
-    private static final Class<?> position = Reflection.getClass("net.minecraft.network.protocol.game.ServerboundMovePlayerPacket$Pos");
-    private static final Class<?> positionLook = Reflection.getClass("net.minecraft.network.protocol.game.ServerboundMovePlayerPacket$PosRot");
-
     {
-        BiFunction<Player, Object, Object> positionSetter = (player, o) -> {
+        BiFunction<Player, ServerboundMovePlayerPacket, Object> positionSetter = (player, packet) -> {
             Region region = Region.getRegion(player.getLocation());
             if (hidden.containsKey(region) && hidden.get(region).contains(player)) {
                 Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
-                    PlayerMovementWrapper.impl.setPosition(player, o);
+                    ServerPlayer serverPlayer = ((CraftPlayer) player).getHandle();
+                    if (packet.hasPos) {
+                        serverPlayer.setPosRaw(packet.x, packet.y, packet.z);
+                    }
+                    if (packet.hasRot) {
+                        serverPlayer.setXRot(packet.xRot);
+                        serverPlayer.setYRot(packet.yRot);
+                    }
                 }, 0);
                 return null;
             }
-            return o;
+            return packet;
         };
 
-        TinyProtocol.instance.addFilter(position, positionSetter);
-        TinyProtocol.instance.addFilter(positionLook, positionSetter);
+        TinyProtocol.instance.addTypedFilter(ServerboundMovePlayerPacket.Pos.class, positionSetter);
+        TinyProtocol.instance.addTypedFilter(ServerboundMovePlayerPacket.PosRot.class, positionSetter);
     }
 
     @EventHandler

@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -48,44 +48,54 @@ object NodeMemberTable : CompositeIdTable("NodeMember") {
 class NodeMember(id: EntityID<CompositeID>) : CompositeEntity(id) {
     companion object : CompositeEntityClass<NodeMember>(NodeMemberTable) {
         @JvmStatic
-        fun createNodeMember(node: Int, member: Int): NodeMember = useDb {
-            NodeMemberTable.insertIgnore {
-                it[this.node] = EntityID(node, SchematicNodeTable)
-                it[this.userId] = EntityID(member, SteamwarUserTable)
+        fun createNodeMember(node: Int, member: Int): NodeMember =
+            useDb {
+                NodeMemberTable.insertIgnore {
+                    it[this.node] = EntityID(node, SchematicNodeTable)
+                    it[this.userId] = EntityID(member, SteamwarUserTable)
+                }
+                getNodeMember(node, member)
+                    ?: throw IllegalStateException("NodeMember not created")
             }
-            getNodeMember(node, member) ?: throw IllegalStateException("NodeMember not created")
-        }
 
         @JvmStatic
-        fun createNodeMember(node: Int, member: Int, parent: SchematicNode): NodeMember = useDb {
-            if (!parent.isDir()) throw IllegalStateException("Parent must be a directory")
-            NodeMemberTable.insertIgnore {
-                it[this.node] = EntityID(node, SchematicNodeTable)
-                it[this.userId] = EntityID(member, SteamwarUserTable)
-                it[NodeMemberTable.parentNode] = parent.getId()
+        fun createNodeMember(node: Int, member: Int, parent: SchematicNode): NodeMember =
+            useDb {
+                if (!parent.isDir()) throw IllegalStateException("Parent must be a directory")
+                NodeMemberTable.insertIgnore {
+                    it[this.node] = EntityID(node, SchematicNodeTable)
+                    it[this.userId] = EntityID(member, SteamwarUserTable)
+                    it[NodeMemberTable.parentNode] = parent.getId()
+                }
+                getNodeMember(node, member)
+                    ?: throw IllegalStateException("NodeMember not created")
             }
-            getNodeMember(node, member) ?: throw IllegalStateException("NodeMember not created")
-        }
 
         @JvmStatic
-        fun createNodeMember(node: Int, member: SteamwarUser) = createNodeMember(node, member.id.value)
+        fun createNodeMember(node: Int, member: SteamwarUser) =
+            createNodeMember(node, member.id.value)
 
         @JvmStatic
-        fun getNodeMember(node: Int, member: Int) = useDb {
-            find { (NodeMemberTable.node eq node) and (NodeMemberTable.userId eq member) }.firstOrNull()
-        }
+        fun getNodeMember(node: Int, member: Int) =
+            useDb {
+                find { (NodeMemberTable.node eq node) and (NodeMemberTable.userId eq member) }.firstOrNull()
+            }
 
         @JvmStatic
-        fun getNodeMember(node: Int, member: SteamwarUser) = getNodeMember(node, member.id.value)
+        fun getNodeMember(node: Int, member: SteamwarUser) =
+            getNodeMember(node, member.id.value)
 
         @JvmStatic
-        fun getNodeMembers(node: Int) = useDb { find { NodeMemberTable.node eq node }.toSet() }
+        fun getNodeMembers(node: Int) =
+            useDb { find { NodeMemberTable.node eq node }.toSet() }
 
         @JvmStatic
-        fun getSchematics(member: Int) = useDb { find { NodeMemberTable.userId eq member }.toSet() }
+        fun getSchematics(member: Int) =
+            useDb { find { NodeMemberTable.userId eq member }.toSet() }
 
         @JvmStatic
-        fun init() = Unit
+        fun init() =
+            Unit
     }
 
     val node by NodeMemberTable.node.transform({ EntityID(it, SchematicNodeTable) }, { it.value })
@@ -95,11 +105,13 @@ class NodeMember(id: EntityID<CompositeID>) : CompositeEntity(id) {
         { Optional.ofNullable(it?.value) })
         private set
 
-    fun setParentId(id: Int?) = useDb {
-        parent = Optional.ofNullable(id)
-    }
+    fun setParentId(id: Int?) =
+        useDb {
+            parent = Optional.ofNullable(id)
+        }
 
-    override fun delete() = useDb {
-        super.delete()
-    }
+    override fun delete() =
+        useDb {
+            super.delete()
+        }
 }

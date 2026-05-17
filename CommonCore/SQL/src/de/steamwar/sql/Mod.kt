@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -38,31 +38,36 @@ object ModTable : CompositeIdTable("Mods") {
 class Mod(id: EntityID<CompositeID>) : CompositeEntity(id) {
     companion object : CompositeEntityClass<Mod>(ModTable) {
         @JvmStatic
-        fun get(modName: String, platform: Platform) = useDb {
-            find { ModTable.platform eq platform and (ModTable.modName eq modName) }.firstOrNull()
-        }
-
-        @JvmStatic
-        fun getOrCreate(modName: String, platform: Platform) = useDb {
-            get(modName, platform) ?: new {
-                this.platform = platform
-                this.modName = modName
-                this.type = ModType.UNKLASSIFIED
+        fun get(modName: String, platform: Platform) =
+            useDb {
+                find { ModTable.platform eq platform and (ModTable.modName eq modName) }.firstOrNull()
             }
-        }
 
         @JvmStatic
-        fun getAllModsFiltered(page: Int, elementsPerPage: Int, filter: ModType) = useDb {
-            find { ModTable.modeType eq filter }.limit(elementsPerPage).offset((elementsPerPage * page).toLong())
-                .orderBy(
-                    ModTable.modName to SortOrder.DESC
-                ).toList()
-        }
+        fun getOrCreate(modName: String, platform: Platform) =
+            useDb {
+                get(modName, platform)
+                    ?: new {
+                        this.platform = platform
+                        this.modName = modName
+                        this.type = ModType.UNKLASSIFIED
+                    }
+            }
 
         @JvmStatic
-        fun findFirstMod() = useDb {
-            find { ModTable.modeType eq ModType.UNKLASSIFIED }.limit(1).firstOrNull()
-        }
+        fun getAllModsFiltered(page: Int, elementsPerPage: Int, filter: ModType) =
+            useDb {
+                find { ModTable.modeType eq filter }.limit(elementsPerPage).offset((elementsPerPage * page).toLong())
+                    .orderBy(
+                        ModTable.modName to SortOrder.DESC
+                    ).toList()
+            }
+
+        @JvmStatic
+        fun findFirstMod() =
+            useDb {
+                find { ModTable.modeType eq ModType.UNKLASSIFIED }.limit(1).firstOrNull()
+            }
     }
 
     var platform by ModTable.platform

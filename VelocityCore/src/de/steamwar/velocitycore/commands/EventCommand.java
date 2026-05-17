@@ -55,8 +55,7 @@ public class EventCommand extends SWCommand {
         sender.system("EVENT_NO_CURRENT");
 
         List<Event> coming = Event.getComing();
-        if (coming.isEmpty())
-            return;
+        if (coming.isEmpty()) return;
 
         sender.system("EVENT_COMING");
 
@@ -65,16 +64,19 @@ public class EventCommand extends SWCommand {
         for (Event e : coming) {
             sender.prefixless("EVENT_COMING_EVENT", e.getStart().toLocalDateTime().format(format), e.getEnd().toLocalDateTime().format(format), e.getEventName());
 
-            if (now.isBefore(e.getDeadline().toInstant()))
+            if (now.isBefore(e.getDeadline().toInstant())) {
                 sender.prefixless("EVENT_COMING_DEADLINE", e.getDeadline());
+            }
 
             SchematicType schemType = e.getSchematicType();
-            if (schemType != null && schemType.getDeadline() != null && now.isBefore(schemType.getDeadline().toInstant()))
+            if (schemType != null && schemType.getDeadline() != null && now.isBefore(schemType.getDeadline().toInstant())) {
                 sender.prefixless("EVENT_COMING_SCHEM_DEADLINE", schemType.getDeadline());
+            }
 
             Set<Team> teams = TeamTeilnahme.getTeams(e.getEventID());
-            if (!teams.isEmpty())
+            if (!teams.isEmpty()) {
                 sender.prefixless("EVENT_COMING_TEAMS", teams.stream().map(team -> sender.parseToLegacy("EVENT_COMING_TEAM", team.getTeamColor(), team.getTeamKuerzel())).collect(Collectors.joining(" ")));
+            }
         }
     }
 
@@ -150,7 +152,9 @@ public class EventCommand extends SWCommand {
     @ClassMapper(value = Team.class, local = true)
     public TypeMapper<Team> eventTeams() {
         return eventTeam(eventFight -> {
-            if (eventFight.getStartTime().after(new Timestamp(System.currentTimeMillis()))) return Collections.emptyList();
+            if (eventFight.getStartTime().after(new Timestamp(System.currentTimeMillis()))) {
+                return Collections.emptyList();
+            }
             return List.of(eventFight.getTeamBlue(), eventFight.getTeamRed());
         });
     }

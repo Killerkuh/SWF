@@ -139,7 +139,8 @@ public class SWCommand extends AbstractSWCommand<CommandSender> {
         }
         if (args.length == 0 || atomicInteger.get() == commandList.size()) {
             commandList.forEach(subCommand -> {
-                if (subCommand.validator == null || subCommand.validator.validate(p, p, (s, args1) -> {})) {
+                if (subCommand.validator == null || subCommand.validator.validate(p, p, (s, args1) -> {
+                })) {
                     send(p, subCommand);
                 }
             });

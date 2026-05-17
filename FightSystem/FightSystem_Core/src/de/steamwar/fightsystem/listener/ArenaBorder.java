@@ -51,8 +51,9 @@ public class ArenaBorder implements Listener {
             @EventHandler
             public void onMove(PlayerMoveEvent e) {
                 Player player = e.getPlayer();
-                if(e.getTo().getY() <= Config.PlayerRegion.getMinY() && playerBorder.contains(player))
+                if (e.getTo().getY() <= Config.PlayerRegion.getMinY() && playerBorder.contains(player)) {
                     player.teleport(Fight.getPlayerTeam(player).getSpawn());
+                }
             }
         });
     }
@@ -93,18 +94,17 @@ public class ArenaBorder implements Listener {
 
     private void damage() {
         Fight.teams().forEach(team -> {
-            for(FightPlayer fp : team.getPlayers()) {
+            for (FightPlayer fp : team.getPlayers()) {
                 LivingEntity entity = fp.getEntity();
-                if(fp.isLiving() && entity.getLocation().getY() <= Config.PlayerRegion.getMinY())
+                if (fp.isLiving() && entity.getLocation().getY() <= Config.PlayerRegion.getMinY()) {
                     entity.damage(1);
+                }
             }
         });
     }
 
     private void addToSpectator(Player player) {
-        if(Config.GameModeConfig.Arena.Leaveable || !player.isOnline() || playerBorder.contains(player))
-            return;
-
+        if (Config.GameModeConfig.Arena.Leaveable || !player.isOnline() || playerBorder.contains(player)) return;
         spectatorBorder.addPlayer(player);
     }
 }

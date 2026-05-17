@@ -24,11 +24,10 @@ import de.steamwar.command.TypeValidator
 import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.config.TNTLeagueConfig
 import de.steamwar.tntleague.game.TNTLeagueGame
-import de.steamwar.tntleague.message
 import net.md_5.bungee.api.chat.ClickEvent
 import org.bukkit.entity.Player
 
-object InviteCommand: SWCommand("invite") {
+object InviteCommand : SWCommand("invite") {
 
     @Register
     fun invitePlayer(@Validator("isLeader") sender: Player, target: Player) {
@@ -40,14 +39,16 @@ object InviteCommand: SWCommand("invite") {
         team.invites.add(target)
 
         message
-            .send("INVITED", target, message.parse("INVITED_HOVER", target, team.name),
-                ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + sender.name), sender.name.colorByTeam(team), team.name)
+            .send(
+                "INVITED", target, message.parse("INVITED_HOVER", target, team.name),
+                ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + sender.name), sender.name.colorByTeam(team), team.name
+            )
 
         message.send("INVITED_PLAYER", sender, target.name)
     }
 
     @Validator("isLeader", local = false)
     fun isLeader(): TypeValidator<Player> {
-        return TypeValidator<Player> { _, player, _ -> TNTLeagueGame.getTeam(player)?.leader == player}
+        return TypeValidator<Player> { _, player, _ -> TNTLeagueGame.getTeam(player)?.leader == player }
     }
 }

@@ -29,7 +29,7 @@ import org.jetbrains.exposed.v1.dao.CompositeEntity
 import org.jetbrains.exposed.v1.dao.CompositeEntityClass
 import java.util.*
 
-object IgnoreSystemTable: CompositeIdTable("IgnoredPlayers") {
+object IgnoreSystemTable : CompositeIdTable("IgnoredPlayers") {
     val ignorer = reference("Ignorer", SteamwarUserTable).index()
     val ignored = reference("Ignored", SteamwarUserTable).index()
 
@@ -47,28 +47,32 @@ class IgnoreSystem(id: EntityID<CompositeID>) : CompositeEntity(id) {
 
     companion object : CompositeEntityClass<IgnoreSystem>(IgnoreSystemTable) {
         @JvmStatic
-        fun isIgnored(ignorer: UUID, ignored: UUID) = useDb { isIgnored(SteamwarUser.get(ignorer)!!, SteamwarUser.get(ignored)!!) }
+        fun isIgnored(ignorer: UUID, ignored: UUID) =
+            useDb { isIgnored(SteamwarUser.get(ignorer)!!, SteamwarUser.get(ignored)!!) }
 
         @JvmStatic
-        fun isIgnored(ignorer: SteamwarUser, ignored: SteamwarUser) = useDb {
-            find {
-                (IgnoreSystemTable.ignorer eq ignorer.id) and (IgnoreSystemTable.ignored eq ignored.id)
-            }.firstOrNull() != null
-        }
-
-        @JvmStatic
-        fun ignore(ignorer: SteamwarUser, ignored: SteamwarUser) = useDb {
-            new {
-                this.ignorer = ignorer.id
-                this.ignored = ignored.id
+        fun isIgnored(ignorer: SteamwarUser, ignored: SteamwarUser) =
+            useDb {
+                find {
+                    (IgnoreSystemTable.ignorer eq ignorer.id) and (IgnoreSystemTable.ignored eq ignored.id)
+                }.firstOrNull() != null
             }
-        }
 
         @JvmStatic
-        fun unIgnore(ignorer: SteamwarUser, ignored: SteamwarUser) = useDb {
-            find {
-                (IgnoreSystemTable.ignorer eq ignorer.id) and (IgnoreSystemTable.ignored eq ignored.id)
-            }.firstOrNull()?.delete()
-        }
+        fun ignore(ignorer: SteamwarUser, ignored: SteamwarUser) =
+            useDb {
+                new {
+                    this.ignorer = ignorer.id
+                    this.ignored = ignored.id
+                }
+            }
+
+        @JvmStatic
+        fun unIgnore(ignorer: SteamwarUser, ignored: SteamwarUser) =
+            useDb {
+                find {
+                    (IgnoreSystemTable.ignorer eq ignorer.id) and (IgnoreSystemTable.ignored eq ignored.id)
+                }.firstOrNull()?.delete()
+            }
     }
 }

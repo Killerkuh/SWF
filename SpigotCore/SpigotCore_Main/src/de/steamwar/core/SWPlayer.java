@@ -25,7 +25,6 @@ import lombok.NonNull;
 import lombok.experimental.Delegate;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.ClickEvent;
-import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -145,7 +144,7 @@ public class SWPlayer {
         return this;
     }
 
-    private ThreadLocal<Message> messageThreadLocal = ThreadLocal.withInitial(() ->  null);
+    private ThreadLocal<Message> messageThreadLocal = ThreadLocal.withInitial(() -> null);
 
     public SWPlayer using(Message message) {
         this.messageThreadLocal.set(message);
@@ -154,7 +153,9 @@ public class SWPlayer {
 
     private Message getMessage() {
         Message message = this.messageThreadLocal.get();
-        if (message == null) throw new IllegalStateException("Use #using(Message) before sending or parsing a message!");
+        if (message == null) {
+            throw new IllegalStateException("Use #using(Message) before sending or parsing a message!");
+        }
         return message;
     }
 

@@ -30,18 +30,7 @@ import de.steamwar.towerrun.generator.TowerGenerator;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.plugin.java.annotation.dependency.Dependency;
-import org.bukkit.plugin.java.annotation.plugin.ApiVersion;
-import org.bukkit.plugin.java.annotation.plugin.Description;
-import org.bukkit.plugin.java.annotation.plugin.Plugin;
-import org.bukkit.plugin.java.annotation.plugin.author.Author;
 
-@Plugin(name = "TowerRun", version = "1.0.0")
-@Dependency("SpigotCore")
-@Author("YoyoNow")
-@Author("Chaoscaot")
-@Description("SteamWar TowerRun Plugin")
-@ApiVersion(ApiVersion.Target.v1_19)
 public class TowerRun extends JavaPlugin {
 
     @Getter

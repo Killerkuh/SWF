@@ -22,18 +22,20 @@ package de.steamwar.velocitycore.commands;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
-import de.steamwar.linkage.Linked;
-import de.steamwar.velocitycore.*;
-import de.steamwar.velocitycore.util.BauLock;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.persistent.Bauserver;
 import de.steamwar.persistent.Storage;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.*;
+import de.steamwar.velocitycore.EventStarter;
+import de.steamwar.velocitycore.SubserverSystem;
+import de.steamwar.velocitycore.VelocityCore;
+import de.steamwar.velocitycore.util.BauLock;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -43,7 +45,7 @@ import java.util.List;
 @Linked
 public class TpCommand extends SWCommand {
 
-    public TpCommand(){
+    public TpCommand() {
         super("join", "tp", "teleport");
     }
 
@@ -101,21 +103,22 @@ public class TpCommand extends SWCommand {
     }
 
     public static void teleport(PlayerChatter sender, RegisteredServer server) {
-        if(CheckCommand.isChecking(sender.getPlayer())){
+        if (CheckCommand.isChecking(sender.getPlayer())) {
             sender.system("CHECK_CHECKING");
             return;
         }
 
         Subserver subserver = Subserver.getSubserver(server.getServerInfo());
-        if(subserver == null) {
+        if (subserver == null) {
             sender.getPlayer().createConnectionRequest(server).fireAndForget();
             return;
         }
 
-        if(Subserver.isArena(subserver)) {
-            if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer))
+        if (Subserver.isArena(subserver)) {
+            if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer)) {
                 return;
-        } else if(Subserver.isBuild(subserver)) {
+            }
+        } else if (Subserver.isBuild(subserver)) {
             Bauserver bauserver = (Bauserver) subserver;
             Player checker = VelocityCore.getProxy().getPlayer(bauserver.getOwner()).orElse(null);
             if (checker != null && CheckCommand.isChecking(checker)) {
@@ -132,8 +135,8 @@ public class TpCommand extends SWCommand {
                 sender.system("JOIN_PLAYER_BLOCK");
                 return;
             }
-        } else if(Subserver.isBuilder(subserver)) {
-            if(!sender.user().hasPerm(UserPerm.BUILD)) {
+        } else if (Subserver.isBuilder(subserver)) {
+            if (!sender.user().hasPerm(UserPerm.BUILD)) {
                 sender.system("JOIN_PLAYER_BLOCK");
                 return;
             }
@@ -147,16 +150,18 @@ public class TpCommand extends SWCommand {
 
         //Get target player server
         Player target = VelocityCore.getProxy().getPlayer(arg).orElse(null);
-        if(target != null)
+        if (target != null) {
             server = target.getCurrentServer().map(ServerConnection::getServer).orElse(server);
+        }
 
         //Get target team event arena
-        if(server == null){
+        if (server == null) {
             Team team = Team.get(arg);
-            if(team != null){
+            if (team != null) {
                 Subserver eventArena = EventStarter.getEventServer().get(team.getTeamId());
-                if(eventArena != null && Subserver.getServerList().contains(eventArena))
+                if (eventArena != null && Subserver.getServerList().contains(eventArena)) {
                     server = eventArena.getRegisteredServer();
+                }
             }
         }
 

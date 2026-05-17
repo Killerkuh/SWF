@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -20,17 +20,12 @@
 package de.steamwar.sql
 
 import de.steamwar.sql.internal.useDb
-import org.jetbrains.exposed.v1.core.SortOrder
-import org.jetbrains.exposed.v1.core.and
-import org.jetbrains.exposed.v1.core.count
+import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.core.dao.id.CompositeID
 import org.jetbrains.exposed.v1.core.dao.id.CompositeIdTable
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
-import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.lessSubQuery
 import org.jetbrains.exposed.v1.dao.CompositeEntity
 import org.jetbrains.exposed.v1.dao.CompositeEntityClass
-import org.jetbrains.exposed.v1.dao.flushCache
 import org.jetbrains.exposed.v1.javatime.CurrentTimestamp
 import org.jetbrains.exposed.v1.javatime.timestamp
 import org.jetbrains.exposed.v1.jdbc.select
@@ -53,37 +48,42 @@ object LeaderboardTable : CompositeIdTable("Leaderboard") {
 class Leaderboard(id: EntityID<CompositeID>) : CompositeEntity(id) {
     companion object : CompositeEntityClass<Leaderboard>(LeaderboardTable) {
         @JvmStatic
-        fun getLeaderboard(name: String) = useDb {
-            find { LeaderboardTable.name eq name }.orderBy(LeaderboardTable.time to SortOrder.ASC).limit(5).toList()
-        }
-
-        @JvmStatic
-        fun getPlayerTime(user: SteamwarUser, name: String) = useDb {
-            find { (LeaderboardTable.userId eq user.id.value) and (LeaderboardTable.name eq name) }.firstOrNull()
-        }
-
-        @JvmStatic
-        fun getPlayerPlacement(user: SteamwarUser, name: String) = useDb {
-            LeaderboardTable.select(LeaderboardTable.time.count())
-                .where {
-                    (LeaderboardTable.name eq name) and (LeaderboardTable.time lessSubQuery LeaderboardTable.select(
-                        LeaderboardTable.time
-                    ).where { (LeaderboardTable.userId eq user.id.value) and (LeaderboardTable.name eq name) })
-                }
-                .firstOrNull()?.get(LeaderboardTable.time.count())?.toInt() ?: Int.MAX_VALUE
-        }
-
-        @JvmStatic
-        fun upsert(userId: Int, name: String, time: Long, bestTime: Boolean) = useDb {
-            LeaderboardTable.upsert(
-                onUpdateExclude = listOf(LeaderboardTable.updatedAt, LeaderboardTable.userId, LeaderboardTable.name)
-            ) {
-                it[LeaderboardTable.userId] = userId
-                it[LeaderboardTable.name] = name
-                it[LeaderboardTable.time] = time
-                it[LeaderboardTable.bestTime] = bestTime
+        fun getLeaderboard(name: String) =
+            useDb {
+                find { LeaderboardTable.name eq name }.orderBy(LeaderboardTable.time to SortOrder.ASC).limit(5).toList()
             }
-        }
+
+        @JvmStatic
+        fun getPlayerTime(user: SteamwarUser, name: String) =
+            useDb {
+                find { (LeaderboardTable.userId eq user.id.value) and (LeaderboardTable.name eq name) }.firstOrNull()
+            }
+
+        @JvmStatic
+        fun getPlayerPlacement(user: SteamwarUser, name: String) =
+            useDb {
+                LeaderboardTable.select(LeaderboardTable.time.count())
+                    .where {
+                        (LeaderboardTable.name eq name) and (LeaderboardTable.time lessSubQuery LeaderboardTable.select(
+                            LeaderboardTable.time
+                        ).where { (LeaderboardTable.userId eq user.id.value) and (LeaderboardTable.name eq name) })
+                    }
+                    .firstOrNull()?.get(LeaderboardTable.time.count())?.toInt()
+                    ?: Int.MAX_VALUE
+            }
+
+        @JvmStatic
+        fun upsert(userId: Int, name: String, time: Long, bestTime: Boolean) =
+            useDb {
+                LeaderboardTable.upsert(
+                    onUpdateExclude = listOf(LeaderboardTable.updatedAt, LeaderboardTable.userId, LeaderboardTable.name)
+                ) {
+                    it[LeaderboardTable.userId] = userId
+                    it[LeaderboardTable.name] = name
+                    it[LeaderboardTable.time] = time
+                    it[LeaderboardTable.bestTime] = bestTime
+                }
+            }
     }
 
     val user by LeaderboardTable.userId.transform({ EntityID(it, SteamwarUserTable) }, { it.value })

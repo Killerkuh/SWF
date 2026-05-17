@@ -29,11 +29,6 @@ tasks.build {
 dependencies {
     implementation(project(":BauSystem:BauSystem_RegionFixed"))
     implementation(project(":BauSystem:BauSystem_Main"))
-    implementation(project(":BauSystem:BauSystem_15"))
-    implementation(project(":BauSystem:BauSystem_18"))
-    implementation(project(":BauSystem:BauSystem_19"))
-    implementation(project(":BauSystem:BauSystem_20"))
-    implementation(project(":BauSystem:BauSystem_21"))
 }
 
 tasks.register<DevServer>("DevBau20") {

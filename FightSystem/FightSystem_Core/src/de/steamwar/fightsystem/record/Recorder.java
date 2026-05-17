@@ -50,7 +50,7 @@ public interface Recorder {
     default void enable() {
         GlobalRecorder.getInstance().add(this);
 
-        if(ArenaMode.Event.contains(Config.mode)){
+        if (ArenaMode.Event.contains(Config.mode)) {
             teamIds(Config.EventTeamBlueID, Config.EventTeamRedID);
         }
 
@@ -58,17 +58,18 @@ public interface Recorder {
         Fight.teams().forEach(this::enableTeam);
     }
 
-    default void enableTeam(FightTeam team){
-        if(FightState.Schem.contains(FightState.getFightState())){
-            if(team.isBlue())
+    default void enableTeam(FightTeam team) {
+        if (FightState.Schem.contains(FightState.getFightState())) {
+            if (team.isBlue()) {
                 blueSchem(team.getSchematic(), false);
-            else
+            } else {
                 redSchem(team.getSchematic(), false);
+            }
         }
 
-        if(FightState.AntiSpectate.contains(FightState.getFightState())){
-            for(FightPlayer player : team.getPlayers()){
-                if(player.isLiving()){
+        if (FightState.AntiSpectate.contains(FightState.getFightState())) {
+            for (FightPlayer player : team.getPlayers()) {
+                if (player.isLiving()) {
                     playerJoins(player.getEntity(), player.getUser());
                 }
             }
@@ -151,52 +152,51 @@ public interface Recorder {
      * 0x08: Message following
      * */
 
-    default void playerJoins(LivingEntity p, SteamwarUser user){
+    default void playerJoins(LivingEntity p, SteamwarUser user) {
         write(0x00, p.getEntityId(), user.getId());
         entityMoves(p);
     }
 
-    default void entityMoves(Entity e){
+    default void entityMoves(Entity e) {
         Location location = e.getLocation();
         write(0x01, e.getEntityId(), location.getX(), location.getY(), location.getZ(), location.getPitch(), location.getYaw(), (byte) (CraftbukkitWrapper.impl.headRotation(e) * 256 / 360));
     }
 
-    default void entityDespawns(Entity e){
+    default void entityDespawns(Entity e) {
         write(0x02, e.getEntityId());
     }
 
-    default void playerSneak(Player p, boolean sneaks){
+    default void playerSneak(Player p, boolean sneaks) {
         write(0x03, p.getEntityId(), sneaks);
     }
 
-    default void entityAnimation(Entity e, int animation){
-        write(0x04, e.getEntityId(), (byte)animation);
+    default void entityAnimation(Entity e, int animation) {
+        write(0x04, e.getEntityId(), (byte) animation);
     }
 
-    default void tntSpawn(Entity e){
+    default void tntSpawn(Entity e) {
         write(0x05, e.getEntityId());
         entityMoves(e);
         entitySpeed(e);
     }
 
-    default void entitySpeed(Entity e){
+    default void entitySpeed(Entity e) {
         Vector velocity = e.getVelocity();
         write(0x06, e.getEntityId(), velocity.getX(), velocity.getY(), velocity.getZ());
     }
 
-    default void item(Player p, ItemStack item, String slot){
+    default void item(Player p, ItemStack item, String slot) {
         write(0x07, p.getEntityId(), "minecraft:" + item.getType().name().toLowerCase(), !item.getEnchantments().isEmpty(), slot);
     }
 
-    default void arrowSpawn(Entity e){
+    default void arrowSpawn(Entity e) {
         write(0x08, e.getEntityId());
         entityMoves(e);
         entitySpeed(e);
-        if(e.getFireTicks() > 0)
-            setOnFire(e, true);
+        if (e.getFireTicks() > 0) setOnFire(e, true);
     }
 
-    default void fireballSpawn(Entity e){
+    default void fireballSpawn(Entity e) {
         write(0x09, e.getEntityId());
         entityMoves(e);
         entitySpeed(e);
@@ -214,34 +214,34 @@ public interface Recorder {
         write(0x0c, e.getEntityId(), perma);
     }
 
-    default void arenaInfo(){
+    default void arenaInfo() {
         write(0x21, Config.blueNegZ(), Config.ArenaRegion.getMinX(), Config.BluePasteRegion.getMinY(), Config.ArenaRegion.getMinZ());
     }
 
-    default void blockChange(Block block){
+    default void blockChange(Block block) {
         int blockState = BlockIdWrapper.impl.blockToId(block);
 
         int shortX = block.getX() - Config.ArenaRegion.getMinX();
         int shortY = block.getY() - Config.BluePasteRegion.getMinY();
         int shortZ = block.getZ() - Config.ArenaRegion.getMinZ();
-        if((short)blockState == blockState && shortX >= 0 && shortX < 256 && shortY >= 0 && shortZ >= 0 && shortZ < 256){
+        if ((short) blockState == blockState && shortX >= 0 && shortX < 256 && shortY >= 0 && shortZ >= 0 && shortZ < 256) {
             //Short block packet
-            write(0x35, (byte)shortX, (byte)shortY, (byte)shortZ, (short)blockState);
-        }else{
+            write(0x35, (byte) shortX, (byte) shortY, (byte) shortZ, (short) blockState);
+        } else {
             //Block packet
-            write(0x36, block.getX(), (short)block.getY(), block.getZ(), blockState);
+            write(0x36, block.getX(), (short) block.getY(), block.getZ(), blockState);
         }
     }
 
-    default void particle(double x, double y, double z, String particleType){
+    default void particle(double x, double y, double z, String particleType) {
         write(0x31, x, y, z, particleType);
     }
 
-    default void sound(int x, int y, int z, SWSound soundType, String soundCategory, float volume, float pitch){
+    default void sound(int x, int y, int z, SWSound soundType, String soundCategory, float volume, float pitch) {
         write(0x32, x, y, z, soundType.getSound().name(), soundCategory, volume, pitch);
     }
 
-    default void soundAtPlayer(String soundType, float volume, float pitch){
+    default void soundAtPlayer(String soundType, float volume, float pitch) {
         write(0x34, soundType, volume, pitch);
     }
 
@@ -275,16 +275,16 @@ public interface Recorder {
         write(packetId, changeRotate);
     }
 
-    default void schem(int embedId, int noEmbedId, int schemId){
-        if(schemId == 0) {
+    default void schem(int embedId, int noEmbedId, int schemId) {
+        if (schemId == 0) {
             write(noEmbedId, schemId);
             return;
         }
 
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        try{
+        try {
             copy(NodeData.getLatest(SchematicNode.getSchematicNode(schemId)).schemData(true), buffer);
-        }catch (EOFException e) {
+        } catch (EOFException e) {
             Bukkit.getLogger().log(Level.INFO, "EOFException ignored");
         } catch (IOException e) {
             Bukkit.getLogger().log(Level.SEVERE, "Could not embed schematic", e);
@@ -297,7 +297,7 @@ public interface Recorder {
 
     static void copy(InputStream input, OutputStream output) throws IOException {
         int bytes;
-        for(byte[] buffer = new byte[8192]; (bytes = input.read(buffer)) > 0;) {
+        for (byte[] buffer = new byte[8192]; (bytes = input.read(buffer)) > 0; ) {
             output.write(buffer, 0, bytes);
         }
     }
@@ -312,22 +312,22 @@ public interface Recorder {
 
     default void winMessage(FightTeam team, String subtitle, Object... params) {
         byte bTeam = 0x00;
-        if(team != null) {
+        if (team != null) {
             bTeam = (byte) (team.isBlue() ? 0x01 : 0x02);
         }
         write(0xc6, bTeam, new Message(subtitle, params));
     }
 
-    default void tick(){
+    default void tick() {
         write(0xff);
     }
 
-    default void write(int id, Object... objects){
+    default void write(int id, Object... objects) {
         DataOutputStream stream = getStream();
         synchronized (stream) {
             try {
                 stream.writeByte(id);
-                for(Object o : objects) {
+                for (Object o : objects) {
                     writeObject(stream, o);
                 }
                 stream.flush();
@@ -339,51 +339,53 @@ public interface Recorder {
     }
 
     default void writeObject(DataOutputStream stream, Object o) throws IOException {
-        if(o instanceof Boolean)
-            stream.writeBoolean((Boolean)o);
-        else if(o instanceof Byte)
-            stream.writeByte((Byte)o);
-        else if(o instanceof Short)
-            stream.writeShort((Short)o);
-        else if(o instanceof Integer)
-            stream.writeInt((Integer)o);
-        else if(o instanceof Long)
-            stream.writeLong((Long)o);
-        else if(o instanceof Float)
-            stream.writeFloat((Float)o);
-        else if(o instanceof Double)
-            stream.writeDouble((Double)o);
-        else if(o instanceof String)
-            stream.writeUTF((String)o);
-        else if(o instanceof byte[])
-            stream.write((byte[])o);
-        else if(o instanceof Message)
+        if (o instanceof Boolean) {
+            stream.writeBoolean((Boolean) o);
+        } else if (o instanceof Byte) {
+            stream.writeByte((Byte) o);
+        } else if (o instanceof Short) {
+            stream.writeShort((Short) o);
+        } else if (o instanceof Integer) {
+            stream.writeInt((Integer) o);
+        } else if (o instanceof Long) {
+            stream.writeLong((Long) o);
+        } else if (o instanceof Float) {
+            stream.writeFloat((Float) o);
+        } else if (o instanceof Double) {
+            stream.writeDouble((Double) o);
+        } else if (o instanceof String) {
+            stream.writeUTF((String) o);
+        } else if (o instanceof byte[]) {
+            stream.write((byte[]) o);
+        } else if (o instanceof Message) {
             writeMessage(stream, (Message) o);
-        else
+        } else {
             throw new SecurityException("Undefined write for: " + o.getClass().getName());
+        }
     }
 
     default void writeMessage(DataOutputStream stream, Message message) throws IOException {
         stream.writeUTF(message.getMsg());
-        for(Object o : message.getParams()) {
-            if(o instanceof Boolean)
+        for (Object o : message.getParams()) {
+            if (o instanceof Boolean) {
                 stream.writeByte(0x01);
-            else if(o instanceof Byte)
+            } else if (o instanceof Byte) {
                 stream.writeByte(0x02);
-            else if(o instanceof Short)
+            } else if (o instanceof Short) {
                 stream.writeByte(0x03);
-            else if(o instanceof Integer)
+            } else if (o instanceof Integer) {
                 stream.writeByte(0x04);
-            else if(o instanceof Float)
+            } else if (o instanceof Float) {
                 stream.writeByte(0x05);
-            else if(o instanceof Double)
+            } else if (o instanceof Double) {
                 stream.writeByte(0x06);
-            else if(o instanceof String)
+            } else if (o instanceof String) {
                 stream.writeByte(0x07);
-            else if(o instanceof Message)
+            } else if (o instanceof Message) {
                 stream.writeByte(0x08);
-            else
+            } else {
                 throw new SecurityException("Undefined message serialization for: " + o.getClass().getName());
+            }
             writeObject(stream, o);
         }
         stream.writeByte(0x00);

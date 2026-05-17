@@ -44,7 +44,7 @@ public abstract class PacketHandler {
     protected PacketHandler() {
         Method[] methods = getClass().getMethods();
         for (Method method : methods) {
-            if(method.getParameterCount() != 1 || !NetworkPacket.class.isAssignableFrom(method.getParameterTypes()[0])) {
+            if (method.getParameterCount() != 1 || !NetworkPacket.class.isAssignableFrom(method.getParameterTypes()[0])) {
                 continue;
             }
 
@@ -73,5 +73,6 @@ public abstract class PacketHandler {
     }
 
     @Retention(RetentionPolicy.RUNTIME)
-    protected @interface Handler {}
+    protected @interface Handler {
+    }
 }

@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -984,8 +984,7 @@ public final class GameModeConfig<M, W> {
 
     public String hasMap(String map) {
         for (String m : Server.Maps) {
-            if (m.equalsIgnoreCase(map))
-                return m;
+            if (m.equalsIgnoreCase(map)) return m;
         }
         return null;
     }
@@ -996,8 +995,7 @@ public final class GameModeConfig<M, W> {
 
     public String convertToRealMapName(String map) {
         for (String m : Server.Maps) {
-            if (m.equalsIgnoreCase(map))
-                return m;
+            if (m.equalsIgnoreCase(map)) return m;
         }
         return null;
     }

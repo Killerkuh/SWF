@@ -19,45 +19,16 @@
 
 package de.steamwar.core;
 
-import de.steamwar.Reflection;
-import org.bukkit.Material;
-import org.bukkit.World;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
+import lombok.experimental.UtilityClass;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.PlainTextContents;
 
+import java.util.Optional;
+
+@UtilityClass
 public class FlatteningWrapper {
-    private FlatteningWrapper() {}
 
-    public static final Class<?> scoreboardObjective = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundSetObjectivePacket");
-    public static final Class<?> scoreboardScore = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundSetScorePacket");
-
-    public static final IFlatteningWrapper impl = VersionDependent.getVersionImpl(Core.getInstance());
-
-    public interface IFlatteningWrapper {
-        void setScoreboardTitle(Object packet, String title);
-        void setScoreAction(Object packet);
-
-        Material getMaterial(String material);
-        Material getDye(int colorCode);
-        ItemStack setSkullOwner(String player);
-
-        Object getPose(EntityPose pose);
-        void setNamedSpawnPacketDataWatcher(Object packet);
-        Object formatDisplayName(String displayName);
-
-        void setSpawnPacketType(Object packet, EntityType type);
-
-        int getViewDistance(Player player);
-
-        void syncSave(World world);
-    }
-
-    public enum EntityPose {
-        NORMAL,
-        SNEAKING,
-        SWIMMING,
-        SHOOTING,
-        ;
+    public Object formatDisplayName(String displayName) {
+        return displayName != null ? Optional.of((Object) MutableComponent.create(PlainTextContents.create(displayName))) : Optional.empty();
     }
 }

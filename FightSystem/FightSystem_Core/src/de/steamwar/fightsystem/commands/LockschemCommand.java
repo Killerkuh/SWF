@@ -26,7 +26,10 @@ import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentCommand;
 import de.steamwar.linkage.Linked;
-import de.steamwar.sql.*;
+import de.steamwar.sql.SchematicNode;
+import de.steamwar.sql.SchematicType;
+import de.steamwar.sql.SteamwarUser;
+import de.steamwar.sql.UserPerm;
 import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -42,14 +45,12 @@ public class LockschemCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if(!(sender instanceof Player))
-            return false;
+        if (!(sender instanceof Player)) return false;
         Player player = (Player) sender;
 
-        if(!SteamwarUser.get(player.getUniqueId()).hasPerm(UserPerm.CHECK))
-            return false;
+        if (!SteamwarUser.get(player.getUniqueId()).hasPerm(UserPerm.CHECK)) return false;
 
-        if(args.length != 1) {
+        if (args.length != 1) {
             FightSystem.getMessage().sendPrefixless("LOCKSCHEM_HELP", player);
             return false;
         }
@@ -57,7 +58,7 @@ public class LockschemCommand implements CommandExecutor {
         String teamName = args[0];
         FightTeam fightTeam = Fight.getTeamByName(teamName);
 
-        if(fightTeam == null) {
+        if (fightTeam == null) {
             FightSystem.getMessage().sendPrefixless("UNKNOWN_TEAM", player, ChatMessageType.ACTION_BAR);
             return false;
         }

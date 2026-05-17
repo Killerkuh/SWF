@@ -21,6 +21,7 @@ package de.steamwar.core;
 
 import de.steamwar.Reflection;
 import de.steamwar.sql.SWException;
+import org.spigotmc.WatchdogThread;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -36,13 +37,11 @@ public class ErrorHandler extends Handler {
 
     private final long watchdogThreadId;
 
-    public ErrorHandler(){
+    public ErrorHandler() {
         Logger.getLogger("").addHandler(this);
 
-        Class<?> watchdogThread = Reflection.getClass("org.spigotmc.WatchdogThread");
-        Reflection.Field<?> getInstance = Reflection.getField(watchdogThread, watchdogThread, 0);
-        Thread watchdog = (Thread) getInstance.get(null);
-        watchdogThreadId = watchdog.getId();
+        Reflection.Field<WatchdogThread> getInstance = Reflection.getField(WatchdogThread.class, WatchdogThread.class, 0);
+        watchdogThreadId = getInstance.get(null).getId();
     }
 
     void unregister() {
@@ -52,29 +51,30 @@ public class ErrorHandler extends Handler {
     @Override
     @SuppressWarnings("deprecation")
     public void publish(LogRecord logRecord) {
-        if(logRecord.getLevel().intValue() < Level.WARNING.intValue())
-            return;
+        if (logRecord.getLevel().intValue() < Level.WARNING.intValue()) return;
 
-        if(watchdogThreadId == logRecord.getThreadID())
-            return;
+        if (watchdogThreadId == logRecord.getThreadID()) return;
 
         String message = logRecord.getMessage() != null ? logRecord.getMessage() : "";
-        for(String reason : ignoreStartsWith)
-            if(message.startsWith(reason))
-                return;
-        for(String reason : ignoreContains)
-            if(message.contains(reason))
-                return;
+        for (String reason : ignoreStartsWith) {
+            if (message.startsWith(reason)) return;
+        }
+        for (String reason : ignoreContains) {
+            if (message.contains(reason)) return;
+        }
 
         ByteArrayOutputStream stacktraceOutput = new ByteArrayOutputStream();
-        if(logRecord.getThrown() != null)
+        if (logRecord.getThrown() != null) {
             logRecord.getThrown().printStackTrace(new PrintStream(stacktraceOutput));
+        }
         String stacktrace = stacktraceOutput.toString();
-        if(stacktrace.contains("POI data mismatch") || stacktrace.contains("Newer version! Server downgrades are not supported!"))
+        if (stacktrace.contains("POI data mismatch") || stacktrace.contains("Newer version! Server downgrades are not supported!")) {
             return;
+        }
 
-        if(message.isEmpty() && stacktrace.isEmpty())
+        if (message.isEmpty() && stacktrace.isEmpty()) {
             return;
+        }
 
         try {
             SWException.log(message, stacktrace);

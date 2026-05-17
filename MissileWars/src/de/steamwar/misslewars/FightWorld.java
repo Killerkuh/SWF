@@ -20,48 +20,54 @@
 package de.steamwar.misslewars;
 
 import de.steamwar.core.CraftbukkitWrapper;
-import net.minecraft.world.level.chunk.Chunk;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
-import org.bukkit.craftbukkit.v1_20_R1.CraftWorld;
+import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.ObjIntConsumer;
 
 public class FightWorld {
 
     private static final World world = Bukkit.getWorlds().get(0);
 
-    private static double posToChunk(int pos){
+    private static double posToChunk(int pos) {
         return pos / 16.0;
     }
 
-    private static int getMinChunkX(){
+    private static int getMinChunkX() {
         return (int) Math.floor(posToChunk(Config.ArenaMinX));
     }
 
-    private static int getMaxChunkX(){
+    private static int getMaxChunkX() {
         return (int) Math.ceil(posToChunk(Config.ArenaMaxX));
     }
 
-    private static int getMinChunkZ(){
+    private static int getMinChunkZ() {
         return (int) Math.floor(posToChunk(Config.ArenaMinZ));
     }
 
-    private static int getMaxChunkZ(){
+    private static int getMaxChunkZ() {
         return (int) Math.ceil(posToChunk(Config.ArenaMaxZ));
     }
 
     private static void forEachChunk(ObjIntConsumer<Integer> executor) {
-        for(int x = getMinChunkX(); x <= getMaxChunkX(); x++)
-            for(int z = getMinChunkZ(); z <= getMaxChunkZ(); z++)
+        for (int x = getMinChunkX(); x <= getMaxChunkX(); x++) {
+            for (int z = getMinChunkZ(); z <= getMaxChunkZ(); z++) {
                 executor.accept(x, z);
+            }
+        }
     }
 
-    public static void resetWorld(){
+    public static void resetWorld() {
         world.getEntities().stream().filter(entity -> entity.getType() != EntityType.PLAYER).forEach(Entity::remove);
 
         World backup = new WorldCreator(world.getName() + "/backup").createWorld();
@@ -71,12 +77,17 @@ public class FightWorld {
     }
 
     private static void resetChunk(World world, World backup, int x, int z) {
-        Chunk chunk = ((CraftWorld) world).getHandle().d(x, z);
-        Chunk backupChunk = ((CraftWorld) backup).getHandle().d(x, z);
+        LevelChunk worldChunk = ((CraftWorld) world).getHandle().getChunk(x, z);
+        LevelChunk backupChunk = ((CraftWorld) backup).getHandle().getChunk(x, z);
+        LevelChunkSection[] sections = worldChunk.getSections();
+        System.arraycopy(backupChunk.getSections(), 0, sections, 0, sections.length);
+        Set<BlockPos> blocks = new HashSet<>(worldChunk.blockEntities.keySet());
+        blocks.stream().filter(key -> !backupChunk.blockEntities.containsKey(key)).forEach(worldChunk::removeBlockEntity);
+        worldChunk.heightmaps.clear();
+        worldChunk.heightmaps.putAll(backupChunk.heightmaps);
 
-        System.arraycopy(backupChunk.d(), 0, chunk.d(), 0, chunk.d().length);
-
-        for(Player p : Bukkit.getOnlinePlayers())
-            CraftbukkitWrapper.impl.sendChunk(p, x, z);
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            CraftbukkitWrapper.sendChunk(p, x, z);
+        }
     }
 }

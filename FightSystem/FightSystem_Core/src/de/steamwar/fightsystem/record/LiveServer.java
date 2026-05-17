@@ -37,7 +37,7 @@ public class LiveServer {
         Bukkit.getScheduler().runTaskAsynchronously(FightSystem.getPlugin(), this::acceptConnections);
     }
 
-    public void close(){
+    public void close() {
         try {
             socket.close();
         } catch (IOException e) {
@@ -45,13 +45,13 @@ public class LiveServer {
         }
     }
 
-    private void acceptConnections(){
+    private void acceptConnections() {
         try {
-            while(!socket.isClosed()){
+            while (!socket.isClosed()) {
                 Socket s = socket.accept();
-                if(PacketProcessor.isReplaying()){
+                if (PacketProcessor.isReplaying()) {
                     s.close();
-                }else{
+                } else {
                     new LiveSource(s);
                 }
             }

@@ -25,6 +25,23 @@ tasks.compileJava {
     options.isWarnings = false
 }
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.addAll(
+        listOf(
+            "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED"
+        )
+    )
+}
+
+tasks.withType<Test>().configureEach {
+    jvmArgs("--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED")
+}
+
 dependencies {
     compileOnly(libs.classindex)
     annotationProcessor(libs.classindex)
@@ -32,11 +49,14 @@ dependencies {
     compileOnly(project(":CommandFramework", "default"))
     compileOnly(project(":SpigotCore:CRIUDummy", "default"))
 
-    compileOnly(libs.worldedit12)
+    compileOnly(libs.fawe)
 
-    compileOnly(libs.spigotapi)
-    compileOnly(libs.netty)
+    compileOnly(libs.paperapi)
+    compileOnly(libs.nms)
     compileOnly(libs.authlib)
+    compileOnly(libs.datafixer)
+    compileOnly(libs.netty)
+    compileOnly(libs.brigadier)
     compileOnly(libs.fastutil)
     compileOnly(libs.nms21)
 

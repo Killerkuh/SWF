@@ -1,25 +1,15 @@
 package com.comphenix.tinyprotocol;
 
-import io.netty.channel.Channel;
-import io.netty.channel.ChannelDuplexHandler;
-import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.ChannelInboundHandlerAdapter;
-import io.netty.channel.ChannelInitializer;
-import io.netty.channel.ChannelPipeline;
-import io.netty.channel.ChannelPromise;
-
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.logging.Level;
-
-import org.bukkit.Bukkit;
+import com.google.common.collect.MapMaker;
+import de.steamwar.Reflection;
+import de.steamwar.core.Core;
+import io.netty.channel.*;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.login.ServerboundHelloPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerConnectionListener;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -40,33 +30,10 @@ import com.mojang.authlib.GameProfile;
  * Represents a very tiny alternative to ProtocolLib.
  * <p>
  * It now supports intercepting packets during login and status ping (such as OUT_SERVER_PING)!
- * 
+ *
  * @author Kristian
  */
-public abstract class TinyProtocol {
-    private static final AtomicInteger ID = new AtomicInteger(0);
-
-    // Required Minecraft classes
-    private static final Class<?> entityPlayerClass = Reflection.getClass("{nms}.EntityPlayer", "net.minecraft.server.level.EntityPlayer");
-    private static final Class<?> playerConnectionClass = Reflection.getClass("{nms}.PlayerConnection", "net.minecraft.server.network.PlayerConnection");
-    private static final Class<?> networkManagerClass = Reflection.getClass("{nms}.NetworkManager", "net.minecraft.network.NetworkManager");
-
-    // Used in order to lookup a channel
-    private static final MethodInvoker getPlayerHandle = Reflection.getMethod("{obc}.entity.CraftPlayer", "getHandle");
-    private static final FieldAccessor<?> getConnection = Reflection.getField(entityPlayerClass, null, playerConnectionClass);
-    private static final FieldAccessor<?> getManager = Reflection.getField(playerConnectionClass, null, networkManagerClass);
-    private static final FieldAccessor<Channel> getChannel = Reflection.getField(networkManagerClass, Channel.class, 0);
-
-    // Looking up ServerConnection
-    private static final Class<Object> minecraftServerClass = Reflection.getUntypedClass("{nms}.MinecraftServer", "net.minecraft.server.MinecraftServer");
-    private static final Class<Object> serverConnectionClass = Reflection.getUntypedClass("{nms}.ServerConnection", "net.minecraft.server.network.ServerConnection");
-    private static final FieldAccessor<Object> getMinecraftServer = Reflection.getField("{obc}.CraftServer", minecraftServerClass, 0);
-    private static final FieldAccessor<Object> getServerConnection = Reflection.getField(minecraftServerClass, serverConnectionClass, 0);
-
-    // Packets we have to intercept
-    private static final Class<?> PACKET_LOGIN_IN_START = Reflection.getClass("{nms}.PacketLoginInStart", "net.minecraft.network.protocol.login.PacketLoginInStart");
-    private static final FieldAccessor<GameProfile> getGameProfile = Reflection.getField(PACKET_LOGIN_IN_START, GameProfile.class, 0);
-
+public class TinyProtocol {
     // Speedup channel lookup
     private Map<String, Channel> channelLookup = new MapMaker().weakValues().makeMap();
     private Listener listener;
@@ -75,7 +42,7 @@ public abstract class TinyProtocol {
     private Set<Channel> uninjectedChannels = Collections.newSetFromMap(new MapMaker().weakKeys().<Channel, Boolean>makeMap());
 
     // List of network markers
-    private List<Object> networkManagers;
+    public List<Connection> networkManagers;
 
     // Injected channel handlers
     private List<Channel> serverChannels = new ArrayList<>();
@@ -84,23 +51,27 @@ public abstract class TinyProtocol {
     private ChannelInitializer<Channel> endInitProtocol;
 
     // Current handler name
-    private String handlerName;
+    private static final String HANDLER_NAME = "tiny-steamwar";
 
     protected volatile boolean closed;
     protected Plugin plugin;
+
+    public static final TinyProtocol instance = new TinyProtocol(Core.getInstance());
+    private final Map<Class<?>, List<BiFunction<Player, Object, Object>>> packetFilters = new HashMap<>();
+
+    public static void init() {
+        // enforce init
+    }
 
     /**
      * Construct a new instance of TinyProtocol, and start intercepting packets for all connected clients and future clients.
      * <p>
      * You can construct multiple instances per plugin.
-     * 
+     *
      * @param plugin - the plugin.
      */
-    public TinyProtocol(final Plugin plugin) {
+    private TinyProtocol(final Plugin plugin) {
         this.plugin = plugin;
-
-        // Compute handler name
-        this.handlerName = getHandlerName();
 
         // Prepare existing players
         registerBukkitEvents();
@@ -155,7 +126,7 @@ public abstract class TinyProtocol {
         };
 
         serverChannelHandler = new ChannelInboundHandlerAdapter() {
-    
+
             @Override
             public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
                 Channel channel = (Channel) msg;
@@ -176,8 +147,7 @@ public abstract class TinyProtocol {
 
             @EventHandler(priority = EventPriority.LOWEST)
             public final void onPlayerLogin(PlayerLoginEvent e) {
-                if (closed)
-                    return;
+                if (closed) return;
 
                 Channel channel = getChannel(e.getPlayer());
 
@@ -201,35 +171,18 @@ public abstract class TinyProtocol {
 
     @SuppressWarnings("unchecked")
     private void registerChannelHandler() {
-        Object mcServer = getMinecraftServer.get(Bukkit.getServer());
-        Object serverConnection = getServerConnection.get(mcServer);
-        boolean looking = true;
-
-        try {
-            Field field = Reflection.getParameterizedField(serverConnectionClass, List.class, networkManagerClass);
-            field.setAccessible(true);
-
-            networkManagers = (List<Object>) field.get(serverConnection);
-        } catch (Exception ex) {
-            plugin.getLogger().info("Encountered an exception checking list fields" + ex);
-            MethodInvoker method = Reflection.getTypedMethod(serverConnectionClass, null, List.class, serverConnectionClass);
-
-            networkManagers = (List<Object>) method.invoke(null, serverConnection);
-        }
-
-        if (networkManagers == null) {
-            throw new IllegalArgumentException("Failed to obtain list of network managers");
-        }
+        ServerConnectionListener serverConnection = MinecraftServer.getServer().getConnection();
+        networkManagers = serverConnection.getConnections();
         // We need to synchronize against this list
         createServerChannelHandler();
 
         // Find the correct list, or implicitly throw an exception
+        boolean looking = true;
         for (int i = 0; looking; i++) {
             List<Object> list = Reflection.getField(serverConnection.getClass(), List.class, i).get(serverConnection);
 
             for (Object item : list) {
-                if (!ChannelFuture.class.isInstance(item))
-                    break;
+                if (!(item instanceof ChannelFuture)) break;
 
                 // Channel future that contains the server connection
                 Channel serverChannel = ((ChannelFuture) item).channel();
@@ -242,8 +195,7 @@ public abstract class TinyProtocol {
     }
 
     private void unregisterChannelHandler() {
-        if (serverChannelHandler == null)
-            return;
+        if (serverChannelHandler == null) return;
 
         for (Channel serverChannel : serverChannels) {
             final ChannelPipeline pipeline = serverChannel.pipeline();
@@ -270,98 +222,71 @@ public abstract class TinyProtocol {
         }
     }
 
-    /**
-     * Invoked when the server is starting to send a packet to a player.
-     * <p>
-     * Note that this is not executed on the main thread.
-     * 
-     * @param receiver - the receiving player, NULL for early login/status packets.
-     * @param channel - the channel that received the packet. Never NULL.
-     * @param packet - the packet being sent.
-     * @return The packet to send instead, or NULL to cancel the transmission.
-     */
-    public Object onPacketOutAsync(Player receiver, Channel channel, Object packet) {
-        return packet;
+    public <T> void addTypedFilter(Class<T> packetType, BiFunction<Player, ? super T, Object> filter) {
+        packetFilters.computeIfAbsent(packetType, c -> new CopyOnWriteArrayList<>()).add((BiFunction) filter);
     }
 
-    /**
-     * Invoked when the server has received a packet from a given player.
-     * <p>
-     * Use {@link Channel#remoteAddress()} to get the remote address of the client.
-     * 
-     * @param sender - the player that sent the packet, NULL for early login/status packets.
-     * @param channel - channel that received the packet. Never NULL.
-     * @param packet - the packet being received.
-     * @return The packet to recieve instead, or NULL to cancel.
-     */
-    public Object onPacketInAsync(Player sender, Channel channel, Object packet) {
-        return packet;
+    @Deprecated
+    public void addFilter(Class<?> packetType, BiFunction<Player, Object, Object> filter) {
+        packetFilters.computeIfAbsent(packetType, c -> new CopyOnWriteArrayList<>()).add(filter);
+    }
+
+    public void removeFilter(Class<?> packetType, BiFunction<Player, ?, Object> filter) {
+        packetFilters.getOrDefault(packetType, Collections.emptyList()).remove(filter);
     }
 
     /**
      * Send a packet to a particular player.
-     * <p>
-     * Note that {@link #onPacketOutAsync(Player, Channel, Object)} will be invoked with this packet.
-     * 
+     *
      * @param player - the destination player.
      * @param packet - the packet to send.
      */
-    public void sendPacket(Player player, Object packet) {
+    public void sendPacket(Player player, Packet<?> packet) {
         sendPacket(getChannel(player), packet);
+    }
+
+    @Deprecated
+    public void sendPacket(Player player, Object object) {
+        if (object instanceof Packet<?> packet) {
+            sendPacket(getChannel(player), packet);
+        }
     }
 
     /**
      * Send a packet to a particular client.
-     * <p>
-     * Note that {@link #onPacketOutAsync(Player, Channel, Object)} will be invoked with this packet.
-     * 
+     *
      * @param channel - client identified by a channel.
-     * @param packet - the packet to send.
+     * @param packet  - the packet to send.
      */
-    public void sendPacket(Channel channel, Object packet) {
+    public void sendPacket(Channel channel, Packet<?> packet) {
         channel.pipeline().writeAndFlush(packet);
     }
 
     /**
      * Pretend that a given packet has been received from a player.
-     * <p>
-     * Note that {@link #onPacketInAsync(Player, Channel, Object)} will be invoked with this packet.
-     * 
+     *
      * @param player - the player that sent the packet.
      * @param packet - the packet that will be received by the server.
      */
-    public void receivePacket(Player player, Object packet) {
+    public void receivePacket(Player player, Packet<?> packet) {
         receivePacket(getChannel(player), packet);
     }
 
     /**
      * Pretend that a given packet has been received from a given client.
-     * <p>
-     * Note that {@link #onPacketInAsync(Player, Channel, Object)} will be invoked with this packet.
-     * 
+     *
      * @param channel - client identified by a channel.
-     * @param packet - the packet that will be received by the server.
+     * @param packet  - the packet that will be received by the server.
      */
-    public void receivePacket(Channel channel, Object packet) {
+    public void receivePacket(Channel channel, Packet<?> packet) {
         channel.pipeline().context("encoder").fireChannelRead(packet);
-    }
-
-    /**
-     * Retrieve the name of the channel injector, default implementation is "tiny-" + plugin name + "-" + a unique ID.
-     * <p>
-     * Note that this method will only be invoked once. It is no longer necessary to override this to support multiple instances.
-     * 
-     * @return A unique channel handler name.
-     */
-    protected String getHandlerName() {
-        return "tiny-" + plugin.getName() + "-" + ID.incrementAndGet();
     }
 
     /**
      * Add a custom channel handler to the given player's channel pipeline, allowing us to intercept sent and received packets.
      * <p>
      * This will automatically be called when a player has logged in.
-     * 
+     *
      * @param player - the player to inject.
      */
     public void injectPlayer(Player player) {
@@ -370,7 +295,7 @@ public abstract class TinyProtocol {
 
     /**
      * Add a custom channel handler to the given channel.
-     * 
+     *
      * @param channel - the channel to inject.
      * @return The intercepted channel, or NULL if it has already been injected.
      */
@@ -380,31 +305,31 @@ public abstract class TinyProtocol {
 
     /**
      * Add a custom channel handler to the given channel.
-     * 
+     *
      * @param channel - the channel to inject.
      * @return The packet interceptor.
      */
     private PacketInterceptor injectChannelInternal(Channel channel) {
         try {
-            PacketInterceptor interceptor = (PacketInterceptor) channel.pipeline().get(handlerName);
+            PacketInterceptor interceptor = (PacketInterceptor) channel.pipeline().get(HANDLER_NAME);
 
             // Inject our packet interceptor
             if (interceptor == null) {
                 interceptor = new PacketInterceptor();
-                channel.pipeline().addBefore("packet_handler", handlerName, interceptor);
+                channel.pipeline().addBefore("packet_handler", HANDLER_NAME, interceptor);
                 uninjectedChannels.remove(channel);
             }
 
             return interceptor;
         } catch (IllegalArgumentException e) {
             // Try again
-            return (PacketInterceptor) channel.pipeline().get(handlerName);
+            return (PacketInterceptor) channel.pipeline().get(HANDLER_NAME);
         }
     }
 
     /**
      * Retrieve the Netty channel associated with a player. This is cached.
-     * 
+     *
      * @param player - the player.
      * @return The Netty channel.
      */
@@ -413,10 +338,8 @@ public abstract class TinyProtocol {
 
         // Lookup channel again
         if (channel == null) {
-            Object connection = getConnection.get(getPlayerHandle.invoke(player));
-            Object manager = getManager.get(connection);
-
-            channelLookup.put(player.getName(), channel = getChannel.get(manager));
+            Channel playerChannel = ((CraftPlayer) player).getHandle().connection.connection.channel;
+            channelLookup.put(player.getName(), channel = playerChannel);
         }
 
         return channel;
@@ -424,7 +347,7 @@ public abstract class TinyProtocol {
 
     /**
      * Uninject a specific player.
-     * 
+     *
      * @param player - the injected player.
      */
     public void uninjectPlayer(Player player) {
@@ -435,7 +358,7 @@ public abstract class TinyProtocol {
      * Uninject a specific channel.
      * <p>
      * This will also disable the automatic channel injection that occurs when a player has properly logged in.
-     * 
+     *
      * @param channel - the injected channel.
      */
     public void uninjectChannel(final Channel channel) {
@@ -449,7 +372,7 @@ public abstract class TinyProtocol {
 
             @Override
             public void run() {
-                channel.pipeline().remove(handlerName);
+                channel.pipeline().remove(HANDLER_NAME);
             }
 
         });
@@ -457,7 +380,7 @@ public abstract class TinyProtocol {
 
     /**
      * Determine if the given player has been injected by TinyProtocol.
-     * 
+     *
      * @param player - the player.
      * @return TRUE if it is, FALSE otherwise.
      */
@@ -467,12 +390,12 @@ public abstract class TinyProtocol {
 
     /**
      * Determine if the given channel has been injected by TinyProtocol.
-     * 
+     *
      * @param channel - the channel.
      * @return TRUE if it is, FALSE otherwise.
      */
     public boolean hasInjected(Channel channel) {
-        return channel.pipeline().get(handlerName) != null;
+        return channel.pipeline().get(HANDLER_NAME) != null;
     }
 
     /**
@@ -495,7 +418,7 @@ public abstract class TinyProtocol {
 
     /**
      * Channel handler that is inserted into the player's channel pipeline, allowing us to intercept sent and received packets.
-     * 
+     *
      * @author Kristian
      */
     private final class PacketInterceptor extends ChannelDuplexHandler {
@@ -509,7 +432,7 @@ public abstract class TinyProtocol {
             handleLoginStart(channel, msg);
 
             try {
-                msg = onPacketInAsync(player, channel, msg);
+                msg = filterPacket(player, msg);
             } catch (Exception e) {
                 plugin.getLogger().log(Level.SEVERE, "Error in onPacketInAsync().", e);
             }
@@ -522,7 +445,7 @@ public abstract class TinyProtocol {
         @Override
         public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
             try {
-                msg = onPacketOutAsync(player, ctx.channel(), msg);
+                msg = filterPacket(player, msg);
             } catch (Exception e) {
                 plugin.getLogger().log(Level.SEVERE, "Error in onPacketOutAsync().", e);
             }
@@ -533,10 +456,20 @@ public abstract class TinyProtocol {
         }
 
         private void handleLoginStart(Channel channel, Object packet) {
-            if (PACKET_LOGIN_IN_START.isInstance(packet)) {
-                GameProfile profile = getGameProfile.get(packet);
-                channelLookup.put(profile.getName(), channel);
+            if (packet instanceof ServerboundHelloPacket(String name, UUID packetId)) {
+                channelLookup.put(name, channel);
             }
+        }
+
+        private Object filterPacket(Player player, Object packet) {
+            List<BiFunction<Player, Object, Object>> filters = packetFilters.getOrDefault(packet.getClass(), Collections.emptyList());
+
+            for (BiFunction<Player, Object, Object> filter : filters) {
+                packet = filter.apply(player, packet);
+                if (packet == null) break;
+            }
+
+            return packet;
         }
     }
 }

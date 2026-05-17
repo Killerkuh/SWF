@@ -27,7 +27,7 @@ import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import java.io.File
 
-object ExceptionTable: IntIdTable("Exception") {
+object ExceptionTable : IntIdTable("Exception") {
     val time = timestamp("Time").defaultExpression(CurrentTimestamp)
     val server = text("Server")
     val message = text("Message")
@@ -40,27 +40,30 @@ class SWException {
         val serverName = File(cwd).name
 
         @JvmStatic
-        fun init() = Unit
+        fun init() =
+            Unit
 
         @JvmStatic
-        fun log(message: String, stacktrace: String) = useDb {
-            ExceptionTable.insert {
-                it[ExceptionTable.server] = serverName
-                it[ExceptionTable.message] = generateMessage(message)
-                it[ExceptionTable.stackTrace] = stacktrace
+        fun log(message: String, stacktrace: String) =
+            useDb {
+                ExceptionTable.insert {
+                    it[ExceptionTable.server] = serverName
+                    it[ExceptionTable.message] = generateMessage(message)
+                    it[ExceptionTable.stackTrace] = stacktrace
+                }
+
+                Unit
             }
 
-            Unit
-        }
-
         @JvmStatic
-        fun logGetId(message: String, stacktrace: String) = useDb {
-            ExceptionTable.insertAndGetId {
-                it[ExceptionTable.server] = serverName
-                it[ExceptionTable.message] = generateMessage(message)
-                it[ExceptionTable.stackTrace] = stacktrace
-            }.value
-        }
+        fun logGetId(message: String, stacktrace: String) =
+            useDb {
+                ExceptionTable.insertAndGetId {
+                    it[ExceptionTable.server] = serverName
+                    it[ExceptionTable.message] = generateMessage(message)
+                    it[ExceptionTable.stackTrace] = stacktrace
+                }.value
+            }
 
         fun generateMessage(message: String): String {
             val msgBuilder = StringBuilder(message)

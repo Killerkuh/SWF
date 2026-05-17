@@ -36,7 +36,7 @@ import lombok.Data;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
-import org.bukkit.craftbukkit.v1_20_R1.entity.CraftPlayer;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -128,7 +128,7 @@ public class PortalCommand extends SWCommand {
     private Location locationOfPlayer(Player player) {
         Location l = player.getLocation();
 
-        l.setYaw(((CraftPlayer)player).getHandle().cm());
+        l.setYaw(((CraftPlayer) player).getHandle().getYHeadRot());
         return l;
     }
 
@@ -136,14 +136,14 @@ public class PortalCommand extends SWCommand {
     public void portalRemoveBlue(Player player, Portal portal, int i) {
         if (noPermissions(player)) return;
         FightserverPortal handler = (FightserverPortal) portal.getHandler();
-        handler.removeBlue(i-1);
+        handler.removeBlue(i - 1);
     }
 
     @Register({"removered"})
     public void portalRemoveRed(Player player, Portal portal, int i) {
         if (noPermissions(player)) return;
         FightserverPortal handler = (FightserverPortal) portal.getHandler();
-        handler.removeRed(i-1);
+        handler.removeRed(i - 1);
     }
 
     @Register("remove")
@@ -180,7 +180,7 @@ public class PortalCommand extends SWCommand {
                 .getRegionSelector(BukkitAdapter.adapt(player.getWorld()));
 
         try {
-            CuboidRegion region = (CuboidRegion)regionSelector.getRegion();
+            CuboidRegion region = (CuboidRegion) regionSelector.getRegion();
             return new PortalLocations(adapt(player.getWorld(), region.getPos1()), adapt(player.getWorld(), region.getPos2()));
         } catch (IncompleteRegionException e) {
             LobbySystem.getMessage().send("PORTAL_NO_WORLDEDIT_SELECTION", player);
@@ -189,6 +189,6 @@ public class PortalCommand extends SWCommand {
     }
 
     private Location adapt(World world, BlockVector3 blockVector3) {
-        return new Location(world, blockVector3.getBlockX() + 0.5, blockVector3.getBlockY(), blockVector3.getBlockZ() + 0.5);
+        return new Location(world, blockVector3.x() + 0.5, blockVector3.y(), blockVector3.z() + 0.5);
     }
 }

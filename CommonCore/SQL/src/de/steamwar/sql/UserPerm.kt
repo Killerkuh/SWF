@@ -27,7 +27,7 @@ import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 
-object UserPermTable: Table("UserPerm") {
+object UserPermTable : Table("UserPerm") {
     val user = reference("User", SteamwarUserTable.id).index()
     val perm = enumerationByName("Perm", 32, UserPerm::class)
 
@@ -57,6 +57,7 @@ enum class UserPerm {
     companion object {
         @JvmField
         val emptyPrefix = Prefix("§7", "")
+
         @JvmField
         val prefixes = mapOf(
             PREFIX_NONE to emptyPrefix,
@@ -70,24 +71,27 @@ enum class UserPerm {
         )
 
         @JvmStatic
-        fun getPerms(id: Int) = useDb {
-            UserPermTable.selectAll().where { UserPermTable.user eq id }.map { it[UserPermTable.perm] }.toSet()
-        }
+        fun getPerms(id: Int) =
+            useDb {
+                UserPermTable.selectAll().where { UserPermTable.user eq id }.map { it[UserPermTable.perm] }.toSet()
+            }
 
         @JvmStatic
-        fun addPerm(user: SteamwarUser, perm: UserPerm) = useDb {
-            UserPermTable.insert {
-                it[UserPermTable.user] = user.getId()
-                it[UserPermTable.perm] = perm
+        fun addPerm(user: SteamwarUser, perm: UserPerm) =
+            useDb {
+                UserPermTable.insert {
+                    it[UserPermTable.user] = user.getId()
+                    it[UserPermTable.perm] = perm
+                }
             }
-        }
 
         @JvmStatic
-        fun removePerm(user: SteamwarUser, perm: UserPerm) = useDb {
-            UserPermTable.deleteWhere {
-                (UserPermTable.user eq user.getId()) and (UserPermTable.perm eq perm)
+        fun removePerm(user: SteamwarUser, perm: UserPerm) =
+            useDb {
+                UserPermTable.deleteWhere {
+                    (UserPermTable.user eq user.getId()) and (UserPermTable.perm eq perm)
+                }
             }
-        }
     }
 
     data class Prefix(val colorCode: String, val chatPrefix: String)

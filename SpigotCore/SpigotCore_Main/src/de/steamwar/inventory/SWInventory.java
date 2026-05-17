@@ -79,7 +79,7 @@ public class SWInventory implements Listener {
 
     public void setItem(int pos, ItemStack itemStack, InvCallback c) {
         inventory.setItem(pos, itemStack);
-        if(c != null) {
+        if (c != null) {
             callbacks.put(pos, inventoryClickEvent -> c.clicked(inventoryClickEvent.getClick()));
         } else {
             callbacks.remove(pos);
@@ -94,11 +94,11 @@ public class SWInventory implements Listener {
         setItem(pos, item.getItemStack(), item.getCallback());
     }
 
-    public void setItem(int pos, Material m, String name, InvCallback c){
+    public void setItem(int pos, Material m, String name, InvCallback c) {
         setItem(pos, m, name, new ArrayList<>(), false, c);
     }
 
-    public void setItem(int pos, Material m, byte meta, String name, InvCallback c){
+    public void setItem(int pos, Material m, byte meta, String name, InvCallback c) {
         setItem(pos, m, meta, name, new ArrayList<>(), false, c);
     }
 
@@ -147,7 +147,7 @@ public class SWInventory implements Listener {
         InventoryView view = player.openInventory(inventory);
         title = view.getTitle();
         Core.getInstance().getLogger().info("[SWINV] Opened " + title + " for " + player.getName());
-        if(!open) {
+        if (!open) {
             Bukkit.getPluginManager().registerEvents(this, Core.getInstance());
             open = true;
         }
@@ -156,8 +156,7 @@ public class SWInventory implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent e) {
-        if (!player.equals(e.getWhoClicked()))
-            return;
+        if (!player.equals(e.getWhoClicked())) return;
 
         if (callbacks.containsKey(e.getRawSlot()) && callbacks.get(e.getRawSlot()) != null) {
             e.setCancelled(true);
@@ -168,14 +167,13 @@ public class SWInventory implements Listener {
     }
 
     @EventHandler
-    public void onInventoryClose(InventoryCloseEvent e){
-        if(!player.equals(e.getPlayer()))
-            return;
+    public void onInventoryClose(InventoryCloseEvent e) {
+        if (!player.equals(e.getPlayer())) return;
 
         InventoryClickEvent.getHandlerList().unregister(this);
         InventoryCloseEvent.getHandlerList().unregister(this);
         Core.getInstance().getLogger().info("[SWINV] " + player.getName() + " closed " + title);
-        if(callbacks.containsKey(-1)) {
+        if (callbacks.containsKey(-1)) {
             callbacks.get(-1).accept(null);
         }
         open = false;

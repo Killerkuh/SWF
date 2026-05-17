@@ -1,8 +1,0 @@
-name: SchematicSystem
-version: "2.1.0"
-authors: [Yaruma3341, Lixfel, Chaoscaot]
-depend: [SpigotCore, WorldEdit]
-main: de.steamwar.schematicsystem.SchematicSystem
-website: steamwar.de
-api-version: "1.13"
-description: Schematic-Frontend

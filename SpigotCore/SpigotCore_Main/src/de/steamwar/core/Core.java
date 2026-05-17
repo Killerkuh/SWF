@@ -21,16 +21,11 @@ package de.steamwar.core;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.Reflection;
-import de.steamwar.command.*;
-import de.steamwar.core.authlib.SteamwarGameProfileRepository;
-import de.steamwar.core.events.AntiNocom;
-import de.steamwar.core.events.ChattingEvent;
-import de.steamwar.core.events.PlayerJoinedEvent;
-import de.steamwar.core.events.WorldLoadEvent;
 import de.steamwar.command.SWCommandUtils;
 import de.steamwar.command.SWTypeMapperCreator;
 import de.steamwar.command.TabCompletionCache;
 import de.steamwar.command.TypeMapper;
+import de.steamwar.core.authlib.SteamwarGameProfileRepository;
 import de.steamwar.linkage.AbstractLinker;
 import de.steamwar.linkage.SpigotLinker;
 import de.steamwar.message.Message;
@@ -52,52 +47,53 @@ import java.util.logging.Level;
 
 public class Core extends JavaPlugin {
 
-	public static final Message MESSAGE = new Message("SpigotCore", Core.class.getClassLoader());
+    public static final Message MESSAGE = new Message("SpigotCore", Core.class.getClassLoader());
 
-	public static int getVersion(){
-		return Reflection.MAJOR_VERSION;
-	}
+    @Deprecated
+    public static int getVersion() {
+        return Reflection.MAJOR_VERSION;
+    }
 
-	@Getter
-	@Setter
-	private static JavaPlugin instance;
+    @Getter
+    @Setter
+    private static JavaPlugin instance;
 
-	@Getter
-	private static String serverName = "";
+    @Getter
+    private static String serverName = "";
 
-	public static void setServerName(String serverName) {
-		if (Core.serverName.isEmpty()) {
-			Core.serverName = serverName;
-		}
-	}
+    public static void setServerName(String serverName) {
+        if (Core.serverName.isEmpty()) {
+            Core.serverName = serverName;
+        }
+    }
 
-	private ErrorHandler errorHandler;
-	private CrashDetector crashDetector;
+    private ErrorHandler errorHandler;
+    private CrashDetector crashDetector;
 
-	@Override
-	public void onLoad() {
-		setInstance(this);
-		serverName = System.getProperty("serverName", "");
-	}
-	
-	@Override
-	public void onEnable() {
-		new PlayerVersion();
+    @Override
+    public void onLoad() {
+        setInstance(this);
+        serverName = System.getProperty("serverName", "");
+    }
 
-		errorHandler = new ErrorHandler();
-		crashDetector = new CrashDetector();
+    @Override
+    public void onEnable() {
+        new PlayerVersion();
 
-		SWCommandUtils.init((SWTypeMapperCreator<TypeMapper<Object>, CommandSender, Object>) (mapper, tabCompleter) -> new TypeMapper<Object>() {
-			@Override
-			public Object map(CommandSender commandSender, String[] previousArguments, String s) {
-				return mapper.apply(s);
-			}
+        errorHandler = new ErrorHandler();
+        crashDetector = new CrashDetector();
 
-			@Override
-			public Collection<String> tabCompletes(CommandSender sender, String[] previousArguments, String s) {
-				return tabCompleter.apply(sender, s);
-			}
-		});
+        SWCommandUtils.init((SWTypeMapperCreator<TypeMapper<Object>, CommandSender, Object>) (mapper, tabCompleter) -> new TypeMapper<Object>() {
+            @Override
+            public Object map(CommandSender commandSender, String[] previousArguments, String s) {
+                return mapper.apply(s);
+            }
+
+            @Override
+            public Collection<String> tabCompletes(CommandSender sender, String[] previousArguments, String s) {
+                return tabCompleter.apply(sender, s);
+            }
+        });
 
         SpigotLinker spigotLinker = new SpigotLinker(this, MESSAGE);
         try {
@@ -108,36 +104,33 @@ public class Core extends JavaPlugin {
             return;
         }
 
-        Bukkit.getServer().getPluginManager().registerEvents(RecipeDiscoverWrapper.impl, this);
-		if(!Statement.productionDatabase()) {
-			getServer().getPluginManager().registerEvents(LocaleChangeWrapper.impl, this);
-		}
+        if (!Statement.productionDatabase()) {
+            getServer().getPluginManager().registerEvents(new LocaleChangeWrapper(), this);
+        }
 
-		getServer().getMessenger().registerIncomingPluginChannel(this, "sw:bridge", new NetworkReceiver());
-		getServer().getMessenger().registerOutgoingPluginChannel(this, "sw:bridge");
+        getServer().getMessenger().registerIncomingPluginChannel(this, "sw:bridge", new NetworkReceiver());
+        getServer().getMessenger().registerOutgoingPluginChannel(this, "sw:bridge");
 
-		if (Core.getVersion() != 20)
-			SteamwarGameProfileRepository.impl.inject();
+        SteamwarGameProfileRepository.impl.inject();
 
-		TinyProtocol.init();
-		CheckpointUtils.signalHandler();
+        TinyProtocol.init();
+        CheckpointUtils.signalHandler();
 
-		Bukkit.getScheduler().runTaskTimer(this, TabCompletionCache::invalidateOldEntries, 20, 20);
-		Bukkit.getScheduler().runTaskTimer(Core.getInstance(), SteamwarUser::clear, 72000, 72000);
-		Bukkit.getScheduler().runTaskTimer(Core.getInstance(), SchematicNode::clear, 20L * 30, 20L * 30);
+        Bukkit.getScheduler().runTaskTimer(this, TabCompletionCache::invalidateOldEntries, 20, 20);
+        Bukkit.getScheduler().runTaskTimer(Core.getInstance(), SteamwarUser::clear, 72000, 72000);
+        Bukkit.getScheduler().runTaskTimer(Core.getInstance(), SchematicNode::clear, 20L * 30, 20L * 30);
 
-		try {
-			getLogger().log(Level.INFO, "Running on: " + new BufferedReader(new InputStreamReader(Runtime.getRuntime().exec("hostname").getInputStream())).readLine());
-		} catch (IOException e) {
-			throw new SecurityException("Could not load Hostname", e);
-		}
-	}
+        try {
+            getLogger().log(Level.INFO, "Running on: " + new BufferedReader(new InputStreamReader(Runtime.getRuntime().exec("hostname").getInputStream())).readLine());
+        } catch (IOException e) {
+            throw new SecurityException("Could not load Hostname", e);
+        }
+    }
 
-	@Override
-	public void onDisable() {
-		TinyProtocol.instance.close();
-		errorHandler.unregister();
-		if(crashDetector.onMainThread())
-			Statement.closeAll();
-	}
+    @Override
+    public void onDisable() {
+        TinyProtocol.instance.close();
+        errorHandler.unregister();
+        if (crashDetector.onMainThread()) Statement.closeAll();
+    }
 }

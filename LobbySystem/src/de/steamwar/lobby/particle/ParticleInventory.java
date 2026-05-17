@@ -28,7 +28,10 @@ import de.steamwar.lobby.particle.particles.custom.CustomPlayerParticle;
 import de.steamwar.lobby.particle.particles.custom.CustomTeamParticle;
 import de.steamwar.lobby.special.easter.EggHunt;
 import de.steamwar.lobby.util.LobbyPlayer;
-import de.steamwar.sql.*;
+import de.steamwar.sql.Event;
+import de.steamwar.sql.SteamwarUser;
+import de.steamwar.sql.TeamTeilnahme;
+import de.steamwar.sql.UserConfig;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -58,7 +61,7 @@ public class ParticleInventory {
     };
 
     public String convertToString(ParticleEnum particleEnum) {
-        return particleEnum.getClass().getSimpleName() + "@" + ((Enum<?>)particleEnum).name();
+        return particleEnum.getClass().getSimpleName() + "@" + ((Enum<?>) particleEnum).name();
     }
 
     public ParticleEnum convertFromString(String string) {

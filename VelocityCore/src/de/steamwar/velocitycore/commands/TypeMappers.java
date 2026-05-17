@@ -23,11 +23,10 @@ import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommandUtils;
 import de.steamwar.command.TypeMapper;
 import de.steamwar.command.TypeValidator;
-import de.steamwar.sql.GameModeConfig;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.PlayerChatter;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.sql.Punishment;
-import de.steamwar.sql.SchematicType;
 import de.steamwar.velocitycore.ArenaMode;
 import lombok.experimental.UtilityClass;
 

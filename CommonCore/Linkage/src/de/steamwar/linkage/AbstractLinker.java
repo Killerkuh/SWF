@@ -71,9 +71,6 @@ public abstract class AbstractLinker<T> {
 
         try {
             classes.forEach(clazz -> {
-                MinVersion minVersion = clazz.getAnnotation(MinVersion.class);
-                MaxVersion maxVersion = clazz.getAnnotation(MaxVersion.class);
-                if (!versionCheck(clazz, minVersion, maxVersion)) return;
                 EventMode eventMode = clazz.getAnnotation(EventMode.class);
                 if (!eventModeCheck(clazz, eventMode)) return;
                 PluginCheck[] pluginChecks = clazz.getAnnotationsByType(PluginCheck.class);
@@ -133,13 +130,6 @@ public abstract class AbstractLinker<T> {
 
     public final void addLinkableInstance(@NonNull Object instance) {
         instances.put(instance.getClass(), instance);
-    }
-
-    /**
-     * @return {@code true} if the clazz passes the checks {@code false} otherwise
-     */
-    protected boolean versionCheck(@NonNull Class<?> clazz, MinVersion minVersion, MaxVersion maxVersion) {
-        return true;
     }
 
     /**

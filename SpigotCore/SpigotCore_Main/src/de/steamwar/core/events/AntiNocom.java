@@ -25,6 +25,10 @@ import de.steamwar.core.Core;
 import de.steamwar.linkage.Linked;
 import de.steamwar.sql.SWException;
 import de.steamwar.techhider.ProtocolUtils;
+import de.steamwar.techhider.TechHider;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
+import net.minecraft.world.phys.BlockHitResult;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -42,9 +46,7 @@ public class AntiNocom implements Listener {
 
     public AntiNocom() {
         TinyProtocol.instance.addFilter(blockDig, this::onDig);
-        if(Core.getVersion() > 8) {
-            registerUseItem();
-        }
+        registerUseItem();
     }
 
     @EventHandler
@@ -53,18 +55,13 @@ public class AntiNocom implements Listener {
     }
 
     private void registerUseItem() {
-        Class<?> useItem = Reflection.getClass("net.minecraft.network.protocol.game.ServerboundUseItemOnPacket");
+        Class<?> useItem = ServerboundUseItemOnPacket.class;
 
-        Function<Object, Object> getPosition;
-        if(Core.getVersion() > 12) {
-            Class<?> movingObjectPositionBlock = Reflection.getClass("net.minecraft.world.phys.BlockHitResult");
-            Reflection.Field<?> useItemPosition = Reflection.getField(useItem, movingObjectPositionBlock, 0);
-            Reflection.Field<?> movingBlockPosition = Reflection.getField(movingObjectPositionBlock, TechHider.blockPosition, 0);
+        Class<?> movingObjectPositionBlock = BlockHitResult.class;
+        Reflection.Field<?> useItemPosition = Reflection.getField(useItem, movingObjectPositionBlock, 0);
+        Reflection.Field<?> movingBlockPosition = Reflection.getField(movingObjectPositionBlock, TechHider.blockPosition, 0);
 
-            getPosition = (packet) -> movingBlockPosition.get(useItemPosition.get(packet));
-        } else {
-            getPosition = Reflection.getField(useItem, TechHider.blockPosition, 0)::get;
-        }
+        Function<Object, Object> getPosition = (packet) -> movingBlockPosition.get(useItemPosition.get(packet));
 
         TinyProtocol.instance.addFilter(useItem, (player, packet) -> {
             Object pos = getPosition.apply(packet);
@@ -72,21 +69,25 @@ public class AntiNocom implements Listener {
         });
     }
 
-    private static final Class<?> blockDig = Reflection.getClass("net.minecraft.network.protocol.game.ServerboundPlayerActionPacket");
+    private static final Class<?> blockDig = ServerboundPlayerActionPacket.class;
     private static final Reflection.Field<?> digPosition = Reflection.getField(blockDig, TechHider.blockPosition, 0);
+
     private Object onDig(Player player, Object packet) {
         Object pos = digPosition.get(packet);
         return isValid(player, "Dig", TechHider.blockPositionX.get(pos), TechHider.blockPositionZ.get(pos)) ? packet : null;
     }
 
     private boolean isValid(Player player, String type, int x, int z) {
-        if((x == 0 && z == 0) || player.getWorld().isChunkLoaded(ProtocolUtils.posToChunk(x), ProtocolUtils.posToChunk(z)))
+        if ((x == 0 && z == 0) || player.getWorld().isChunkLoaded(ProtocolUtils.posToChunk(x), ProtocolUtils.posToChunk(z))) {
             return true;
+        }
 
-        int amount = flags.compute(player, (p, a) -> a == null ? 1 : a+1);
-        if(amount % 8 == 0) {  // Only after 8 and every 8 to reduce false flags and spam
-            if(amount == 8)  // Schedule player kick only once
+        int amount = flags.compute(player, (p, a) -> a == null ? 1 : a + 1);
+        if (amount % 8 == 0) {  // Only after 8 and every 8 to reduce false flags and spam
+            if (amount == 8) {
+                // Schedule player kick only once
                 Bukkit.getScheduler().runTask(Core.getInstance(), () -> player.kickPlayer(null));
+            }
 
             SWException.log(player.getName() + " kicked for potential NoCom-DOS attack", x + " " + z + " " + type + " " + amount);
         }

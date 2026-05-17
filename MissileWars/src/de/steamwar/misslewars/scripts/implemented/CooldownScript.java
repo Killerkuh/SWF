@@ -26,7 +26,6 @@ import de.steamwar.misslewars.scripts.RunnableScript;
 import de.steamwar.misslewars.scripts.RunnableScriptEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
 
 public class CooldownScript implements RunnableScript {
 
@@ -34,7 +33,7 @@ public class CooldownScript implements RunnableScript {
 
     public CooldownScript(JsonObject object) {
         JsonPrimitive primitive = object.getAsJsonPrimitive("cooldown");
-        if(primitive.isNumber()) cooldown = primitive.getAsInt();
+        if (primitive.isNumber()) cooldown = primitive.getAsInt();
     }
 
     @Override

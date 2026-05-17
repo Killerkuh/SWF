@@ -19,16 +19,16 @@
 
 package de.steamwar.velocitycore.commands;
 
-import java.net.InetSocketAddress;
-import java.util.List;
-
 import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
-import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.command.SWCommand;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.sql.EventFight;
 import de.steamwar.sql.SteamwarUser;
+import de.steamwar.velocitycore.VelocityCore;
+
+import java.net.InetSocketAddress;
+import java.util.List;
 
 public class ServerSwitchCommand extends SWCommand {
 

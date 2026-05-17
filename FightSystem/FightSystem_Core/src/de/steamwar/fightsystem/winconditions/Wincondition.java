@@ -47,19 +47,17 @@ public abstract class Wincondition {
         this.windescription = windescription;
     }
 
-    public static Countdown getTimeOverCountdown(){
-        if(timeOverCountdown == null)
-            return null;
+    public static Countdown getTimeOverCountdown() {
+        if (timeOverCountdown == null) return null;
         return timeOverCountdown.getCountdown();
     }
 
-    protected void win(FightTeam team, String subtitle, Object... params){
+    protected void win(FightTeam team, String subtitle, Object... params) {
         FightSystem.setSpectateState(team, windescription, subtitle, params);
     }
 
-    protected FightTeam isTarget(Entity player){
-        if(!(player instanceof LivingEntity))
-            return null;
+    protected FightTeam isTarget(Entity player) {
+        if (!(player instanceof LivingEntity)) return null;
 
         return Fight.getPlayerTeam((LivingEntity) player);
     }
@@ -67,9 +65,10 @@ public abstract class Wincondition {
     protected void comparisonWin(ToDoubleFunction<FightTeam> evaluate, String winMessage, String tieMessage) {
         double max = Fight.teams().stream().mapToDouble(evaluate).max().orElseThrow(() -> new SecurityException("No teams present"));
         List<FightTeam> teams = Fight.teams().stream().filter(team -> evaluate.applyAsDouble(team) == max).collect(Collectors.toList());
-        if(teams.size() > 1)
+        if (teams.size() > 1) {
             win(null, tieMessage);
-        else
+        } else {
             win(teams.get(0), winMessage, teams.get(0).getColoredName());
+        }
     }
 }

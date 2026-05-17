@@ -45,16 +45,14 @@ public class Check implements Listener {
     }
 
     @EventHandler
-    public void onJoin(PlayerJoinEvent e){
+    public void onJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
 
-        if(user.hasPerm(UserPerm.CHECK))
-            return;
+        if (user.hasPerm(UserPerm.CHECK)) return;
 
         SchematicNode schem = SchematicNode.getSchematicNode(Config.CheckSchemID);
-        if(user.getId() == schem.getOwner())
-            return;
+        if (user.getId() == schem.getOwner()) return;
 
         FightSystem.getMessage().send("CHECK_JOIN_DENIED", player);
         player.kickPlayer("");
@@ -63,8 +61,9 @@ public class Check implements Listener {
     @EventHandler
     public void handlePlayerCommandPreprocess(PlayerCommandPreprocessEvent event) {
         Player player = event.getPlayer();
-        if(!event.getMessage().contains("copy") && !event.getMessage().contains("cut"))
+        if (!event.getMessage().contains("copy") && !event.getMessage().contains("cut")) {
             return;
+        }
 
         event.setCancelled(true);
         FightSystem.getMessage().send("CHECK_COMMAND_LOCKED", player);

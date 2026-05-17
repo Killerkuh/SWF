@@ -23,7 +23,7 @@ import de.steamwar.command.SWCommand
 import de.steamwar.tntleague.game.TNTLeagueGame
 import org.bukkit.entity.Player
 
-object ReadyCommand: SWCommand("ready") {
+object ReadyCommand : SWCommand("ready") {
 
     @Register
     fun invitePlayer(@Validator("isLeader") sender: Player) {

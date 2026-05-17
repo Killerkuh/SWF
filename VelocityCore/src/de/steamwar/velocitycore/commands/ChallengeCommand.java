@@ -22,15 +22,14 @@ package de.steamwar.velocitycore.commands;
 import com.velocitypowered.api.proxy.Player;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeValidator;
-import de.steamwar.sql.GameModeConfig;
 import de.steamwar.linkage.EventMode;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.persistent.Subserver;
+import de.steamwar.sql.GameModeConfig;
 import de.steamwar.sql.IgnoreSystem;
-import de.steamwar.sql.SchematicType;
 import de.steamwar.velocitycore.ServerStarter;
 import net.kyori.adventure.text.event.ClickEvent;
 
@@ -50,15 +49,15 @@ public class ChallengeCommand extends SWCommand {
     public void challenge(@Validator("arenaPlayer") PlayerChatter sender, @Validator("target") Player target, @Mapper("nonHistoricArenaMode") @OptionalValue("") @AllowNull GameModeConfig<String, String> arenaMode, @Mapper("arenaMap") @OptionalValue("") @AllowNull String map) {
         FightCommand.createArena(sender, "/challenge " + target.getUsername() + " ", false, arenaMode, map, false, (chatter, mode, m) -> {
             Player p = sender.getPlayer();
-            if(challenges.containsKey(target) && challenges.get(target).contains(p)){
+            if (challenges.containsKey(target) && challenges.get(target).contains(p)) {
                 challenges.remove(target);
                 challenges.remove(p);
 
                 new ServerStarter().arena(mode, map).blueLeader(sender.getPlayer()).redLeader(target).callback(
                         arena -> Chatter.broadcast().system("CHALLENGE_BROADCAST", new Message("CHALLENGE_BROADCAST_HOVER"), ClickEvent.runCommand("/arena " + arena.getServer().getName()), mode.GameName, p, target)
                 ).start();
-            }else{
-                if(!challenges.containsKey(p)){
+            } else {
+                if (!challenges.containsKey(p)) {
                     challenges.put(p, new LinkedList<>());
                 }
 
@@ -96,7 +95,7 @@ public class ChallengeCommand extends SWCommand {
         };
     }
 
-    public static void remove(Player player){
+    public static void remove(Player player) {
         challenges.remove(player);
     }
 }

@@ -29,17 +29,17 @@ import org.bukkit.event.Listener;
 
 import java.util.Set;
 
-public class StateDependentListener extends StateDependent{
+public class StateDependentListener extends StateDependent {
 
     private final Listener listener;
 
-    public StateDependentListener(Winconditions wincondition, Set<FightState> states, Listener listener){
+    public StateDependentListener(Winconditions wincondition, Set<FightState> states, Listener listener) {
         super(Config.GameModeConfig.WinConditions.contains(wincondition), states);
         this.listener = listener;
         register();
     }
 
-    public StateDependentListener(boolean enabled, Set<FightState> states, Listener listener){
+    public StateDependentListener(boolean enabled, Set<FightState> states, Listener listener) {
         super(enabled, states);
         this.listener = listener;
         register();

@@ -19,13 +19,13 @@
 
 package de.steamwar.velocitycore.inventory;
 
-import de.steamwar.messages.Message;
-import de.steamwar.velocitycore.network.NetworkSender;
-import de.steamwar.velocitycore.network.handlers.InventoryCallbackHandler;
 import de.steamwar.messages.Chatter;
+import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.network.packets.server.CloseInventoryPacket;
 import de.steamwar.network.packets.server.InventoryPacket;
+import de.steamwar.velocitycore.network.NetworkSender;
+import de.steamwar.velocitycore.network.handlers.InventoryCallbackHandler;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -69,17 +69,16 @@ public class SWInventory {
     }
 
     public void handleCallback(InvCallback.ClickType type, int pos) {
-        if(processingClick.compareAndSet(false, true)) {
+        if (processingClick.compareAndSet(false, true)) {
             itemMap.get(pos).getCallback().clicked(type);
             processingClick.set(false);
         }
     }
 
     public void handleClose() {
-        if(processingClick.compareAndSet(false, true)) {
+        if (processingClick.compareAndSet(false, true)) {
             InventoryCallbackHandler.inventoryHashMap.remove(player.user().getId(), this);
-            if(close != null)
-                close.clicked(null);
+            if (close != null) close.clicked(null);
             processingClick.set(false);
         }
     }

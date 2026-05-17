@@ -26,10 +26,10 @@ import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.messages.LegacyChannelIdentifier;
 import com.velocitypowered.proxy.protocol.ProtocolUtils;
-import de.steamwar.velocitycore.VelocityCore;
-import de.steamwar.velocitycore.listeners.BasicListener;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.Mod;
+import de.steamwar.velocitycore.VelocityCore;
+import de.steamwar.velocitycore.listeners.BasicListener;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 
@@ -53,15 +53,16 @@ public class FML extends BasicListener {
         Player player = event.getPlayer();
 
         synchronized (unlocked) {
-            if(unlocked.contains(player.getUniqueId())){
+            if (unlocked.contains(player.getUniqueId())) {
                 unlocked.remove(player.getUniqueId());
                 return;
             }
         }
 
         //if(isFML(player, "\0FML\0"))
-        if(player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_13))
+        if (player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_13)) {
             player.sendPluginMessage(new LegacyChannelIdentifier(CHANNEL), helloPacket);
+        }
     }
 
     public void handlePluginMessage(PluginMessageEvent event) {
@@ -72,7 +73,7 @@ public class FML extends BasicListener {
             int numMods = ProtocolUtils.readVarInt(buf);
 
             List<Mod> mods = new ArrayList<>();
-            for(int i = 0; i < numMods; i++) {
+            for (int i = 0; i < numMods; i++) {
                 String name = ProtocolUtils.readString(buf);
                 ProtocolUtils.readString(buf); // version
 

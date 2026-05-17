@@ -19,7 +19,6 @@
 
 package de.steamwar.tntleague.events
 
-import de.steamwar.message.SubMessage
 import de.steamwar.tntleague.config.TNTLeagueWorldConfig
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.game.TNTLeagueTeam
@@ -34,7 +33,7 @@ import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.event.inventory.CraftItemEvent
 import org.bukkit.event.player.*
 
-object GlobalListener: Listener {
+object GlobalListener : Listener {
 
     @EventHandler(priority = EventPriority.LOW)
     fun onPlayerJoin(e: PlayerJoinEvent) {

@@ -22,7 +22,10 @@ package de.steamwar.lobby.particle;
 import de.steamwar.lobby.LobbySystem;
 import de.steamwar.lobby.special.easter.EggDifficulty;
 import de.steamwar.lobby.special.easter.EggHunt;
-import de.steamwar.sql.*;
+import de.steamwar.sql.Event;
+import de.steamwar.sql.SteamwarUser;
+import de.steamwar.sql.Team;
+import de.steamwar.sql.UserPerm;
 import org.bukkit.entity.Player;
 
 import java.util.HashSet;
@@ -35,6 +38,7 @@ import java.util.stream.Collectors;
 public interface ParticleRequirement {
 
     String getRequirementName(Player player);
+
     boolean test(SteamwarUser user, Set<Integer> eventTeilname, String eggHuntConfig);
 
     ParticleRequirement SERVER_TEAM = new ParticleRequirement() {

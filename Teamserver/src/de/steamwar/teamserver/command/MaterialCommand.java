@@ -259,8 +259,9 @@ public class MaterialCommand extends SWCommand implements Listener {
                     search.blastResistanceMin = Double.parseDouble(s);
                     if (search.blastResistanceMin < 0) search.blastResistanceMin = 0;
                     if (search.blastResistanceMin > 5000000) search.blastResistanceMin = 5000000;
-                    if (search.blastResistanceMin > search.blastResistanceMax)
+                    if (search.blastResistanceMin > search.blastResistanceMax) {
                         search.blastResistanceMin = search.blastResistanceMax;
+                    }
                 } catch (NumberFormatException e) {
                     // Ignored
                 }
@@ -275,8 +276,9 @@ public class MaterialCommand extends SWCommand implements Listener {
                     search.blastResistanceMax = Double.parseDouble(s);
                     if (search.blastResistanceMax > 5000000) search.blastResistanceMax = 5000000;
                     if (search.blastResistanceMax < 0) search.blastResistanceMax = 0;
-                    if (search.blastResistanceMax < search.blastResistanceMin)
+                    if (search.blastResistanceMax < search.blastResistanceMin) {
                         search.blastResistanceMax = search.blastResistanceMin;
+                    }
                 } catch (NumberFormatException e) {
                     // Ignored
                 }

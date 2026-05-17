@@ -118,10 +118,12 @@ public class FightStatistics {
             int fightId = create(gameMode, Config.world.getName(), starttime, remainingTime,
                     blueLeader, redLeader, blueSchem, redSchem, win, windescription);
 
-            for (FightPlayer fp : Fight.getBlueTeam().getPlayers())
+            for (FightPlayer fp : Fight.getBlueTeam().getPlayers()) {
                 savePlayerStats(fp, fightId);
-            for (FightPlayer fp : Fight.getRedTeam().getPlayers())
+            }
+            for (FightPlayer fp : Fight.getRedTeam().getPlayers()) {
                 savePlayerStats(fp, fightId);
+            }
 
             if (ArenaMode.Event.contains(Config.mode)) {
                 Config.EventKampf.setFight(fightId);
@@ -136,10 +138,11 @@ public class FightStatistics {
     }
 
     private int getLeader(FightTeam team) {
-        if (team.getLeader() != null)
+        if (team.getLeader() != null) {
             return team.getLeader().getUser().getId();
-        else if (team.getDesignatedLeader() != null)
+        } else if (team.getDesignatedLeader() != null) {
             return SteamwarUser.get(team.getDesignatedLeader()).getId();
+        }
         return 0;
     }
 

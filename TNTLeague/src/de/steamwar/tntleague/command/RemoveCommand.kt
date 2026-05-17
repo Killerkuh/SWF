@@ -23,14 +23,15 @@ import de.steamwar.command.SWCommand
 import de.steamwar.tntleague.game.TNTLeagueGame
 import org.bukkit.entity.Player
 
-object RemoveCommand: SWCommand("remove") {
+object RemoveCommand : SWCommand("remove") {
 
     @Register
     fun removePlayer(@Validator("isLeader") sender: Player, target: Player) {
         if (TNTLeagueGame.state != TNTLeagueGame.GameState.LOBBY) return
 
         if (sender == target) return
-        val team = TNTLeagueGame.getTeam(sender) ?: return
+        val team = TNTLeagueGame.getTeam(sender)
+            ?: return
         if (team.leader != sender) return
         if (target !in team.members) return
 

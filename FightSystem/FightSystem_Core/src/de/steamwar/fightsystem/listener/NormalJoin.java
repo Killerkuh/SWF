@@ -40,12 +40,10 @@ public class NormalJoin implements Listener {
     @EventHandler
     public void handlePlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if (Fight.getPlayerTeam(player) != null)
-            return;
+        if (Fight.getPlayerTeam(player) != null) return;
 
         FightTeam team = Fight.teams().stream().filter(t -> player.getUniqueId().equals(t.getDesignatedLeader())).findAny( // Player is designated leader of a team
         ).orElse(Fight.teams().stream().filter(t -> t.canbeLeader(player)).findAny().orElse(null)); // Else search empty team
-        if(team != null)
-            team.addMember(player);
+        if (team != null) team.addMember(player);
     }
 }

@@ -19,17 +19,16 @@
 
 package de.steamwar.network.handlers;
 
-import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
+import net.minecraft.network.protocol.game.ClientboundServerDataPacket;
+import net.minecraft.network.protocol.game.ServerboundChatSessionUpdatePacket;
 
 @Linked
-@MinVersion(19)
 public class ServerDataHandler {
 
     public ServerDataHandler() {
-        TinyProtocol.instance.addFilter(Reflection.getClass("net.minecraft.network.protocol.game.ClientboundServerDataPacket"), (p, o) -> null);
-        TinyProtocol.instance.addFilter(Reflection.getClass("net.minecraft.network.protocol.game.ServerboundChatSessionUpdatePacket"), (player, packet) -> null);
+        TinyProtocol.instance.addFilter(ClientboundServerDataPacket.class, (p, o) -> null);
+        TinyProtocol.instance.addFilter(ServerboundChatSessionUpdatePacket.class, (player, packet) -> null);
     }
 }

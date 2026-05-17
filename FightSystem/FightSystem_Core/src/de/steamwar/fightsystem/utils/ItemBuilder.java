@@ -27,29 +27,29 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 public class ItemBuilder {
 
-	private final ItemStack item;
-	private final ItemMeta meta;
+    private final ItemStack item;
+    private final ItemMeta meta;
 
-	public ItemBuilder(Material material) {
-		item = new ItemStack(material);
-		meta = item.getItemMeta();
-		meta.addItemFlags(ItemFlag.values());
-	}
+    public ItemBuilder(Material material) {
+        item = new ItemStack(material);
+        meta = item.getItemMeta();
+        meta.addItemFlags(ItemFlag.values());
+    }
 
-	@SuppressWarnings("deprecation")
-	public ItemBuilder(Material material, short subid) {
-		item = new ItemStack(material, 1, subid);
-		meta = item.getItemMeta();
-		meta.addItemFlags(ItemFlag.values());
-	}
+    @SuppressWarnings("deprecation")
+    public ItemBuilder(Material material, short subid) {
+        item = new ItemStack(material, 1, subid);
+        meta = item.getItemMeta();
+        meta.addItemFlags(ItemFlag.values());
+    }
 
-	public ItemBuilder enchant() {
-		meta.addEnchant(Enchantment.DURABILITY, 1, true);
-		return this;
-	}
-	
-	public ItemStack build() {
-		item.setItemMeta(meta);
-		return item;
-	}
+    public ItemBuilder enchant() {
+        meta.addEnchant(Enchantment.UNBREAKING, 1, true);
+        return this;
+    }
+
+    public ItemStack build() {
+        item.setItemMeta(meta);
+        return item;
+    }
 }

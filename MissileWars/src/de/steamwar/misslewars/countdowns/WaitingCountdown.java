@@ -32,23 +32,23 @@ import java.util.EnumSet;
 @Linked
 public class WaitingCountdown extends StateDependent {
 
-	private BukkitTask task;
+    private BukkitTask task;
 
-	public WaitingCountdown() {
-		super(EnumSet.of(FightState.WAITING));
-	}
+    public WaitingCountdown() {
+        super(EnumSet.of(FightState.WAITING));
+    }
 
-	@Override
-	public void enable() {
-		task = Bukkit.getScheduler().runTaskLater(MissileWars.getPlugin(), () -> {
-			if(Bukkit.getOnlinePlayers().isEmpty())
-				Bukkit.shutdown();
-		}, Config.WaitingTime);
-	}
+    @Override
+    public void enable() {
+        task = Bukkit.getScheduler().runTaskLater(MissileWars.getPlugin(), () -> {
+            if (Bukkit.getOnlinePlayers().isEmpty()) {
+                Bukkit.shutdown();
+            }
+        }, Config.WaitingTime);
+    }
 
-	@Override
-	public void disable() {
-		if(task != null && !task.isCancelled())
-			task.cancel();
-	}
+    @Override
+    public void disable() {
+        if (task != null && !task.isCancelled()) task.cancel();
+    }
 }

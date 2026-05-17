@@ -48,8 +48,7 @@ public class AlphaWall implements Listener {
     @EventHandler
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
-        if(ModifyCommand.modifying(player) || allowed.apply(event.getTo()))
-            return;
+        if (ModifyCommand.modifying(player) || allowed.apply(event.getTo())) return;
 
         Location to = event.getFrom().clone();
         to.setYaw(reflect - to.getYaw());

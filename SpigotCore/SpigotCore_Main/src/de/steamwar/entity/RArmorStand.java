@@ -19,9 +19,9 @@
 
 package de.steamwar.entity;
 
-import de.steamwar.core.BountifulWrapper;
-import de.steamwar.core.Core;
 import lombok.Getter;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 
@@ -29,26 +29,7 @@ import java.util.function.Consumer;
 
 public class RArmorStand extends REntity {
 
-    private static int sizeIndex() {
-        switch(Core.getVersion()) {
-            case 8:
-            case 9:
-                return 10;
-            case 10:
-            case 12:
-                return 11;
-            case 14:
-                return 13;
-            case 15:
-                return 14;
-            case 18:
-            case 19:
-            default:
-                return 15;
-        }
-    }
-
-    private static final Object sizeWatcher = BountifulWrapper.impl.getDataWatcherObject(sizeIndex(), Byte.class);
+    private static final EntityDataAccessor<Byte> sizeWatcher = new EntityDataAccessor<>(15, EntityDataSerializers.BYTE);
 
     @Getter
     private final Size size;
@@ -63,8 +44,9 @@ public class RArmorStand extends REntity {
     void spawn(Consumer<Object> packetSink) {
         super.spawn(packetSink);
 
-        if(size != null && size != Size.NORMAL)
+        if (size != null && size != Size.NORMAL) {
             packetSink.accept(getDataWatcherPacket(sizeWatcher, size.value));
+        }
     }
 
     public enum Size {

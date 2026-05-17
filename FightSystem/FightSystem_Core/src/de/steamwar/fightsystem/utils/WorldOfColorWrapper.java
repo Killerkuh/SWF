@@ -19,22 +19,32 @@
 
 package de.steamwar.fightsystem.utils;
 
-import de.steamwar.core.VersionDependent;
-import de.steamwar.fightsystem.FightSystem;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.scoreboard.Team;
 
-public interface WorldOfColorWrapper {
-    WorldOfColorWrapper impl = VersionDependent.getVersionImpl(FightSystem.getPlugin());
+public class WorldOfColorWrapper {
+    public static final WorldOfColorWrapper impl = new WorldOfColorWrapper();
 
-    void setTeamColor(Team team, ChatColor color);
-    boolean isInBlock(Projectile e);
+    public void setTeamColor(Team team, ChatColor color) {
+        team.setColor(color);
+    }
 
-    void playSound(Location location, Sound sound, String soundCategory, float volume, float pitch);
+    public boolean isInBlock(Projectile e) {
+        if (e instanceof Arrow arrow) return arrow.isInBlock();
+        return false;
+    }
 
-    void sendTitle(Player player, String title, String subtitle, int start, int hold, int stop);
+    public void playSound(Location location, Sound sound, String soundCategory, float volume, float pitch) {
+        location.getWorld().playSound(location, sound, SoundCategory.valueOf(soundCategory), volume, pitch);
+    }
+
+    public void sendTitle(Player player, String title, String subtitle, int start, int hold, int stop) {
+        player.sendTitle(title, subtitle, start, hold, stop);
+    }
 }

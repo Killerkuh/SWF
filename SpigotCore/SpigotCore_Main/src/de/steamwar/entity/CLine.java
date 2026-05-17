@@ -126,6 +126,7 @@ public class CLine extends CEntity {
     }
 
     private RBlockDisplay startLine;
+
     private void updateStart() {
         Vector vec = to.clone().subtract(from).toVector();
         if (vec.length() > 35) vec.normalize().multiply(35);
@@ -145,6 +146,7 @@ public class CLine extends CEntity {
     }
 
     private RBlockDisplay middleLine;
+
     private void updateMiddle() {
         Vector vec = to.clone().subtract(from).toVector();
         if (vec.length() <= 70) {
@@ -228,6 +230,7 @@ public class CLine extends CEntity {
     }
 
     private RBlockDisplay endLine;
+
     private void updateEnd() {
         Vector vec = to.clone().subtract(from).toVector();
         if (vec.length() <= 35) {

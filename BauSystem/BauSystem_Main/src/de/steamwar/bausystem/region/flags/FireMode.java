@@ -29,34 +29,34 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum FireMode implements Flag.Value<FireMode> {
 
-	ALLOW("FLAG_FIRE_ALLOW"),
-	DENY("FLAG_FIRE_DENY");
+    ALLOW("FLAG_FIRE_ALLOW"),
+    DENY("FLAG_FIRE_DENY");
 
-	private static FireMode[] values;
-	private final String chatValue;
+    private static FireMode[] values;
+    private final String chatValue;
 
-	@Override
-	public FireMode[] getValues() {
-		if (FireMode.values == null) {
-			FireMode.values = FireMode.values();
-		}
-		return FireMode.values;
-	}
+    @Override
+    public FireMode[] getValues() {
+        if (FireMode.values == null) {
+            FireMode.values = FireMode.values();
+        }
+        return FireMode.values;
+    }
 
-	@Override
-	public FireMode getValue() {
-		return this;
-	}
+    @Override
+    public FireMode getValue() {
+        return this;
+    }
 
-	@Override
-	public FireMode getValueOf(final String name) {
-		try {
-			return FireMode.valueOf(name.toUpperCase());
-		} catch (IllegalArgumentException e) {
-			if (name.equalsIgnoreCase("false")) {
-				return FireMode.DENY;
-			}
-			return FireMode.ALLOW;
-		}
-	}
+    @Override
+    public FireMode getValueOf(final String name) {
+        try {
+            return FireMode.valueOf(name.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            if (name.equalsIgnoreCase("false")) {
+                return FireMode.DENY;
+            }
+            return FireMode.ALLOW;
+        }
+    }
 }

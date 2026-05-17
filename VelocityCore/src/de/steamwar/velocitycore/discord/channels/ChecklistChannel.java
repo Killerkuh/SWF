@@ -35,15 +35,15 @@ public class ChecklistChannel extends DiscordChannel {
     }
 
     public void update() {
-       List<SchematicNode> schems = CheckCommand.getSchemsToCheck();
+        List<SchematicNode> schems = CheckCommand.getSchemsToCheck();
 
-       lastSchematics.removeIf(id -> schems.stream().noneMatch(schem -> schem.getId() == id));
-       schems.removeIf(schem -> lastSchematics.contains(schem.getId()));
+        lastSchematics.removeIf(id -> schems.stream().noneMatch(schem -> schem.getId() == id));
+        schems.removeIf(schem -> lastSchematics.contains(schem.getId()));
 
-       for(SchematicNode schem : schems) {
-           String waitTime = "<t:" + (schem.getLastUpdate().getTime() / 1000) + ":R>";
-           system("CHECK_LIST_TO_CHECK", waitTime, schem.getSchemtype().getKuerzel(), SteamwarUser.byId(schem.getOwner()).getUserName(), schem.getName());
-           lastSchematics.add(schem.getId());
-       }
+        for (SchematicNode schem : schems) {
+            String waitTime = "<t:" + (schem.getLastUpdate().getTime() / 1000) + ":R>";
+            system("CHECK_LIST_TO_CHECK", waitTime, schem.getSchemtype().getKuerzel(), SteamwarUser.byId(schem.getOwner()).getUserName(), schem.getName());
+            lastSchematics.add(schem.getId());
+        }
     }
 }

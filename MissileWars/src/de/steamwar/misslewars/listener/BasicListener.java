@@ -31,17 +31,17 @@ import java.util.Set;
 public abstract class BasicListener extends StateDependent implements Listener {
 
 
-	protected BasicListener(final Set<FightState> active){
-		super(active);
-	}
+    protected BasicListener(final Set<FightState> active) {
+        super(active);
+    }
 
-	@Override
-	public void enable(){
-		Bukkit.getPluginManager().registerEvents(this, MissileWars.getPlugin());
-	}
+    @Override
+    public void enable() {
+        Bukkit.getPluginManager().registerEvents(this, MissileWars.getPlugin());
+    }
 
-	@Override
-	public void disable(){
-		HandlerList.unregisterAll(this);
-	}
+    @Override
+    public void disable() {
+        HandlerList.unregisterAll(this);
+    }
 }

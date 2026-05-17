@@ -44,7 +44,7 @@ public class MsgCommand extends SWCommand {
     }
 
     public static void msg(PlayerChatter sender, Player target, String[] args) {
-        if(target == null || VelocityCore.getProxy().getPlayer(target.getUniqueId()).orElse(null) == null) {
+        if (target == null || VelocityCore.getProxy().getPlayer(target.getUniqueId()).orElse(null) == null) {
             sender.system("MSG_OFFLINE");
             return;
         }
@@ -60,7 +60,7 @@ public class MsgCommand extends SWCommand {
         lastChats.put(target, sender.getPlayer());
     }
 
-    public static void remove(Player player){
+    public static void remove(Player player) {
         lastChats.remove(player);
     }
 }

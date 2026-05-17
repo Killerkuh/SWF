@@ -61,18 +61,19 @@ public class FightWorld extends StateDependent {
         Bukkit.getScheduler().runTask(FightSystem.getPlugin(), FightWorld::resetWorld); //Delay to prevent raceconditions with techhider and hullhider
     }
 
-    public static void forceLoad(){
+    public static void forceLoad() {
         Config.ArenaRegion.forEachChunk((cX, cZ) -> {
             Config.world.loadChunk(cX, cZ);
             FlatteningWrapper.impl.forceLoadChunk(Config.world, cX, cZ);
         });
     }
 
-    public static void resetWorld(){
+    public static void resetWorld() {
         List<Entity> entities = new ArrayList<>();
         Recording.iterateOverEntities(Objects::nonNull, entity -> {
-            if(entity.getType() != EntityType.PLAYER && (!Config.GameModeConfig.Arena.Leaveable || Config.ArenaRegion.inRegion(entity.getLocation())))
+            if (entity.getType() != EntityType.PLAYER && (!Config.GameModeConfig.Arena.Leaveable || Config.ArenaRegion.inRegion(entity.getLocation()))) {
                 entities.add(entity);
+            }
         });
         entities.forEach(Entity::remove);
         entities.clear();
@@ -81,8 +82,8 @@ public class FightWorld extends StateDependent {
         assert backup != null;
         Config.ArenaRegion.forEachChunk((x, z) -> {
             CraftbukkitWrapper.impl.resetChunk(Config.world, backup, x, z);
-            for(Player p : Bukkit.getOnlinePlayers()) {
-                de.steamwar.core.CraftbukkitWrapper.impl.sendChunk(p, x, z);
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                de.steamwar.core.CraftbukkitWrapper.sendChunk(p, x, z);
             }
         });
         Bukkit.unloadWorld(backup, false);

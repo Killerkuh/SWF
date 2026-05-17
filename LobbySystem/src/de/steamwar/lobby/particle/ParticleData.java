@@ -90,6 +90,7 @@ public class ParticleData {
         } else {
             lore.add(LobbySystem.getMessage().parse("PARTICLE_LOCKED", player));
         }
-        return new SWItem(material, translatedName, lore, false, clickType -> {});
+        return new SWItem(material, translatedName, lore, false, clickType -> {
+        });
     }
 }

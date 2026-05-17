@@ -25,11 +25,9 @@ import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.ItemMode;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import org.bukkit.entity.Player;
 
 @Linked
-@MinVersion(19)
 public class ItemsCommand extends SWCommand {
 
     public ItemsCommand() {
@@ -46,11 +44,11 @@ public class ItemsCommand extends SWCommand {
         }
     }
 
-    private String getEnableMessage(){
+    private String getEnableMessage() {
         return "REGION_ITEMS_ENABLED";
     }
 
-    private String getDisableMessage(){
+    private String getDisableMessage() {
         return "REGION_ITEMS_DISABLED";
     }
 

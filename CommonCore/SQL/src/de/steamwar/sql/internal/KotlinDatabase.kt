@@ -23,7 +23,6 @@ import org.intellij.lang.annotations.Language
 import org.jetbrains.exposed.v1.core.ColumnType
 import org.jetbrains.exposed.v1.core.Expression
 import org.jetbrains.exposed.v1.core.ResultRow
-import org.jetbrains.exposed.v1.core.StdOutSqlLogger
 import org.jetbrains.exposed.v1.core.statements.StatementType
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
@@ -39,7 +38,7 @@ object KotlinDatabase {
     var db: Database? = null
 
     fun ensureConnected() {
-        if(db != null) return
+        if (db != null) return
 
         val file = File(System.getProperty("user.home"), "mysql.properties")
 
@@ -69,21 +68,24 @@ object KotlinDatabase {
 
 fun <T> useDb(statement: JdbcTransaction.() -> T): T {
     KotlinDatabase.ensureConnected()
-    return TransactionManager.currentOrNull()?.statement() ?: transaction(KotlinDatabase.db) {
-        statement()
-    }
+    return TransactionManager.currentOrNull()?.statement()
+        ?: transaction(KotlinDatabase.db) {
+            statement()
+        }
 }
 
 fun <T : IntEntity> IntEntityClass<T>.fromSql(
     @Language("MySQL") stmt: String,
     args: List<Pair<ColumnType<*>, Any?>>,
     fieldIndex: Map<Expression<*>, Int>
-): List<T> = useDb {
-    exec(stmt, explicitStatementType = StatementType.SELECT, args = args) {
-        val list = mutableListOf<T>()
-        while (it.next()) {
-            list.add(wrapRow(ResultRow.create(JdbcResult(it), fieldIndex)))
+): List<T> =
+    useDb {
+        exec(stmt, explicitStatementType = StatementType.SELECT, args = args) {
+            val list = mutableListOf<T>()
+            while (it.next()) {
+                list.add(wrapRow(ResultRow.create(JdbcResult(it), fieldIndex)))
+            }
+            list
         }
-        list
-    } ?: listOf()
-}
+            ?: listOf()
+    }

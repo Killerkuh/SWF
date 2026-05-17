@@ -20,12 +20,54 @@
 package de.steamwar.scoreboard;
 
 import de.steamwar.core.Core;
-import de.steamwar.core.VersionDependent;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Scoreboard;
 
-public interface SWScoreboard {
-    public static final SWScoreboard impl = VersionDependent.getVersionImpl(Core.getInstance());
+import java.util.HashMap;
+import java.util.Map;
 
-    boolean createScoreboard(Player player, ScoreboardCallback callback);
-    void removeScoreboard(Player player);
+public class SWScoreboard {
+    public static final SWScoreboard impl = new SWScoreboard();
+
+    private static final HashMap<Player, ScoreboardCallback> playerBoards = new HashMap<>();
+    private static final String SIDEBAR = "sw-sidebar";
+
+    static {
+        Bukkit.getScheduler().runTaskTimer(Core.getInstance(), () -> {
+            for (Map.Entry<Player, ScoreboardCallback> scoreboard : playerBoards.entrySet()) {
+                render(scoreboard.getKey(), scoreboard.getValue());
+            }
+        }, 10, 5);
+    }
+
+    private static void render(Player player, ScoreboardCallback callback) {
+        if (player.getScoreboard().getObjective(SIDEBAR) != null) {
+            player.getScoreboard().getObjective(SIDEBAR).unregister();
+        }
+
+        Objective objective = player.getScoreboard().registerNewObjective(SIDEBAR, "dummy", Component.text(callback.getTitle()));
+        objective.setAutoUpdateDisplay(true);
+        objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+
+        callback.getData().forEach((text, score) -> objective.getScore(text).setScore(score));
+    }
+
+    public boolean createScoreboard(Player player, ScoreboardCallback callback) {
+        Scoreboard scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
+        player.setScoreboard(scoreboard);
+
+        render(player, callback);
+
+        playerBoards.put(player, callback);
+        return true;
+    }
+
+    public void removeScoreboard(Player player) {
+        player.getScoreboard().getObjective(SIDEBAR).unregister();
+        playerBoards.remove(player);
+    }
 }

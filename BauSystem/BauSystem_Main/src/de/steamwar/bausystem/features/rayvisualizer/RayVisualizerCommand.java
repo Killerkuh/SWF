@@ -28,7 +28,6 @@ import de.steamwar.command.SWCommand;
 import de.steamwar.entity.CRay;
 import de.steamwar.entity.REntityServer;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import org.bukkit.*;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
@@ -42,7 +41,6 @@ import org.bukkit.util.RayTraceResult;
 import java.util.List;
 
 @Linked
-@MinVersion(20)
 public class RayVisualizerCommand extends SWCommand implements Listener {
 
     private BlockData VISIBLE = Material.LIME_CONCRETE.createBlockData();
@@ -63,9 +61,9 @@ public class RayVisualizerCommand extends SWCommand implements Listener {
         }
 
         private boolean locEquals(Location loc1, Location loc2) {
-            if ((long)(loc1.getX() * 1000) != (long)(loc2.getX() * 1000)) return false;
-            if ((long)(loc1.getY() * 1000) != (long)(loc2.getY() * 1000)) return false;
-            if ((long)(loc1.getZ() * 1000) != (long)(loc2.getZ() * 1000)) return false;
+            if ((long) (loc1.getX() * 1000) != (long) (loc2.getX() * 1000)) return false;
+            if ((long) (loc1.getY() * 1000) != (long) (loc2.getY() * 1000)) return false;
+            if ((long) (loc1.getZ() * 1000) != (long) (loc2.getZ() * 1000)) return false;
             return true;
         }
 

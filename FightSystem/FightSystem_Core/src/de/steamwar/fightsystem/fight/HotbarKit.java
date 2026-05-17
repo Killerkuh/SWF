@@ -36,9 +36,11 @@ import java.util.function.Consumer;
 public class HotbarKit extends Kit {
 
     public static final HotbarKit SPECTATOR_KIT = new HotbarKit();
+
     static {
-        for(int i = 0; i < 9; i++)
+        for (int i = 0; i < 9; i++) {
             SPECTATOR_KIT.setItem(i, "JOIN_REQUEST", new ItemBuilder(Material.PAPER).build(), GUI::joinRequest);
+        }
     }
 
     protected static final int HOTBAR_SIZE = 9;
@@ -68,8 +70,8 @@ public class HotbarKit extends Kit {
 
     @Override
     public synchronized void loadToPlayer(Player player) {
-        for(int i = 0; i < HOTBAR_SIZE; i++) {
-            if(nameTags[i] != null) {
+        for (int i = 0; i < HOTBAR_SIZE; i++) {
+            if (nameTags[i] != null) {
                 ItemMeta meta = Objects.requireNonNull(getInventory()[i].getItemMeta());
                 meta.setDisplayName(FightSystem.getMessage().parse(nameTags[i], player, Config.GameModeConfig.GameName));
                 getInventory()[i].setItemMeta(meta);

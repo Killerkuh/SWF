@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -27,7 +27,7 @@ import org.jetbrains.exposed.v1.dao.IntEntityClass
 import org.jetbrains.exposed.v1.javatime.timestamp
 import java.time.Instant
 
-object AuditLogTable: IntIdTable("AuditLog", "AuditLogId") {
+object AuditLogTable : IntIdTable("AuditLog", "AuditLogId") {
     val time = timestamp("Time").index()
     val server = varchar("ServerName", 255).index()
     val serverOwner = reference("ServerOwner", SteamwarUserTable).nullable().index()
@@ -36,8 +36,8 @@ object AuditLogTable: IntIdTable("AuditLog", "AuditLogId") {
     val actionText = text("ActionText")
 }
 
-class AuditLog(id: EntityID<Int>): IntEntity(id) {
-    companion object: IntEntityClass<AuditLog>(AuditLogTable) {
+class AuditLog(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<AuditLog>(AuditLogTable) {
         const val SERVER_NAME_VELOCITY: String = "Velocity"
 
         private fun create(
@@ -46,25 +46,29 @@ class AuditLog(id: EntityID<Int>): IntEntity(id) {
             actor: SteamwarUser,
             actionType: Type,
             text: String = ""
-        ) = useDb {
-            new {
-                this.time = Instant.now()
-                this.server = serverName
-                this.serverOwner = serverOwner?.id
-                this.actor = actor.id
-                this.action = actionType
-                this.actionText = text
+        ) =
+            useDb {
+                new {
+                    this.time = Instant.now()
+                    this.server = serverName
+                    this.serverOwner = serverOwner?.id
+                    this.actor = actor.id
+                    this.action = actionType
+                    this.actionText = text
+                }
             }
-        }
 
         @JvmStatic
-        fun createJoin(jointServerName: String, serverOwner: SteamwarUser?, joinedPlayer: SteamwarUser) = create(jointServerName, serverOwner, joinedPlayer, Type.JOIN)
+        fun createJoin(jointServerName: String, serverOwner: SteamwarUser?, joinedPlayer: SteamwarUser) =
+            create(jointServerName, serverOwner, joinedPlayer, Type.JOIN)
 
         @JvmStatic
-        fun createLeave(leftServerName: String, serverOwner: SteamwarUser?, joinedPlayer: SteamwarUser) = create(leftServerName, serverOwner, joinedPlayer, Type.LEAVE)
+        fun createLeave(leftServerName: String, serverOwner: SteamwarUser?, joinedPlayer: SteamwarUser) =
+            create(leftServerName, serverOwner, joinedPlayer, Type.LEAVE)
 
         @JvmStatic
-        fun createCommand(serverName: String, serverOwner: SteamwarUser?, player: SteamwarUser?, command: String) = player?.let { create(serverName, serverOwner, it, Type.COMMAND, command) }
+        fun createCommand(serverName: String, serverOwner: SteamwarUser?, player: SteamwarUser?, command: String) =
+            player?.let { create(serverName, serverOwner, it, Type.COMMAND, command) }
 
         @JvmStatic
         fun createSensitiveCommand(
@@ -72,13 +76,16 @@ class AuditLog(id: EntityID<Int>): IntEntity(id) {
             serverOwner: SteamwarUser?,
             player: SteamwarUser?,
             command: String
-        ) = player?.let { create(serverName, serverOwner, it, Type.SENSITIVE_COMMAND, command) }
+        ) =
+            player?.let { create(serverName, serverOwner, it, Type.SENSITIVE_COMMAND, command) }
 
         @JvmStatic
-        fun createChat(serverName: String, serverOwner: SteamwarUser?, chatter: SteamwarUser, chat: String) = create(serverName, serverOwner, chatter, Type.CHAT, chat)
+        fun createChat(serverName: String, serverOwner: SteamwarUser?, chatter: SteamwarUser, chat: String) =
+            create(serverName, serverOwner, chatter, Type.CHAT, chat)
 
         @JvmStatic
-        fun createGuiOpen(serverName: String, serverOwner: SteamwarUser?, player: SteamwarUser, guiName: String) = create(serverName, serverOwner, player, Type.GUI_OPEN, guiName)
+        fun createGuiOpen(serverName: String, serverOwner: SteamwarUser?, player: SteamwarUser, guiName: String) =
+            create(serverName, serverOwner, player, Type.GUI_OPEN, guiName)
 
         @JvmStatic
         fun createGuiClick(
@@ -89,16 +96,18 @@ class AuditLog(id: EntityID<Int>): IntEntity(id) {
             clickType: String,
             slot: Int,
             itemName: String
-        ) = create(
-            serverName,
-            serverOwner,
-            player,
-            Type.GUI_CLICK,
-            "Gui: $guiName\nSlot: $slot\nClickType: $clickType\nItemName: $itemName"
-        )
+        ) =
+            create(
+                serverName,
+                serverOwner,
+                player,
+                Type.GUI_CLICK,
+                "Gui: $guiName\nSlot: $slot\nClickType: $clickType\nItemName: $itemName"
+            )
 
         @JvmStatic
-        fun createGuiClose(serverName: String, serverOwner: SteamwarUser?, player: SteamwarUser, guiName: String) = create(serverName, serverOwner, player, Type.GUI_CLOSE, guiName)
+        fun createGuiClose(serverName: String, serverOwner: SteamwarUser?, player: SteamwarUser, guiName: String) =
+            create(serverName, serverOwner, player, Type.GUI_CLOSE, guiName)
     }
 
     var time by AuditLogTable.time

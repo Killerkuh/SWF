@@ -45,7 +45,7 @@ public class WorldEditLib implements LuaLib {
             return selection;
         }, o -> {
             LuaTable selection = o.checktable();
-            if(selection.length() != 2) {
+            if (selection.length() != 2) {
                 throw new IllegalArgumentException("selection must have exactly 2 elements");
             }
 

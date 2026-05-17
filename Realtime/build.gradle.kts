@@ -22,5 +22,5 @@ plugins {
 }
 
 dependencies {
-    compileOnly(libs.spigotapi)
+    compileOnly(libs.paperapi)
 }

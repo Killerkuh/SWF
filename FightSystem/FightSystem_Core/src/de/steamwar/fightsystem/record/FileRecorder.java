@@ -35,7 +35,7 @@ public class FileRecorder extends StateDependent implements Recorder {
     private static final File file = new File(Config.world.getWorldFolder(), "recording.recording");
     private DataOutputStream outputStream;
 
-    public FileRecorder(){
+    public FileRecorder() {
         super(Config.ReplayID == 0, FightState.Recording);
         register();
     }
@@ -47,8 +47,8 @@ public class FileRecorder extends StateDependent implements Recorder {
 
     @Override
     public void enable() {
-        try{
-            outputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(new FileOutputStream(file), 4096)){
+        try {
+            outputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(new FileOutputStream(file), 4096)) {
                 @Override
                 public synchronized void flush() {
                     //Don't flush explicitly (performance)
@@ -56,15 +56,15 @@ public class FileRecorder extends StateDependent implements Recorder {
 
                 @Override
                 public void close() throws IOException {
-                    try{
+                    try {
                         super.flush();
-                    }catch(IOException e){
+                    } catch (IOException e) {
                         //do nothing
                     }
                     super.close();
                 }
             });
-        }catch(IOException e){
+        } catch (IOException e) {
             throw new SecurityException("Could not open file", e);
         }
         Recorder.super.enable();

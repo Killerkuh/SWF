@@ -30,7 +30,8 @@ abstract class KotlinInventory(val player: Player) {
 
     abstract fun createInventory(): SWInventory
 
-    fun open() = inv.open()
+    fun open() =
+        inv.open()
 
     operator fun set(slot: Int, item: Pair<ItemStack, (event: InventoryClickEvent) -> Unit>) {
         inv.setItemEvent(slot, item.first, item.second)

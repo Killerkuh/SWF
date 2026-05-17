@@ -70,7 +70,7 @@ public class TechhiderbugCommand implements CommandExecutor {
             writer.append(TinyProtocol.instance.toString()).append('\n');
 
             writer.append('\n').append("Netty pipelines:\n");
-            Bukkit.getOnlinePlayers().forEach(p -> writer.append(p.getName()).append(": ").append(String.join(" ", TinyProtocol.instance.getPlayerInterceptors().get(p).getChannel().pipeline().names())).append('\n'));
+            Bukkit.getOnlinePlayers().forEach(p -> writer.append(p.getName()).append(": ").append(String.join(" ", TinyProtocol.instance.getChannel(p).pipeline().names())).append('\n'));
         } catch (Exception e) {
             writer.append("Error while generating bug report: ").append(e.getMessage()).append('\n');
             Bukkit.getLogger().log(Level.SEVERE, "Error while generating bug report", e);

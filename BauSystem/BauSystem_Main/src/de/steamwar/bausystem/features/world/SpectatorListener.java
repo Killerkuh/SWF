@@ -23,9 +23,7 @@ import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.Permission;
 import de.steamwar.bausystem.config.BauServer;
 import de.steamwar.bausystem.utils.BauMemberUpdateEvent;
-import de.steamwar.inventory.SWItem;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import de.steamwar.sql.BauweltMember;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -71,18 +69,18 @@ public class SpectatorListener implements Listener {
                 materials.add(value);
             }
         }
-        materials.add(SWItem.getMaterial("SCULK_SENSOR"));
-        materials.add(SWItem.getMaterial("CALIBRATED_SCULK_SENSOR"));
-        materials.add(SWItem.getMaterial("SCULK_SHRIEKER"));
-        materials.add(SWItem.getMaterial("AMETHYST_BLOCK"));
-        materials.add(SWItem.getMaterial("AMETHYST_CLUSTER"));
-        materials.add(SWItem.getMaterial("SMALL_AMETHYST_BUG"));
-        materials.add(SWItem.getMaterial("MEDIUM_AMETHYST_BUG"));
-        materials.add(SWItem.getMaterial("LARGE_AMETHYST_BUG"));
+        materials.add(Material.SCULK_SENSOR);
+        materials.add(Material.CALIBRATED_SCULK_SENSOR);
+        materials.add(Material.SCULK_SHRIEKER);
+        materials.add(Material.AMETHYST_BLOCK);
+        materials.add(Material.AMETHYST_CLUSTER);
+        materials.add(Material.SMALL_AMETHYST_BUD);
+        materials.add(Material.MEDIUM_AMETHYST_BUD);
+        materials.add(Material.LARGE_AMETHYST_BUD);
         materials.add(Material.TRIPWIRE_HOOK);
         materials.add(Material.TRIPWIRE);
         materials.add(Material.DAYLIGHT_DETECTOR);
-        materials.add(SWItem.getMaterial("LIGHTNING_ROD"));
+        materials.add(Material.LIGHTNING_ROD);
         materials.add(Material.PISTON);
         materials.add(Material.PISTON_HEAD);
         materials.add(Material.MOVING_PISTON);
@@ -96,7 +94,7 @@ public class SpectatorListener implements Listener {
         materials.add(Material.ACTIVATOR_RAIL);
         materials.add(Material.TNT);
         materials.add(Material.REDSTONE_ORE);
-        materials.add(SWItem.getMaterial("SCAFFOLDING"));
+        materials.add(Material.SCAFFOLDING);
         materials.add(Material.WATER);
         materials.remove(Material.BARRIER);
         materials.remove(Material.STONE);
@@ -271,7 +269,6 @@ public class SpectatorListener implements Listener {
     }
 
     @Linked
-    @MinVersion(20)
     public static class SpectatorListener20 implements Listener {
         @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
         public void onPlayerBucketEntity(PlayerBucketEntityEvent event) {

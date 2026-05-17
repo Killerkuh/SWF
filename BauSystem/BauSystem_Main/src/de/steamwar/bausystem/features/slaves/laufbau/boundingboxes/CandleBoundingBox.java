@@ -23,7 +23,6 @@ import de.steamwar.bausystem.features.slaves.laufbau.BlockBoundingBox;
 import de.steamwar.bausystem.features.slaves.laufbau.BoundingBoxLoader;
 import de.steamwar.bausystem.features.slaves.laufbau.Cuboid;
 import de.steamwar.linkage.Linked;
-import de.steamwar.linkage.MinVersion;
 import org.bukkit.Material;
 import org.bukkit.block.data.Lightable;
 import org.bukkit.block.data.type.Candle;
@@ -35,7 +34,6 @@ import static de.steamwar.bausystem.features.slaves.laufbau.LaufbauUtils.createI
 import static de.steamwar.bausystem.features.slaves.laufbau.LaufbauUtils.pixelCuboid;
 
 @Linked
-@MinVersion(19)
 public class CandleBoundingBox implements BoundingBoxLoader {
 
     @Override
@@ -58,7 +56,7 @@ public class CandleBoundingBox implements BoundingBoxLoader {
         Candle candle = (Candle) Material.CYAN_CANDLE.createBlockData();
         candle.setCandles(1);
         List<Cuboid> cuboidList = new ArrayList<>();
-        cuboidList.add(pixelCuboid(7, 0,7, 2, 6, 2));
+        cuboidList.add(pixelCuboid(7, 0, 7, 2, 6, 2));
         new BlockBoundingBox(candle, cuboidList, createItem("LAUFBAU_BLOCK_CANDLE", Material.CYAN_CANDLE, "LAUFBAU_COUNT_1"));
     }
 }

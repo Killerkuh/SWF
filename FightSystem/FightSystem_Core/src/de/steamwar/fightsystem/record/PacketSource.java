@@ -28,12 +28,12 @@ import java.util.logging.Level;
 
 public abstract class PacketSource extends DataInputStream {
 
-    protected PacketSource(InputStream inputStream){
+    protected PacketSource(InputStream inputStream) {
         super(inputStream);
     }
 
     @Override
-    public void close(){
+    public void close() {
         try {
             super.close();
         } catch (IOException e) {
@@ -42,5 +42,6 @@ public abstract class PacketSource extends DataInputStream {
     }
 
     abstract boolean isClosed();
+
     abstract boolean async();
 }

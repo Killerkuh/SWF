@@ -52,21 +52,23 @@ class FightPlayer(id: EntityID<CompositeID>) : CompositeEntity(id) {
             kit: String,
             kills: Int,
             out: Boolean
-        ) = useDb {
-            FightPlayerTable.insertIgnore {
-                it[this.fightId] = fightId
-                it[this.userId] = userId
-                it[this.team] = if (blue) 1 else 2
-                it[this.kit] = kit
-                it[this.kills] = kills
-                it[this.out] = out
+        ) =
+            useDb {
+                FightPlayerTable.insertIgnore {
+                    it[this.fightId] = fightId
+                    it[this.userId] = userId
+                    it[this.team] = if (blue) 1 else 2
+                    it[this.kit] = kit
+                    it[this.kills] = kills
+                    it[this.out] = out
+                }
             }
-        }
 
         @JvmStatic
-        fun batchGet(fightIds: List<Int>) = useDb {
-            find { FightPlayerTable.fightId inList fightIds.toList() }.toList()
-        }
+        fun batchGet(fightIds: List<Int>) =
+            useDb {
+                find { FightPlayerTable.fightId inList fightIds.toList() }.toList()
+            }
     }
 
     val fightID by FightPlayerTable.fightId.transform({ EntityID(it, FightTable) }, { it.value })
@@ -76,5 +78,6 @@ class FightPlayer(id: EntityID<CompositeID>) : CompositeEntity(id) {
     val kills by FightPlayerTable.kills
     val out by FightPlayerTable.out
 
-    fun isOut() = out
+    fun isOut() =
+        out
 }

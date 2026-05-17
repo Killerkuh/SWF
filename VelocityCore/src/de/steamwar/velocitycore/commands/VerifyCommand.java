@@ -19,11 +19,11 @@
 
 package de.steamwar.velocitycore.commands;
 
+import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
+import de.steamwar.messages.Chatter;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.util.AuthManager;
-import de.steamwar.command.SWCommand;
-import de.steamwar.messages.Chatter;
 import net.dv8tion.jda.api.entities.User;
 
 import java.util.Base64;
@@ -46,14 +46,14 @@ public class VerifyCommand extends SWCommand {
             return;
         }
 
-        if(bytes.length != 16) {
+        if (bytes.length != 16) {
             sender.system("VERIFY_INVALID");
             return;
         }
 
         User user = AuthManager.connectAuth(sender.user(), code);
-        if(user != null) {
-            VelocityCore.getLogger().log(Level.INFO,"%s Verified with Discorduser: %s".formatted(sender.user().getUserName(), user.getIdLong()));
+        if (user != null) {
+            VelocityCore.getLogger().log(Level.INFO, "%s Verified with Discorduser: %s".formatted(sender.user().getUserName(), user.getIdLong()));
             sender.system("VERIFY_SUCCESS", user.getAsTag());
         } else {
             sender.system("VERIFY_INVALID");

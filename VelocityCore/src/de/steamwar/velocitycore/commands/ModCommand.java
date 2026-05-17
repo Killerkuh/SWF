@@ -19,17 +19,17 @@
 
 package de.steamwar.velocitycore.commands;
 
-import de.steamwar.linkage.Linked;
-import de.steamwar.velocitycore.inventory.SWInventory;
-import de.steamwar.velocitycore.inventory.SWItem;
-import de.steamwar.velocitycore.inventory.SWListInv;
-import de.steamwar.velocitycore.inventory.SWStreamInv;
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.sql.Mod;
 import de.steamwar.sql.UserPerm;
+import de.steamwar.velocitycore.inventory.SWInventory;
+import de.steamwar.velocitycore.inventory.SWItem;
+import de.steamwar.velocitycore.inventory.SWListInv;
+import de.steamwar.velocitycore.inventory.SWStreamInv;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -58,7 +58,7 @@ public class ModCommand extends SWCommand {
             openGui(player);
         }), page -> {
             Mod.ModType filtertype = playerFilterType.get(player.user().getUUID());
-            return Mod.getAllModsFiltered(page,45, filtertype).stream().map(mod -> new SWListInv.SWListEntry<>(new SWItem("NAME_TAG", new Message("PLAIN_STRING", mod.getModName())).addLore(new Message("PLAIN_STRING", mod.getPlatform().name())), mod)).toList();
+            return Mod.getAllModsFiltered(page, 45, filtertype).stream().map(mod -> new SWListInv.SWListEntry<>(new SWItem("NAME_TAG", new Message("PLAIN_STRING", mod.getModName())).addLore(new Message("PLAIN_STRING", mod.getPlatform().name())), mod)).toList();
         });
 
         swStreamInv.addItem(52, new SWItem("NAME_TAG", new Message("MOD_TITLE_FILTER")), click -> {
@@ -72,11 +72,11 @@ public class ModCommand extends SWCommand {
     private void openTypeGUI(PlayerChatter player, String title, Consumer<Mod.ModType> function) {
         SWInventory inv = new SWInventory(player, 9, new Message(title));
 
-        inv.addItem(1, new SWItem(new Message("MOD_UNCLASSIFIED"), 8), click -> function.accept(Mod.ModType.UNKLASSIFIED));
-        inv.addItem(2, new SWItem(new Message("MOD_ALLOWED"), 2), click -> function.accept(Mod.ModType.GREEN));
-        inv.addItem(3, new SWItem(new Message("MOD_FORBIDDEN"), 11), click -> function.accept(Mod.ModType.YELLOW));
-        inv.addItem(4, new SWItem(new Message("MOD_AUTOBAN"), 1), click -> function.accept(Mod.ModType.RED));
-        inv.addItem(5, new SWItem(new Message("MOD_YT"), 13), click -> function.accept(Mod.ModType.YOUTUBER_ONLY));
+        inv.addItem(1, new SWItem("GRAY_DYE", new Message("MOD_UNCLASSIFIED")), click -> function.accept(Mod.ModType.UNKLASSIFIED));
+        inv.addItem(2, new SWItem("GREEN_DYE", new Message("MOD_ALLOWED")), click -> function.accept(Mod.ModType.GREEN));
+        inv.addItem(3, new SWItem("YELLOW_DYE", new Message("MOD_FORBIDDEN")), click -> function.accept(Mod.ModType.YELLOW));
+        inv.addItem(4, new SWItem("RED_DYE", new Message("MOD_AUTOBAN")), click -> function.accept(Mod.ModType.RED));
+        inv.addItem(5, new SWItem("MAGENTA_DYE", new Message("MOD_YT")), click -> function.accept(Mod.ModType.YOUTUBER_ONLY));
 
         inv.addItem(8, new SWItem("ARROW", new Message("MOD_ITEM_BACK")), click -> {
             inv.close();
@@ -86,10 +86,10 @@ public class ModCommand extends SWCommand {
         inv.open();
     }
 
-    @Register(value = {"set"},description = "MOD_COMMAND_SET_USAGE")
+    @Register(value = {"set"}, description = "MOD_COMMAND_SET_USAGE")
     public void set(Chatter sender, String modName, Mod.Platform platform, Mod.ModType newModType) {
         Mod mod = Mod.get(modName, platform);
-        if(mod == null) {
+        if (mod == null) {
             sender.system("MOD_COMMAND_NOT_FOUND_IN_DATABASE", modName, platform.name());
             return;
         }
@@ -98,10 +98,10 @@ public class ModCommand extends SWCommand {
         sender.system("MOD_CHANGED_TYPE", modName, platform.name(), newModType.name());
     }
 
-    @Register(value = {"get"},description = "MOD_COMMAND_GET_USAGE")
+    @Register(value = {"get"}, description = "MOD_COMMAND_GET_USAGE")
     public void get(Chatter sender, String modName, Mod.Platform platform) {
         Mod mod = Mod.get(modName, platform);
-        if(mod == null) {
+        if (mod == null) {
             sender.system("MOD_COMMAND_NOT_FOUND_IN_DATABASE", modName, platform.name());
             return;
         }
@@ -112,7 +112,7 @@ public class ModCommand extends SWCommand {
     @Register(value = {"next"})
     public void next(Chatter sender) {
         Mod mod = Mod.findFirstMod();
-        if(mod == null) {
+        if (mod == null) {
             sender.system("MOD_NO_MORE_UNCLASSIFIED_MODS");
             return;
         }

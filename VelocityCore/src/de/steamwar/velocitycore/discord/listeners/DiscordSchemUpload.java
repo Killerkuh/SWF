@@ -19,19 +19,22 @@
 
 package de.steamwar.velocitycore.discord.listeners;
 
-import de.steamwar.velocitycore.VelocityCore;
-import de.steamwar.velocitycore.discord.channels.DiscordChannel;
 import de.steamwar.sql.NodeData;
 import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SteamwarUser;
+import de.steamwar.velocitycore.VelocityCore;
+import de.steamwar.velocitycore.discord.channels.DiscordChannel;
 import dev.dewy.nbt.Nbt;
 import dev.dewy.nbt.tags.collection.CompoundTag;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -49,17 +52,16 @@ public class DiscordSchemUpload extends ListenerAdapter {
         if (event.isFromGuild()) return;
 
         Message message = event.getMessage();
-        if(message.getAttachments().isEmpty())
-            return;
+        if (message.getAttachments().isEmpty()) return;
 
         DiscordChannel sender = new DiscordChannel(event.getAuthor());
         SteamwarUser user = sender.user();
-        if(user.getId() == 0) {
+        if (user.getId() == 0) {
             sender.system("DC_UNLINKED");
             return;
         }
 
-        if(user.isPunished(Punishment.PunishmentType.NoSchemReceiving)) {
+        if (user.isPunished(Punishment.PunishmentType.NoSchemReceiving)) {
             sender.system("DC_SCHEMUPLOAD_NOPERM");
             return;
         }
@@ -67,20 +69,21 @@ public class DiscordSchemUpload extends ListenerAdapter {
         for (Message.Attachment attachment : message.getAttachments()) {
             String fileName = attachment.getFileName();
             int dot = fileName.lastIndexOf('.');
-            if(dot == -1 || !SCHEM_FILE_ENDINGS.contains(fileName.substring(dot).toLowerCase())) {
+            if (dot == -1 || !SCHEM_FILE_ENDINGS.contains(fileName.substring(dot).toLowerCase())) {
                 sender.system("DC_SCHEMUPLOAD_IGNORED", attachment.getFileName());
                 continue;
             }
 
             String name = fileName.substring(0, dot);
-            if(SchematicNode.invalidSchemName(new String[] {name})) {
+            if (SchematicNode.invalidSchemName(new String[]{name})) {
                 sender.system("DC_SCHEMUPLOAD_INVCHAR", name);
                 continue;
             }
 
             SchematicNode node = SchematicNode.getSchematicNode(user.getId(), name, (Integer) null);
-            if(node == null)
+            if (node == null) {
                 node = SchematicNode.createSchematic(user.getId(), name, null);
+            }
 
             try (InputStream in = attachment.getProxy().download().get()) {
                 byte[] bytes = in.readAllBytes();

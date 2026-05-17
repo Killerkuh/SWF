@@ -77,8 +77,7 @@ public class DevCommand extends SWCommand {
 
     @Register(value = "reloadmodes")
     public void reloadModes(Chatter sender) {
-        if(!sender.user().hasPerm(UserPerm.ADMINISTRATION))
-            return;
+        if (!sender.user().hasPerm(UserPerm.ADMINISTRATION)) return;
 
         try {
             ArenaMode.init();
@@ -148,8 +147,7 @@ public class DevCommand extends SWCommand {
             String name = "Dev " + user.getUserName();
             ((VelocityViaConfig) Via.getConfig()).getVelocityServerProtocols().put(name, ServerVersion.get(devServerVersions.get(username)).getProtocolVersion().getProtocol());
 
-            if (devServers.containsKey(username))
-                return;
+            if (devServers.containsKey(username)) return;
             devServers.put(user.getUserName().toLowerCase(), VelocityCore.getProxy().registerServer(new ServerInfo(name, new InetSocketAddress("127.0.0.1", value))));
         });
     }

@@ -67,12 +67,13 @@ public class Hull {
 
         IntVector primaryDirection = new IntVector(0, 0, team.isBlue() == (Config.BlueToRedZ > 0) ? -1 : 1);
         directions = IntStream.range(0, 27)
-                .mapToObj(v -> new IntVector(v%3 -1, (v/3)%3 -1, v/9 -1))
-                .filter(v -> v.sqLength() == 1 || v.x*primaryDirection.x + v.y*primaryDirection.y + v.z*primaryDirection.z == 1) // Not pointing away from primary direction
+                .mapToObj(v -> new IntVector(v % 3 - 1, (v / 3) % 3 - 1, v / 9 - 1))
+                .filter(v -> v.sqLength() == 1 || v.x * primaryDirection.x + v.y * primaryDirection.y + v.z * primaryDirection.z == 1) // Not pointing away from primary direction
                 .toArray(IntVector[]::new);
 
-        for(IntVector direction : directions)
+        for (IntVector direction : directions) {
             visibilityDirections.put(direction, new BitSet(region.volume()));
+        }
     }
 
     public boolean blockPrecise(Player player, int chunkX, int chunkY, int chunkZ) {
@@ -88,31 +89,35 @@ public class Hull {
     }
 
     public void addPlayer(Player player) {
-        if(players.add(player)) {
-            for(Entity entity : entities)
+        if (players.add(player)) {
+            for (Entity entity : entities) {
                 BlockIdWrapper.impl.untrackEntity(player, entity);
+            }
         }
     }
 
     public void removePlayer(Player player, boolean activeRemoval) {
-        if(players.remove(player) && activeRemoval) {
-            for(Entity entity : entities)
+        if (players.remove(player) && activeRemoval) {
+            for (Entity entity : entities) {
                 BlockIdWrapper.impl.trackEntity(player, entity);
+            }
             // techhider triggers block change sending
         }
     }
 
     public void checkEntity(Entity entity) {
         Location location = entity.getLocation();
-        if(region.inRegion(location) && !visibility.get(new IntVector(location).toId(region))) {
-            if(entities.add(entity)) {
-                for(Player player : players)
+        if (region.inRegion(location) && !visibility.get(new IntVector(location).toId(region))) {
+            if (entities.add(entity)) {
+                for (Player player : players) {
                     BlockIdWrapper.impl.untrackEntity(player, entity);
+                }
             }
         } else {
-            if(entities.remove(entity)) {
-                for(Player player : players)
+            if (entities.remove(entity)) {
+                for (Player player : players) {
                     BlockIdWrapper.impl.trackEntity(player, entity);
+                }
             }
         }
     }
@@ -123,12 +128,10 @@ public class Hull {
 
     public void checkREntity(REntity entity) {
         Location location = new Location(Config.world, entity.getX(), entity.getY(), entity.getZ());
-        if(region.inRegion(location) && !visibility.get(new IntVector(location).toId(region))) {
-            if(rentities.add(entity))
-                entity.hide(true);
+        if (region.inRegion(location) && !visibility.get(new IntVector(location).toId(region))) {
+            if (rentities.add(entity)) entity.hide(true);
         } else {
-            if(rentities.remove(entity))
-                entity.hide(false);
+            if (rentities.remove(entity)) entity.hide(false);
         }
     }
 
@@ -140,14 +143,16 @@ public class Hull {
         visibility.clear();
         occluding.clear();
         uncoveredSurface.clear();
-        for(BitSet directionalVisibility : visibilityDirections.values())
+        for (BitSet directionalVisibility : visibilityDirections.values()) {
             directionalVisibility.clear();
+        }
 
         long start = System.currentTimeMillis();
         region.forEach((x, y, z) -> {
             IntVector block = new IntVector(x, y, z);
-            if (isOccluding(Config.world.getBlockAt(x, y, z).getType()))
+            if (isOccluding(Config.world.getBlockAt(x, y, z).getType())) {
                 occluding.set(block.toId(region));
+            }
         });
         forEachBorder((root, direction) -> uncoverBlocks(new NullList<>(), root, direction));
         FightSystem.getPlugin().getLogger().log(Level.INFO, () -> "[HullHider] initialisation finished: " + (System.currentTimeMillis() - start) + " ms, visible blocks: " + visibility.cardinality());
@@ -155,20 +160,17 @@ public class Hull {
 
     public void updateBlockVisibility(Block b, Material changedType) {
         IntVector root = new IntVector(b.getX(), b.getY(), b.getZ());
-        if (root.notInRegion(region))
-            return;
+        if (root.notInRegion(region)) return;
 
         int id = root.toId(region);
-        if (!occluding.get(id) || isOccluding(changedType))
-            return;
+        if (!occluding.get(id) || isOccluding(changedType)) return;
 
         occluding.clear(id);
-        if(!visibility.get(id))
-            return;
+        if (!visibility.get(id)) return;
 
         List<IntVector> uncovered = new ArrayList<>();
-        for(Map.Entry<IntVector, BitSet> directionalVisibility : visibilityDirections.entrySet()) {
-            if(directionalVisibility.getValue().get(id)) {
+        for (Map.Entry<IntVector, BitSet> directionalVisibility : visibilityDirections.entrySet()) {
+            if (directionalVisibility.getValue().get(id)) {
                 directionalVisibility.getValue().clear(id);
                 uncoverBlocks(uncovered, root, directionalVisibility.getKey());
             }
@@ -181,7 +183,7 @@ public class Hull {
     public void sendUncoveredBlocks() {
         Map<IntVector, List<IntVector>> sectionWise = new HashMap<>();
 
-        for(IntVector uncovered : uncoveredSurface) {
+        for (IntVector uncovered : uncoveredSurface) {
             sectionWise.computeIfAbsent(new IntVector(uncovered.x >> 4, uncovered.y >> 4, uncovered.z >> 4), section -> new ArrayList<>()).add(uncovered);
         }
         uncoveredSurface.clear();
@@ -195,8 +197,9 @@ public class Hull {
     private void forEachBorder(BiConsumer<IntVector, IntVector> f) {
         for (int x = region.getMinX(); x < region.getMaxX(); x++) {
             for (int z = region.getMinZ(); z < region.getMaxZ(); z++) {
-                if (groundVisible)
+                if (groundVisible) {
                     f.accept(new IntVector(x, region.getMinY(), z), new IntVector(0, 1, 0));
+                }
                 f.accept(new IntVector(x, region.getMaxY() - 1, z), new IntVector(0, -1, 0));
             }
         }
@@ -221,19 +224,17 @@ public class Hull {
                 uncovered, block, direction, visibilityDirections.get(direction),
                 direction.sqLength() == 1
                         ? Arrays.stream(directions)
-                        .filter(v -> v.sqLength() >= 2 && v.x*direction.x + v.y*direction.y + v.z*direction.z == 1)
-                        .toArray(IntVector[]::new)
+                          .filter(v -> v.sqLength() >= 2 && v.x * direction.x + v.y * direction.y + v.z * direction.z == 1)
+                          .toArray(IntVector[]::new)
                         : NO_BRANCHES
         );
     }
 
     private void uncoverBlocks(List<IntVector> uncovered, IntVector block, IntVector direction, BitSet directionalVisibility, IntVector[] branchDirections) {
-        if (block.notInRegion(region))
-            return;
+        if (block.notInRegion(region)) return;
 
         int id = block.toId(region);
-        if(directionalVisibility.get(id))
-            return;
+        if (directionalVisibility.get(id)) return;
         directionalVisibility.set(id);
 
         if (!visibility.get(id)) {
@@ -241,12 +242,12 @@ public class Hull {
             uncovered.add(block);
         }
 
-        if (occluding.get(id))
-            return;
+        if (occluding.get(id)) return;
 
         uncoverBlocks(uncovered, block.add(direction), direction, directionalVisibility, branchDirections);
-        for(IntVector branchDirection : branchDirections)
+        for (IntVector branchDirection : branchDirections) {
             uncoverBlocks(uncovered, block.add(branchDirection), branchDirection, visibilityDirections.get(branchDirection), NO_BRANCHES);
+        }
     }
 
 
@@ -280,7 +281,7 @@ public class Hull {
         }
 
         public int sqLength() {
-            return x*x + y*y + z*z;
+            return x * x + y * y + z * z;
         }
 
         @Override
@@ -290,8 +291,9 @@ public class Hull {
 
         @Override
         public boolean equals(Object o) {
-            if(o == null || this.getClass() != o.getClass())
+            if (o == null || this.getClass() != o.getClass()) {
                 return false;
+            }
 
             IntVector v = (IntVector) o;
             return x == v.x && y == v.y && z == v.z;

@@ -49,7 +49,7 @@ public class SpaceListener extends BasicListener {
         if (!Config.Space) return;
         Bukkit.getScheduler().runTaskLater(MissileWars.getPlugin(), () -> {
             Player player = event.getPlayer();
-            player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP, Integer.MAX_VALUE, 3));
+            player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, Integer.MAX_VALUE, 3));
             player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, Integer.MAX_VALUE, 3));
             player.setHealth(0.5);
             player.setHealthScale(0.5);
@@ -61,7 +61,7 @@ public class SpaceListener extends BasicListener {
         if (!Config.Space) return;
         Bukkit.getScheduler().runTaskLater(MissileWars.getPlugin(), () -> {
             Player player = event.getPlayer();
-            player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP, Integer.MAX_VALUE, 3));
+            player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, Integer.MAX_VALUE, 3));
             player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, Integer.MAX_VALUE, 3));
             player.setHealth(0.5);
             player.setHealthScale(0.5);

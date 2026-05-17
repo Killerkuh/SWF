@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -27,7 +27,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
 
-object ScriptTable: IntIdTable("Script") {
+object ScriptTable : IntIdTable("Script") {
     val userId = reference("UserId", SteamwarUserTable).index()
     val name = varchar("Name", 64)
     val code = text("Code")
@@ -40,29 +40,35 @@ object ScriptTable: IntIdTable("Script") {
 class Script(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<Script>(ScriptTable) {
         @JvmStatic
-        fun byId(id: Int) = useDb { findById(id) }
+        fun byId(id: Int) =
+            useDb { findById(id) }
 
         @JvmStatic
-        fun get(user: SteamwarUser, name: String) = useDb {
-            find { ScriptTable.userId eq user.id and (ScriptTable.name eq name) }.firstOrNull()
-        }
-
-        @JvmStatic
-        fun create(user: SteamwarUser, name: String, code: String) = useDb {
-            new {
-                this.userId = user.id.value
-                this.scriptName = name
-                this.scriptCode = code
+        fun get(user: SteamwarUser, name: String) =
+            useDb {
+                find { ScriptTable.userId eq user.id and (ScriptTable.name eq name) }.firstOrNull()
             }
-        }
 
         @JvmStatic
-        fun list(user: SteamwarUser) = useDb {
-            find { ScriptTable.userId eq user.id }.toList()
-        }
+        fun create(user: SteamwarUser, name: String, code: String) =
+            useDb {
+                new {
+                    this.userId = user.id.value
+                    this.scriptName = name
+                    this.scriptCode = code
+                }
+            }
+
+        @JvmStatic
+        fun list(user: SteamwarUser) =
+            useDb {
+                find { ScriptTable.userId eq user.id }.toList()
+            }
     }
 
-    fun getId() = id.value
+    fun getId() =
+        id.value
+
     var userId by ScriptTable.userId.transform({ EntityID(it, SteamwarUserTable) }, { it.value })
     private var scriptName by ScriptTable.name
     private var scriptCode by ScriptTable.code
@@ -75,5 +81,6 @@ class Script(id: EntityID<Int>) : IntEntity(id) {
         get() = scriptCode
         set(value) = useDb { scriptCode = value }
 
-    override fun delete() = useDb { super.delete() }
+    override fun delete() =
+        useDb { super.delete() }
 }

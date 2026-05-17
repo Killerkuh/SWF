@@ -24,7 +24,7 @@
         </encoder>
     </appender>
 
-    <property name="LOG_FILE" value="api" />
+    <property name="LOG_FILE" value="api"/>
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>logs/${LOG_FILE}.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">

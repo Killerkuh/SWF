@@ -22,4 +22,5 @@ package de.steamwar.velocitycore.network;
 import com.velocitypowered.api.proxy.ServerConnection;
 import de.steamwar.network.packets.MetaInfos;
 
-public record ServerMetaInfo(ServerConnection sender) implements MetaInfos {}
+public record ServerMetaInfo(ServerConnection sender) implements MetaInfos {
+}

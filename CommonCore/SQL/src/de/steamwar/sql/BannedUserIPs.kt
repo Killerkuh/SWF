@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -32,7 +32,7 @@ import org.jetbrains.exposed.v1.jdbc.insertIgnore
 import java.sql.Timestamp
 import java.time.Instant
 
-object BannedUserIPsTable: CompositeIdTable("BannedUserIPs") {
+object BannedUserIPsTable : CompositeIdTable("BannedUserIPs") {
     val userId = reference("UserID", SteamwarUserTable).index()
     val timestamp = timestamp("Timestamp").index()
     val ip = varchar("IP", 45).entityId()
@@ -44,39 +44,44 @@ object BannedUserIPsTable: CompositeIdTable("BannedUserIPs") {
     override val primaryKey = PrimaryKey(userId, ip)
 }
 
-class BannedUserIPs(id: EntityID<CompositeID>): CompositeEntity(id) {
-    companion object: CompositeEntityClass<BannedUserIPs>(BannedUserIPsTable) {
+class BannedUserIPs(id: EntityID<CompositeID>) : CompositeEntity(id) {
+    companion object : CompositeEntityClass<BannedUserIPs>(BannedUserIPsTable) {
 
         @JvmStatic
-        fun get(userId: Int) = useDb {
-            find { BannedUserIPsTable.userId eq userId }.toList()
-        }
-
-        @JvmStatic
-        fun get(ip: String) = useDb {
-            find { BannedUserIPsTable.ip eq ip }.toList()
-        }
-
-        @JvmStatic
-        fun banIP(userId: Int, ip: String) = useDb {
-            BannedUserIPsTable.insertIgnore {
-                it[BannedUserIPsTable.userId] = userId
-                it[BannedUserIPsTable.ip] = ip
-                it[BannedUserIPsTable.timestamp] = Instant.now()
+        fun get(userId: Int) =
+            useDb {
+                find { BannedUserIPsTable.userId eq userId }.toList()
             }
-        }
 
         @JvmStatic
-        fun unbanIPs(userId: Int) = useDb {
-            BannedUserIPsTable.deleteWhere { BannedUserIPsTable.userId eq userId }
-        }
+        fun get(ip: String) =
+            useDb {
+                find { BannedUserIPsTable.ip eq ip }.toList()
+            }
+
+        @JvmStatic
+        fun banIP(userId: Int, ip: String) =
+            useDb {
+                BannedUserIPsTable.insertIgnore {
+                    it[BannedUserIPsTable.userId] = userId
+                    it[BannedUserIPsTable.ip] = ip
+                    it[BannedUserIPsTable.timestamp] = Instant.now()
+                }
+            }
+
+        @JvmStatic
+        fun unbanIPs(userId: Int) =
+            useDb {
+                BannedUserIPsTable.deleteWhere { BannedUserIPsTable.userId eq userId }
+            }
     }
 
     val userID by BannedUserIPsTable.userId.transform({ EntityID(it, SteamwarUserTable) }, { it.value })
     val timestamp: Timestamp by BannedUserIPsTable.timestamp.transform({ it.toInstant() }, { Timestamp.from(it) })
     val ip by BannedUserIPsTable.ip
 
-    fun remove() = useDb {
-        delete()
-    }
+    fun remove() =
+        useDb {
+            delete()
+        }
 }

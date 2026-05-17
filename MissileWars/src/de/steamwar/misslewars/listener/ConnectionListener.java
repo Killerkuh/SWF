@@ -34,30 +34,30 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.util.EnumSet;
 
 @Linked
-public class ConnectionListener extends BasicListener{
+public class ConnectionListener extends BasicListener {
 
-	public ConnectionListener(){
-		super(EnumSet.allOf(FightState.class));
-	}
+    public ConnectionListener() {
+        super(EnumSet.allOf(FightState.class));
+    }
 
-	@EventHandler(priority = EventPriority.HIGH)
-	public void onJoin(PlayerJoinEvent e) {
-		e.getPlayer().setDisplayName("§7" + e.getPlayer().getName());
-		e.getPlayer().setGameMode(GameMode.SPECTATOR);
-		e.getPlayer().teleport(MissileWars.getRedTeam().getSpawn().toVector().midpoint(MissileWars.getBlueTeam().getSpawn().toVector()).toLocation(e.getPlayer().getWorld()));
-		if(Config.test()) {
-			e.getPlayer().setOp(true);
-		}
-	}
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onJoin(PlayerJoinEvent e) {
+        e.getPlayer().setDisplayName("§7" + e.getPlayer().getName());
+        e.getPlayer().setGameMode(GameMode.SPECTATOR);
+        e.getPlayer().teleport(MissileWars.getRedTeam().getSpawn().toVector().midpoint(MissileWars.getBlueTeam().getSpawn().toVector()).toLocation(e.getPlayer().getWorld()));
+        if (Config.test()) {
+            e.getPlayer().setOp(true);
+        }
+    }
 
-	@EventHandler
-	public void onLeave(PlayerQuitEvent e) {
-		MWTeam.removeInvitations(e.getPlayer());
-		MissileWars.leave(e.getPlayer());
+    @EventHandler
+    public void onLeave(PlayerQuitEvent e) {
+        MWTeam.removeInvitations(e.getPlayer());
+        MissileWars.leave(e.getPlayer());
 
-		if (Bukkit.getOnlinePlayers().isEmpty() || (Bukkit.getOnlinePlayers().contains(e.getPlayer()) && Bukkit.getOnlinePlayers().size() == 1)) {
-			Bukkit.shutdown();
-		}
-	}
+        if (Bukkit.getOnlinePlayers().isEmpty() || (Bukkit.getOnlinePlayers().contains(e.getPlayer()) && Bukkit.getOnlinePlayers().size() == 1)) {
+            Bukkit.shutdown();
+        }
+    }
 
 }

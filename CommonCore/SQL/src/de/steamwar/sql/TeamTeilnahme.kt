@@ -47,48 +47,55 @@ object TeamTeilnahmeTable : CompositeIdTable("TeamTeilnahme") {
 class TeamTeilnahme(id: EntityID<CompositeID>) : CompositeEntity(id) {
     companion object : CompositeEntityClass<TeamTeilnahme>(TeamTeilnahmeTable) {
         @JvmStatic
-        fun nimmtTeil(teamId: Int, eventId: Int) = useDb {
-            find { (TeamTeilnahmeTable.teamId eq teamId) and (TeamTeilnahmeTable.eventId eq eventId) }.firstOrNull() != null
-        }
-
-        @JvmStatic
-        fun teilnehmen(teamId: Int, eventId: Int) = useDb {
-            TeamTeilnahmeTable.insertIgnore {
-                it[TeamTeilnahmeTable.teamId] = teamId
-                it[TeamTeilnahmeTable.eventId] = eventId
+        fun nimmtTeil(teamId: Int, eventId: Int) =
+            useDb {
+                find { (TeamTeilnahmeTable.teamId eq teamId) and (TeamTeilnahmeTable.eventId eq eventId) }.firstOrNull() != null
             }
-        }
 
         @JvmStatic
-        fun notTeilnehmen(teamId: Int, eventId: Int) = useDb {
-            TeamTeilnahmeTable.deleteWhere { (TeamTeilnahmeTable.teamId eq teamId) and (TeamTeilnahmeTable.eventId eq eventId) }
-        }
+        fun teilnehmen(teamId: Int, eventId: Int) =
+            useDb {
+                TeamTeilnahmeTable.insertIgnore {
+                    it[TeamTeilnahmeTable.teamId] = teamId
+                    it[TeamTeilnahmeTable.eventId] = eventId
+                }
+            }
 
         @JvmStatic
-        fun deleteFuture(teamId: Int) = useDb {
-            exec(
-                "DELETE t FROM TeamTeilnahme t INNER JOIN Event e ON t.EventID = e.EventID WHERE t.TeamID = ? AND e.Start > NOW()",
-                args = listOf(IntegerColumnType() to teamId)
-            )
-        }
+        fun notTeilnehmen(teamId: Int, eventId: Int) =
+            useDb {
+                TeamTeilnahmeTable.deleteWhere { (TeamTeilnahmeTable.teamId eq teamId) and (TeamTeilnahmeTable.eventId eq eventId) }
+            }
 
         @JvmStatic
-        fun getTeams(eventId: Int) = useDb {
-            find { TeamTeilnahmeTable.eventId eq eventId }.map { Team.byId(it.teamId.value) }.toSet()
-        }
+        fun deleteFuture(teamId: Int) =
+            useDb {
+                exec(
+                    "DELETE t FROM TeamTeilnahme t INNER JOIN Event e ON t.EventID = e.EventID WHERE t.TeamID = ? AND e.Start > NOW()",
+                    args = listOf(IntegerColumnType() to teamId)
+                )
+            }
 
         @JvmStatic
-        fun getEvents(teamId: Int) = useDb {
-            find { TeamTeilnahmeTable.teamId eq teamId }.map { Event.byId(it.eventId.value) }.toSet()
-        }
+        fun getTeams(eventId: Int) =
+            useDb {
+                find { TeamTeilnahmeTable.eventId eq eventId }.map { Team.byId(it.teamId.value) }.toSet()
+            }
 
         @JvmStatic
-        fun getPlacement(team: Team, event: Event) = useDb {
-            get(CompositeID {
-                it[TeamTeilnahmeTable.teamId] = team.id
-                it[TeamTeilnahmeTable.eventId] = event.id
-            }).placement
-        }
+        fun getEvents(teamId: Int) =
+            useDb {
+                find { TeamTeilnahmeTable.teamId eq teamId }.map { Event.byId(it.eventId.value) }.toSet()
+            }
+
+        @JvmStatic
+        fun getPlacement(team: Team, event: Event) =
+            useDb {
+                get(CompositeID {
+                    it[TeamTeilnahmeTable.teamId] = team.id
+                    it[TeamTeilnahmeTable.eventId] = event.id
+                }).placement
+            }
     }
 
     val teamId by TeamTeilnahmeTable.teamId

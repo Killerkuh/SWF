@@ -25,7 +25,9 @@ import de.steamwar.fightsystem.states.StateDependent;
 import de.steamwar.linkage.Linked;
 import org.bukkit.Bukkit;
 
-import java.io.*;
+import java.io.BufferedOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
 import java.net.Socket;
 import java.util.logging.Level;
 
@@ -35,7 +37,7 @@ public class LiveRecorder extends StateDependent implements Recorder {
     private DataOutputStream outputStream;
     private Socket socket;
 
-    public LiveRecorder(){
+    public LiveRecorder() {
         super(Config.LiveReplay, FightState.AntiSpectate);
         register();
     }

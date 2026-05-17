@@ -39,24 +39,29 @@ class Team(id: EntityID<Int>) : IntEntity(id) {
         private val teamCache = mutableMapOf<Int, Team>()
 
         @JvmStatic
-        fun clear() = synchronized(teamCache) { teamCache.clear() }
+        fun clear() =
+            synchronized(teamCache) { teamCache.clear() }
 
         @JvmStatic
-        fun byId(id: Int) = synchronized(teamCache) { teamCache.computeIfAbsent(id) { useDb { Team[id] } } }
+        fun byId(id: Int) =
+            synchronized(teamCache) { teamCache.computeIfAbsent(id) { useDb { Team[id] } } }
 
         @JvmStatic
-        fun get(name: String) = useDb { find { (TeamTable.name.lowerCase() eq name.lowercase() or (TeamTable.kuerzel.lowerCase() eq name.lowercase())) and not(TeamTable.deleted) }.firstOrNull() }
+        fun get(name: String) =
+            useDb { find { (TeamTable.name.lowerCase() eq name.lowercase() or (TeamTable.kuerzel.lowerCase() eq name.lowercase())) and not(TeamTable.deleted) }.firstOrNull() }
 
         @JvmStatic
-        fun getAll() = useDb { find { not(TeamTable.deleted) }.toList() }
+        fun getAll() =
+            useDb { find { not(TeamTable.deleted) }.toList() }
 
         @JvmStatic
-        fun create(kuerzel: String, name: String) = useDb {
-            new {
-                this.kuerzel = kuerzel
-                this.name = name
+        fun create(kuerzel: String, name: String) =
+            useDb {
+                new {
+                    this.kuerzel = kuerzel
+                    this.name = name
+                }
             }
-        }
     }
 
     val teamId by TeamTable.id.transform({ EntityID(it, TeamTable) }, { it.value })
@@ -67,13 +72,16 @@ class Team(id: EntityID<Int>) : IntEntity(id) {
         private set
     val members by lazy { useDb { SteamwarUserTable.select(SteamwarUserTable.id).where { SteamwarUserTable.team eq teamId }.map { it[SteamwarUserTable.id].value } } }
 
-    fun size() = useDb { SteamwarUser.find { SteamwarUserTable.team eq teamId }.count().toInt() }
-    fun disband(user: SteamwarUser) = useDb {
-        user.team = 0
-        deleted = true
-        teamCache.remove(teamId)
-        TeamTeilnahme.deleteFuture(teamId)
-    }
+    fun size() =
+        useDb { SteamwarUser.find { SteamwarUserTable.team eq teamId }.count().toInt() }
+
+    fun disband(user: SteamwarUser) =
+        useDb {
+            user.team = 0
+            deleted = true
+            teamCache.remove(teamId)
+            TeamTeilnahme.deleteFuture(teamId)
+        }
 
     var teamKuerzel: String
         get() = kuerzel

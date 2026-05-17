@@ -19,36 +19,79 @@
 
 package de.steamwar.fightsystem.utils;
 
-import de.steamwar.core.VersionDependent;
-import de.steamwar.fightsystem.FightSystem;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Waterlogged;
+import org.bukkit.block.data.type.Dispenser;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Pose;
 import org.bukkit.event.block.BlockPhysicsEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BlockDataMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
-public interface FlatteningWrapper {
-    FlatteningWrapper impl = VersionDependent.getVersionImpl(FightSystem.getPlugin());
+public class FlatteningWrapper {
+    public static final FlatteningWrapper impl = new FlatteningWrapper();
 
-    DyeColor getSilver();
+    public boolean isWater(Block block) {
+        if (block.getType() == Material.WATER) return true;
 
-    boolean isWater(Block block);
-    boolean removeWater(Block block);
+        BlockData data = block.getBlockData();
+        if (!(data instanceof Waterlogged)) return false;
 
-    boolean containsBlockMeta(ItemMeta meta);
-    boolean hasAttributeModifier(ItemStack stack);
+        return ((Waterlogged) data).isWaterlogged();
+    }
 
-    boolean doRecord(BlockPhysicsEvent e);
+    public boolean removeWater(Block block) {
+        Material type = block.getType();
+        if (type == Material.WATER || type == Material.LAVA) {
+            block.setType(Material.AIR);
+            return true;
+        }
 
-    void forceLoadChunk(World world, int cX, int cZ);
+        BlockData data = block.getBlockData();
+        if (!(data instanceof Waterlogged)) return false;
 
-    boolean checkPistonMoving(Block block);
+        Waterlogged waterlogged = (Waterlogged) data;
+        if (waterlogged.isWaterlogged()) {
+            block.setType(Material.AIR);
+            return true;
+        }
 
-    boolean isFacingWater(Block dispenser);
+        return false;
+    }
 
-    boolean isCrouching(Player player);
-    void sendBlockChange(Player player, Block block, Material type);
+    public boolean containsBlockMeta(ItemMeta meta) {
+        return meta instanceof BlockDataMeta && ((BlockDataMeta) meta).hasBlockData();
+    }
+
+    public boolean hasAttributeModifier(ItemStack stack) {
+        return stack.hasItemMeta() && stack.getItemMeta() != null && stack.getItemMeta().hasAttributeModifiers();
+    }
+
+    public boolean doRecord(BlockPhysicsEvent e) {
+        return e.getBlock() == e.getSourceBlock() || e.getChangedType() == Material.AIR;
+    }
+
+    public void forceLoadChunk(World world, int cX, int cZ) {
+        world.setChunkForceLoaded(cX, cZ, true);
+    }
+
+    public boolean checkPistonMoving(Block block) {
+        return block.getType() == Material.MOVING_PISTON;
+    }
+
+    public boolean isFacingWater(Block dispenser) {
+        return dispenser.getRelative(((Dispenser) dispenser.getBlockData()).getFacing()).isLiquid();
+    }
+
+    public boolean isCrouching(Player player) {
+        return player.getPose() == Pose.SWIMMING;
+    }
+
+    public void sendBlockChange(Player player, Block block, Material type) {
+        player.sendBlockChange(block.getLocation(), type.createBlockData());
+    }
 }

@@ -38,8 +38,9 @@ public class TablistBuild implements TablistPart {
 
     public TablistBuild() {
         for (RegisteredServer server : VelocityCore.getProxy().getAllServers()) {
-            if(server.getPlayersConnected().isEmpty() || !Subserver.isBuild(Subserver.getSubserver(server.getServerInfo())))
+            if (server.getPlayersConnected().isEmpty() || !Subserver.isBuild(Subserver.getSubserver(server.getServerInfo()))) {
                 continue;
+            }
 
             servers.add(server);
             players.put(server, server.getPlayersConnected().stream().sorted(((p1, p2) -> p1.getUsername().compareToIgnoreCase(p2.getUsername()))).map(Item::new).toList());
@@ -55,7 +56,7 @@ public class TablistBuild implements TablistPart {
     @Override
     public void print(Chatter viewer, Player player, List<Item> tablist, List<Item> direct) {
         RegisteredServer server = player.getCurrentServer().map(ServerConnection::getServer).orElse(null);
-        if(players.keySet().stream().anyMatch(info -> server != info)) {
+        if (players.keySet().stream().anyMatch(info -> server != info)) {
             tablist.add(new Item(null, "", TablistServer.GRAY));
             tablist.add(new Item(null, viewer.parseToLegacy("TABLIST_BAU"), TablistServer.LIGHT_GRAY));
         }

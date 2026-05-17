@@ -21,12 +21,14 @@ package de.steamwar.entity;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
-import de.steamwar.Reflection;
-import de.steamwar.core.*;
+import de.steamwar.core.BountifulWrapper;
+import de.steamwar.core.ProtocolWrapper;
 import de.steamwar.network.CoreNetworkHandler;
 import de.steamwar.network.NetworkSender;
 import de.steamwar.network.packets.common.PlayerSkinRequestPacket;
 import lombok.Getter;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.world.phys.Vec3;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
@@ -36,31 +38,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 public class RPlayer extends REntity {
 
-    private static int skinPartsIndex() {
-        switch(Core.getVersion()) {
-            case 8:
-                return 10;
-            case 9:
-                return 12;
-            case 10:
-            case 12:
-                return 13;
-            case 14:
-                return 15;
-            case 15:
-                return 16;
-            case 18:
-            case 19:
-            default:
-                return 17;
-        }
-    }
-
-    private static final Object skinPartsDataWatcher = BountifulWrapper.impl.getDataWatcherObject(skinPartsIndex(), Byte.class);
+    private static final Object skinPartsDataWatcher = BountifulWrapper.impl.getDataWatcherObject(17, Byte.class);
 
     @Getter
     private final UUID actualUUID;
@@ -68,7 +49,7 @@ public class RPlayer extends REntity {
     private final String name;
 
     public RPlayer(REntityServer server, UUID uuid, String name, Location location) {
-        super(server, EntityType.PLAYER, UUID.nameUUIDFromBytes(uuid.toString().getBytes(StandardCharsets.UTF_8)), location,0);
+        super(server, EntityType.PLAYER, UUID.nameUUIDFromBytes(uuid.toString().getBytes(StandardCharsets.UTF_8)), location, 0);
         this.actualUUID = uuid;
         this.name = name;
         server.addEntity(this);
@@ -79,7 +60,7 @@ public class RPlayer extends REntity {
             NetworkSender.sendOrQueue(new PlayerSkinRequestPacket(actualUUID));
             return new Property("textures", null, null);
         });
-        if (TrickyTrialsWrapper.impl.getValue(skinData) != null) {
+        if (skinData.value() != null) {
             GameProfile gameProfile = new GameProfile(uuid, name);
             gameProfile.getProperties().put("textures", skinData);
             return gameProfile;
@@ -93,7 +74,7 @@ public class RPlayer extends REntity {
     @Override
     void list(Consumer<Object> packetSink) {
         saved = getGameProfile();
-        packetSink.accept(ProtocolWrapper.impl.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.ADD, saved, GameMode.CREATIVE));
+        packetSink.accept(ProtocolWrapper.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.ADD, saved, GameMode.CREATIVE));
     }
 
     @Override
@@ -111,27 +92,22 @@ public class RPlayer extends REntity {
     @Override
     void delist(Consumer<Object> packetSink) {
         if (saved == null) saved = getGameProfile();
-        packetSink.accept(ProtocolWrapper.impl.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.REMOVE, saved, GameMode.CREATIVE));
-    }
-
-    private static Class<?> namedSpawnPacket = null;
-    private static Function<REntity, Object> namedSpawnPacketGenerator = null;
-    private static Reflection.Field<UUID> namedSpawnUUID = null;
-
-    static {
-        try {
-            namedSpawnPacket = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundAddPlayerPacket");
-            namedSpawnPacketGenerator = spawnPacketGenerator(namedSpawnPacket, Core.getVersion() == 8 ? 1 : 0);
-            namedSpawnUUID = Reflection.getField(namedSpawnPacket, UUID.class, 0);
-        } catch (IllegalArgumentException e) { }
+        packetSink.accept(ProtocolWrapper.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.REMOVE, saved, GameMode.CREATIVE));
     }
 
     private Object getNamedSpawnPacket() {
-        if (Core.getVersion() >= 21) return PacketConstructor.impl.createRPlayerSpawn(this);
-
-        Object packet = namedSpawnPacketGenerator.apply(this);
-        namedSpawnUUID.set(packet, uuid);
-        FlatteningWrapper.impl.setNamedSpawnPacketDataWatcher(packet);
-        return packet;
+        return new ClientboundAddEntityPacket(
+                entityId,
+                uuid,
+                x,
+                y,
+                z,
+                yaw,
+                pitch,
+                net.minecraft.world.entity.EntityType.PLAYER,
+                0,
+                Vec3.ZERO,
+                headYaw
+        );
     }
 }

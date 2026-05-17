@@ -40,9 +40,9 @@ public class SQLWrapperImpl implements SQLWrapper<String> {
     @Override
     public void additionalExceptionMetadata(StringBuilder builder) {
         builder.append("\nServers: ");
-        for(RegisteredServer server : VelocityCore.getProxy().getAllServers()) {
+        for (RegisteredServer server : VelocityCore.getProxy().getAllServers()) {
             builder.append(server.getServerInfo().getName()).append("(");
-            for(Player player : server.getPlayersConnected()) {
+            for (Player player : server.getPlayersConnected()) {
                 builder.append(player.getUsername()).append(" ");
             }
             builder.append(") ");

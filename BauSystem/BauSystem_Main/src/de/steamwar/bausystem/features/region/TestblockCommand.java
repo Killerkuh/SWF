@@ -72,7 +72,7 @@ public class TestblockCommand extends SWCommand {
         resetRegion(p, node, isExtension ? RegionExtensionType.EXTENSION : RegionExtensionType.NORMAL, isIgnoreAir, isOnlyColor, replaceTNT, replaceWater);
     }
 
-    @Register(value="default")
+    @Register(value = "default")
     public void setTestblockDefault(Player p) {
         Region region = regionCheck(p);
         if (region == null) return;

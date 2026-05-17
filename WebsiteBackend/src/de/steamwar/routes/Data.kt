@@ -23,11 +23,7 @@ import de.steamwar.ResponseError
 import de.steamwar.data.getCachedSkin
 import de.steamwar.plugins.SWAuthPrincipal
 import de.steamwar.plugins.SWPermissionCheck
-import de.steamwar.sql.SchematicType
-import de.steamwar.sql.SteamwarUser
-import de.steamwar.sql.SteamwarUserTable
-import de.steamwar.sql.Team
-import de.steamwar.sql.UserPerm
+import de.steamwar.sql.*
 import de.steamwar.sql.internal.useDb
 import de.steamwar.util.fetchData
 import io.ktor.http.*
@@ -99,11 +95,15 @@ fun Route.configureDataRoutes() {
                 val uuid = call.request.queryParameters["uuid"]?.let { catchException { UUID.fromString(it) } }
                 val team = call.request.queryParameters.getAll("team")?.map { it.toInt() }?.toSet()
 
-                val limit = call.request.queryParameters["limit"]?.toIntOrNull() ?: 100
-                val page = call.request.queryParameters["page"]?.toIntOrNull() ?: 0
+                val limit = call.request.queryParameters["limit"]?.toIntOrNull()
+                    ?: 100
+                val page = call.request.queryParameters["page"]?.toIntOrNull()
+                    ?: 0
 
-                val includePerms = call.request.queryParameters["includePerms"]?.toBoolean() ?: false
-                val includeId = call.request.queryParameters["includeId"]?.toBoolean() ?: false
+                val includePerms = call.request.queryParameters["includePerms"]?.toBoolean()
+                    ?: false
+                val includeId = call.request.queryParameters["includeId"]?.toBoolean()
+                    ?: false
 
                 call.respond(
                     useDb {
@@ -149,7 +149,12 @@ fun Route.configureDataRoutes() {
                 call.respond(server)
             } catch (e: Exception) {
                 e.printStackTrace()
-                call.respond(HttpStatusCode.InternalServerError, ResponseError(e.message ?: "Unknown error"))
+                call.respond(
+                    HttpStatusCode.InternalServerError, ResponseError(
+                        e.message
+                            ?: "Unknown error"
+                    )
+                )
                 return@get
             }
         }
@@ -186,9 +191,10 @@ fun Route.configureDataRoutes() {
     }
 }
 
-inline fun <T> catchException(yield: () -> T): T? = try {
-    yield()
-} catch (e: Exception) {
-    e.printStackTrace()
-    null
-}
+inline fun <T> catchException(yield: () -> T): T? =
+    try {
+        yield()
+    } catch (e: Exception) {
+        e.printStackTrace()
+        null
+    }

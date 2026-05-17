@@ -47,8 +47,9 @@ public class ChatterGroup extends Chatter.PlayerlessChatter {
 
     @Override
     public void send(boolean prefixed, Message onHover, ClickEvent onClick, Message message) {
-        for(Chatter sender : chatters)
+        for (Chatter sender : chatters) {
             sender.send(prefixed, onHover, onClick, message);
+        }
     }
 
     @Override

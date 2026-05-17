@@ -25,8 +25,8 @@ import com.velocitypowered.api.proxy.Player;
 import de.steamwar.linkage.Linked;
 import de.steamwar.persistent.Bauserver;
 import de.steamwar.persistent.Builderserver;
-import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.persistent.Subserver;
+import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.commands.DevCommand;
 import de.steamwar.velocitycore.listeners.BasicListener;
 import de.steamwar.velocitycore.listeners.PluginMessage;
@@ -43,7 +43,7 @@ public class ReplayMod extends BasicListener {
 
     public ReplayMod() {
         restrict = PluginMessage.genStreamPacket(out -> {
-            for(String restriction : Arrays.asList("no_xray", "no_noclip", "only_first_person", "only_recording_player")) {
+            for (String restriction : Arrays.asList("no_xray", "no_noclip", "only_first_person", "only_recording_player")) {
                 byte[] bytes = restriction.getBytes();
                 out.writeByte(bytes.length);
                 out.write(bytes);
@@ -55,12 +55,12 @@ public class ReplayMod extends BasicListener {
     @Subscribe
     public void onPlayerJoin(ServerPostConnectEvent event) {
         Player player = event.getPlayer();
-        if(VelocityCore.get().getConfig().lobbyserver().getPlayersConnected().contains(player))
-            return;
+        if (VelocityCore.get().getConfig().lobbyserver().getPlayersConnected().contains(player)) return;
 
         Subserver subserver = Subserver.getSubserver(player.getCurrentServer().orElseThrow().getServerInfo());
-        if(subserver instanceof Builderserver || (subserver instanceof Bauserver bauserver && bauserver.getOwner().equals(player.getUniqueId())) || DevCommand.getDevServers().containsValue(player.getCurrentServer().orElseThrow().getServer()))
+        if (subserver instanceof Builderserver || (subserver instanceof Bauserver bauserver && bauserver.getOwner().equals(player.getUniqueId())) || DevCommand.getDevServers().containsValue(player.getCurrentServer().orElseThrow().getServer())) {
             return;
+        }
 
         PluginMessage.send(player, "Replay|Restrict", "replaymod:restrict", restrict);
     }

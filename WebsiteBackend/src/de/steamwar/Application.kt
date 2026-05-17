@@ -20,10 +20,10 @@
 package de.steamwar
 
 import de.steamwar.plugins.configurePlugins
-import io.ktor.server.application.*
-import io.ktor.server.engine.*
 import de.steamwar.routes.configureRoutes
 import de.steamwar.sql.SteamwarUser
+import io.ktor.server.application.*
+import io.ktor.server.engine.*
 import io.ktor.server.netty.*
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable

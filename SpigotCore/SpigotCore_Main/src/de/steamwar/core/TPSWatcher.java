@@ -19,7 +19,7 @@
 
 package de.steamwar.core;
 
-import de.steamwar.Reflection;
+import net.minecraft.server.MinecraftServer;
 import org.bukkit.Bukkit;
 
 public class TPSWatcher {
@@ -36,8 +36,9 @@ public class TPSWatcher {
         Bukkit.getScheduler().runTaskTimer(Core.getInstance(), () -> {
             long currentTime = System.currentTimeMillis();
 
-            if (currentTime > lastTime)
+            if (currentTime > lastTime) {
                 tps = (timeInterval / (double) (currentTime - lastTime)) * TICK_DEFAULT;
+            }
 
             lastTime = currentTime;
         }, timeInterval / 50, timeInterval / 50);
@@ -68,22 +69,15 @@ public class TPSWatcher {
             case TEN_SECONDS:
                 return round(tps_TenSecond.tps);
             case ONE_MINUTE:
-                return round(getSpigotTPS()[0]);
+                return round(MinecraftServer.getServer().tps1.getAverage());
             case FIVE_MINUTES:
-                return round(getSpigotTPS()[1]);
+                return round(MinecraftServer.getServer().tps5.getAverage());
             case TEN_MINUTES:
-                return round(getSpigotTPS()[2]);
+                return round(MinecraftServer.getServer().tps15.getAverage());
             case ONE_SECOND:
             default:
                 return round(tps_OneSecond.tps);
         }
-    }
-
-    private static final Class<?> minecraftServer = Reflection.getClass("net.minecraft.server.MinecraftServer");
-    private static final Reflection.Method getServer = Reflection.getTypedMethod(minecraftServer, "getServer", minecraftServer);
-    private static final Reflection.Field<double[]> recentTps = Reflection.getField(minecraftServer, "recentTps", double[].class);
-    private static double[] getSpigotTPS() {
-        return recentTps.get(getServer.invoke(null));
     }
 
     private static double round(double d) {

@@ -19,9 +19,8 @@
 
 package de.steamwar.fightsystem.listener;
 
-import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.core.TrickyTrialsWrapper;
+import de.steamwar.Reflection;
 import de.steamwar.fightsystem.ArenaMode;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.events.TeamDeathEvent;
@@ -40,6 +39,9 @@ import de.steamwar.fightsystem.utils.CraftbukkitWrapper;
 import de.steamwar.fightsystem.utils.FlatteningWrapper;
 import de.steamwar.fightsystem.utils.SWSound;
 import de.steamwar.linkage.Linked;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+import net.minecraft.world.entity.item.PrimedTnt;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -68,27 +70,26 @@ public class Recording implements Listener {
     private static final int AIR = 0;
     private static final Random random = new Random();
 
-    public static ItemStack disarmNull(ItemStack stack){
-        if(stack == null)
-            return new ItemStack(Material.AIR);
+    public static ItemStack disarmNull(ItemStack stack) {
+        if (stack == null) return new ItemStack(Material.AIR);
         return stack;
     }
 
-    public static boolean isNotSent(LivingEntity p){
+    public static boolean isNotSent(LivingEntity p) {
         FightPlayer fp = Fight.getFightPlayer(p);
         return fp == null || !fp.isLiving() || FightState.getFightState() == FightState.SPECTATE;
     }
 
-    public static final Class<?> primedTnt = Reflection.getClass("net.minecraft.world.entity.item.PrimedTnt");
-    private static final Reflection.Method getBukkitEntity = Reflection.getTypedMethod(Reflection.getClass("net.minecraft.world.entity.Entity"), "getBukkitEntity", null);
+    public static final Class<?> primedTnt = PrimedTnt.class;
+
     public static void iterateOverEntities(Predicate<Object> filter, Consumer<Entity> consumer) {
-        CraftbukkitWrapper.impl.entityIterator().filter(filter).map(entity -> (Entity) getBukkitEntity.invoke(entity)).forEach(consumer);
+        CraftbukkitWrapper.impl.entityIterator().filter(filter).map(net.minecraft.world.entity.Entity::getBukkitEntity).forEach(consumer);
     }
 
     public Recording() {
         new StateDependentListener(ArenaMode.AntiReplay, FightState.All, this);
         new StateDependentListener(ArenaMode.AntiReplay, FightState.All, BountifulWrapper.impl.newHandSwapRecorder());
-        new StateDependent(ArenaMode.AntiReplay, FightState.Ingame){
+        new StateDependent(ArenaMode.AntiReplay, FightState.Ingame) {
             @Override
             public void enable() {
                 Bukkit.getScheduler().runTaskLater(FightSystem.getPlugin(), () -> Fight.teams().forEach(Recording.this::setKitItems), 1);
@@ -119,8 +120,7 @@ public class Recording implements Listener {
         new StateDependentTask(ArenaMode.AntiReplay, FightState.All, () -> {
             GlobalRecorder.getInstance().tick();
 
-            if(FightState.getFightState() == FightState.SPECTATE || !GlobalRecorder.getInstance().recording())
-                return;
+            if (FightState.getFightState() == FightState.SPECTATE || !GlobalRecorder.getInstance().recording()) return;
 
             iterateOverEntities(primedTnt::isInstance, this::trackEntity);
         }, 1, 1);
@@ -131,21 +131,25 @@ public class Recording implements Listener {
         GlobalRecorder.getInstance().entitySpeed(entity);
     }
 
-    private static final Class<?> blockDigPacket = Reflection.getClass("net.minecraft.network.protocol.game.ServerboundPlayerActionPacket");
+    private static final Class<?> blockDigPacket = ServerboundPlayerActionPacket.class;
     private static final Class<?> playerDigType = blockDigPacket.getDeclaredClasses()[0];
     private static final Reflection.Field<?> blockDigType = Reflection.getField(blockDigPacket, playerDigType, 0);
     private static final Object releaseUseItem = playerDigType.getEnumConstants()[5];
+
     private Object blockDig(Player p, Object packet) {
-        if(!isNotSent(p) && blockDigType.get(packet) == releaseUseItem)
+        if (!isNotSent(p) && blockDigType.get(packet) == releaseUseItem) {
             GlobalRecorder.getInstance().bowSpan(p, false, false);
+        }
         return packet;
     }
 
-    public static final Class<?> blockPlacePacket = Reflection.getClass("net.minecraft.network.protocol.game.ServerboundUseItemPacket");
+    public static final Class<?> blockPlacePacket = ServerboundUseItemPacket.class;
+
     private Object blockPlace(Player p, Object packet) {
         boolean mainHand = BountifulWrapper.impl.mainHand(packet);
-        if(!isNotSent(p) && BountifulWrapper.impl.bowInHand(mainHand, p))
+        if (!isNotSent(p) && BountifulWrapper.impl.bowInHand(mainHand, p)) {
             GlobalRecorder.getInstance().bowSpan(p, true, !mainHand);
+        }
         return packet;
     }
 
@@ -155,9 +159,8 @@ public class Recording implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGH)
-    public void onPlayerMove(PlayerMoveEvent e){
-        if(isNotSent(e.getPlayer()))
-            return;
+    public void onPlayerMove(PlayerMoveEvent e) {
+        if (isNotSent(e.getPlayer())) return;
 
         GlobalRecorder.getInstance().entityMoves(e.getPlayer());
     }
@@ -173,67 +176,62 @@ public class Recording implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onBlockPhysics(BlockPhysicsEvent e){
-        if(FlatteningWrapper.impl.doRecord(e))
+    public void onBlockPhysics(BlockPhysicsEvent e) {
+        if (FlatteningWrapper.impl.doRecord(e)) {
             GlobalRecorder.getInstance().blockChange(e.getBlock());
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onSneak(PlayerToggleSneakEvent e){
-        if(isNotSent(e.getPlayer()))
-            return;
+    public void onSneak(PlayerToggleSneakEvent e) {
+        if (isNotSent(e.getPlayer())) return;
 
         GlobalRecorder.getInstance().playerSneak(e.getPlayer(), e.isSneaking());
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onAnimation(PlayerAnimationEvent e){
-        if(isNotSent(e.getPlayer()))
-            return;
+    public void onAnimation(PlayerAnimationEvent e) {
+        if (isNotSent(e.getPlayer())) return;
 
-        if(e.getAnimationType() == PlayerAnimationType.ARM_SWING)
+        if (e.getAnimationType() == PlayerAnimationType.ARM_SWING) {
             GlobalRecorder.getInstance().entityAnimation(e.getPlayer(), AIR);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityDamage(EntityDamageEvent e) {
-        if(!e.getEntityType().isAlive())
-            return;
+        if (!e.getEntityType().isAlive()) return;
 
         LivingEntity p = (LivingEntity) e.getEntity();
-        if(isNotSent(p))
-            return;
+        if (isNotSent(p)) return;
 
         GlobalRecorder.getInstance().damageAnimation(p);
 
-        if(e.getCause() == EntityDamageEvent.DamageCause.FIRE_TICK || e.getCause() == EntityDamageEvent.DamageCause.FIRE)
+        if (e.getCause() == EntityDamageEvent.DamageCause.FIRE_TICK || e.getCause() == EntityDamageEvent.DamageCause.FIRE) {
             GlobalRecorder.getInstance().setOnFire(p, false);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityCombust(EntityCombustEvent e) {
-        if(!e.getEntityType().isAlive())
-            return;
+        if (!e.getEntityType().isAlive()) return;
 
         LivingEntity p = (LivingEntity) e.getEntity();
-        if(isNotSent(p))
-            return;
+        if (isNotSent(p)) return;
 
         GlobalRecorder.getInstance().setOnFire(p, false);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onTNTSpawn(EntitySpawnEvent e){
-        if(e.getEntityType() != TrickyTrialsWrapper.impl.getTntEntityType())
-            return;
+    public void onTNTSpawn(EntitySpawnEvent e) {
+        if (e.getEntityType() != EntityType.TNT) return;
 
         GlobalRecorder.getInstance().tntSpawn(e.getEntity());
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onExplosion(EntityExplodeEvent e){
-        if(e.getEntityType() != TrickyTrialsWrapper.impl.getTntEntityType())
-            return;
+    public void onExplosion(EntityExplodeEvent e) {
+        if (e.getEntityType() != EntityType.TNT) return;
 
         Location loc = e.getLocation();
         GlobalRecorder.getInstance().entityDespawns(e.getEntity());
@@ -242,31 +240,29 @@ public class Recording implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onItem(PlayerItemHeldEvent e){
-        if(isNotSent(e.getPlayer()))
-            return;
+    public void onItem(PlayerItemHeldEvent e) {
+        if (isNotSent(e.getPlayer())) return;
 
         GlobalRecorder.getInstance().item(e.getPlayer(), disarmNull(e.getPlayer().getInventory().getItem(e.getNewSlot())), "MAINHAND");
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onProjectileSpawn(ProjectileLaunchEvent e){
-        if(e.getEntityType() == EntityType.FIREBALL)
+    public void onProjectileSpawn(ProjectileLaunchEvent e) {
+        if (e.getEntityType() == EntityType.FIREBALL) {
             GlobalRecorder.getInstance().fireballSpawn(e.getEntity());
-        else if(e.getEntityType() == EntityType.ARROW)
+        } else if (e.getEntityType() == EntityType.ARROW) {
             GlobalRecorder.getInstance().arrowSpawn(e.getEntity());
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onInventoryClick(InventoryClickEvent e){
+    public void onInventoryClick(InventoryClickEvent e) {
         Player player = (Player) e.getWhoClicked();
-        if(isNotSent(player))
-            return;
+        if (isNotSent(player)) return;
 
-        if(e.getSlotType() != InventoryType.SlotType.ARMOR)
-            return;
+        if (e.getSlotType() != InventoryType.SlotType.ARMOR) return;
 
-        switch(e.getSlot()){
+        switch (e.getSlot()) {
             case 103:
                 GlobalRecorder.getInstance().item(player, disarmNull(e.getCurrentItem()), "HEAD");
                 break;
@@ -282,13 +278,11 @@ public class Recording implements Listener {
         }
     }
 
-    private void setKitItems(FightTeam team){
-        if(FightState.getFightState() != FightState.PRE_RUNNING)
-            return;
+    private void setKitItems(FightTeam team) {
+        if (FightState.getFightState() != FightState.PRE_RUNNING) return;
 
-        for(FightPlayer fp : team.getPlayers()){
-            if(!fp.isLiving())
-                continue;
+        for (FightPlayer fp : team.getPlayers()) {
+            if (!fp.isLiving()) continue;
 
             fp.ifPlayer(player -> {
                 BountifulWrapper.impl.recordHandItems(player);
@@ -300,14 +294,15 @@ public class Recording implements Listener {
         }
     }
 
-    private void despawnTeam(FightTeam team){
-        for(FightPlayer player : team.getPlayers()){
-            if(player.isLiving())
+    private void despawnTeam(FightTeam team) {
+        for (FightPlayer player : team.getPlayers()) {
+            if (player.isLiving()) {
                 GlobalRecorder.getInstance().entityDespawns(player.getEntity());
+            }
         }
     }
 
-    private void despawnTNT(){
+    private void despawnTNT() {
         iterateOverEntities(primedTnt::isInstance, GlobalRecorder.getInstance()::entityDespawns);
     }
 }

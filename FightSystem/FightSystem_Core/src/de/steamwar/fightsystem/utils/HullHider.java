@@ -19,9 +19,8 @@
 
 package de.steamwar.fightsystem.utils;
 
-import de.steamwar.Reflection;
 import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.core.Core;
+import de.steamwar.Reflection;
 import de.steamwar.entity.REntity;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.fight.Fight;
@@ -33,6 +32,11 @@ import de.steamwar.fightsystem.states.StateDependent;
 import de.steamwar.fightsystem.states.StateDependentListener;
 import de.steamwar.fightsystem.states.StateDependentTask;
 import lombok.Getter;
+import net.minecraft.core.Vec3i;
+import net.minecraft.network.protocol.game.ClientboundExplodePacket;
+import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -60,9 +64,10 @@ public class HullHider implements Listener {
     private final Hull[] hulls;
     private final Map<Class<?>, BiFunction<Player, Object, Object>> packetHiders = new HashMap<>();
 
-    private static final Class<?> packetPlayOutExplosion = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundExplodePacket");
+    private static final Class<?> packetPlayOutExplosion = ClientboundExplodePacket.class;
+
     public HullHider() {
-        if(!TechHiderWrapper.ENABLED) {
+        if (!TechHiderWrapper.ENABLED) {
             hulls = new Hull[0];
             return;
         }
@@ -72,10 +77,8 @@ public class HullHider implements Listener {
 
         packetHiders.put(packetPlayOutWorldEvent, this::worldEventHider);
         packetHiders.put(packetPlayOutExplosion, this::explosionHider);
-        posHiderGenerator("net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket", Core.getVersion() >= 18 ? double.class : float.class, 1.0);
-        posHiderGenerator("net.minecraft.network.protocol.game.ClientboundSoundPacket", int.class, 8.0);
-        if(Core.getVersion() >= 9 && Core.getVersion() < 18)
-            posHiderGenerator("net.minecraft.network.protocol.game.PacketPlayOutCustomSoundEffect", int.class, 8.0);
+        posHiderGenerator(ClientboundLevelParticlesPacket.class, double.class, 1.0);
+        posHiderGenerator(ClientboundSoundPacket.class, int.class, 8.0);
 
         new StateDependentListener(TechHiderWrapper.ENABLED, FightState.Schem, this);
         new StateDependent(TechHiderWrapper.ENABLED, FightState.Schem) {
@@ -95,8 +98,7 @@ public class HullHider implements Listener {
     }
 
     public void initialize(FightTeam team) {
-        if(!TechHiderWrapper.ENABLED)
-            return;
+        if (!TechHiderWrapper.ENABLED) return;
 
         hullMap.get(team).initialize();
     }
@@ -113,13 +115,12 @@ public class HullHider implements Listener {
     }
 
     public void updatePlayer(Player player) {
-        if(!TechHiderWrapper.ENABLED)
-            return;
+        if (!TechHiderWrapper.ENABLED) return;
 
         FightTeam team = Fight.getPlayerTeam(player);
         FightPlayer fp = Fight.getFightPlayer(player);
-        for(Map.Entry<FightTeam, Hull> hull : hullMap.entrySet()) {
-            if(Config.isReferee(player) || hull.getKey() == team || (fp != null && fp.canEntern())) {
+        for (Map.Entry<FightTeam, Hull> hull : hullMap.entrySet()) {
+            if (Config.isReferee(player) || hull.getKey() == team || (fp != null && fp.canEntern())) {
                 hull.getValue().removePlayer(player, true);
             } else {
                 hull.getValue().addPlayer(player);
@@ -128,80 +129,92 @@ public class HullHider implements Listener {
     }
 
     private void removePlayer(Player player, boolean activeRemoval) {
-        for (Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.removePlayer(player, activeRemoval);
+        }
     }
 
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockPhysic(BlockPhysicsEvent e) {
-        if(FlatteningWrapper.impl.doRecord(e))
+        if (FlatteningWrapper.impl.doRecord(e)) {
             blockUpdate(e.getBlock(), e.getChangedType());
+        }
     }
 
     public void blockUpdate(Block block, Material changedType) {
-        for (Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.updateBlockVisibility(block, changedType);
+        }
     }
 
     public boolean isBlockHidden(Player player, int x, int y, int z) {
-        if(!TechHiderWrapper.ENABLED)
-            return false;
+        if (!TechHiderWrapper.ENABLED) return false;
 
-        for (Hull hull : hulls)
-            if(hull.isBlockHidden(player, x, y, z))
+        for (Hull hull : hulls) {
+            if (hull.isBlockHidden(player, x, y, z)) {
                 return true;
+            }
+        }
 
         return false;
     }
 
     public boolean blockPrecise(Player player, int chunkX, int chunkY, int chunkZ) {
-        if(!TechHiderWrapper.ENABLED)
-            return false;
+        if (!TechHiderWrapper.ENABLED) return false;
 
-        for (Hull hull : hulls)
-            if(hull.blockPrecise(player, chunkX, chunkY, chunkZ))
+        for (Hull hull : hulls) {
+            if (hull.blockPrecise(player, chunkX, chunkY, chunkZ)) {
                 return true;
+            }
+        }
 
         return false;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSpawn(EntitySpawnEvent e) {
-        for (Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.checkEntity(e.getEntity());
+        }
     }
 
     private void onTick() {
         Recording.iterateOverEntities(Objects::nonNull, entity -> {
-            for (Hull hull : hulls)
+            for (Hull hull : hulls) {
                 hull.checkEntity(entity);
+            }
         });
 
-        for (Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.sendUncoveredBlocks();
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent e) {
-        for(Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.removeEntity(e.getEntity());
+        }
     }
 
     public void updateREntity(REntity e) {
-        for(Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.checkREntity(e);
+        }
     }
 
     public void despawnREntity(REntity e) {
-        for(Hull hull : hulls)
+        for (Hull hull : hulls) {
             hull.removeREntity(e);
+        }
     }
 
 
-    private static final Class<?> packetPlayOutWorldEvent = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundLevelEventPacket");
+    private static final Class<?> packetPlayOutWorldEvent = ClientboundLevelEventPacket.class;
     private static final Reflection.Field<?> worldEventPosition = Reflection.getField(packetPlayOutWorldEvent, TechHider.blockPosition, 0);
-    public static final Reflection.Field<Integer> blockPositionY = Reflection.getField("net.minecraft.core.Vec3i", int.class, 1);
+    public static final Reflection.Field<Integer> blockPositionY = Reflection.getField(Vec3i.class, int.class, 1);
+
     private Object worldEventHider(Player player, Object packet) {
         Object baseBlock = worldEventPosition.get(packet);
         return packetHider(player, packet, new Location(Config.world, TechHider.blockPositionX.get(baseBlock), blockPositionY.get(baseBlock), TechHider.blockPositionZ.get(baseBlock)));
@@ -211,8 +224,7 @@ public class HullHider implements Listener {
         return ReflectionWrapper.impl.explosionHider(player, packet, this::packetHider);
     }
 
-    private void posHiderGenerator(String typeName, Class<? extends Number> posType, double factor) {
-        Class<?> type = Reflection.getClass(typeName);
+    private void posHiderGenerator(Class<?> type, Class<? extends Number> posType, double factor) {
         Function<Object, Location> location = posPacketToLocation(type, posType, factor);
         packetHiders.put(type, (player, packet) -> packetHider(player, packet, location.apply(packet)));
     }
@@ -222,13 +234,12 @@ public class HullHider implements Listener {
         Reflection.Field<? extends Number> y = Reflection.getField(type, posType, 1);
         Reflection.Field<? extends Number> z = Reflection.getField(type, posType, 2);
 
-        return packet -> new Location(Config.world, x.get(packet).doubleValue()/factor, y.get(packet).doubleValue()/factor, z.get(packet).doubleValue()/factor);
+        return packet -> new Location(Config.world, x.get(packet).doubleValue() / factor, y.get(packet).doubleValue() / factor, z.get(packet).doubleValue() / factor);
     }
 
     private Object packetHider(Player player, Object packet, Location location) {
-        for(Hull hull : hulls) {
-            if(hull.isLocationHidden(player, location))
-                return null;
+        for (Hull hull : hulls) {
+            if (hull.isLocationHidden(player, location)) return null;
         }
 
         return packet;

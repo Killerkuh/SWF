@@ -38,7 +38,7 @@ import java.util.logging.Level;
 @Linked
 public class Chat implements Listener {
 
-    public Chat(){
+    public Chat() {
         new StateDependentListener(ArenaMode.All, FightState.All, this);
     }
 
@@ -49,16 +49,16 @@ public class Chat implements Listener {
 
         FightSystem.getPlugin().getLogger().log(Level.INFO, player.getName() + "» " + message);
         FightTeam fightTeam = Fight.getPlayerTeam(player);
-        if(fightTeam != null) {
+        if (fightTeam != null) {
             String teamName = fightTeam.getColoredName();
-            if(message.startsWith(Config.GameModeConfig.TeamChatPrefix)) {
+            if (message.startsWith(Config.GameModeConfig.TeamChatPrefix)) {
                 fightTeam.broadcastChat(player, message.substring(1));
             } else {
                 broadcastChat("PARTICIPANT_CHAT", teamName, player.getName(), message);
             }
-        }else if(Config.isReferee(player)){
+        } else if (Config.isReferee(player)) {
             broadcastChat("FIGHTLEADER_CHAT", player.getName(), message);
-        }else{
+        } else {
             broadcastChat("SPECTATOR_CHAT", player.getName(), message);
         }
 

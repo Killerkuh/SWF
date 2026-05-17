@@ -38,11 +38,9 @@ public class EnternCountdown extends Countdown {
     private static int calcTime(FightPlayer fp, Countdown countdown) {
         int time = Config.GameModeConfig.EnterStages.get(fp.getKit().getEnterStage());
 
-        if(countdown != null) {
+        if (countdown != null) {
             time -= Config.GameModeConfig.WinConditionParams.TimeoutTime - countdown.getTimeLeft();
-
-            if(time < 0)
-                time = 0;
+            if (time < 0) time = 0;
         }
 
         return time;

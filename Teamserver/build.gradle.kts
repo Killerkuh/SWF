@@ -26,8 +26,8 @@ dependencies {
     annotationProcessor(libs.classindex)
     compileOnly(project(":SpigotCore", "default"))
 
-    compileOnly(libs.spigotapi)
+    compileOnly(libs.paperapi)
 
-    compileOnly(libs.worldedit15)
+    compileOnly(libs.fawe)
     compileOnly(libs.axiom)
 }

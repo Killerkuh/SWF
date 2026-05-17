@@ -110,14 +110,10 @@ public class Config {
 
         String blueLeader = System.getProperty("blueLeader", null);
         String redLeader = System.getProperty("redLeader", null);
-        if (blueLeader != null)
-            BlueLeader = UUID.fromString(blueLeader);
-        else
-            BlueLeader = null;
-        if (redLeader != null)
-            RedLeader = UUID.fromString(redLeader);
-        else
-            RedLeader = null;
+        if (blueLeader != null) BlueLeader = UUID.fromString(blueLeader);
+        else BlueLeader = null;
+        if (redLeader != null) RedLeader = UUID.fromString(redLeader);
+        else RedLeader = null;
 
         Barrier = config.getBoolean("Barrier", false);
         Space = config.getBoolean("Space", false);

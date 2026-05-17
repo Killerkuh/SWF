@@ -31,7 +31,7 @@ tasks.shadowJar {
 }
 
 dependencies {
-    compileOnly(libs.spigotapi)
+    compileOnly(libs.paperapi)
     compileOnly(project(":SpigotCore"))
 
     implementation(libs.exposedCore)

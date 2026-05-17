@@ -27,22 +27,29 @@ import org.bukkit.boss.BarStyle;
 public interface BauSystemBossbar {
 
     String getTitle();
+
     void setTitle(String title);
 
     double getProgress();
+
     void setProgress(double progress);
 
     BarColor getColor();
+
     void setColor(BarColor color);
 
     BarStyle getStyle();
+
     void setStyle(BarStyle style);
 
     boolean hasFlag(BarFlag flag);
+
     void addFlag(BarFlag flag);
+
     void removeFlag(BarFlag flag);
 
     boolean isVisible();
+
     void setVisible(boolean visible);
 
     Region getRegion();

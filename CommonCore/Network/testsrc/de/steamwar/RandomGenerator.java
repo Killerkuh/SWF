@@ -70,7 +70,7 @@ public class RandomGenerator {
     }
 
     public static <T> T generateRandom(Class<T> clazz) {
-        if(clazz.isEnum()) {
+        if (clazz.isEnum()) {
             return generateRandomEnum(clazz);
         } else {
             return (T) generators.get(clazz).apply(clazz);

@@ -23,8 +23,10 @@ import de.steamwar.command.SWCommand
 import de.steamwar.tntleague.game.TNTLeagueGame
 import org.bukkit.entity.Player
 
-object LeaveCommand: SWCommand("leave", "l") {
+object LeaveCommand : SWCommand("leave", "l") {
 
     @Register
-    fun leave(player: Player) = TNTLeagueGame.getTeam(player)?.remove(player) ?: Unit
+    fun leave(player: Player) =
+        TNTLeagueGame.getTeam(player)?.remove(player)
+            ?: Unit
 }

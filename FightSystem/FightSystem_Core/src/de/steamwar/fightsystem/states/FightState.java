@@ -54,42 +54,40 @@ public enum FightState {
     @Getter
     private static FightState fightState = PRE_LEADER_SETUP;
 
-    public static void registerStateDependent(IStateDependent stateDependent){
-        if(stateDependent.enabled().isEmpty())
-            return;
+    public static void registerStateDependent(IStateDependent stateDependent) {
+        if (stateDependent.enabled().isEmpty()) return;
         boolean enabled = stateDependent.enabled().contains(fightState);
         stateDependentFeatures.put(stateDependent, enabled);
-        if(enabled)
-            stateDependent.enable();
+        if (enabled) stateDependent.enable();
     }
 
-    public static void setFightState(FightState state){
+    public static void setFightState(FightState state) {
         fightState = state;
 
-        for(Map.Entry<IStateDependent, Boolean> feature : stateDependentFeatures.entrySet()){
+        for (Map.Entry<IStateDependent, Boolean> feature : stateDependentFeatures.entrySet()) {
             //Enable feature if should be enabled and currently disabled
-            if(feature.getKey().enabled().contains(fightState) && !feature.getValue()){
+            if (feature.getKey().enabled().contains(fightState) && !feature.getValue()) {
                 feature.getKey().enable();
                 feature.setValue(true);
             }
 
             //Disable feature if should be disabled and currently enabled
-            if(!feature.getKey().enabled().contains(fightState) && feature.getValue()){
+            if (!feature.getKey().enabled().contains(fightState) && feature.getValue()) {
                 feature.getKey().disable();
                 feature.setValue(false);
             }
         }
     }
 
-    public static boolean setup(){
+    public static boolean setup() {
         return Setup.contains(fightState);
     }
 
-    public static boolean ingame(){
+    public static boolean ingame() {
         return Ingame.contains(fightState);
     }
 
-    public static boolean infight(){
+    public static boolean infight() {
         return fightState == RUNNING;
     }
 }

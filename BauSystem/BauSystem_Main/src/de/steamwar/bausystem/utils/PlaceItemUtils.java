@@ -23,11 +23,15 @@ import de.steamwar.Reflection;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.UtilityClass;
+import net.minecraft.core.BlockPos;
 import org.bukkit.*;
 import org.bukkit.block.*;
+import org.bukkit.block.Skull;
 import org.bukkit.block.data.*;
-import org.bukkit.block.data.type.Hopper;
 import org.bukkit.block.data.type.*;
+import org.bukkit.block.data.type.Hopper;
+import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.craftbukkit.block.CraftBlockState;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockCanBuildEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -82,27 +86,23 @@ public class PlaceItemUtils {
                 .collect(Collectors.toSet());
     }
 
-    private static final Class<?> blockPosition = Reflection.getClass("net.minecraft.core.BlockPos");
-    private static final Reflection.Constructor blockPositionConstructor = Reflection.getConstructor(blockPosition, int.class, int.class, int.class);
-    private static final Class<?> craftBlock = Reflection.getClass("org.bukkit.craftbukkit.block.CraftBlockState");
-    private static final Class<?> craftWorld = Reflection.getClass("org.bukkit.craftbukkit.CraftWorld");
-    private static final Reflection.Field<?> positionAccessor = Reflection.getField(craftBlock, blockPosition, 0);
-    private static final Reflection.Field<?> worldAccessor = Reflection.getField(craftBlock, craftWorld, 0);
+    private static final Reflection.Field<?> positionAccessor = Reflection.getField(CraftBlockState.class, BlockPos.class, 0);
+    private static final Reflection.Field<?> worldAccessor = Reflection.getField(CraftBlockState.class, CraftWorld.class, 0);
 
     /**
      * Attempt to place an {@link ItemStack} the {@link Player} is holding against a {@link Block} inside the World.
      * This can be easily used inside the {@link org.bukkit.event.player.PlayerInteractEvent} to mimik placing a
      * block without any minecraft related GUI's etc. executing.
      *
-     * @param player the Player placing the block
-     * @param itemStack the ItemStack to be placed
-     * @param against the Block at which the player aims (does not need to be in range of the player)
-     * @param againstSide the BlockFace the player aims
-     * @param hand the Hand the player is using
-     * @param force allow illegal states to be created by placing the block
+     * @param player       the Player placing the block
+     * @param itemStack    the ItemStack to be placed
+     * @param against      the Block at which the player aims (does not need to be in range of the player)
+     * @param againstSide  the BlockFace the player aims
+     * @param hand         the Hand the player is using
+     * @param force        allow illegal states to be created by placing the block
      * @param applyPhysics apply physics while placing the block
-     * @param rotateAway rotate everything in the opposite direction, so a block facing the Player will face away, and the other way round
-     * @param playSound enables sound of placing
+     * @param rotateAway   rotate everything in the opposite direction, so a block facing the Player will face away, and the other way round
+     * @param playSound    enables sound of placing
      */
     public PlaceItemResult placeItem(Player player, ItemStack itemStack, Block against, BlockFace againstSide, EquipmentSlot hand, boolean force, boolean applyPhysics, boolean rotateAway, boolean playSound) {
         // If the ItemStack is null or air we cannot place it
@@ -288,7 +288,7 @@ public class PlaceItemUtils {
         } else {
             // If a BlockState is present set the Position and World to the Block you want to place
             Location blockLocation = block.getLocation();
-            positionAccessor.set(blockState, blockPositionConstructor.invoke(blockLocation.getBlockX(), blockLocation.getBlockY(), blockLocation.getBlockZ()));
+            positionAccessor.set(blockState, new BlockPos(blockLocation.getBlockX(), blockLocation.getBlockY(), blockLocation.getBlockZ()));
             worldAccessor.set(blockState, blockLocation.getWorld());
         }
 
@@ -300,7 +300,7 @@ public class PlaceItemUtils {
                 Location blockmin = block.getLocation();
                 Location blockmax = block.getLocation().add(1.0, 1.0, 1.0);
                 if (
-                       !(max.getX() <= blockmin.getX() || min.getX() >= blockmax.getX() ||
+                        !(max.getX() <= blockmin.getX() || min.getX() >= blockmax.getX() ||
                                 max.getY() <= blockmin.getY() || min.getY() >= blockmax.getY() ||
                                 max.getZ() <= blockmin.getZ() || min.getZ() >= blockmax.getZ())
                 ) {
@@ -369,8 +369,8 @@ public class PlaceItemUtils {
         return usedForcePlace.get() ? PlaceItemResult.SUCCESS_FORCE : PlaceItemResult.SUCCESS;
     }
 
-    public BlockFace[] axis = { BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST };
-    public BlockFace[] radial = { BlockFace.NORTH, BlockFace.NORTH_EAST, BlockFace.EAST, BlockFace.SOUTH_EAST, BlockFace.SOUTH, BlockFace.SOUTH_WEST, BlockFace.WEST, BlockFace.NORTH_WEST };
+    public BlockFace[] axis = {BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST};
+    public BlockFace[] radial = {BlockFace.NORTH, BlockFace.NORTH_EAST, BlockFace.EAST, BlockFace.SOUTH_EAST, BlockFace.SOUTH, BlockFace.SOUTH_WEST, BlockFace.WEST, BlockFace.NORTH_WEST};
 
     public BlockFace yawToFace(float yaw) {
         return radial[Math.round(yaw / 45f) & 0x7];

@@ -23,13 +23,14 @@ import de.steamwar.command.SWCommand
 import de.steamwar.tntleague.game.TNTLeagueGame
 import org.bukkit.entity.Player
 
-object AcceptCommand: SWCommand("accept") {
+object AcceptCommand : SWCommand("accept") {
 
     @Register
     fun acceptInvite(sender: Player, @Validator("isLeader") target: Player) {
         if (TNTLeagueGame.state != TNTLeagueGame.GameState.LOBBY) return
 
-        val team = TNTLeagueGame.getTeam(target) ?: return
+        val team = TNTLeagueGame.getTeam(target)
+            ?: return
         if (team.leader != target) return
         if (sender !in team.invites) return
 

@@ -63,7 +63,7 @@ public class FightSystem extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        if(Core.getInstance() == null) {
+        if (Core.getInstance() == null) {
             Core.setInstance(this);
             TinyProtocol.init();
         }
@@ -98,22 +98,16 @@ public class FightSystem extends JavaPlugin {
         new StateDependentListener(ArenaMode.All, FightState.All, BountifulWrapper.impl.newDenyArrowPickupListener());
         new OneShotStateDependent(ArenaMode.All, FightState.PreSchemSetup, () -> Fight.playSound(SWSound.BLOCK_NOTE_PLING.getSound(), 100.0f, 2.0f));
         new OneShotStateDependent(ArenaMode.Test, FightState.All, WorldEditRendererCUIEditor::new);
-        if (Core.getVersion() >= 19) {
-            try {
-                Bukkit.getWorlds().get(0).setGameRule(GameRule.REDUCED_DEBUG_INFO, ArenaMode.AntiTest.contains(Config.mode));
-            } catch (Exception e) {
-                // Ignore if failed!
-            }
-        }
+        Config.world.setGameRule(GameRule.REDUCED_DEBUG_INFO, ArenaMode.AntiTest.contains(Config.mode));
 
         techHider = new TechHiderWrapper();
         hullHider = new HullHider();
 
         FileSource.startReplay();
 
-        if(Config.mode == ArenaMode.EVENT) {
+        if (Config.mode == ArenaMode.EVENT) {
             FightState.setFightState(FightState.PRE_SCHEM_SETUP);
-        }else if(Config.mode == ArenaMode.CHECK){
+        } else if (Config.mode == ArenaMode.CHECK) {
             SchematicNode checkSchematicNode = SchematicNode.getSchematicNode(Config.CheckSchemID);
             Fight.getBlueTeam().setSchem(checkSchematicNode);
 
@@ -122,7 +116,7 @@ public class FightSystem extends JavaPlugin {
             }
 
             new TechareaCommand();
-        }else if(Config.mode == ArenaMode.PREPARE) {
+        } else if (Config.mode == ArenaMode.PREPARE) {
             Fight.getUnrotated().setSchem(SchematicNode.getSchematicNode(Config.PrepareSchemID));
         }
 
@@ -166,7 +160,7 @@ public class FightSystem extends JavaPlugin {
 
     public static void shutdown() {
         //Staggered kick to prevent lobby overloading
-        if(Bukkit.getOnlinePlayers().isEmpty()){
+        if (Bukkit.getOnlinePlayers().isEmpty()) {
             Bukkit.shutdown();
             return;
         }

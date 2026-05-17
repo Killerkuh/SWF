@@ -25,7 +25,6 @@ import org.bukkit.entity.Player;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 
 public class SchematicData {
 
@@ -33,13 +32,11 @@ public class SchematicData {
 
     public SchematicData(SchematicNode node) {
         this.data = NodeData.getLatest(node);
-        if(node.isDir())
-            throw new SecurityException("Node is Directory");
+        if (node.isDir()) throw new SecurityException("Node is Directory");
     }
 
     public SchematicData(SchematicNode node, int revision) {
-        if(node.isDir())
-            throw new SecurityException("Node is Directory");
+        if (node.isDir()) throw new SecurityException("Node is Directory");
 
         if (revision < 1) {
             this.data = NodeData.getLatest(node);

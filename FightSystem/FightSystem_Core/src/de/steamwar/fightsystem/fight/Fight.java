@@ -19,7 +19,6 @@
 
 package de.steamwar.fightsystem.fight;
 
-import de.steamwar.core.Core;
 import de.steamwar.fightsystem.ArenaMode;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.record.GlobalRecorder;
@@ -32,40 +31,47 @@ import java.util.Collection;
 import java.util.HashSet;
 
 public class Fight {
-    private Fight(){}
+    private Fight() {
+    }
 
     @Getter
     private static final FightTeam redTeam = new FightTeam(Config.TeamRedName, Config.TeamRedColor, Config.TeamRedSpawn, Config.RedPasteRegion, Config.RedExtendRegion, Config.RedRotate, false, Config.RedLeader);
     @Getter
     private static final FightTeam blueTeam = new FightTeam(Config.TeamBlueName, Config.TeamBlueColor, Config.TeamBlueSpawn, Config.BluePasteRegion, Config.BlueExtendRegion, Config.BlueRotate, true, Config.BlueLeader);
     private static final Collection<FightTeam> teams = new HashSet<>();
+
     static {
         teams.add(redTeam);
         teams.add(blueTeam);
     }
 
     public static FightTeam getPlayerTeam(LivingEntity player) {
-        if(redTeam.isPlayerInTeam(player))
+        if (redTeam.isPlayerInTeam(player)) {
             return redTeam;
-        if(blueTeam.isPlayerInTeam(player))
+        }
+        if (blueTeam.isPlayerInTeam(player)) {
             return blueTeam;
+        }
         return null;
     }
 
     public static FightTeam getOpposite(FightTeam fightTeam) {
-        if(fightTeam == redTeam)
+        if (fightTeam == redTeam) {
             return blueTeam;
-        else if(fightTeam == blueTeam)
+        } else if (fightTeam == blueTeam) {
             return redTeam;
+        }
 
         throw new IllegalArgumentException();
     }
 
     public static FightPlayer getFightPlayer(LivingEntity player) {
-        if(redTeam.isPlayerInTeam(player))
+        if (redTeam.isPlayerInTeam(player)) {
             return redTeam.getFightPlayer(player);
-        if(blueTeam.isPlayerInTeam(player))
+        }
+        if (blueTeam.isPlayerInTeam(player)) {
             return blueTeam.getFightPlayer(player);
+        }
         return null;
     }
 
@@ -84,17 +90,16 @@ public class Fight {
     public static void playSound(Sound sound, float volume, float pitch) {
         GlobalRecorder.getInstance().soundAtPlayer(sound.name(), volume, pitch);
         //volume: max. 100, pitch: max. 2
-        if(Core.getVersion() >= 18)
-            Bukkit.getServer().getOnlinePlayers().forEach(player -> player.playSound(player, sound, volume, pitch));
-        else
-            Bukkit.getServer().getOnlinePlayers().forEach(player -> player.playSound(player.getLocation(), sound, volume, pitch));
+        Bukkit.getServer().getOnlinePlayers().forEach(player -> player.playSound(player, sound, volume, pitch));
     }
 
     public static FightTeam getTeamByName(String name) {
-        if(redTeam.getName().equalsIgnoreCase(name))
+        if (redTeam.getName().equalsIgnoreCase(name)) {
             return redTeam;
-        if(blueTeam.getName().equalsIgnoreCase(name))
+        }
+        if (blueTeam.getName().equalsIgnoreCase(name)) {
             return blueTeam;
+        }
         return null;
     }
 

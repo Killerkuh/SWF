@@ -62,13 +62,14 @@ import java.util.logging.Logger;
 @Plugin(
         id = "velocitycore",
         name = "VelocityCore",
-        dependencies = { @Dependency(id = "persistentvelocitycore"), @Dependency(id = "depencendiesvelocitycore") }
+        dependencies = {@Dependency(id = "persistentvelocitycore"), @Dependency(id = "depencendiesvelocitycore")}
 )
 public class VelocityCore implements ReloadablePlugin {
 
     public static boolean MAIN_SERVER;
 
     private static VelocityCore instance;
+
     public static VelocityCore get() {
         return instance;
     }
@@ -135,7 +136,7 @@ public class VelocityCore implements ReloadablePlugin {
         initStaticServers();
 
         local = new Node.LocalNode();
-        if(MAIN_SERVER) {
+        if (MAIN_SERVER) {
             //new Node.RemoteNode("lx");
         }
 
@@ -205,8 +206,9 @@ public class VelocityCore implements ReloadablePlugin {
                 bot.getJda().getHttpClient().connectionPool().evictAll();
                 bot.getJda().getHttpClient().dispatcher().executorService().shutdown();
                 try {
-                    if(!bot.getJda().awaitShutdown(1, TimeUnit.SECONDS))
+                    if (!bot.getJda().awaitShutdown(1, TimeUnit.SECONDS)) {
                         logger.log(Level.SEVERE, "Could not await discord bot shutdown");
+                    }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
@@ -228,12 +230,13 @@ public class VelocityCore implements ReloadablePlugin {
 
     private void initStaticServers() {
         for (Map.Entry<String, Config.Server> entry : config.getServers().entrySet()) {
-            Config.Server server  = entry.getValue();
+            Config.Server server = entry.getValue();
             List<String> cmds = server.getCommands();
             String cmd = cmds.remove(0);
 
-            if(server.getSpectatePort() != 0)
+            if (server.getSpectatePort() != 0) {
                 EventStarter.addSpectateServer(server.getSpectatePort(), cmd);
+            }
 
             new ServerSwitchCommand(cmd, entry.getKey(), server.getSpectatePort() != 0, cmds.toArray(new String[0]));
         }

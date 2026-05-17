@@ -32,6 +32,7 @@ import java.util.UUID;
 
 public interface TablistPart {
     String sortKey();
+
     void print(Chatter viewer, Player player, List<Item> tablist, List<Item> direct);
 
     @Getter

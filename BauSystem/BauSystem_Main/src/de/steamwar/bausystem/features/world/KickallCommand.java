@@ -39,7 +39,7 @@ public class KickallCommand extends SWCommand {
 
     @Register(description = "KICKALL_HELP")
     public void genericCommand(Player player) {
-        if(!Permission.OWNER.hasPermission(player)) return;
+        if (!Permission.OWNER.hasPermission(player)) return;
 
         Bukkit.getOnlinePlayers().forEach(p -> {
             if (!bauServer.getOwner().equals(p.getUniqueId())) p.kickPlayer("");

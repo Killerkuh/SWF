@@ -19,20 +19,52 @@
 
 package de.steamwar.fightsystem.utils;
 
-import de.steamwar.core.VersionDependent;
-import de.steamwar.fightsystem.FightSystem;
+import de.steamwar.fightsystem.Config;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import org.bukkit.GameRule;
 import org.bukkit.World;
+import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.entity.Entity;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
-public interface CraftbukkitWrapper {
-    CraftbukkitWrapper impl = VersionDependent.getVersionImpl(FightSystem.getPlugin());
+public class CraftbukkitWrapper {
+    public static final CraftbukkitWrapper impl = new CraftbukkitWrapper();
 
-    void resetChunk(World world, World backup, int x, int z);
-    float headRotation(Entity e);
+    protected net.minecraft.world.entity.Entity getEntity(Entity e) {
+        return ((CraftEntity) e).getHandle();
+    }
 
-    Stream<?> entityIterator();
+    public float headRotation(Entity e) {
+        return getEntity(e).getYHeadRot();
+    }
 
-    void setupGamerule();
+    public Stream<net.minecraft.world.entity.Entity> entityIterator() {
+        return StreamSupport.stream(((CraftWorld) Config.world).getHandle().getEntities().getAll().spliterator(), false);
+    }
+
+    public void setupGamerule() {
+        Config.world.setGameRule(GameRule.LOCATOR_BAR, false);
+    }
+
+    private LevelChunk getChunk(World world, int x, int z) {
+        return ((CraftWorld) world).getHandle().getChunk(x, z);
+    }
+
+    public void resetChunk(World world, World backup, int x, int z) {
+        LevelChunk worldChunk = getChunk(world, x, z);
+        LevelChunk backupChunk = getChunk(backup, x, z);
+        LevelChunkSection[] sections = worldChunk.getSections();
+        System.arraycopy(backupChunk.getSections(), 0, sections, 0, sections.length);
+        Set<BlockPos> blocks = new HashSet<>(worldChunk.blockEntities.keySet());
+        blocks.stream().filter(key -> !backupChunk.blockEntities.containsKey(key)).forEach(worldChunk::removeBlockEntity);
+        worldChunk.heightmaps.clear();
+        worldChunk.heightmaps.putAll(backupChunk.heightmaps);
+    }
 }

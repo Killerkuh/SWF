@@ -19,9 +19,9 @@
 
 package de.steamwar.velocitycore.discord.util;
 
+import de.steamwar.sql.SteamwarUser;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.channels.DiscordChannel;
-import de.steamwar.sql.SteamwarUser;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
@@ -57,8 +57,7 @@ public class AuthManager {
 
     public User connectAuth(SteamwarUser user, String code) {
         User dcUser = TOKENS.remove(code);
-        if(dcUser == null)
-            return null;
+        if (dcUser == null) return null;
 
         user.setDiscordId(dcUser.getIdLong());
 

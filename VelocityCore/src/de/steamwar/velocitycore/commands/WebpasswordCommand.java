@@ -36,7 +36,7 @@ public class WebpasswordCommand extends SWCommand {
 
     @Register(description = "WEB_USAGE")
     public void genericCommand(Chatter sender, String password) {
-        if(password.length() < 8) {
+        if (password.length() < 8) {
             sender.system("WEB_PASSWORD_LENGTH");
             return;
         }

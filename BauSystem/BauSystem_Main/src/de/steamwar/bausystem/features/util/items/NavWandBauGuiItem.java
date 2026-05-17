@@ -38,16 +38,19 @@ public class NavWandBauGuiItem extends BauGuiItem {
         super(27);
     }
 
-    @Override public Permission permission() {
+    @Override
+    public Permission permission() {
         return Permission.MEMBER;
     }
 
-    @Override public ItemStack getItem(Player player) {
+    @Override
+    public ItemStack getItem(Player player) {
         return new SWItem(Material.COMPASS, BauSystem.MESSAGE.parse("NAVIGATION_WAND", player), Arrays.asList(BauSystem.MESSAGE.parse("NAVIGATION_WAND_LEFT_CLICK", player), BauSystem.MESSAGE.parse("NAVIGATION_WAND_RIGHT_CLICK", player)), false, clickType -> {
         }).getItemStack();
     }
 
-    @Override public boolean click(ClickType click, Player p) {
+    @Override
+    public boolean click(ClickType click, Player p) {
         p.performCommand("/wand -n");
         p.closeInventory();
         return false;

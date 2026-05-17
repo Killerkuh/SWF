@@ -28,12 +28,12 @@ import org.bukkit.entity.Player;
 @Linked
 public class CountingwandCommand extends SWCommand {
 
-	public CountingwandCommand() {
-		super("countingwand", "/countingwand", "cwand", "/cwand", "zollstock", "/zollstock");
-	}
+    public CountingwandCommand() {
+        super("countingwand", "/countingwand", "cwand", "/cwand", "zollstock", "/zollstock");
+    }
 
-	@Register(description = "COUNTINGWAND_COMMAND_HELP")
-	public void genericCommand(final Player p) {
-		SWUtils.giveItemToPlayer(p, Countingwand.getWandItem(p));
-	}
+    @Register(description = "COUNTINGWAND_COMMAND_HELP")
+    public void genericCommand(final Player p) {
+        SWUtils.giveItemToPlayer(p, Countingwand.getWandItem(p));
+    }
 }

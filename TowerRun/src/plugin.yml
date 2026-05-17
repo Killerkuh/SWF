@@ -1,0 +1,5 @@
+name: TowerRun
+version: 1.0.0
+main: de.steamwar.towerrun.TowerRun
+api-version: 1.21
+depend: [ SpigotCore ]

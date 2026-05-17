@@ -48,8 +48,8 @@ object SteamwarUserTable : IntIdTable("UserData", "id") {
     val discordId = long("DiscordId").nullable().uniqueIndex()
 }
 
-class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
-    companion object: IntEntityClass<SteamwarUser>(SteamwarUserTable) {
+class SteamwarUser(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<SteamwarUser>(SteamwarUserTable) {
         private val random = SecureRandom()
         private val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA512")
 
@@ -69,7 +69,7 @@ class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
         @JvmStatic
         fun invalidate(userId: Int) {
             val user = byId.remove(userId)
-            if(user != null) {
+            if (user != null) {
                 byUUID.remove(user.getUUID())
                 byDiscordId.remove(user.discordId)
                 byUsername.remove(user.userName)
@@ -77,16 +77,24 @@ class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
         }
 
         @JvmStatic
-        fun byId(id: Int) = byId[id] ?: useDb { findById(id)?.also { cache(it) } }
+        fun byId(id: Int) =
+            byId[id]
+                ?: useDb { findById(id)?.also { cache(it) } }
 
         @JvmStatic
-        fun get(uuid: UUID) = byUUID[uuid] ?: useDb { find { SteamwarUserTable.uuid eq uuid.toString() }.firstOrNull()?.also { cache(it) } }
+        fun get(uuid: UUID) =
+            byUUID[uuid]
+                ?: useDb { find { SteamwarUserTable.uuid eq uuid.toString() }.firstOrNull()?.also { cache(it) } }
 
         @JvmStatic
-        fun get(discordId: Long) = byDiscordId[discordId] ?: useDb { find { SteamwarUserTable.discordId eq discordId }.firstOrNull()?.also { cache(it) } }
+        fun get(discordId: Long) =
+            byDiscordId[discordId]
+                ?: useDb { find { SteamwarUserTable.discordId eq discordId }.firstOrNull()?.also { cache(it) } }
 
         @JvmStatic
-        fun get(username: String) = byUsername[username] ?: useDb { find { SteamwarUserTable.username eq username }.firstOrNull()?.also { cache(it) } }
+        fun get(username: String) =
+            byUsername[username]
+                ?: useDb { find { SteamwarUserTable.username eq username }.firstOrNull()?.also { cache(it) } }
 
         private fun cache(user: SteamwarUser) {
             byId[user.getId()] = user
@@ -116,34 +124,40 @@ class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
                 }
 
                 newPlayer.accept(uuid)
-                get(uuid) ?: error("User $uuid not found after creation!")
+                get(uuid)
+                    ?: error("User $uuid not found after creation!")
             }
         }
 
         @JvmStatic
-        fun getUsersWithPerm(perm: UserPerm) = useDb {
-            UserPermTable.join(SteamwarUserTable, JoinType.INNER, UserPermTable.user, SteamwarUserTable.id)
-                .select(SteamwarUserTable.fields).where { UserPermTable.perm eq perm }.map { wrapRow(it) }
-        }
+        fun getUsersWithPerm(perm: UserPerm) =
+            useDb {
+                UserPermTable.join(SteamwarUserTable, JoinType.INNER, UserPermTable.user, SteamwarUserTable.id)
+                    .select(SteamwarUserTable.fields).where { UserPermTable.perm eq perm }.map { wrapRow(it) }
+            }
 
         @JvmStatic
-        fun getServerTeam() = useDb { listOf(
-            getUsersWithPerm(UserPerm.PREFIX_ADMIN),
-            getUsersWithPerm(UserPerm.PREFIX_DEVELOPER),
-            getUsersWithPerm(UserPerm.PREFIX_MODERATOR),
-            getUsersWithPerm(UserPerm.PREFIX_SUPPORTER),
-            getUsersWithPerm(UserPerm.PREFIX_BUILDER),
-        ).flatten() }
+        fun getServerTeam() =
+            useDb {
+                listOf(
+                    getUsersWithPerm(UserPerm.PREFIX_ADMIN),
+                    getUsersWithPerm(UserPerm.PREFIX_DEVELOPER),
+                    getUsersWithPerm(UserPerm.PREFIX_MODERATOR),
+                    getUsersWithPerm(UserPerm.PREFIX_SUPPORTER),
+                    getUsersWithPerm(UserPerm.PREFIX_BUILDER),
+                ).flatten()
+            }
 
         @JvmStatic
-        fun getTeam(teamId: Int) = useDb {
-            find { SteamwarUserTable.team eq teamId }.toList()
-        }
+        fun getTeam(teamId: Int) =
+            useDb {
+                find { SteamwarUserTable.team eq teamId }.toList()
+            }
 
         @JvmStatic
         fun batchCache(ids: MutableSet<Int>) {
             ids.removeIf(byId::containsKey)
-            if(ids.isEmpty()) return
+            if (ids.isEmpty()) return
 
             useDb {
                 find { SteamwarUserTable.id inList ids }.forEach { cache(it) }
@@ -167,17 +181,22 @@ class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
         set(value) = useDb {
             leaderInternal = value
         }
-    fun isLeader() = leader
+
+    fun isLeader() =
+        leader
 
     var locale: Locale by SteamwarUserTable.locale
-        .transform({ it.toLanguageTag() }, { it?.let { Locale.forLanguageTag(it) } ?: Locale.ENGLISH })
+        .transform({ it.toLanguageTag() }, {
+            it?.let { Locale.forLanguageTag(it) }
+                ?: Locale.ENGLISH
+        })
     var manualLocale by SteamwarUserTable.manualLocale
     var bedrock by SteamwarUserTable.bedrock
     private var passwordInternal by SteamwarUserTable.password
     var password: String?
         get() = passwordInternal
         set(value) {
-            if(value == null) {
+            if (value == null) {
                 useDb {
                     passwordInternal = null
                 }
@@ -200,59 +219,83 @@ class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
 
     private val punishments by lazy { Punishment.getPunishmentsOfPlayer(id.value) }
     private val perms by lazy { UserPerm.getPerms(id.value) }
-    private val prefix by lazy { perms.firstOrNull { UserPerm.prefixes.containsKey(it) }?.let { UserPerm.prefixes[it]} ?: UserPerm.emptyPrefix }
+    private val prefix by lazy {
+        perms.firstOrNull { UserPerm.prefixes.containsKey(it) }?.let { UserPerm.prefixes[it] }
+            ?: UserPerm.emptyPrefix
+    }
 
-    fun getUUID(): UUID = uuid
-    fun getId() = id.value
+    fun getUUID(): UUID =
+        uuid
 
-    fun getPunishment(punishment: Punishment.PunishmentType) = punishments[punishment]
-    fun isPunished(punishment: Punishment.PunishmentType) = getPunishment(punishment)
-        ?.let {
-            if (!it.isCurrent()) {
-                if (punishment == Punishment.PunishmentType.Ban) {
-                    BannedUserIPs.unbanIPs(id.value)
+    fun getId() =
+        id.value
+
+    fun getPunishment(punishment: Punishment.PunishmentType) =
+        punishments[punishment]
+
+    fun isPunished(punishment: Punishment.PunishmentType) =
+        getPunishment(punishment)
+            ?.let {
+                if (!it.isCurrent()) {
+                    if (punishment == Punishment.PunishmentType.Ban) {
+                        BannedUserIPs.unbanIPs(id.value)
+                    }
+                    punishments.remove(punishment)
+                    return@let false
                 }
-                punishments.remove(punishment)
-                return@let false
+
+                return@let true
             }
+            ?: false
 
-            return@let true
-        } ?: false
+    fun hasPerm(perm: UserPerm) =
+        perms.contains(perm)
 
-    fun hasPerm(perm: UserPerm) = perms.contains(perm)
-    fun perms() = perms
-    fun prefix() = prefix
+    fun perms() =
+        perms
 
-    fun getOnlinetime() = useDb {
-        exec("SELECT SUM(UNIX_TIMESTAMP(EndTime) - UNIX_TIMESTAMP(StartTime)) as Playtime FROM Session WHERE UserID = ${this@SteamwarUser.id.value}") { rs ->
-            return@exec if (rs.next()) {
-                rs.getBigDecimal("Playtime").toDouble()
-            } else {
-                0.0
+    fun prefix() =
+        prefix
+
+    fun getOnlinetime() =
+        useDb {
+            exec("SELECT SUM(UNIX_TIMESTAMP(EndTime) - UNIX_TIMESTAMP(StartTime)) as Playtime FROM Session WHERE UserID = ${this@SteamwarUser.id.value}") { rs ->
+                return@exec if (rs.next()) {
+                    rs.getBigDecimal("Playtime").toDouble()
+                } else {
+                    0.0
+                }
             }
-        } ?: 0.0
-    }
-
-    fun getFirstjoin() = useDb {
-        exec("SELECT MIN(StartTime) AS FirstJoin FROM Session WHERE UserID = ${this@SteamwarUser.id.value}") { rs ->
-            return@exec if (rs.next()) {
-                rs.getTimestamp("FirstJoin")
-            } else { null }
+                ?: 0.0
         }
-    }
 
-    fun getLastOnline() = useDb {
-        exec("SELECT MAX(EndTime) AS LastOnline FROM Session WHERE UserID = ${this@SteamwarUser.id.value}") { rs ->
-            return@exec if (rs.next()) {
-                rs.getTimestamp("LastOnline")
-            } else { null }
+    fun getFirstjoin() =
+        useDb {
+            exec("SELECT MIN(StartTime) AS FirstJoin FROM Session WHERE UserID = ${this@SteamwarUser.id.value}") { rs ->
+                return@exec if (rs.next()) {
+                    rs.getTimestamp("FirstJoin")
+                } else {
+                    null
+                }
+            }
         }
-    }
 
-    fun punish(punishment: Punishment.PunishmentType, time: Timestamp, reason: String, from: Int, perma: Boolean) = useDb {
-        punishments.remove(punishment)
-        punishments[punishment] = Punishment.createPunishment(this@SteamwarUser.id.value, from, punishment, reason, time, perma)
-    }
+    fun getLastOnline() =
+        useDb {
+            exec("SELECT MAX(EndTime) AS LastOnline FROM Session WHERE UserID = ${this@SteamwarUser.id.value}") { rs ->
+                return@exec if (rs.next()) {
+                    rs.getTimestamp("LastOnline")
+                } else {
+                    null
+                }
+            }
+        }
+
+    fun punish(punishment: Punishment.PunishmentType, time: Timestamp, reason: String, from: Int, perma: Boolean) =
+        useDb {
+            punishments.remove(punishment)
+            punishments[punishment] = Punishment.createPunishment(this@SteamwarUser.id.value, from, punishment, reason, time, perma)
+        }
 
     fun setLocale(locale: Locale?, manualeLocale: Boolean) {
         if (locale == null || (this.manualLocale && !manualLocale)) return
@@ -282,7 +325,8 @@ class SteamwarUser(id: EntityID<Int>): IntEntity(id) {
         return hash.contentEquals(generateHash(password, salt))
     }
 
-    fun hasPassword() = password != null
+    fun hasPassword() =
+        password != null
 
     fun generateHash(password: String, salt: ByteArray): ByteArray =
         PBEKeySpec(password.toCharArray(), salt, 65536, 512).let { factory.generateSecret(it).encoded }

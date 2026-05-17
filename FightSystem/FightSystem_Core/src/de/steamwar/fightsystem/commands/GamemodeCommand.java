@@ -20,20 +20,22 @@
 package de.steamwar.fightsystem.commands;
 
 import com.google.common.collect.ImmutableList;
-import de.steamwar.core.CommandRemover;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.linkage.Linked;
 import net.md_5.bungee.api.ChatMessageType;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.defaults.BukkitCommand;
+import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
+import java.util.Map;
 
 @Linked
 public class GamemodeCommand extends BukkitCommand {
@@ -47,11 +49,8 @@ public class GamemodeCommand extends BukkitCommand {
         aliases.add("gm");
         this.setAliases(aliases);
 
-        try {
-            CommandRemover.removeAll("gamemode");
-        } catch (Exception e) {
-            FightSystem.getPlugin().getLogger().log(Level.SEVERE, "Failed to replace commands", e);
-        }
+        Map<String, Command> knownCommands = ((CraftServer) Bukkit.getServer()).getCommandMap().getKnownCommands();
+        knownCommands.remove("gamemode");
         Commands.injectCommand(this);
     }
 
@@ -59,7 +58,7 @@ public class GamemodeCommand extends BukkitCommand {
     public boolean execute(CommandSender sender, String currentAlias, String[] args) {
         if (!(sender instanceof Player)) {
             return false;
-        }else if (args.length == 0) {
+        } else if (args.length == 0) {
             FightSystem.getMessage().sendPrefixless("GAMEMODE_HELP", sender);
             return false;
         }
@@ -73,7 +72,7 @@ public class GamemodeCommand extends BukkitCommand {
 
         GameMode mode = createMode(args[0]);
 
-        if(mode == null){
+        if (mode == null) {
             FightSystem.getMessage().sendPrefixless("GAMEMODE_UNKNOWN", p, ChatMessageType.ACTION_BAR, args[0]);
             return false;
         }
@@ -83,26 +82,28 @@ public class GamemodeCommand extends BukkitCommand {
     }
 
     @SuppressWarnings("deprecation")
-    private GameMode createMode(String modeArg){
+    private GameMode createMode(String modeArg) {
         try {
             return GameMode.getByValue(Integer.parseInt(modeArg));
         } catch (NumberFormatException ignored) {
-            if ((modeArg.equalsIgnoreCase("creative")) || (modeArg.equalsIgnoreCase("c")))
+            if ((modeArg.equalsIgnoreCase("creative")) || (modeArg.equalsIgnoreCase("c"))) {
                 return GameMode.CREATIVE;
-            else if ((modeArg.equalsIgnoreCase("adventure")) || (modeArg.equalsIgnoreCase("a")))
+            } else if ((modeArg.equalsIgnoreCase("adventure")) || (modeArg.equalsIgnoreCase("a"))) {
                 return GameMode.ADVENTURE;
-            else if ((modeArg.equalsIgnoreCase("spectator")) || (modeArg.equalsIgnoreCase("sp")))
+            } else if ((modeArg.equalsIgnoreCase("spectator")) || (modeArg.equalsIgnoreCase("sp"))) {
                 return GameMode.SPECTATOR;
-            else if ((modeArg.equalsIgnoreCase("survival")) || (modeArg.equalsIgnoreCase("s")))
+            } else if ((modeArg.equalsIgnoreCase("survival")) || (modeArg.equalsIgnoreCase("s"))) {
                 return GameMode.SURVIVAL;
+            }
         }
         return null;
     }
 
     @Override
     public List<String> tabComplete(CommandSender sender, String alias, String[] args) {
-        if (args.length == 1)
+        if (args.length == 1) {
             return StringUtil.copyPartialMatches(args[0], GAMEMODE_NAMES, new ArrayList<>(GAMEMODE_NAMES.size()));
+        }
         return ImmutableList.of();
     }
 

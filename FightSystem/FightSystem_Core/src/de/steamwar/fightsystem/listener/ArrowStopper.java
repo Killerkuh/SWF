@@ -19,12 +19,12 @@
 
 package de.steamwar.fightsystem.listener;
 
-import de.steamwar.Reflection;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentTask;
 import de.steamwar.fightsystem.utils.WorldOfColorWrapper;
 import de.steamwar.linkage.Linked;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -43,20 +43,19 @@ public class ArrowStopper {
         new StateDependentTask(Config.GameModeConfig.Techhider.Active, FightState.Running, this::run, 1, 1);
     }
 
-    private static final Class<?> entityArrow = Reflection.getClass("net.minecraft.world.entity.projectile.AbstractArrow");
     private void run() {
-        Recording.iterateOverEntities(entityArrow::isInstance, entity -> {
+        Recording.iterateOverEntities(AbstractArrow.class::isInstance, entity -> {
             Projectile arrow = (Projectile) entity;
-            if (invalidEntity(arrow))
-                return;
+            if (invalidEntity(arrow)) return;
 
             Location prevLocation = arrow.getLocation().toVector().subtract(arrow.getVelocity()).toLocation(arrow.getWorld());
-            if (arrow.getTicksLived() == 0){
+            if (arrow.getTicksLived() == 0) {
                 ProjectileSource projSource = arrow.getShooter();
-                if(projSource instanceof Player)
+                if (projSource instanceof Player) {
                     prevLocation = ((Player) arrow.getShooter()).getEyeLocation();
-                else
+                } else {
                     return;
+                }
             }
             if (checkBlocks(arrow.getLocation().getBlock(), prevLocation.getBlock())) {
                 arrow.remove();
@@ -73,14 +72,13 @@ public class ArrowStopper {
             for (BlockFace face : BLOCK_FACES) {
                 Block relative = cursor.getRelative(face);
                 double distance = relative.getLocation().distance(end.getLocation());
-                if(distance < nearestDistance) {
+                if (distance < nearestDistance) {
                     nearestDistance = distance;
                     nearest = face;
                 }
             }
             cursor = cursor.getRelative(nearest);
-            if(checkBlock(cursor))
-                return true;
+            if (checkBlock(cursor)) return true;
         }
 
         return false;
@@ -95,7 +93,7 @@ public class ArrowStopper {
         boolean teamFrom = entity.getVelocity().getZ() > 0;
         boolean overMid = location.getZ() > Config.SpecSpawn.getZ();
         boolean otherSide = teamFrom == overMid;
-        return  otherSide || !Config.ArenaRegion.inRegion(location) ||
+        return otherSide || !Config.ArenaRegion.inRegion(location) ||
                 WorldOfColorWrapper.impl.isInBlock(entity) ||
                 entity.getVelocity().equals(NULL_VECTOR);
     }

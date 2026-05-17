@@ -23,7 +23,10 @@ import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.Reflection;
 import de.steamwar.sql.internal.Statement;
 import io.netty.channel.ChannelFuture;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerConnectionListener;
 import org.bukkit.Bukkit;
+import org.bukkit.craftbukkit.CraftWorld;
 import org.eclipse.openj9.criu.CRIUSupport;
 import org.eclipse.openj9.criu.JVMCRIUException;
 import sun.misc.Signal;
@@ -41,7 +44,8 @@ import java.util.logging.Level;
 import java.util.stream.Stream;
 
 class CheckpointUtilsJ9 {
-    private CheckpointUtilsJ9() {}
+    private CheckpointUtilsJ9() {
+    }
 
     static void signalHandler() {
         Signal.handle(new Signal("USR1"), signal -> Bukkit.getScheduler().runTask(Core.getInstance(), CheckpointUtils::freeze));
@@ -49,15 +53,15 @@ class CheckpointUtilsJ9 {
 
     static void freeze() {
         String checkpointFile = System.getProperty("checkpoint");
-        if(!CRIUSupport.isCheckpointAllowed() || checkpointFile == null) {
+        if (!CRIUSupport.isCheckpointAllowed() || checkpointFile == null) {
             Bukkit.shutdown();
             return;
         }
 
         Bukkit.getOnlinePlayers().forEach(player -> player.kickPlayer(null));
 
-        List<?> networkManagers = TinyProtocol.networkManagers.get(TinyProtocol.getServerConnection(Core.getInstance()));
-        if(!Bukkit.getOnlinePlayers().isEmpty() || !networkManagers.isEmpty()) {
+        List<?> networkManagers = TinyProtocol.instance.networkManagers;
+        if (!Bukkit.getOnlinePlayers().isEmpty() || !networkManagers.isEmpty()) {
             Core.getInstance().getLogger().log(Level.INFO, "Waiting for players to disconnect for checkpointing");
             Bukkit.getScheduler().runTaskLater(Core.getInstance(), CheckpointUtils::freeze, 1);
             return;
@@ -69,7 +73,7 @@ class CheckpointUtilsJ9 {
             freezeInternal(path);
         } catch (Exception e) {
             String message = e.getMessage() != null ? e.getMessage() : "";
-            if(message.contains("Connected TCP socket")) {
+            if (message.contains("Connected TCP socket")) {
                 Core.getInstance().getLogger().log(Level.INFO, "Connected TCP socket, waiting for checkpointing");
                 Bukkit.getScheduler().runTaskLater(Core.getInstance(), CheckpointUtils::freeze, 1);
                 return;
@@ -77,7 +81,7 @@ class CheckpointUtilsJ9 {
 
             Bukkit.shutdown();
 
-            if(!message.contains("Can't dump ghost file") && !message.contains("Can't create link remap")) // File/Jar has been updated
+            if (!message.contains("Can't dump ghost file") && !message.contains("Can't create link remap")) // File/Jar has been updated
                 throw new SecurityException(e);
         } finally {
             // Delete checkpoint
@@ -90,18 +94,20 @@ class CheckpointUtilsJ9 {
     }
 
 
-    private static final Reflection.Field<List> channelFutures = Reflection.getField(TinyProtocol.serverConnection, List.class, 0, ChannelFuture.class);
-    private static final Reflection.Method bind = Reflection.getMethod(TinyProtocol.serverConnection, null, InetAddress.class, int.class);
+    private static final Reflection.Field<List> channelFutures = Reflection.getField(ServerConnectionListener.class, List.class, 0, ChannelFuture.class);
+
     private static void freezeInternal(Path path) throws Exception {
         Bukkit.getPluginManager().callEvent(new CRIUSleepEvent());
 
-        Bukkit.getWorlds().forEach(FlatteningWrapper.impl::syncSave);
+        Bukkit.getWorlds().forEach(world -> {
+            ((CraftWorld) world).getHandle().save(null, true, false);
+        });
         Statement.closeAll();
 
         // Close socket
-        Object serverConnection = TinyProtocol.getServerConnection(Core.getInstance());
+        ServerConnectionListener serverConnection = MinecraftServer.getServer().getConnection();
         List<?> channels = channelFutures.get(serverConnection);
-        for(Object future : channels) {
+        for (Object future : channels) {
             ((ChannelFuture) future).channel().close().syncUninterruptibly();
         }
         channels.clear();
@@ -121,7 +127,7 @@ class CheckpointUtilsJ9 {
             criu.checkpointJVM();
         } catch (JVMCRIUException e) {
             Path logfile = path.resolve("criu.log");
-            if(logfile.toFile().exists()) {
+            if (logfile.toFile().exists()) {
                 throw new IllegalStateException("Could not create checkpoint, criu log:\n" + new String(Files.readAllBytes(logfile)), e);
             }
 
@@ -135,11 +141,9 @@ class CheckpointUtilsJ9 {
         }
 
         // Reopen socket
-        bind.invoke(serverConnection, InetAddress.getLoopbackAddress(), port);
-        if(Core.getVersion() > 12) {
-            for(Object future : channels) {
-                ((ChannelFuture) future).channel().config().setAutoRead(true);
-            }
+        serverConnection.startTcpServerListener(InetAddress.getLoopbackAddress(), port);
+        for (Object future : channels) {
+            ((ChannelFuture) future).channel().config().setAutoRead(true);
         }
 
         Bukkit.getPluginManager().callEvent(new CRIUWakeupEvent());

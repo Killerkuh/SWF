@@ -19,15 +19,57 @@
 
 package de.steamwar.core;
 
+import com.comphenix.tinyprotocol.TinyProtocol;
+import de.steamwar.Reflection;
+import de.steamwar.linkage.Linked;
+import net.minecraft.network.protocol.game.ClientboundLoginPacket;
+import net.minecraft.network.protocol.game.CommonPlayerSpawnInfo;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+
+@Linked
 public class WorldIdentifier {
 
-    private static final IWorldIdentifier impl = VersionDependent.getVersionImpl(Core.getInstance());
+    private static ResourceKey<Level> resourceKey = null;
+
+    private static final Class<?> resourceKeyClass = ResourceKey.class;
+    private static final Class<?> minecraftKeyClass = ResourceLocation.class;
+    private static final Reflection.Constructor resourceKeyConstructor = Reflection.getConstructor(resourceKeyClass, minecraftKeyClass, minecraftKeyClass);
+    private static final Reflection.Constructor minecraftKeyConstructor = Reflection.getConstructor(minecraftKeyClass, String.class, String.class);
 
     public static void set(String name) {
-        impl.setResourceKey(name);
+        resourceKey = (ResourceKey<Level>) resourceKeyConstructor.invoke(minecraftKeyConstructor.invoke("minecraft", "dimension"), minecraftKeyConstructor.invoke("steamwar", name));
     }
 
-    protected interface IWorldIdentifier {
-        void setResourceKey(String name);
+    public WorldIdentifier() {
+        TinyProtocol.instance.addFilter(ClientboundLoginPacket.class, (player, o) -> {
+            if (resourceKey == null) return o;
+            ClientboundLoginPacket packet = (ClientboundLoginPacket) o;
+
+            return new ClientboundLoginPacket(packet.playerId(),
+                    packet.hardcore(),
+                    packet.levels(),
+                    packet.maxPlayers(),
+                    packet.chunkRadius(),
+                    packet.simulationDistance(),
+                    packet.reducedDebugInfo(),
+                    packet.showDeathScreen(),
+                    packet.doLimitedCrafting(),
+                    new CommonPlayerSpawnInfo(
+                            packet.commonPlayerSpawnInfo().dimensionType(),
+                            resourceKey,
+                            packet.commonPlayerSpawnInfo().seed(),
+                            packet.commonPlayerSpawnInfo().gameType(),
+                            packet.commonPlayerSpawnInfo().previousGameType(),
+                            packet.commonPlayerSpawnInfo().isDebug(),
+                            packet.commonPlayerSpawnInfo().isFlat(),
+                            packet.commonPlayerSpawnInfo().lastDeathLocation(),
+                            packet.commonPlayerSpawnInfo().portalCooldown(),
+                            packet.commonPlayerSpawnInfo().seaLevel()
+                    ),
+                    packet.enforcesSecureChat()
+            );
+        });
     }
 }

@@ -19,14 +19,16 @@
 
 package de.steamwar.velocitycore.discord.util;
 
-import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
+import de.steamwar.velocitycore.discord.DiscordBot;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.exceptions.ErrorResponseException;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 
@@ -36,8 +38,7 @@ public class DiscordRanks {
     private final Map<UserPerm.Prefix, String> prefixToPermName = UserPerm.prefixes.entrySet().stream().collect(Collectors.toMap(Map.Entry::getValue, entry -> entry.getKey().name().toLowerCase()));
 
     public void update(SteamwarUser user) {
-        if (user.getDiscordId() == null)
-            return;
+        if (user.getDiscordId() == null) return;
 
         Set<String> swRoles = new HashSet<>(DiscordBot.getInstance().getConfig().getRanks().values());
 
@@ -49,11 +50,13 @@ public class DiscordRanks {
                     .filter(role -> !role.getId().equals(prefixRole))
                     .forEach(role -> guild.removeRoleFromMember(member, role).queue());
 
-            if (prefixRole != null && member.getRoles().stream().noneMatch(role -> role.getId().equals(prefixRole)))
+            if (prefixRole != null && member.getRoles().stream().noneMatch(role -> role.getId().equals(prefixRole))) {
                 guild.addRoleToMember(member, guild.getRoleById(prefixRole)).queue();
+            }
         }, e -> {
-            if(e instanceof ErrorResponseException err && err.getErrorCode() == 10007)
+            if (e instanceof ErrorResponseException err && err.getErrorCode() == 10007) {
                 user.setDiscordId(null);
+            }
         });
     }
 }

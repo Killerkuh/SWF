@@ -19,12 +19,6 @@
 
 package de.steamwar.fightsystem.listener;
 
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
-
 import de.steamwar.fightsystem.ArenaMode;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.events.BoardingEvent;
@@ -37,6 +31,11 @@ import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.OneShotStateDependent;
 import de.steamwar.fightsystem.states.StateDependentListener;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 public class TeamArea implements Listener {
 
@@ -56,14 +55,15 @@ public class TeamArea implements Listener {
     @EventHandler
     public void playerJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
-        if(Fight.getPlayerTeam(player) != team && !Config.isReferee(player))
+        if (Fight.getPlayerTeam(player) != team && !Config.isReferee(player)) {
             spectatorBorder.addPlayer(player);
+        }
     }
 
     @EventHandler
     public void teamJoin(TeamSpawnEvent e) {
         FightPlayer fightPlayer = e.getFightPlayer();
-        if(fightPlayer.getTeam() == team) {
+        if (fightPlayer.getTeam() == team) {
             fightPlayer.ifPlayer(player -> {
                 spectatorBorder.removePlayer(player);
                 bordingBorder.addPlayer(player);
@@ -75,14 +75,15 @@ public class TeamArea implements Listener {
     public void teamLeave(TeamLeaveEvent e) {
         FightPlayer fightPlayer = e.getFightPlayer();
         fightPlayer.ifPlayer(spectatorBorder::addPlayer);
-        if(fightPlayer.getTeam() == team)
+        if (fightPlayer.getTeam() == team) {
             fightPlayer.ifPlayer(bordingBorder::removePlayer);
+        }
     }
 
     @EventHandler
     public void boarding(BoardingEvent e) {
         FightPlayer fightPlayer = e.getFightPlayer();
-        if(fightPlayer.getTeam() == team) {
+        if (fightPlayer.getTeam() == team) {
             fightPlayer.ifPlayer(bordingBorder::removePlayer);
         } else {
             fightPlayer.ifPlayer(spectatorBorder::removePlayer);
@@ -95,7 +96,7 @@ public class TeamArea implements Listener {
     }
 
     private void teamSpectator(FightPlayer fightPlayer) {
-        if(fightPlayer.getTeam() == team) {
+        if (fightPlayer.getTeam() == team) {
             fightPlayer.ifPlayer(bordingBorder::removePlayer);
         } else {
             fightPlayer.ifPlayer(spectatorBorder::addPlayer);

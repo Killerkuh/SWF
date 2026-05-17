@@ -19,7 +19,6 @@
 
 package de.steamwar.fightsystem.winconditions;
 
-import de.steamwar.core.TrickyTrialsWrapper;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.countdown.Countdown;
 import de.steamwar.fightsystem.fight.Fight;
@@ -31,6 +30,7 @@ import de.steamwar.fightsystem.utils.Message;
 import de.steamwar.fightsystem.utils.SWSound;
 import de.steamwar.linkage.Linked;
 import org.bukkit.Location;
+import org.bukkit.entity.EntityType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityExplodeEvent;
@@ -72,8 +72,7 @@ public class WinconditionTimedDamageTechKO extends Wincondition implements Print
 
     @EventHandler
     public void onExplode(EntityExplodeEvent e) {
-        if (e.getEntityType() != TrickyTrialsWrapper.impl.getTntEntityType())
-            return;
+        if (e.getEntityType() != EntityType.TNT) return;
 
         Location location = e.getLocation();
         TechKOCountdown countdown = null;

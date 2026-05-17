@@ -22,7 +22,6 @@ package de.steamwar.fightsystem.listener;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.fight.Fight;
-import de.steamwar.fightsystem.fight.FightPlayer;
 import de.steamwar.fightsystem.fight.Kit;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentListener;
@@ -35,10 +34,12 @@ import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.*;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,11 +50,11 @@ public class PersonalKitCreator implements Listener {
 
     private static final Map<HumanEntity, InventoryBackup> openKitCreators = new HashMap<>();
 
-    public PersonalKitCreator(){
+    public PersonalKitCreator() {
         new StateDependentListener(Config.GameModeConfig.Kits.PersonalKits, FightState.Setup, this);
     }
 
-    public static void openKitCreator(Player player, PersonalKit kit){
+    public static void openKitCreator(Player player, PersonalKit kit) {
         player.closeInventory();
         new InventoryBackup(player, kit);
         new Kit(kit).loadToPlayer(player);
@@ -61,44 +62,39 @@ public class PersonalKitCreator implements Listener {
         FightSystem.getMessage().sendPrefixless("OPEN_INVENTORY_TO_CUSTOMIZE", player, ChatMessageType.ACTION_BAR);
     }
 
-    public static boolean inKitCreator(HumanEntity player){
+    public static boolean inKitCreator(HumanEntity player) {
         return openKitCreators.containsKey(player);
     }
 
-    public static void closeIfInKitCreator(HumanEntity player){
+    public static void closeIfInKitCreator(HumanEntity player) {
         InventoryBackup backup = openKitCreators.get(player);
-        if(backup == null)
-            return;
+        if (backup == null) return;
 
         backup.close();
     }
 
     @EventHandler
-    public void onInventoryClick(InventoryClickEvent e){
-        if(!openKitCreators.containsKey(e.getWhoClicked()))
-            return;
-
-        if(Kit.isBadItem(e.getCursor()))
+    public void onInventoryClick(InventoryClickEvent e) {
+        if (!openKitCreators.containsKey(e.getWhoClicked())) return;
+        if (Kit.isBadItem(e.getCursor())) {
             e.setCancelled(true);
+        }
     }
 
     @EventHandler
-    public void onMoveEvent(PlayerMoveEvent e){
+    public void onMoveEvent(PlayerMoveEvent e) {
         InventoryBackup backup = openKitCreators.get(e.getPlayer());
-        if(backup == null)
-            return;
-
+        if (backup == null) return;
         backup.close();
     }
 
     @EventHandler
-    public void onOpenEvent(InventoryOpenEvent e){
+    public void onOpenEvent(InventoryOpenEvent e) {
         InventoryBackup backup = openKitCreators.get(e.getPlayer());
-        if(backup == null)
-            return;
+        if (backup == null) return;
 
         InventoryType type = e.getInventory().getType();
-        if(type != InventoryType.PLAYER && type != InventoryType.CREATIVE) {
+        if (type != InventoryType.PLAYER && type != InventoryType.CREATIVE) {
             backup.close();
         }
     }
@@ -106,34 +102,32 @@ public class PersonalKitCreator implements Listener {
     @EventHandler
     public void onInventoryClose(InventoryCloseEvent e) {
         InventoryBackup backup = openKitCreators.get(e.getPlayer());
-        if(backup == null)
-            return;
+        if (backup == null) return;
 
         Bukkit.getScheduler().runTaskLater(FightSystem.getPlugin(), backup::close, 1);
     }
 
     @EventHandler
-    public void onPlayerExit(PlayerQuitEvent e){
+    public void onPlayerExit(PlayerQuitEvent e) {
         InventoryBackup backup = openKitCreators.get(e.getPlayer());
-        if(backup == null)
-            return;
+        if (backup == null) return;
 
         backup.close();
     }
 
-    private static class InventoryBackup{
+    private static class InventoryBackup {
         private final Player player;
         private final PersonalKit kit;
         private final Kit backup;
 
-        private InventoryBackup(Player player, PersonalKit kit){
+        private InventoryBackup(Player player, PersonalKit kit) {
             openKitCreators.put(player, this);
             this.player = player;
             this.backup = Kit.getActiveKit(player);
             this.kit = kit;
         }
 
-        private void close(){
+        private void close() {
             Kit kit1 = new Kit(kit.getName(), player);
             kit1.removeBadItems();
 

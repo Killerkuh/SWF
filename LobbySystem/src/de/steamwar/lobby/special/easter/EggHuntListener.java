@@ -42,8 +42,7 @@ public class EggHuntListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void handlePlayerInteract(PlayerInteractEvent event) {
         ItemStack item = event.getItem();
-        if(item == null)
-            return;
+        if (item == null) return;
 
         if (item.getType() == Material.DRAGON_EGG && item.getItemMeta() != null && item.getItemMeta().getDisplayName().equals("§fEaster Hunt")) {
             event.getPlayer().performCommand("egg");

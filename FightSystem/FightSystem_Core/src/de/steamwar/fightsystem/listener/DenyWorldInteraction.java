@@ -50,7 +50,7 @@ public class DenyWorldInteraction implements Listener {
     @EventHandler
     public void handleBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        if(Fight.fighting(player)) {
+        if (Fight.fighting(player)) {
             event.setCancelled(true);
             FightSystem.getMessage().sendPrefixless("NO_BLOCK_BREAK", player, ChatMessageType.ACTION_BAR);
         }
@@ -59,14 +59,14 @@ public class DenyWorldInteraction implements Listener {
     @EventHandler
     public void handleItemDrop(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
-        if(Fight.fighting(player)) {
+        if (Fight.fighting(player)) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler
     public void handleHangingBreak(HangingBreakEvent event) {
-        if(Config.ArenaRegion.inRegion(event.getEntity().getLocation())) {
+        if (Config.ArenaRegion.inRegion(event.getEntity().getLocation())) {
             event.setCancelled(true);
         }
     }
@@ -74,7 +74,7 @@ public class DenyWorldInteraction implements Listener {
     @EventHandler
     public void handleBlockPlace(BlockPlaceEvent event) {
         Player player = event.getPlayer();
-        if(Fight.fighting(player)) {
+        if (Fight.fighting(player)) {
             event.setCancelled(true);
             FightSystem.getMessage().sendPrefixless("NO_BLOCK_PLACE", player, ChatMessageType.ACTION_BAR);
         }
@@ -82,27 +82,28 @@ public class DenyWorldInteraction implements Listener {
 
     @EventHandler
     public void handleEntityExplode(EntityExplodeEvent event) {
-        if(!Config.GameModeConfig.Arena.Leaveable || Config.ArenaRegion.inRegion(event.getLocation()))
+        if (!Config.GameModeConfig.Arena.Leaveable || Config.ArenaRegion.inRegion(event.getLocation())) {
             event.setCancelled(true);
+        }
     }
 
     @EventHandler
     public void handleBlockBurn(BlockIgniteEvent event) {
-        if(!Config.GameModeConfig.Arena.Leaveable || Config.ArenaRegion.inRegion(event.getBlock()))
+        if (!Config.GameModeConfig.Arena.Leaveable || Config.ArenaRegion.inRegion(event.getBlock())) {
             event.setCancelled(true);
+        }
     }
 
     @EventHandler
-    public void handlePlayerKickEvent(PlayerKickEvent e){
-        if(e.getReason().contains("Flying is not enabled"))
-            e.setCancelled(true);
+    public void handlePlayerKickEvent(PlayerKickEvent e) {
+        if (e.getReason().contains("Flying is not enabled")) e.setCancelled(true);
     }
 
     @EventHandler
     public void handleProjectileLaunch(ProjectileLaunchEvent event) {
-        if(event.getEntity().getShooter() instanceof Player) {
+        if (event.getEntity().getShooter() instanceof Player) {
             Player player = (Player) event.getEntity().getShooter();
-            if(Fight.fighting(player)) {
+            if (Fight.fighting(player)) {
                 event.setCancelled(true);
                 FightSystem.getMessage().sendPrefixless("NO_BOW_USAGE", player, ChatMessageType.ACTION_BAR);
             }

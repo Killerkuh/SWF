@@ -23,7 +23,6 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.states.FightState;
-import de.steamwar.fightsystem.utils.FightStatistics;
 import de.steamwar.sql.SchematicNode;
 import de.steamwar.sql.SteamwarUser;
 
@@ -53,7 +52,6 @@ public class DummyAI extends AI {
 
     @Override
     protected void plan() {
-        if(FightState.getFightState() == FightState.POST_SCHEM_SETUP)
-            setReady();
+        if (FightState.getFightState() == FightState.POST_SCHEM_SETUP) setReady();
     }
 }

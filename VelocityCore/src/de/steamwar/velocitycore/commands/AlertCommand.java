@@ -19,11 +19,11 @@
 
 package de.steamwar.velocitycore.commands;
 
-import de.steamwar.linkage.Linked;
-import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.UserPerm;
+import de.steamwar.velocitycore.discord.DiscordBot;
 
 @Linked
 public class AlertCommand extends SWCommand {
@@ -42,7 +42,8 @@ public class AlertCommand extends SWCommand {
         String s = String.join(" ", message);
         Chatter.broadcast().system("ALERT", s.replace('&', '§'));
 
-        if ("-discord".equals(sendToDiscord))
+        if ("-discord".equals(sendToDiscord)) {
             DiscordBot.withBot(bot -> bot.getAnnouncementChannel().send(s));
+        }
     }
 }

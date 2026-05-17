@@ -35,7 +35,6 @@ import org.bukkit.event.player.PlayerAttemptPickupItemEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerMoveEvent
-import org.bukkit.event.player.*
 import org.bukkit.persistence.PersistentDataType
 
 object IngameListener : Listener {
@@ -78,8 +77,10 @@ object IngameListener : Listener {
     @EventHandler
     fun onPickupCoins(e: PlayerAttemptPickupItemEvent) {
         if (e.item.itemStack.persistentDataContainer.has(DealerInventory.coinKey)) {
-            val numberOfCoins = e.item.itemStack.persistentDataContainer[DealerInventory.coinKey, PersistentDataType.INTEGER] ?: 0
-            TNTLeagueGame.getTeam(e.player)?.coins = (e.item.itemStack.amount * numberOfCoins) + (TNTLeagueGame.getTeam(e.player)?.coins ?: 0)
+            val numberOfCoins = e.item.itemStack.persistentDataContainer[DealerInventory.coinKey, PersistentDataType.INTEGER]
+                ?: 0
+            TNTLeagueGame.getTeam(e.player)?.coins = (e.item.itemStack.amount * numberOfCoins) + (TNTLeagueGame.getTeam(e.player)?.coins
+                ?: 0)
 
             e.item.itemStack.amount = 0
             e.isCancelled = true

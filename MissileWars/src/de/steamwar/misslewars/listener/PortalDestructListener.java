@@ -35,30 +35,29 @@ import java.util.EnumSet;
 @Linked
 public class PortalDestructListener extends BasicListener {
 
-	public PortalDestructListener(){
-		super(EnumSet.of(FightState.FIGHTING));
-	}
+    public PortalDestructListener() {
+        super(EnumSet.of(FightState.FIGHTING));
+    }
 
-	@EventHandler
-	public void onBlockupdate(BlockPhysicsEvent e) {
-		if (e.getBlock().getType() != Material.NETHER_PORTAL)
-			return;
-		int z = e.getBlock().getZ();
-		if (z == MissileWars.getRedTeam().getPortalZ())
-			MissileWars.end(WinReasons.PORTAL_DESTROYED, MissileWars.getBlueTeam());
-		if (z == MissileWars.getBlueTeam().getPortalZ())
-			MissileWars.end(WinReasons.PORTAL_DESTROYED, MissileWars.getRedTeam());
-	}
+    @EventHandler
+    public void onBlockupdate(BlockPhysicsEvent e) {
+        if (e.getBlock().getType() != Material.NETHER_PORTAL) return;
+        int z = e.getBlock().getZ();
+        if (z == MissileWars.getRedTeam().getPortalZ()) {
+            MissileWars.end(WinReasons.PORTAL_DESTROYED, MissileWars.getBlueTeam());
+        }
+        if (z == MissileWars.getBlueTeam().getPortalZ()) {
+            MissileWars.end(WinReasons.PORTAL_DESTROYED, MissileWars.getRedTeam());
+        }
+    }
 
-	@EventHandler
-	public void onExplosion(EntityExplodeEvent e){
-		if(e.getEntityType() != EntityType.FIREBALL)
-			return;
+    @EventHandler
+    public void onExplosion(EntityExplodeEvent e) {
+        if (e.getEntityType() != EntityType.FIREBALL) return;
 
-		double z = e.getLocation().getZ();
-		double distRed = Math.abs(Config.RedPortalZ + 0.5 - z);
-		double distBlue = Math.abs(Config.BluePortalZ + 0.5 - z);
-		if(distRed < 2 || distBlue < 2)
-			e.setCancelled(true);
-	}
+        double z = e.getLocation().getZ();
+        double distRed = Math.abs(Config.RedPortalZ + 0.5 - z);
+        double distBlue = Math.abs(Config.BluePortalZ + 0.5 - z);
+        if (distRed < 2 || distBlue < 2) e.setCancelled(true);
+    }
 }

@@ -22,21 +22,18 @@ package de.steamwar.routes
 import de.steamwar.ResponseError
 import de.steamwar.plugins.SWUserSession
 import de.steamwar.sql.SteamwarUser
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.java.Java
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.request.get
-import io.ktor.client.request.headers
-import io.ktor.client.statement.bodyAsText
+import io.ktor.client.*
+import io.ktor.client.engine.java.*
+import io.ktor.client.plugins.contentnegotiation.*
+import io.ktor.client.request.*
+import io.ktor.client.statement.*
 import io.ktor.http.*
-import io.ktor.serialization.kotlinx.json.json
+import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.server.sessions.clear
-import io.ktor.server.sessions.sessions
-import io.ktor.server.sessions.set
+import io.ktor.server.sessions.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -58,7 +55,8 @@ fun Route.configureAuth() {
 
             SteamwarUser.clear()
             val user = SteamwarUser.get(request.name)
-            val valid = user?.verifyPassword(request.password) ?: false
+            val valid = user?.verifyPassword(request.password)
+                ?: false
 
             if (!valid) {
                 call.respond(HttpStatusCode.Forbidden, ResponseError("Invalid username or password", "invalid"))
