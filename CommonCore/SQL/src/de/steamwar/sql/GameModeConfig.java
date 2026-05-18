@@ -468,6 +468,13 @@ public final class GameModeConfig<M, W> {
         public final boolean DisableIceForm;
 
         /**
+         * Disable block generators such as cobblestone, stone, obsidian and basalt
+         *
+         * @implSpec {@code false} by default
+         */
+        public final boolean DisableBlockGenerators;
+
+        /**
          * Allow leaving the arena area as spectator
          *
          * @implSpec {@code false} by default
@@ -498,6 +505,7 @@ public final class GameModeConfig<M, W> {
             GroundWalkable = loader.getBoolean("GroundWalkable", true);
             DisableSnowMelt = loader.getBoolean("DisableSnowMelt", false);
             DisableIceForm = loader.getBoolean("DisableIceForm", false);
+            DisableBlockGenerators = loader.getBoolean("DisableBlockGenerators", false);
             Leaveable = loader.getBoolean("Leaveable", false);
             AllowMissiles = loader.getBoolean("AllowMissiles", !EnterStages.isEmpty());
             NoFloor = loader.getBoolean("NoFloor", false);

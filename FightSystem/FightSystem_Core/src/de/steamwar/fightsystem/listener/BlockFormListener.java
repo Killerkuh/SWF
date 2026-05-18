@@ -27,17 +27,37 @@ import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockFormEvent;
+import java.util.EnumSet;
+import java.util.Set;
 
 @Linked
 public class BlockFormListener implements Listener {
 
+    private static final Set<Material> GENERATOR_BLOCKS = EnumSet.of(
+            Material.COBBLESTONE,
+            Material.STONE,
+            Material.OBSIDIAN,
+            Material.BASALT
+    );
+
     public BlockFormListener() {
-        new StateDependentListener(Config.GameModeConfig.Arena.DisableIceForm, FightState.All, this);
+        boolean enabled = Config.GameModeConfig.Arena.DisableIceForm
+                || Config.GameModeConfig.Arena.DisableBlockGenerators;
+        new StateDependentListener(enabled,
+                Config.GameModeConfig.Arena.DisableIceForm ? FightState.All : FightState.Running,
+                this);
     }
 
     @EventHandler
     public void onBlockForm(BlockFormEvent event) {
-        if (Config.ArenaRegion.inRegion(event.getBlock()) && event.getNewState().getType() == Material.ICE) {
+        if (!Config.ArenaRegion.inRegion(event.getBlock())) return;
+
+        Material material = event.getNewState().getType();
+        if (Config.GameModeConfig.Arena.DisableIceForm && material == Material.ICE) {
+            event.setCancelled(true);
+        } else if (Config.GameModeConfig.Arena.DisableBlockGenerators
+                && FightState.infight()
+                && GENERATOR_BLOCKS.contains(material)) {
             event.setCancelled(true);
         }
     }
