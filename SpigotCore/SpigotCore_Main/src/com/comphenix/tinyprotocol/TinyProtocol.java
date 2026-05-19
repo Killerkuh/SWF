@@ -423,6 +423,7 @@ public class TinyProtocol {
      */
     public final void close() {
         if (!closed) {
+            System.out.println("Close TinyProtocol");
             closed = true;
 
             // Remove our handlers
