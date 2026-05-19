@@ -74,7 +74,7 @@ public class DoubleJumpListener implements Listener {
         Player player = event.getPlayer();
         if (JumpAndRun.isPlayerInJumpAndRun(player)) return;
 
-        if(player.getLocation().add(0, -1, 0).getBlock().getType() == Material.AIR) return;
+        if (player.getLocation().add(0, -1, 0).getBlock().getType() == Material.AIR) return;
         if (LobbyPlayer.getLobbyPlayer(player).isFlying()) return;
 
         player.setAllowFlight(true);

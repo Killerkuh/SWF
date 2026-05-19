@@ -20,7 +20,8 @@
 package de.steamwar.core;
 
 public class CheckpointUtils {
-    private CheckpointUtils() {}
+    private CheckpointUtils() {
+    }
 
     public static void signalHandler() {
         try {

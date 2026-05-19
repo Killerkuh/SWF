@@ -32,9 +32,7 @@ public class TNTDistributor {
 
     public TNTDistributor() {
         new StateDependentTask(Winconditions.TNT_DISTRIBUTION, FightState.Running, () -> Fight.teams().forEach(team -> team.getPlayers().forEach(fp -> {
-            if (!fp.isLiving())
-                return;
-
+            if (!fp.isLiving()) return;
             fp.ifPlayer(player -> player.getInventory().addItem(new ItemStack(Material.TNT, 1)));
         })), 20, 20);
     }

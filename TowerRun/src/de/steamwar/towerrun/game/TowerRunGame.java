@@ -172,9 +172,11 @@ public class TowerRunGame {
     }
 
     private static void forEachChunk(ObjIntConsumer<Integer> executor) {
-        for (int x = getMinChunkX(); x <= getMaxChunkX(); x++)
-            for (int z = getMinChunkZ(); z <= getMaxChunkZ(); z++)
+        for (int x = getMinChunkX(); x <= getMaxChunkX(); x++) {
+            for (int z = getMinChunkZ(); z <= getMaxChunkZ(); z++) {
                 executor.accept(x, z);
+            }
+        }
     }
 
     private static void resetWorld() {
@@ -192,7 +194,8 @@ public class TowerRunGame {
 
         System.arraycopy(backupChunk.getSections(), 0, chunk.getSections(), 0, chunk.getSections().length);
 
-        for (Player p : Bukkit.getOnlinePlayers())
-            CraftbukkitWrapper.impl.sendChunk(p, x, z);
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            CraftbukkitWrapper.sendChunk(p, x, z);
+        }
     }
 }

@@ -57,8 +57,9 @@ public class Spectator implements Listener {
     public void handlePlayerJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
 
-        if(player.getGameMode() == GameMode.SPECTATOR)
+        if (player.getGameMode() == GameMode.SPECTATOR) {
             gameModeChange(player, GameMode.SPECTATOR);
+        }
     }
 
     @EventHandler
@@ -69,14 +70,16 @@ public class Spectator implements Listener {
     @SuppressWarnings("deprecation")
     private void gameModeChange(Player player, GameMode gameMode) {
         if (gameMode == GameMode.SPECTATOR) {
-            for(Player p : Bukkit.getServer().getOnlinePlayers()) {
-                if(p.getUniqueId() != player.getUniqueId())
+            for (Player p : Bukkit.getServer().getOnlinePlayers()) {
+                if (p.getUniqueId() != player.getUniqueId()) {
                     p.hidePlayer(player);
+                }
             }
         } else {
-            for(Player p : Bukkit.getServer().getOnlinePlayers()) {
-                if(p.getUniqueId() != player.getUniqueId())
+            for (Player p : Bukkit.getServer().getOnlinePlayers()) {
+                if (p.getUniqueId() != player.getUniqueId()) {
                     p.showPlayer(player);
+                }
             }
         }
     }
@@ -93,21 +96,22 @@ public class Spectator implements Listener {
                 continue;
             }
 
-            if (Config.isReferee(player))
-                continue;
+            if (Config.isReferee(player)) continue;
 
             FightPlayer fightPlayer = Fight.getFightPlayer(player);
             if (fightPlayer == null || !fightPlayer.getTeam().getExtendRegion().playerInRegion(player.getLocation())) {
-                if (pseudoSpectator.add(player))
+                if (pseudoSpectator.add(player)) {
                     pseudoSpectator(player, true);
+                }
             } else {
-                if (pseudoSpectator.remove(player))
+                if (pseudoSpectator.remove(player)) {
                     pseudoSpectator(player, false);
+                }
             }
         }
     }
 
     private static void pseudoSpectator(Player player, boolean enable) {
-        TinyProtocol.instance.sendPacket(player, ProtocolWrapper.impl.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.GAMEMODE, new GameProfile(player.getUniqueId(), player.getName()), enable ? GameMode.CREATIVE : GameMode.SPECTATOR));
+        TinyProtocol.instance.sendPacket(player, ProtocolWrapper.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.GAMEMODE, new GameProfile(player.getUniqueId(), player.getName()), enable ? GameMode.CREATIVE : GameMode.SPECTATOR));
     }
 }

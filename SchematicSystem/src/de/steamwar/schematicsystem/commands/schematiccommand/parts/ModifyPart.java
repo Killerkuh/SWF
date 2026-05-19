@@ -98,9 +98,9 @@ public class ModifyPart extends SWCommand {
         SteamwarUser user = getUser(player);
 
         if (name.equals("/")) {
-            if(node.getOwner() == user.getId()) {
+            if (node.getOwner() == user.getId()) {
                 node.setParent(null);
-            } else if(NodeMember.getNodeMember(node.getId(), user.getId()) != null) {
+            } else if (NodeMember.getNodeMember(node.getId(), user.getId()) != null) {
                 NodeMember member = NodeMember.getNodeMember(node.getId(), user.getId());
                 member.setParentId(null);
             } else {
@@ -113,18 +113,18 @@ public class ModifyPart extends SWCommand {
             String[] layers = name.split("/");
             if (invalidSchemName(player, layers)) return;
             SchematicNode newNode = mkdirs(layers, user, 0);
-            if(SchematicNode.parentsOfNode(user, newNode.getId()).stream().anyMatch(n -> n.getId() == node.getId())) {
+            if (SchematicNode.parentsOfNode(user, newNode.getId()).stream().anyMatch(n -> n.getId() == node.getId())) {
                 SchematicSystem.MESSAGE.send("COMMAND_MOVE_RECURSIVE", player);
                 return;
             }
 
-            if(node.getOwner() == user.getId()) {
+            if (node.getOwner() == user.getId()) {
                 SafeSchematicNode.Result result = SafeSchematicNode.setParent(user, node, newNode);
-                if(!result.isSuccessful()) {
+                if (!result.isSuccessful()) {
                     result.sendError(player);
                     return;
                 }
-            } else if(NodeMember.getNodeMember(node.getId(), user.getId()) != null) {
+            } else if (NodeMember.getNodeMember(node.getId(), user.getId()) != null) {
                 NodeMember member = NodeMember.getNodeMember(node.getId(), user.getId());
                 member.setParentId(newNode.getId());
             } else {
@@ -180,6 +180,6 @@ public class ModifyPart extends SWCommand {
     public void replacecolor(Player player, @Validator("isOwnerSchematicValidator") SchematicNode node) {
         boolean state = !node.replaceColor();
         node.setReplaceColor(state);
-        SchematicSystem.MESSAGE.send(state?"COMMAND_REPLACE_COLOR_ON":"COMMAND_REPLACE_COLOR_OFF", player, node.getName());
+        SchematicSystem.MESSAGE.send(state ? "COMMAND_REPLACE_COLOR_ON" : "COMMAND_REPLACE_COLOR_OFF", player, node.getName());
     }
 }

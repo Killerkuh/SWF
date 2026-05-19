@@ -45,7 +45,7 @@ public class IPSanitizer extends BasicListener {
     private static final Map<UUID, InetAddress> trueAddress = new HashMap<>(); // Will likely slightly leak over time
 
     public static InetAddress getTrueAddress(Player player) {
-        return trueAddress.getOrDefault(player.getUniqueId(), ((InetSocketAddress) ((ConnectedPlayer)player).getConnection().getChannel().remoteAddress()).getAddress());
+        return trueAddress.getOrDefault(player.getUniqueId(), ((InetSocketAddress) ((ConnectedPlayer) player).getConnection().getChannel().remoteAddress()).getAddress());
     }
 
     private static final Reflection.Field<MinecraftConnection, SocketAddress> remoteAddress = new Reflection.Field<>(MinecraftConnection.class, "remoteAddress");

@@ -293,8 +293,9 @@ public class SimulatorCursor implements Listener {
 
         if (!player.isSneaking()) {
             pos.setX(pos.getBlockX() + 0.5);
-            if (face == null || face.getModY() == 0)
+            if (face == null || face.getModY() == 0) {
                 pos.setY(pos.getBlockY() + 0.0);
+            }
             pos.setZ(pos.getBlockZ() + 0.5);
         }
 

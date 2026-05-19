@@ -83,7 +83,7 @@ public class SchematicSelector {
 
     public void open() {
         injectable.onSelectorCreate(this);
-        if(publicMode == PublicMode.PUBLIC_ONLY) {
+        if (publicMode == PublicMode.PUBLIC_ONLY) {
             this.user = SteamwarUser.byId(0);
         }
         openList(null);
@@ -103,9 +103,9 @@ public class SchematicSelector {
 
     private void openList(SchematicNode parent) {
         lastParent = parent;
-        List<SchematicNode> nodes = applySorting(filter != null?getFilteredSchematics():getSchematicList(parent));
+        List<SchematicNode> nodes = applySorting(filter != null ? getFilteredSchematics() : getSchematicList(parent));
 
-        if(sdoTrigger) {
+        if (sdoTrigger) {
             sdoTrigger = false;
             openList(nodes.get(0));
             return;
@@ -113,18 +113,19 @@ public class SchematicSelector {
 
         List<SWListInv.SWListEntry<SchematicNode>> list = new ArrayList<>();
 
-        if(depth != 0) {
-            list.add(new SWListInv.SWListEntry<>(new SWItem(Material.ARROW, Core.MESSAGE.parse("SCHEM_SELECTOR_BACK", player), clickType -> {}).setCustomModelData(CMDs.BACK), null));
+        if (depth != 0) {
+            list.add(new SWListInv.SWListEntry<>(new SWItem(Material.ARROW, Core.MESSAGE.parse("SCHEM_SELECTOR_BACK", player), clickType -> {
+            }).setCustomModelData(CMDs.BACK), null));
         }
 
         for (SchematicNode node : nodes) {
-            if(node.getName().equals("//copy")) continue;
+            if (node.getName().equals("//copy")) continue;
             list.add(renderItem(node));
         }
 
-        SWListInv<SchematicNode> inv = new SWListInv<>(player, MessageFormat.format(injectable.createTitle(player), target.target.getName(player), (filter == null || filter.getName() == null)?(parent == null?"/":parent.generateBreadcrumbs(user)):filter.getName()), false, list, (clickType, node) -> handleClick(node, parent));
-        if(publicMode == PublicMode.ALL) {
-            if(user.getId() == 0) {
+        SWListInv<SchematicNode> inv = new SWListInv<>(player, MessageFormat.format(injectable.createTitle(player), target.target.getName(player), (filter == null || filter.getName() == null) ? (parent == null ? "/" : parent.generateBreadcrumbs(user)) : filter.getName()), false, list, (clickType, node) -> handleClick(node, parent));
+        if (publicMode == PublicMode.ALL) {
+            if (user.getId() == 0) {
                 inv.setItem(48, new SWItem(Material.BUCKET, Core.MESSAGE.parse("SCHEM_SELECTOR_OWN", player), clickType -> {
                     this.user = SteamwarUser.get(player.getUniqueId());
                     openList(null);
@@ -136,21 +137,21 @@ public class SchematicSelector {
                 }).setCustomModelData(CMDs.Schematic.PUBLIC_SCHEMS));
             }
         }
-        if(target.target.dirs) {
-            inv.setItem(49, SWItem.getDye(10), Core.MESSAGE.parse("SCHEM_SELECTOR_SEL_DIR", player), clickType -> {
+        if (target.target.dirs) {
+            inv.setItem(49, Material.LIME_DYE, Core.MESSAGE.parse("SCHEM_SELECTOR_SEL_DIR", player), clickType -> {
                 player.closeInventory();
                 callback.accept(parent);
             });
         }
-        if(user.getId() != 0) {
+        if (user.getId() != 0) {
             inv.setItem(50, new SWItem(Material.CHEST, Core.MESSAGE.parse("SCHEM_SELECTOR_NEW_DIR", player), clickType -> createFolderIn(parent)).setCustomModelData(CMDs.Schematic.NEW_DIR));
         }
         inv.setItem(51, new SWItem(Material.NAME_TAG, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER", player), clickType -> openFilter()).setCustomModelData(CMDs.Schematic.FILTER));
         inv.setItem(47, new SWItem(sorting.mat, Core.MESSAGE.parse("SCHEM_SELECTOR_SORTING", player), Arrays.asList(
                 Core.MESSAGE.parse("SCHEM_SELECTOR_SORTING_CURRENT", player, sorting.parseName(player)),
-                Core.MESSAGE.parse("SCHEM_SELECTOR_SORTING_DIRECTION", player, Core.MESSAGE.parse(invertSorting?"SCHEM_SELECTOR_SORTING_DSC":"SCHEM_SELECTOR_SORTING_ASC", player))
+                Core.MESSAGE.parse("SCHEM_SELECTOR_SORTING_DIRECTION", player, Core.MESSAGE.parse(invertSorting ? "SCHEM_SELECTOR_SORTING_DSC" : "SCHEM_SELECTOR_SORTING_ASC", player))
         ), invertSorting, click -> {
-            if(click.isLeftClick()) {
+            if (click.isLeftClick()) {
                 cycleSorting();
             } else {
                 invertSorting = !invertSorting;
@@ -163,13 +164,13 @@ public class SchematicSelector {
     }
 
     private SchematicNode dirUp(SchematicNode parent) {
-        if(parent == null) {
+        if (parent == null) {
             // Gracefully handle unexpected Updir in Root Folder
             depth = 0;
             return null;
         }
-        if(!singleDirOpen) {
-            if(NodeMember.getNodeMember(parent.getId(), user.getId()) != null) {
+        if (!singleDirOpen) {
+            if (NodeMember.getNodeMember(parent.getId(), user.getId()) != null) {
                 return NodeMember.getNodeMember(parent.getId(), user.getId()).getParent().map(integer -> SchematicNode.byIdAndUser(user, integer)).orElse(null);
             } else {
                 return getParent(parent).orElse(null);
@@ -179,7 +180,7 @@ public class SchematicSelector {
             do {
                 sdoTrigger = false;
                 currentParent = currentParent.flatMap(this::getParent);
-                if(!currentParent.isPresent()) {
+                if (!currentParent.isPresent()) {
                     break;
                 }
                 getSchematicList(currentParent.get());
@@ -189,13 +190,13 @@ public class SchematicSelector {
     }
 
     private void handleClick(SchematicNode node, SchematicNode parent) {
-        if(node == null) {
+        if (node == null) {
             depth--;
             openList(dirUp(parent));
             return;
         }
-        if(node.isDir()) {
-            if(filter != null && target.target.dirs) {
+        if (node.isDir()) {
+            if (filter != null && target.target.dirs) {
                 player.closeInventory();
                 callback.accept(node);
                 return;
@@ -211,19 +212,19 @@ public class SchematicSelector {
 
     private void cycleSorting() {
         int next = sorting.ordinal() + 1;
-        if(next >= all_sortings.length) {
+        if (next >= all_sortings.length) {
             next = 0;
         }
         sorting = all_sortings[next];
     }
 
     private List<SchematicNode> applySorting(List<SchematicNode> nodes) {
-        if(sorting == Sorting.NAME && !invertSorting) {
+        if (sorting == Sorting.NAME && !invertSorting) {
             return nodes;
         }
 
         Comparator<SchematicNode> comparator = sorting.comparator;
-        if(invertSorting) {
+        if (invertSorting) {
             comparator = comparator.reversed();
         }
 
@@ -234,15 +235,15 @@ public class SchematicSelector {
     private SWListInv.SWListEntry<SchematicNode> renderItem(SchematicNode node) {
         Material m = SWItem.getMaterial(node.getItem());
 
-        String name = Core.MESSAGE.parse((filter != null && filter.name == null)?"SCHEM_SELECTOR_ITEM_NAME":"SCHEM_SELECTOR_ITEM_NAME_FILTER", player, node.getName());
+        String name = Core.MESSAGE.parse((filter != null && filter.name == null) ? "SCHEM_SELECTOR_ITEM_NAME" : "SCHEM_SELECTOR_ITEM_NAME_FILTER", player, node.getName());
 
-        if(filter != null && filter.getName() != null) {
+        if (filter != null && filter.getName() != null) {
             name = name.replace(filter.getName(), Core.MESSAGE.parse("SCHEM_SELECTOR_ITEM_REPLACE", player, filter.getName()));
         }
 
         SWItem item = new SWItem(m, name, Collections.singletonList(node.isDir() ? (Core.MESSAGE.parse("SCHEM_SELECTOR_DIR", player)) : Core.MESSAGE.parse("SCHEM_SELECTOR_ITEM_LORE_TYPE", player, node.getSchemtype().name())), !node.isDir() && !node.getSchemtype().writeable(), click -> {
         });
-        if(!node.isDir() && node.getRank() > 0) {
+        if (!node.isDir() && node.getRank() > 0) {
             item.setLore(Arrays.asList(Core.MESSAGE.parse("SCHEM_SELECTOR_ITEM_LORE_TYPE", player, node.getSchemtype().name()), Core.MESSAGE.parse("SCHEM_SELECTOR_RANK", player, node.getRank())));
         }
         return new SWListInv.SWListEntry<>(item, node);
@@ -251,7 +252,7 @@ public class SchematicSelector {
     private void addLeftCloseAction(SWAnvilInv inv, Runnable runnable) {
         AtomicBoolean wasLeft = new AtomicBoolean(false);
         inv.addCloseCallback(() -> {
-            if(injectable.onAnvilInvCloseAction(this) == SchematicSelectorInjectable.AnvilInvCloseAction.REOPEN && !wasLeft.get()) {
+            if (injectable.onAnvilInvCloseAction(this) == SchematicSelectorInjectable.AnvilInvCloseAction.REOPEN && !wasLeft.get()) {
                 player.closeInventory();
                 Bukkit.getScheduler().runTaskLater(Core.getInstance(), runnable, 1);
             }
@@ -266,9 +267,9 @@ public class SchematicSelector {
         SWAnvilInv inv = new SWAnvilInv(player, Core.MESSAGE.parse("SCHEM_SELECTOR_CREATE_DIR_TITLE", player));
         inv.setItem(Material.CHEST, Collections.singletonList(Core.MESSAGE.parse("SCHEM_SELECTOR_CLICK_BACK", player)), false);
         inv.setCallback(s -> {
-            if(!SchematicNode.invalidSchemName(new String[] {s})) {
-                if(injectable.onFolderCreate(this, s)) {
-                    SchematicNode.createSchematicDirectory(user.getId(), s, parent==null?0:parent.getId());
+            if (!SchematicNode.invalidSchemName(new String[]{s})) {
+                if (injectable.onFolderCreate(this, s)) {
+                    SchematicNode.createSchematicDirectory(user.getId(), s, parent == null ? 0 : parent.getId());
                     openList(parent);
                 }
                 return;
@@ -286,7 +287,7 @@ public class SchematicSelector {
 
         SWInventory inv = new SWInventory(player, 9 * 2, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_TITLE", player));
         InvCallback nameCallback = clickType -> {
-            if(clickType.isRightClick()) {
+            if (clickType.isRightClick()) {
                 filter = filter.withName(null);
                 openFilter();
             } else {
@@ -300,21 +301,21 @@ public class SchematicSelector {
                 swAnvilInv.open();
             }
         };
-        if(filter.getName() == null) {
+        if (filter.getName() == null) {
             inv.setItem(0, Material.NAME_TAG, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_NAME", player), nameCallback);
         } else {
             inv.setItem(0, Material.NAME_TAG, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_NAME", player), Collections.singletonList(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_NAME_SEARCH", player, filter.getName())), true, nameCallback);
         }
 
         InvCallback ownerCallback = clickType -> {
-            if(clickType.isRightClick()) {
+            if (clickType.isRightClick()) {
                 filter = filter.withOwner(null);
                 openFilter();
             } else {
                 SWAnvilInv swAnvilInv = new SWAnvilInv(player, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_ENTER_OWNER", player));
-                swAnvilInv.setItem(SWItem.getMaterial("SKULL_ITEM"), (byte) 3, Collections.singletonList(Core.MESSAGE.parse("SCHEM_SELECTOR_CLICK_BACK", player)), false);
+                swAnvilInv.setItem(Material.SKELETON_SKULL, (byte) 3, Collections.singletonList(Core.MESSAGE.parse("SCHEM_SELECTOR_CLICK_BACK", player)), false);
                 swAnvilInv.setCallback(s -> {
-                    if(SteamwarUser.get(s) != null) {
+                    if (SteamwarUser.get(s) != null) {
                         filter = filter.withOwner(SteamwarUser.get(s).getId());
                     }
                     openFilter();
@@ -323,8 +324,8 @@ public class SchematicSelector {
                 swAnvilInv.open();
             }
         };
-        if(filter.getOwner() == null) {
-            inv.setItem(1, SWItem.getMaterial("SKULL_ITEM"), (byte) 3, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_OWNER", player), ownerCallback);
+        if (filter.getOwner() == null) {
+            inv.setItem(1, Material.SKELETON_SKULL, (byte) 3, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_OWNER", player), ownerCallback);
         } else {
             SteamwarUser tUser = SteamwarUser.byId(filter.getOwner());
             SWItem item = SWItem.getPlayerSkull(tUser.getUserName());
@@ -335,14 +336,15 @@ public class SchematicSelector {
             inv.setItem(1, item);
         }
 
-        if(target.target != Target.SCHEMATIC_TYPE) {
+        if (target.target != Target.SCHEMATIC_TYPE) {
             InvCallback schemTypeCallback = clickType -> {
-                if(clickType.isRightClick()) {
+                if (clickType.isRightClick()) {
                     filter = filter.withType(null);
                     openFilter();
                 } else {
                     List<SWListInv.SWListEntry<SchematicType>> types = new ArrayList<>();
-                    SchematicType.values().forEach(schematicType -> types.add(new SWListInv.SWListEntry<>(new SWItem(SWItem.getMaterial(schematicType.getMaterial()), "§e" + schematicType.name(), Collections.emptyList(), schematicType.fightType(), n -> {}), schematicType)));
+                    SchematicType.values().forEach(schematicType -> types.add(new SWListInv.SWListEntry<>(new SWItem(SWItem.getMaterial(schematicType.getMaterial()), "§e" + schematicType.name(), Collections.emptyList(), schematicType.fightType(), n -> {
+                    }), schematicType)));
                     SWListInv<SchematicType> listInv = new SWListInv<>(player, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_SEL_TYPE", player), types, (clickType1, schematicType) -> {
                         filter = filter.withType(schematicType);
                         openFilter();
@@ -351,7 +353,7 @@ public class SchematicSelector {
                 }
             };
 
-            if(filter.getType() == null) {
+            if (filter.getType() == null) {
                 inv.setItem(2, SWItem.getMaterial(SchematicType.Normal.getMaterial()), Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_TYPE", player), schemTypeCallback);
             } else {
                 inv.setItem(2, SWItem.getMaterial(filter.getType().getMaterial()), Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_TYPE", player), Collections.singletonList(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_TYPE_SEARCH", player, filter.getType().name())), true, schemTypeCallback);
@@ -359,7 +361,7 @@ public class SchematicSelector {
         }
 
         InvCallback materialCallback = clickType -> {
-            if(clickType.isRightClick()) {
+            if (clickType.isRightClick()) {
                 filter = filter.withItem(null);
                 openFilter();
             } else {
@@ -370,9 +372,9 @@ public class SchematicSelector {
             }
         };
 
-        final int iSlot = target.target == Target.SCHEMATIC_TYPE?2:3;
+        final int iSlot = target.target == Target.SCHEMATIC_TYPE ? 2 : 3;
 
-        if(filter.getItem() == null) {
+        if (filter.getItem() == null) {
             inv.setItem(iSlot, Material.STONE, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_MAT", player), materialCallback);
         } else {
             inv.setItem(iSlot, filter.getItem(), Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_MAT", player), Collections.singletonList(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_MAT_SEARCH", player, filter.getItem().name())), true, materialCallback);
@@ -397,7 +399,8 @@ public class SchematicSelector {
         for (int i = 0; i < filters.length; i++) {
             SelectorFilter filterCached = filters[i];
             if (filterCached == null) {
-                inv.setItem(i + 9, new SWItem(Material.BARRIER, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_EMPTY", player), click -> {}));
+                inv.setItem(i + 9, new SWItem(Material.BARRIER, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_EMPTY", player), click -> {
+                }));
             } else {
                 SWItem item = filterCached.toItemStack(player);
                 item.setEnchanted(filterCached.equals(filter));
@@ -408,19 +411,19 @@ public class SchematicSelector {
             }
         }
 
-        inv.setItem(7, SWItem.getDye(1), Core.MESSAGE.parse("SCHEM_SELECTOR_CANCEL", player), clickType -> {
+        inv.setItem(7, Material.RED_DYE, Core.MESSAGE.parse("SCHEM_SELECTOR_CANCEL", player), clickType -> {
             filter = null;
             depth = 0;
             openList(null);
         });
-        inv.setItem(8, SWItem.getDye(10), Core.MESSAGE.parse("SCHEM_SELECTOR_GO", player), clickType -> {
+        inv.setItem(8, Material.LIME_DYE, Core.MESSAGE.parse("SCHEM_SELECTOR_GO", player), clickType -> {
             if (!filter.equals(filters[0])) {
                 for (int i = filters.length - 1; i > 0; i--) {
-                    filters[i] = filters[i-1];
+                    filters[i] = filters[i - 1];
                     if (filter.equals(filters[i])) {
                         filters[i] = null;
                         for (int j = i; j < filters.length - 1; j++) {
-                            filters[j] = filters[j+1];
+                            filters[j] = filters[j + 1];
                         }
                         filters[filters.length - 1] = null;
                     }
@@ -455,10 +458,10 @@ public class SchematicSelector {
             injectable.onNodeFilter(this, node);
             return !filter.matches(node);
         });
-        if(target.target == Target.DIRECTORY) {
+        if (target.target == Target.DIRECTORY) {
             nodes.removeIf(node -> !node.isDir());
         }
-        if(target.target == Target.SCHEMATIC_TYPE) {
+        if (target.target == Target.SCHEMATIC_TYPE) {
             nodes.removeIf(node -> node.isDir() || !node.getSchemtype().equals(target.type));
         }
         return nodes;
@@ -472,13 +475,13 @@ public class SchematicSelector {
                 nodes.removeIf(node -> !node.isDir());
                 break;
             case SCHEMATIC_TYPE:
-                nodes.addAll(SchematicNode.accessibleByUserTypeParent(user, target.type, parent==null?null:parent.getId()));
+                nodes.addAll(SchematicNode.accessibleByUserTypeParent(user, target.type, parent == null ? null : parent.getId()));
                 break;
             default:
-                nodes.addAll(SchematicNode.list(user, parent == null?null:parent.getId()));
+                nodes.addAll(SchematicNode.list(user, parent == null ? null : parent.getId()));
         }
 
-        if(singleDirOpen && nodes.size() == 1 && nodes.get(0).isDir()) {
+        if (singleDirOpen && nodes.size() == 1 && nodes.get(0).isDir()) {
             sdoTrigger = true;
         }
         return nodes;
@@ -553,22 +556,22 @@ public class SchematicSelector {
         public boolean matches(SchematicNode node) {
             boolean matches = name == null || node.getName().contains(name);
 
-            if(owner != null && node.getOwner() != owner) {
+            if (owner != null && node.getOwner() != owner) {
                 matches = false;
             }
 
-            if(type != null && (node.isDir() || !node.getSchemtype().equals(type))) {
+            if (type != null && (node.isDir() || !node.getSchemtype().equals(type))) {
                 matches = false;
             }
 
-            if(item != null) {
+            if (item != null) {
                 String i;
-                if(node.getItem().isEmpty()) {
-                    i = node.isDir()?"CHEST":"CAULDRON";
+                if (node.getItem().isEmpty()) {
+                    i = node.isDir() ? "CHEST" : "CAULDRON";
                 } else {
                     i = node.getItem();
                 }
-                if(!item.name().equals(i)) {
+                if (!item.name().equals(i)) {
                     matches = false;
                 }
             }
@@ -581,16 +584,16 @@ public class SchematicSelector {
 
         public List<String> getItemLore(Player player) {
             List<String> lore = new ArrayList<>(4);
-            if(name != null) {
+            if (name != null) {
                 lore.add(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_NAME_SEARCH", player, name));
             }
-            if(owner != null) {
+            if (owner != null) {
                 lore.add(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_OWNER_SEARCH", player, SteamwarUser.byId(owner).getUserName()));
             }
-            if(type != null) {
+            if (type != null) {
                 lore.add(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_TYPE_SEARCH", player, type.name()));
             }
-            if(item != null) {
+            if (item != null) {
                 lore.add(Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_MAT_SEARCH", player, item.name()));
             }
 
@@ -604,18 +607,22 @@ public class SchematicSelector {
             List<String> lore = getItemLore(player);
 
             if (name != null) {
-                return new SWItem(Material.NAME_TAG, itemName, lore, false, click -> {});
+                return new SWItem(Material.NAME_TAG, itemName, lore, false, click -> {
+                });
             } else if (owner != null) {
                 SWItem playerSkull = SWItem.getPlayerSkull(SteamwarUser.byId(owner).getUserName());
                 playerSkull.setName(itemName);
                 playerSkull.setLore(lore);
                 return playerSkull;
             } else if (type != null) {
-                return new SWItem(SWItem.getMaterial(type.getMaterial()), itemName, lore, false, n -> {});
+                return new SWItem(SWItem.getMaterial(type.getMaterial()), itemName, lore, false, n -> {
+                });
             } else if (item != null) {
-                return new SWItem(item, itemName, lore, false, click -> {});
+                return new SWItem(item, itemName, lore, false, click -> {
+                });
             } else {
-                return new SWItem(Material.BARRIER, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_TITLE_EMPTY", player), Collections.emptyList(), false, click -> {});
+                return new SWItem(Material.BARRIER, Core.MESSAGE.parse("SCHEM_SELECTOR_FILTER_TITLE_EMPTY", player), Collections.emptyList(), false, click -> {
+                });
             }
         }
 
@@ -623,8 +630,8 @@ public class SchematicSelector {
             JsonObject object = new JsonObject();
             object.addProperty("name", name);
             object.addProperty("owner", owner);
-            object.addProperty("type", type == null?null:type.toDB());
-            object.addProperty("item", item == null?null:item.name());
+            object.addProperty("type", type == null ? null : type.toDB());
+            object.addProperty("item", item == null ? null : item.name());
 
             return object;
         }
@@ -640,13 +647,13 @@ public class SchematicSelector {
     private enum Sorting {
         NAME(Material.PAPER, "SCHEM_SELECTOR_SORTING_NAME", Comparator.comparing(SchematicNode::getName)),
         TYPE(Material.CAULDRON, "SCHEM_SELECTOR_SORTING_TYPE", (o1, o2) -> {
-            if(o1.isDir() || o2.isDir()) {
+            if (o1.isDir() || o2.isDir()) {
                 return Boolean.compare(o1.isDir(), o2.isDir());
             } else {
                 return o1.getSchemtype().name().compareTo(o2.getSchemtype().name());
             }
         }),
-        LAST_UPDATED(SWItem.getMaterial("WATCH"), "SCHEM_SELECTOR_SORTING_UPDATE", Comparator.comparing(SchematicNode::getLastUpdate));
+        LAST_UPDATED(Material.CLOCK, "SCHEM_SELECTOR_SORTING_UPDATE", Comparator.comparing(SchematicNode::getLastUpdate));
 
         private final Material mat;
         private final String name;

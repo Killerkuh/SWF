@@ -20,14 +20,11 @@
 package de.steamwar.tntleague.config
 
 import de.steamwar.tntleague.plugin
-import de.steamwar.kotlin.util.Area
-import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.configuration.ConfigurationSection
 import org.bukkit.configuration.file.YamlConfiguration
-import org.bukkit.entity.WanderingTrader
 import java.io.File
 import kotlin.math.abs
 import kotlin.properties.Delegates
@@ -79,7 +76,8 @@ object TNTLeagueWorldConfig {
 }
 
 fun ConfigurationSection.getWorldLocation(s: String, default: Location? = null): Location {
-    val section = getConfigurationSection(s) ?: return default!!
+    val section = getConfigurationSection(s)
+        ?: return default!!
 
     val x = section.getDouble("x")
     val y = section.getDouble("y")

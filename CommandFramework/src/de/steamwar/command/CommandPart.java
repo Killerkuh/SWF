@@ -148,7 +148,8 @@ class CommandPart<T> {
             List<Object> currentArgs = new ArrayList<>(mappedArgs);
             List<Object> varArgs = new ArrayList<>();
             for (int i = startIndex; i < args.length - 1; i++) {
-                CheckArgumentResult validArgument = checkArgument((ignore) -> {}, sender, args, mappedArgs, i);
+                CheckArgumentResult validArgument = checkArgument((ignore) -> {
+                }, sender, args, mappedArgs, i);
                 if (!validArgument.success) return;
                 varArgs.add(validArgument.value);
             }
@@ -162,7 +163,8 @@ class CommandPart<T> {
         }
 
         if (args.length - 1 > startIndex) {
-            CheckArgumentResult checkArgumentResult = checkArgument((ignore) -> {}, sender, args, mappedArgs, startIndex);
+            CheckArgumentResult checkArgumentResult = checkArgument((ignore) -> {
+            }, sender, args, mappedArgs, startIndex);
             if (checkArgumentResult.success && next != null) {
                 if (!ignoreAsArgument) {
                     mappedArgs.add(checkArgumentResult.value);

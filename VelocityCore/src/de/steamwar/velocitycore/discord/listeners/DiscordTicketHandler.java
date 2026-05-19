@@ -86,7 +86,7 @@ public class DiscordTicketHandler extends ListenerAdapter {
     @Override
     public void onGenericComponentInteractionCreate(@NotNull GenericComponentInteractionCreateEvent event) {
         MessageChannel messageChannel = event.getChannel();
-        if(messageChannel instanceof TextChannel channel && channel.getParentCategoryIdLong() != 0 && channel.getParentCategoryId().equals(TICKET_CATEGORY) && event.getComponentId().startsWith("close-")) {
+        if (messageChannel instanceof TextChannel channel && channel.getParentCategoryIdLong() != 0 && channel.getParentCategoryId().equals(TICKET_CATEGORY) && event.getComponentId().startsWith("close-")) {
             LinkedList<StringBuilder> messages = channel.getIterableHistory().reverse().complete().stream()
                     .filter(message -> !message.getAuthor().isSystem() && !message.getAuthor().isBot())
                     .map(message -> {
@@ -96,7 +96,7 @@ public class DiscordTicketHandler extends ListenerAdapter {
                                 .append(message.getContentRaw())
                                 .append("\n");
 
-                        if(!message.getAttachments().isEmpty()) {
+                        if (!message.getAttachments().isEmpty()) {
                             message.getAttachments().forEach(attachment -> stringBuilder.append(attachment.getUrl()));
                             stringBuilder.append("\n");
                         }
@@ -113,7 +113,7 @@ public class DiscordTicketHandler extends ListenerAdapter {
                     .setTitle(event.getChannel().getName());
 
             User user;
-            if(channel.getTopic() != null && !channel.getTopic().isEmpty()) {
+            if (channel.getTopic() != null && !channel.getTopic().isEmpty()) {
                 user = event.getJDA().retrieveUserById(channel.getTopic()).complete();
                 embedBuilder.setAuthor(user.getName(), null, user.getAvatarUrl());
             } else {
@@ -122,12 +122,12 @@ public class DiscordTicketHandler extends ListenerAdapter {
 
             TextChannel logChannel = event.getGuild().getTextChannelById(TICKET_LOG);
             SplitUtil.split(
-                    messages.stream()
-                            .map(StringBuilder::toString).collect(Collectors.joining()),
-                    2000,
-                    SplitUtil.Strategy.NEWLINE,
-                    SplitUtil.Strategy.ANYWHERE
-            ).stream().map(message -> new MessageCreateBuilder().setEmbeds(embedBuilder.setDescription(message).build()))
+                            messages.stream()
+                                    .map(StringBuilder::toString).collect(Collectors.joining()),
+                            2000,
+                            SplitUtil.Strategy.NEWLINE,
+                            SplitUtil.Strategy.ANYWHERE
+                    ).stream().map(message -> new MessageCreateBuilder().setEmbeds(embedBuilder.setDescription(message).build()))
                     .forEach(builder -> {
                         MessageCreateData createData = builder.build();
                         logChannel.sendMessage(createData).queue();
@@ -144,22 +144,22 @@ public class DiscordTicketHandler extends ListenerAdapter {
     @Override
     public void onMessageReceived(@NotNull MessageReceivedEvent event) {
         MessageChannel channel = event.getChannel();
-        if(
+        if (
                 channel instanceof TextChannel textChannel &&
-                textChannel.getParentCategoryIdLong() != 0 &&
-                textChannel.getParentCategoryId().equals(TICKET_CATEGORY) &&
-                !channel.getId().equals(TICKET_CHANNEL) &&
-                !channel.getId().equals(TICKET_LOG)
+                        textChannel.getParentCategoryIdLong() != 0 &&
+                        textChannel.getParentCategoryId().equals(TICKET_CATEGORY) &&
+                        !channel.getId().equals(TICKET_CHANNEL) &&
+                        !channel.getId().equals(TICKET_LOG)
         ) {
-            if(event.getAuthor().isBot())
-                return;
+            if (event.getAuthor().isBot()) return;
 
             ChatterGroup receivers = new ChatterGroup(Chatter.allStream().filter(player -> player.user().hasPerm(UserPerm.TICKET_LOG)));
             try {
                 SteamwarUser user = SteamwarUser.get(Long.parseLong(textChannel.getTopic()));
-                if(user != null && !user.perms().contains(UserPerm.TEAM))
+                if (user != null && !user.perms().contains(UserPerm.TEAM)) {
                     receivers = new ChatterGroup(receivers, Chatter.of(user));
-            } catch(NumberFormatException e) {
+                }
+            } catch (NumberFormatException e) {
                 //ignored
             }
 

@@ -60,6 +60,7 @@ import org.bukkit.scoreboard.Team;
 public class Permanent implements Listener {
 
     private static final Team spectatorTeam = FightScoreboard.getBukkitTeam("Spectator");
+
     static {
         BountifulWrapper.impl.setNametagVisibility(spectatorTeam);
         spectatorTeam.setNameTagVisibility(NameTagVisibility.NEVER);
@@ -74,9 +75,9 @@ public class Permanent implements Listener {
     }
 
     @EventHandler
-    public void handlePlayerRespawn(PlayerRespawnEvent event){
+    public void handlePlayerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        if(Fight.fighting(player)) {
+        if (Fight.fighting(player)) {
             player.setGameMode(GameMode.SPECTATOR);
 
             FightTeam team = Fight.getPlayerTeam(player);
@@ -104,7 +105,7 @@ public class Permanent implements Listener {
             player.setGameMode(GameMode.SPECTATOR);
             spectatorTeam.addEntry(player.getName());
             player.teleport(Config.SpecSpawn);
-        } else if(fp != null && !fp.isLiving()) {
+        } else if (fp != null && !fp.isLiving()) {
             player.setGameMode(GameMode.SPECTATOR);
             player.teleport(fp.getTeam().getSpawn());
         }
@@ -112,20 +113,23 @@ public class Permanent implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void handlePlayerDeath(PlayerDeathEvent event) {
-        if(!Config.GameModeConfig.Arena.Leaveable || Fight.fighting(event.getEntity()))
+        if (!Config.GameModeConfig.Arena.Leaveable || Fight.fighting(event.getEntity())) {
             event.setDeathMessage(null);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void handlePlayerLeave(PlayerQuitEvent event) {
-        if(!Config.GameModeConfig.Arena.Leaveable)
+        if (!Config.GameModeConfig.Arena.Leaveable) {
             event.setQuitMessage(null);
+        }
     }
 
     @EventHandler
     public void handleFoodLevelChange(FoodLevelChangeEvent event) {
-        if(Fight.fighting((Player) event.getEntity()))
+        if (Fight.fighting(event.getEntity())) {
             event.setCancelled(true);
+        }
     }
 
     @EventHandler
@@ -134,46 +138,48 @@ public class Permanent implements Listener {
     }
 
     @EventHandler
-    public void onSpawnerSpawn(SpawnerSpawnEvent e){
-        if(Config.ArenaRegion.inRegion(e.getSpawner().getBlock()))
+    public void onSpawnerSpawn(SpawnerSpawnEvent e) {
+        if (Config.ArenaRegion.inRegion(e.getSpawner().getBlock())) {
             e.setCancelled(true);
+        }
     }
 
     @EventHandler
     public void onSleep(PlayerBedEnterEvent e) {
-        if(Fight.fighting(e.getPlayer()))
+        if (Fight.fighting(e.getPlayer())) {
             e.setCancelled(true);
+        }
     }
 
     @EventHandler
     public void onCrafting(CraftItemEvent e) {
-        if(Fight.fighting((Player) e.getWhoClicked()))
+        if (Fight.fighting(e.getWhoClicked())) {
             e.setCancelled(true);
+        }
     }
 
     @EventHandler
-    public void onFurnace(FurnaceSmeltEvent e){
-        if(Config.ArenaRegion.inRegion(e.getBlock()))
+    public void onFurnace(FurnaceSmeltEvent e) {
+        if (Config.ArenaRegion.inRegion(e.getBlock())) {
             e.setCancelled(true);
+        }
     }
 
     @EventHandler
     public void onDropPickup(PlayerPickupItemEvent e) {
-        if(!(Config.ArenaRegion.inRegion(e.getItem().getLocation())))
-            return;
+        if (!(Config.ArenaRegion.inRegion(e.getItem().getLocation()))) return;
         Player player = e.getPlayer();
 
         ItemStack stack = e.getItem().getItemStack();
-        if(Config.GameModeConfig.Kits.PersonalKits) {
-            if(Config.GameModeConfig.Kits.ForbiddenItems.contains(stack.getType())) {
+        if (Config.GameModeConfig.Kits.PersonalKits) {
+            if (Config.GameModeConfig.Kits.ForbiddenItems.contains(stack.getType())) {
                 e.setCancelled(true);
             }
         } else {
             FightPlayer fp = Fight.getFightPlayer(player);
-            if(fp == null)
-                return;
+            if (fp == null) return;
 
-            if(!fp.getKit().contains(stack)) {
+            if (!fp.getKit().contains(stack)) {
                 e.setCancelled(true);
             }
         }
@@ -189,7 +195,7 @@ public class Permanent implements Listener {
         }
         if (!Config.GameModeConfig.Arena.WaterDamage) return;
         e.blockList().removeIf(block -> {
-            if(block.getType() == Material.TNT) {
+            if (block.getType() == Material.TNT) {
                 return false;
             } else {
                 block.setType(Material.AIR);
@@ -200,18 +206,19 @@ public class Permanent implements Listener {
 
     @EventHandler
     public void onWorldLoad(WorldLoadEvent e) {
-        if(!Config.GameModeConfig.Arena.Leaveable)
+        if (!Config.GameModeConfig.Arena.Leaveable) {
             e.getWorld().setAutoSave(false);
+        }
     }
 
     @EventHandler
     public void onBlockFromTo(BlockFromToEvent event) {
-        if(!event.getBlock().getType().equals(Material.DRAGON_EGG)) return;
+        if (!event.getBlock().getType().equals(Material.DRAGON_EGG)) return;
 
         for (FightTeam team : Fight.teams()) {
-            if(team.getExtendRegion().inRegion(event.getBlock())){
+            if (team.getExtendRegion().inRegion(event.getBlock())) {
 
-                if(team.getExtendRegion().inRegion(event.getToBlock())) return;
+                if (team.getExtendRegion().inRegion(event.getToBlock())) return;
 
             }
         }
@@ -223,19 +230,22 @@ public class Permanent implements Listener {
     public void onBlockDispense(BlockDispenseEvent e) {
         Block block = e.getBlock();
 
-        if(!Config.ArenaRegion.inRegion(block))
+        if (!Config.ArenaRegion.inRegion(block)) {
             return;
+        }
 
-        if(e.getItem().getType() == Material.TNT || FlatteningWrapper.impl.isFacingWater(block))
+        if (e.getItem().getType() == Material.TNT || FlatteningWrapper.impl.isFacingWater(block)) {
             e.setCancelled(true);
+        }
     }
 
     @EventHandler
     public void blockPlace(BlockPlaceEvent event) {
         Player player = event.getPlayer();
         Block block = event.getBlock();
-        if(Fight.teams().stream().anyMatch(team -> team.getExtendRegion().inRegion(block)))
+        if (Fight.teams().stream().anyMatch(team -> team.getExtendRegion().inRegion(block))) {
             return;
+        }
 
         event.setCancelled(true);
         FightSystem.getMessage().sendPrefixless("NO_BLOCK_PLACE", player, ChatMessageType.ACTION_BAR);
@@ -244,8 +254,7 @@ public class Permanent implements Listener {
     @EventHandler
     public void blockBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
-        if(Config.BlueExtendRegion.getMinY() <= block.getY())
-            return;
+        if (Config.BlueExtendRegion.getMinY() <= block.getY()) return;
 
         event.setCancelled(true);
         FightSystem.getMessage().sendPrefixless("NO_BLOCK_BREAK", event.getPlayer(), ChatMessageType.ACTION_BAR);

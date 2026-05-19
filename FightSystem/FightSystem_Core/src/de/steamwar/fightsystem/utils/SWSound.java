@@ -28,7 +28,7 @@ public enum SWSound {
     ENTITY_GENERIC_EXPLODE;
 
     public Sound getSound() {
-        switch(this){
+        switch (this) {
             case ENTITY_WITHER_DEATH:
                 return Sound.ENTITY_WITHER_DEATH;
             case BLOCK_NOTE_BASS:

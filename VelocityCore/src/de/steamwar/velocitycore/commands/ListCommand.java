@@ -40,12 +40,11 @@ public class ListCommand extends SWCommand {
         super("list");
     }
 
-    public static synchronized SortedMap<String, List<Player>> getCustomTablist(){
+    public static synchronized SortedMap<String, List<Player>> getCustomTablist() {
         SortedMap<String, List<Player>> playerMap = new TreeMap<>();
         for (Player player : VelocityCore.getProxy().getAllPlayers()) {
             ServerConnection pserver = player.getCurrentServer().orElse(null);
-            if (pserver == null)
-                continue;
+            if (pserver == null) continue;
 
             if (Subserver.isBuild(Subserver.getSubserver(pserver.getServerInfo()))) {
                 playerMap.computeIfAbsent("Bau", s -> new ArrayList<>()).add(player);

@@ -25,27 +25,38 @@ import org.bukkit.entity.Player;
 
 public interface SchematicSelectorInjectable {
 
-    SchematicSelectorInjectable DEFAULT = new SchematicSelectorInjectable() {};
+    SchematicSelectorInjectable DEFAULT = new SchematicSelectorInjectable() {
+    };
 
     default String createTitle(Player player) {
         return Core.MESSAGE.parse("SCHEM_SELECTOR_TITLE", player);
     }
 
-    default void onSelectorCreate(SchematicSelector selector) {}
+    default void onSelectorCreate(SchematicSelector selector) {
+    }
 
-    default void onListRender(SchematicSelector selector, SWListInv<SchematicNode> inv, SchematicNode parent) {}
+    default void onListRender(SchematicSelector selector, SWListInv<SchematicNode> inv, SchematicNode parent) {
+    }
 
-    default void onFilterRender(SchematicSelector selector, SWInventory inventory) {}
+    default void onFilterRender(SchematicSelector selector, SWInventory inventory) {
+    }
 
-    default void onFilterApply(SchematicSelector selector) {}
+    default void onFilterApply(SchematicSelector selector) {
+    }
 
-    default boolean onFolderCreate(SchematicSelector selector, String name) {return true;}
+    default boolean onFolderCreate(SchematicSelector selector, String name) {
+        return true;
+    }
 
-    default void onNodeFilter(SchematicSelector selector, SchematicNode node) {}
+    default void onNodeFilter(SchematicSelector selector, SchematicNode node) {
+    }
 
-    default void onSelectorOpen(SchematicSelector selector, OpenFrom from) {}
+    default void onSelectorOpen(SchematicSelector selector, OpenFrom from) {
+    }
 
-    default AnvilInvCloseAction onAnvilInvCloseAction(SchematicSelector selector) {return AnvilInvCloseAction.CLOSE;}
+    default AnvilInvCloseAction onAnvilInvCloseAction(SchematicSelector selector) {
+        return AnvilInvCloseAction.CLOSE;
+    }
 
     enum OpenFrom {
         FRESH,

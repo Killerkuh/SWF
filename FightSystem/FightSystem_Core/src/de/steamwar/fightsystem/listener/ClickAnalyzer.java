@@ -47,7 +47,7 @@ public class ClickAnalyzer {
     }
 
     public Object onBlockPlace(Player player, Object packet) {
-        synchronized(output) {
+        synchronized (output) {
             output.println(player.getName() + "," + System.nanoTime() + "," + CraftbukkitWrapper.impl.headRotation(player) + "," + player.getLocation().getPitch());
         }
         return packet;

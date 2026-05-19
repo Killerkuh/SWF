@@ -32,22 +32,22 @@ public class GlobalRecorder extends OutputStream implements Recorder {
 
     private static final GlobalRecorder recorder = new GlobalRecorder();
 
-    public static GlobalRecorder getInstance(){
+    public static GlobalRecorder getInstance() {
         return recorder;
     }
 
     private final List<Recorder> recorders = new ArrayList<>();
     private final DataOutputStream outputStream = new DataOutputStream(this);
 
-    public void add(Recorder recorder){
+    public void add(Recorder recorder) {
         recorders.add(recorder);
     }
 
-    public void remove(Recorder recorder){
+    public void remove(Recorder recorder) {
         recorders.remove(recorder);
     }
-    
-    public boolean recording(){
+
+    public boolean recording() {
         return !recorders.isEmpty();
     }
 
@@ -77,11 +77,11 @@ public class GlobalRecorder extends OutputStream implements Recorder {
     }
 
     private void foreach(IOThrower thrower) {
-        for(int i = 0; i < recorders.size(); i++) {
+        for (int i = 0; i < recorders.size(); i++) {
             Recorder stream = recorders.get(i);
-            try{
+            try {
                 thrower.run(stream.getStream());
-            }catch (IOException e){
+            } catch (IOException e) {
                 Bukkit.getLogger().log(Level.SEVERE, "Could not operate on OutputStream", e);
                 stream.disable();
                 i--; // Recorder was removed from recorders
@@ -89,7 +89,7 @@ public class GlobalRecorder extends OutputStream implements Recorder {
         }
     }
 
-    interface IOThrower{
+    interface IOThrower {
         void run(OutputStream stream) throws IOException;
     }
 }

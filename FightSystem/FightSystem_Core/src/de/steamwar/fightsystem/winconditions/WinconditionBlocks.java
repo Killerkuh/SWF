@@ -25,7 +25,6 @@ import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentTask;
 import de.steamwar.fightsystem.utils.Message;
-import de.steamwar.inventory.SWItem;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 
@@ -37,7 +36,7 @@ import java.util.function.Predicate;
 
 public abstract class WinconditionBlocks extends Wincondition implements PrintableWincondition {
 
-    public static final Material PUMPKIN_LANTERN = SWItem.getMaterial("JACK_O_LANTERN");
+    public static final Material PUMPKIN_LANTERN = Material.JACK_O_LANTERN;
 
     private final Map<FightTeam, TeamBlocks> teamMap = new HashMap<>();
     private final String barMessage;
@@ -49,7 +48,7 @@ public abstract class WinconditionBlocks extends Wincondition implements Printab
         this.isOfType = isOfType;
         Fight.teams().forEach(team -> teamMap.put(team, new TeamBlocks(team)));
 
-        new StateDependentTask(wincondition, FightState.Ingame, () -> teamMap.values().forEach(TeamBlocks::check), 200, 200){
+        new StateDependentTask(wincondition, FightState.Ingame, () -> teamMap.values().forEach(TeamBlocks::check), 200, 200) {
             @Override
             public void enable() {
                 teamMap.values().forEach(TeamBlocks::find);
@@ -57,8 +56,9 @@ public abstract class WinconditionBlocks extends Wincondition implements Printab
             }
         };
 
-        if(Config.GameModeConfig.WinConditions.contains(wincondition))
+        if (Config.GameModeConfig.WinConditions.contains(wincondition)) {
             printableWinconditions.add(this);
+        }
     }
 
     @Override
@@ -78,8 +78,9 @@ public abstract class WinconditionBlocks extends Wincondition implements Printab
             blocks.clear();
             team.getExtendRegion().forEach((x, y, z) -> {
                 Block block = Config.world.getBlockAt(x, y, z);
-                if (isOfType.test(block))
+                if (isOfType.test(block)) {
                     blocks.add(block);
+                }
             });
         }
 
@@ -88,8 +89,9 @@ public abstract class WinconditionBlocks extends Wincondition implements Printab
             if (blocks.isEmpty()) return;
 
             blocks.removeIf(block -> !isOfType.test(block));
-            if(blocks.isEmpty())
+            if (blocks.isEmpty()) {
                 win(Fight.getOpposite(team), "WIN_TECHKO", team.getColoredName());
+            }
         }
     }
 }

@@ -48,10 +48,9 @@ public class LeaveableArena implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerSpawnLocationEvent event) {
         Player player = event.getPlayer();
-        if(Fight.fighting(player))
-            return;
+        if (Fight.fighting(player)) return;
 
-        if(Config.ArenaRegion.in2dRegion(event.getSpawnLocation())) {
+        if (Config.ArenaRegion.in2dRegion(event.getSpawnLocation())) {
             markInArena(player);
         }
     }
@@ -59,7 +58,7 @@ public class LeaveableArena implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        if(Config.ArenaRegion.in2dRegion(event.getRespawnLocation())) {
+        if (Config.ArenaRegion.in2dRegion(event.getRespawnLocation())) {
             markInArena(player);
         } else {
             spectatorsInArena.remove(player);
@@ -67,20 +66,18 @@ public class LeaveableArena implements Listener {
     }
 
     @EventHandler
-    public void arenaBorder(PlayerMoveEvent event){
+    public void arenaBorder(PlayerMoveEvent event) {
         Player player = event.getPlayer();
-        if(Fight.fighting(player))
-            return;
+        if (Fight.fighting(player)) return;
 
         boolean inArena = Config.ArenaRegion.in2dRegion(event.getTo());
         boolean spectator = spectatorsInArena.containsKey(player);
 
-        if(inArena && !spectator) {
+        if (inArena && !spectator) {
             markInArena(player);
-        } else if(!inArena && spectator) {
+        } else if (!inArena && spectator) {
             GameMode mode = spectatorsInArena.remove(player);
-            if(mode != null)
-                player.setGameMode(mode);
+            if (mode != null) player.setGameMode(mode);
         }
     }
 

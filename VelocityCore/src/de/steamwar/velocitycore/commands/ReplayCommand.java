@@ -20,7 +20,6 @@
 package de.steamwar.velocitycore.commands;
 
 import de.steamwar.command.SWCommand;
-import de.steamwar.sql.GameModeConfig;
 import de.steamwar.linkage.EventMode;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Message;
@@ -44,7 +43,7 @@ public class ReplayCommand extends SWCommand {
     }
 
     @Register
-    public void genericCommand(PlayerChatter sender, int replayId, @StaticValue(value = {"", "-a"}, allowISE=true) @OptionalValue("") boolean isAdmin, @OptionalValue("") String optionalMap) {
+    public void genericCommand(PlayerChatter sender, int replayId, @StaticValue(value = {"", "-a"}, allowISE = true) @OptionalValue("") boolean isAdmin, @OptionalValue("") String optionalMap) {
         Fight fight = Fight.getById(replayId);
 
         if (fight == null) {
@@ -57,8 +56,7 @@ public class ReplayCommand extends SWCommand {
 
     @Register
     public void genericCommand(PlayerChatter sender, @OptionalValue("") String optionalMap) {
-        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer))
-            return;
+        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer)) return;
 
         new SWStreamInv<>(sender, new Message("REPLAY_TITLE"), (click, fight) -> {
             startReplay(sender, click.isShiftClick(), optionalMap, fight);
@@ -66,8 +64,7 @@ public class ReplayCommand extends SWCommand {
     }
 
     private void startReplay(PlayerChatter sender, boolean isAdmin, String optionalMap, Fight fight) {
-        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer))
-            return;
+        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.NoFightServer)) return;
 
         GameModeConfig<String, String> mode = ArenaMode.getBySchemType(fight.getSchemType());
         ServerStarter starter = new ServerStarter().replay(fight.getFightID()).blueLeader(sender.getPlayer());
@@ -81,7 +78,7 @@ public class ReplayCommand extends SWCommand {
         if (sender.user().hasPerm(UserPerm.MODERATION) && isAdmin && fight.replayExists()) {
             System.out.println("Starting admin replay");
             starter.test(mode, map, sender.getPlayer()).start();
-        } else if(!fight.replayAllowed()) {
+        } else if (!fight.replayAllowed()) {
             sender.system("REPLAY_UNAVAILABLE");
         } else {
             starter.arena(mode, map).start();
@@ -97,12 +94,14 @@ public class ReplayCommand extends SWCommand {
         lore.add(new Message("REPLAY_TIME", fight.getStartTime()));
         lore.add(new Message("SPACER"));
         lore.add(new Message("REPLAY_SERVER", fight.getServer(), Integer.toString(fight.getFightID())));
-        if(!fight.replayAllowed())
+        if (!fight.replayAllowed()) {
             lore.add(new Message("REPLAY_UNAVAILABLE"));
+        }
         item.setLore(lore);
 
-        if(fight.replayAllowed())
+        if (fight.replayAllowed()) {
             item.setEnchanted(true);
+        }
 
         return item;
     }

@@ -35,7 +35,7 @@ public class NumberValidatorCommandTest {
     @Test
     public void testMaxValue() {
         NumberValidatorCommand command = new NumberValidatorCommand();
-        command.execute("sender", "",  new String[]{"11"});
+        command.execute("sender", "", new String[]{"11"});
     }
 
     @Test

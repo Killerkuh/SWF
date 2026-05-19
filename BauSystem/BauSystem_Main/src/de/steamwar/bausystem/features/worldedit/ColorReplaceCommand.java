@@ -51,6 +51,7 @@ public class ColorReplaceCommand extends SWCommand {
     }
 
     private Set<String> types = new HashSet<>();
+
     {
         WorldEditListener.addOtherCommand("//colorreplace");
         WorldEditListener.addOtherCommand("//cr");

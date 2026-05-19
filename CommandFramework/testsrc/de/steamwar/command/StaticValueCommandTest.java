@@ -40,13 +40,13 @@ public class StaticValueCommandTest {
     public void defaultTest() {
         StaticValueCommand cmd = new StaticValueCommand();
         try {
-            cmd.execute("", "", new String[] {"hello"});
+            cmd.execute("", "", new String[]{"hello"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with hello");
         }
         try {
-            cmd.execute("", "", new String[] {"world"});
+            cmd.execute("", "", new String[]{"world"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with world");
@@ -57,19 +57,19 @@ public class StaticValueCommandTest {
     public void booleanTest() {
         StaticValueCommand cmd = new StaticValueCommand();
         try {
-            cmd.execute("", "", new String[] {"-a"});
+            cmd.execute("", "", new String[]{"-a"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with false");
         }
         try {
-            cmd.execute("", "", new String[] {"-b"});
+            cmd.execute("", "", new String[]{"-b"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with true");
         }
         try {
-            cmd.execute("", "", new String[] {"-c"});
+            cmd.execute("", "", new String[]{"-c"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with true");
@@ -80,19 +80,19 @@ public class StaticValueCommandTest {
     public void booleanOtherFalseTest() {
         StaticValueCommand cmd = new StaticValueCommand();
         try {
-            cmd.execute("", "", new String[] {"-d"});
+            cmd.execute("", "", new String[]{"-d"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with true");
         }
         try {
-            cmd.execute("", "", new String[] {"-e"});
+            cmd.execute("", "", new String[]{"-e"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with false");
         }
         try {
-            cmd.execute("", "", new String[] {"-f"});
+            cmd.execute("", "", new String[]{"-f"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with true");
@@ -103,19 +103,19 @@ public class StaticValueCommandTest {
     public void intTest() {
         StaticValueCommand cmd = new StaticValueCommand();
         try {
-            cmd.execute("", "", new String[] {"-g"});
+            cmd.execute("", "", new String[]{"-g"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with int 0");
         }
         try {
-            cmd.execute("", "", new String[] {"-h"});
+            cmd.execute("", "", new String[]{"-h"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with int 1");
         }
         try {
-            cmd.execute("", "", new String[] {"-i"});
+            cmd.execute("", "", new String[]{"-i"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with int 2");
@@ -126,19 +126,19 @@ public class StaticValueCommandTest {
     public void longTest() {
         StaticValueCommand cmd = new StaticValueCommand();
         try {
-            cmd.execute("", "", new String[] {"-j"});
+            cmd.execute("", "", new String[]{"-j"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with long 0");
         }
         try {
-            cmd.execute("", "", new String[] {"-k"});
+            cmd.execute("", "", new String[]{"-k"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with long 1");
         }
         try {
-            cmd.execute("", "", new String[] {"-l"});
+            cmd.execute("", "", new String[]{"-l"});
             assert false;
         } catch (Exception e) {
             assertCMDFramework(e, ExecutionIdentifier.class, "RunStaticValue with long 2");

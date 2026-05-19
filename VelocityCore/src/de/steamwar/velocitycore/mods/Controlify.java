@@ -32,8 +32,9 @@ public class Controlify {
     public static final String CHANNEL = "controlify:server_policy";
 
     private final byte[][] packets;
+
     public Controlify() {
-        packets = new byte[][] {
+        packets = new byte[][]{
                 restrict("reachAround"),
                 restrict("disableFlyDrifting")
         };
@@ -47,7 +48,8 @@ public class Controlify {
     }
 
     public void onRegister(Player player) {
-        for(byte[] packet : packets)
+        for (byte[] packet : packets) {
             player.sendPluginMessage(MinecraftChannelIdentifier.from(CHANNEL), packet);
+        }
     }
 }

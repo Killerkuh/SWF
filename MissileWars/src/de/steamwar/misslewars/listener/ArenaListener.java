@@ -22,69 +22,65 @@ package de.steamwar.misslewars.listener;
 import de.steamwar.linkage.Linked;
 import de.steamwar.misslewars.Config;
 import de.steamwar.misslewars.FightState;
-import de.steamwar.misslewars.MWTeam;
 import de.steamwar.misslewars.MissileWars;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
-import org.bukkit.event.entity.ItemDespawnEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPickupArrowEvent;
 
 import java.util.EnumSet;
-import java.util.Map;
 import java.util.Objects;
 
 @Linked
 public class ArenaListener extends BasicListener {
 
-	public ArenaListener() {
-		super(EnumSet.allOf(FightState.class));
-	}
-
-	@EventHandler
-	public void onMove(PlayerMoveEvent e) {
-		Location location = e.getTo();
-		Player p = e.getPlayer();
-
-		assert location != null;
-		if(location.getY() < Config.ArenaMinY){
-			if(p.getGameMode() == GameMode.SPECTATOR)
-				p.teleport(e.getFrom());
-			else if(MissileWars.getFightState() == FightState.WAITING)
-				p.teleport(Objects.requireNonNull(MissileWars.getTeam(p)).getSpawn());
-			else
-				p.damage(20.0f);
-		}else if(
-				location.getX() < Config.ArenaMinX ||
-				location.getX() > Config.ArenaMaxX ||
-				location.getZ() < Config.ArenaMinZ ||
-				location.getZ() > Config.ArenaMaxZ){
-			p.teleport(e.getFrom());
-		}
-	}
-
-	@EventHandler
-	public void onArrowPickup(PlayerPickupArrowEvent e){
-		e.setCancelled(true);
-	}
+    public ArenaListener() {
+        super(EnumSet.allOf(FightState.class));
+    }
 
     @EventHandler
-	public void onHunger(FoodLevelChangeEvent e){
-		e.setCancelled(true);
-	}
+    public void onMove(PlayerMoveEvent e) {
+        Location location = e.getTo();
+        Player p = e.getPlayer();
 
-	@EventHandler(ignoreCancelled = true)
-	public void onInventoryOpen(InventoryOpenEvent event) {
-		if(event.getView().getType() != InventoryType.PLAYER &&
-				event.getView().getType() != InventoryType.CRAFTING &&
-				event.getView().getType() != InventoryType.CREATIVE)
-				event.setCancelled(true);
-	}
+        assert location != null;
+        if (location.getY() < Config.ArenaMinY) {
+            if (p.getGameMode() == GameMode.SPECTATOR) {
+                p.teleport(e.getFrom());
+            } else if (MissileWars.getFightState() == FightState.WAITING) {
+                p.teleport(Objects.requireNonNull(MissileWars.getTeam(p)).getSpawn());
+            } else {
+                p.damage(20.0f);
+            }
+        } else if (
+                location.getX() < Config.ArenaMinX ||
+                        location.getX() > Config.ArenaMaxX ||
+                        location.getZ() < Config.ArenaMinZ ||
+                        location.getZ() > Config.ArenaMaxZ) {
+            p.teleport(e.getFrom());
+        }
+    }
+
+    @EventHandler
+    public void onArrowPickup(PlayerPickupArrowEvent e) {
+        e.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onHunger(FoodLevelChangeEvent e) {
+        e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInventoryOpen(InventoryOpenEvent event) {
+        if (event.getView().getType() != InventoryType.PLAYER &&
+                event.getView().getType() != InventoryType.CRAFTING &&
+                event.getView().getType() != InventoryType.CREATIVE)
+            event.setCancelled(true);
+    }
 }

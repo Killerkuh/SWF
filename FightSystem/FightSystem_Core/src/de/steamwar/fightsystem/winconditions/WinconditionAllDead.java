@@ -31,7 +31,7 @@ import org.bukkit.event.Listener;
 @Linked
 public class WinconditionAllDead extends Wincondition implements Listener {
 
-    public WinconditionAllDead(){
+    public WinconditionAllDead() {
         super("AllDead");
         new StateDependentListener(Winconditions.ALL_DEAD, FightState.Ingame, this);
     }
@@ -40,8 +40,7 @@ public class WinconditionAllDead extends Wincondition implements Listener {
     public void handlePlayerDeath(TeamDeathEvent event) {
         FightTeam team = event.getFightPlayer().getTeam();
 
-        if(team.getAlivePlayers() > 0)
-            return;
+        if (team.getAlivePlayers() > 0) return;
 
         win(Fight.getOpposite(team), "WIN_ALL_DEAD", team.getPrefix());
     }

@@ -34,28 +34,29 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 @Linked
-public class PlayerJoinedEvent implements Listener{
+public class PlayerJoinedEvent implements Listener {
 
-	@EventHandler(priority = EventPriority.LOWEST)
-	private void onJoin(PlayerJoinEvent event) {
-		Player player = event.getPlayer();
-		SteamwarUser user = Statement.productionDatabase() ? SteamwarUser.get(player.getUniqueId()) : SteamwarUser.getOrCreate(player.getUniqueId(), player.getName(), uuid -> {});
+    @EventHandler(priority = EventPriority.LOWEST)
+    private void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        SteamwarUser user = Statement.productionDatabase() ? SteamwarUser.get(player.getUniqueId()) : SteamwarUser.getOrCreate(player.getUniqueId(), player.getName(), uuid -> {
+        });
 
-		UserPerm.Prefix prefix = user.prefix();
-		if(prefix != UserPerm.emptyPrefix) {
-			player.setDisplayName(prefix.getColorCode() + prefix.getChatPrefix() + " " + player.getName() + "§r");
-		} else
-			player.setDisplayName(prefix.getColorCode() + player.getName() + "§r");
+        UserPerm.Prefix prefix = user.prefix();
+        if (prefix != UserPerm.emptyPrefix) {
+            player.setDisplayName(prefix.getColorCode() + prefix.getChatPrefix() + " " + player.getName() + "§r");
+        } else
+            player.setDisplayName(prefix.getColorCode() + player.getName() + "§r");
 
-		event.setJoinMessage("§a§l» §r" + player.getDisplayName());
-		AuditLog.createJoin(Core.getServerName(), BauServerInfo.getOwnerUser(), user);
-	}
-	
-	@EventHandler(priority = EventPriority.LOWEST)
-	private void onQuit(PlayerQuitEvent event) {
-		Player player = event.getPlayer();
+        event.setJoinMessage("§a§l» §r" + player.getDisplayName());
+        AuditLog.createJoin(Core.getServerName(), BauServerInfo.getOwnerUser(), user);
+    }
 
-		event.setQuitMessage("§c§l« §r" + player.getDisplayName());
-		AuditLog.createLeave(Core.getServerName(), BauServerInfo.getOwnerUser(), SteamwarUser.get(player.getUniqueId()));
-	}
+    @EventHandler(priority = EventPriority.LOWEST)
+    private void onQuit(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+
+        event.setQuitMessage("§c§l« §r" + player.getDisplayName());
+        AuditLog.createLeave(Core.getServerName(), BauServerInfo.getOwnerUser(), SteamwarUser.get(player.getUniqueId()));
+    }
 }

@@ -44,11 +44,11 @@ public class FreezeCommand extends SWCommand {
         }
     }
 
-    private String getEnableMessage(){
+    private String getEnableMessage() {
         return "REGION_FREEZE_ENABLED";
     }
 
-    private String getDisableMessage(){
+    private String getDisableMessage() {
         return "REGION_FREEZE_DISABLED";
     }
 

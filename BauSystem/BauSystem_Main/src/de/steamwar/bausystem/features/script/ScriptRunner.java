@@ -102,7 +102,7 @@ public class ScriptRunner {
                 .orElse(Collections.emptyMap())
                 .getOrDefault(event, Collections.emptyList());
         if (luaFunctions.isEmpty()) {
-            if(event == SteamWarGlobalLuaPlugin.EventType.DoubleSwap) {
+            if (event == SteamWarGlobalLuaPlugin.EventType.DoubleSwap) {
                 player.performCommand("gui");
             }
             return;

@@ -39,7 +39,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 import java.util.EnumSet;
-import java.util.HashMap;
 
 @Linked
 public class LobbyListener extends GameStateBukkitListener {

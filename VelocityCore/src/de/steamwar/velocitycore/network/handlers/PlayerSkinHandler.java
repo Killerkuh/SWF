@@ -122,5 +122,6 @@ public class PlayerSkinHandler extends PacketHandler {
         }
     }
 
-    public record SkinData(String skin, String signature) {}
+    public record SkinData(String skin, String signature) {
+    }
 }

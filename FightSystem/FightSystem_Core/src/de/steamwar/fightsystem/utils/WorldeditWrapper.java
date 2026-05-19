@@ -77,13 +77,12 @@ public class WorldeditWrapper {
         Map<BaseBlock, BaseBlock> replaceMap = new HashMap<>();
         colorBlocks.forEach((base, postfix) -> replaceMap.put(base, Objects.requireNonNull(BlockTypes.get(c.name().toLowerCase() + postfix)).getDefaultState().toBaseBlock()));
 
-        for(int x = 0; x < clipboard.getDimensions().getX(); x++){
-            for(int y = 0; y < clipboard.getDimensions().getY(); y++){
-                for(int z = 0; z < clipboard.getDimensions().getZ(); z++){
+        for (int x = 0; x < clipboard.getDimensions().x(); x++) {
+            for (int y = 0; y < clipboard.getDimensions().y(); y++) {
+                for (int z = 0; z < clipboard.getDimensions().z(); z++) {
                     BlockVector3 pos = minimum.add(x, y, z);
                     BaseBlock replacement = replaceMap.get(clipboard.getFullBlock(pos));
-                    if(replacement != null)
-                        clipboard.setBlock(pos, replacement);
+                    if (replacement != null) clipboard.setBlock(pos, replacement);
                 }
             }
         }
@@ -92,7 +91,7 @@ public class WorldeditWrapper {
     public int getWaterDepth(Clipboard clipboard) {
         BlockVector3 it = clipboard.getMinimumPoint().add(0, 0, 1);
         int depth = 0;
-        while(!clipboard.getBlock(it).getBlockType().getMaterial().isAir()){
+        while (!clipboard.getBlock(it).getBlockType().getMaterial().isAir()) {
             depth++;
             it = it.add(0, 1, 0);
         }
@@ -111,7 +110,7 @@ public class WorldeditWrapper {
 
     public Vector getDimensions(Clipboard clipboard) {
         BlockVector3 dims = clipboard.getDimensions();
-        return new Vector(dims.getX(), dims.getY(), dims.getZ());
+        return new Vector(dims.x(), dims.y(), dims.z());
     }
 
     public Clipboard loadChar(String charName) throws IOException {

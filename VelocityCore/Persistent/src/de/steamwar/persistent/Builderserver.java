@@ -29,6 +29,7 @@ import java.util.function.Consumer;
 public class Builderserver extends Subserver {
 
     private static final Map<String, Builderserver> servers = new HashMap<>();
+
     public static Builderserver get(String map) {
         synchronized (servers) {
             return servers.get(map);
@@ -36,11 +37,12 @@ public class Builderserver extends Subserver {
     }
 
     private final String map;
-    public Builderserver(String serverName, String map, int port, ProcessBuilder processBuilder, Runnable shutdownCallback){
+
+    public Builderserver(String serverName, String map, int port, ProcessBuilder processBuilder, Runnable shutdownCallback) {
         this(serverName, map, port, processBuilder, shutdownCallback, null);
     }
 
-    public Builderserver(String serverName, String map, int port, ProcessBuilder processBuilder, Runnable shutdownCallback, Consumer<Exception> failureCallback){
+    public Builderserver(String serverName, String map, int port, ProcessBuilder processBuilder, Runnable shutdownCallback, Consumer<Exception> failureCallback) {
         super(serverName, port, processBuilder, shutdownCallback, failureCallback);
         this.map = map;
 

@@ -19,15 +19,17 @@
 
 package de.steamwar.inventory;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import de.steamwar.core.FlatteningWrapper;
-import de.steamwar.core.TrickyTrialsWrapper;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -41,31 +43,33 @@ public class SWItem {
     private ItemMeta itemMeta;
     private InvCallback callback;
 
-    public static SWItem getPlayerSkull(OfflinePlayer player){
+    public static SWItem getPlayerSkull(OfflinePlayer player) {
         return getPlayerSkull(player.getName());
     }
 
-    public static SWItem getPlayerSkull(String playerName){
+    public static SWItem getPlayerSkull(String playerName) {
         SWItem p = new SWItem();
-        ItemStack head = FlatteningWrapper.impl.setSkullOwner(playerName);
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD, 1);
+        head.editMeta(SkullMeta.class, skullMeta -> {
+            try {
+                OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName.startsWith(".") ? playerName.substring(1) : playerName);
+                PlayerProfile playerProfile = offlinePlayer.getPlayerProfile();
+                playerProfile.complete();
+                skullMeta.setPlayerProfile(playerProfile);
+            } catch (Exception e) {
+                // Ignore
+            }
+        });
         p.setItemStack(head);
         return p;
     }
 
-    public static Material getMaterial(String material){
-        try{
-            Material m = FlatteningWrapper.impl.getMaterial(material);
-            if(m == null)
-                return Material.BARRIER;
-
-            return m;
-        }catch(IllegalArgumentException e){
-            return Material.STONE;
+    public static Material getMaterial(String material) {
+        try {
+            return Material.valueOf(material);
+        } catch (IllegalArgumentException e) {
+            return Material.BARRIER;
         }
-    }
-
-    public static Material getDye(int colorCode){
-        return FlatteningWrapper.impl.getDye(colorCode);
     }
 
     public SWItem() {
@@ -74,31 +78,31 @@ public class SWItem {
         hideAttributes();
     }
 
-    public SWItem(Material material, String name){
-        this(material, (byte)0, name, new ArrayList<>(), false, null);
+    public SWItem(Material material, String name) {
+        this(material, (byte) 0, name, new ArrayList<>(), false, null);
     }
 
-    public SWItem(Material material, String name, InvCallback c){
-        this(material, (byte)0, name, new ArrayList<>(), false, c);
+    public SWItem(Material material, String name, InvCallback c) {
+        this(material, (byte) 0, name, new ArrayList<>(), false, c);
     }
 
-    public SWItem(Material material, byte meta, String name){
+    public SWItem(Material material, byte meta, String name) {
         this(material, meta, name, new ArrayList<>(), false, null);
     }
 
-    public SWItem(Material material, byte meta, String name, InvCallback c){
+    public SWItem(Material material, byte meta, String name, InvCallback c) {
         this(material, meta, name, new ArrayList<>(), false, c);
     }
 
     public SWItem(Material material, String name, List<String> lore, boolean enchanted, InvCallback c) {
-        this(material, (byte)0, name, lore, enchanted, c);
+        this(material, (byte) 0, name, lore, enchanted, c);
     }
 
     @SuppressWarnings("deprecation")
     public SWItem(Material material, byte meta, String name, List<String> lore, boolean enchanted, InvCallback c) {
 
         try {
-            itemStack = new ItemStack(material, 1, (short)0, meta);
+            itemStack = new ItemStack(material, 1, (short) 0, meta);
         } catch (IllegalArgumentException e) {
             itemStack = new ItemStack(material, 1);
         }
@@ -110,7 +114,7 @@ public class SWItem {
 
             itemMeta.setDisplayName(name);
             if (lore != null && !lore.isEmpty()) itemMeta.setLore(lore);
-            if (enchanted) itemMeta.addEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment(), 10, true);
+            if (enchanted) itemMeta.addEnchant(Enchantment.UNBREAKING, 10, true);
             itemStack.setItemMeta(itemMeta);
         }
         callback = c;
@@ -119,32 +123,28 @@ public class SWItem {
     public static SWItem getItemFromJson(JsonObject itemJson) {
         SWItem item = null;
         try {
-            if(itemJson.has("color")) {
-                item = new SWItem(SWItem.getDye(itemJson.get("color").getAsInt()),
-                        itemJson.has("color")?itemJson.get("color").getAsByte():0,
-                        itemJson.get("title").getAsString());
-            }else {
-                item = new SWItem(SWItem.getMaterial(itemJson.get("material").getAsString()), itemJson.get("title").getAsString());
-            }
-        }catch (IllegalArgumentException e) {
+            item = new SWItem(SWItem.getMaterial(itemJson.get("material").getAsString()), itemJson.get("title").getAsString());
+        } catch (IllegalArgumentException e) {
             item = new SWItem(Material.STONE, itemJson.get("title").getAsString());
         }
-        if(itemJson.has("skullOwner")) {
+        if (itemJson.has("skullOwner")) {
             item = SWItem.getPlayerSkull(itemJson.get("skullOwner").getAsString());
             item.setName(itemJson.get("title").getAsString());
         }
 
-        if(itemJson.has("enchanted"))
+        if (itemJson.has("enchanted")) {
             item.setEnchanted(true);
-        if(itemJson.has("lore")) {
+        }
+        if (itemJson.has("lore")) {
             List<String> lore = new ArrayList<>();
             JsonArray loreArray = itemJson.getAsJsonArray("lore");
             loreArray.forEach(jsonElement -> lore.add(jsonElement.getAsString()));
             item.setLore(lore);
         }
 
-        if (itemJson.has("customModelData"))
+        if (itemJson.has("customModelData")) {
             item.setCustomModelData(itemJson.get("customModelData").getAsInt());
+        }
         return item;
     }
 
@@ -206,10 +206,10 @@ public class SWItem {
     }
 
     public SWItem setEnchanted(boolean enchanted) {
-        if (enchanted){
-            itemMeta.addEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment() , 10, true);
+        if (enchanted) {
+            itemMeta.addEnchant(Enchantment.UNBREAKING, 10, true);
         } else {
-            itemMeta.removeEnchant(TrickyTrialsWrapper.impl.getUnbreakingEnchantment());
+            itemMeta.removeEnchant(Enchantment.UNBREAKING);
         }
         itemStack.setItemMeta(itemMeta);
         return this;

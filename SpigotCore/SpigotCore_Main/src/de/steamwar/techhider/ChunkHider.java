@@ -60,19 +60,20 @@ public class ChunkHider {
         return (p, packet) -> {
             int chunkX = chunkXField.get(packet);
             int chunkZ = chunkZField.get(packet);
-            if (techHider.getLocationEvaluator().skipChunk(p, chunkX, chunkZ))
+            if (techHider.getLocationEvaluator().skipChunk(p, chunkX, chunkZ)) {
                 return packet;
+            }
 
             packet = chunkPacketCloner.apply(packet);
             Object dataWrapper = chunkDataCloner.apply(chunkData.get(packet));
 
             Set<String> hiddenBlockEntities = techHider.getHiddenBlockEntities();
-            tileEntities.set(dataWrapper, ((List<?>)tileEntities.get(dataWrapper)).stream().filter(te -> tileEntityVisible(hiddenBlockEntities, te)).collect(Collectors.toList()));
+            tileEntities.set(dataWrapper, ((List<?>) tileEntities.get(dataWrapper)).stream().filter(te -> tileEntityVisible(hiddenBlockEntities, te)).collect(Collectors.toList()));
 
             ByteBuf in = Unpooled.wrappedBuffer(dataField.get(dataWrapper));
             ByteBuf out = Unpooled.buffer(in.readableBytes() + 64);
-            for(int yOffset = p.getWorld().getMinHeight(); yOffset < p.getWorld().getMaxHeight(); yOffset += 16) {
-                SectionHider section = new SectionHider(p, techHider, in, out, chunkX, yOffset/16, chunkZ);
+            for (int yOffset = p.getWorld().getMinHeight(); yOffset < p.getWorld().getMaxHeight(); yOffset += 16) {
+                SectionHider section = new SectionHider(p, techHider, in, out, chunkX, yOffset / 16, chunkZ);
                 section.copyBlockCount();
 
                 blocks(section);
@@ -96,6 +97,7 @@ public class ChunkHider {
     private static final Reflection.Method getKey = Reflection.getTypedMethod(Reflection.getClass("net.minecraft.core.Registry"), "getKey", ResourceLocation.class, Object.class);
     public static final Class<?> tileEntity = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityInfo");
     protected static final Reflection.Field<BlockEntityType> entityType = Reflection.getField(tileEntity, BlockEntityType.class, 0);
+
     protected boolean tileEntityVisible(Set<String> hiddenBlockEntities, Object tile) {
         BlockEntityType type = entityType.get(tile);
         String path = ((ResourceLocation) getKey.invoke(registry, type)).getPath();
@@ -133,8 +135,9 @@ public class ChunkHider {
                         case SKIP:
                             break;
                         case CHECK:
-                            if (!section.getObfuscate().contains(values.get(pos)))
+                            if (!section.getObfuscate().contains(values.get(pos))) {
                                 break;
+                            }
                         case HIDE:
                             values.set(pos, section.getTarget());
                             break;
@@ -151,9 +154,9 @@ public class ChunkHider {
 
     private void biomes(SectionHider section) {
         section.copyBitsPerBlock();
-        if(section.getBitsPerBlock() == 0) {
+        if (section.getBitsPerBlock() == 0) {
             section.copyVarInt();
-        } else if(section.getBitsPerBlock() < 6) {
+        } else if (section.getBitsPerBlock() < 6) {
             section.skipPalette();
             section.skipNewDataArray(64);
         } else {
@@ -193,9 +196,9 @@ public class ChunkHider {
             this.chunkX = chunkX;
             this.chunkY = chunkY;
             this.chunkZ = chunkZ;
-            this.offsetX = 16*chunkX;
-            this.offsetY = 16*chunkY;
-            this.offsetZ = 16*chunkZ;
+            this.offsetX = 16 * chunkX;
+            this.offsetY = 16 * chunkY;
+            this.offsetZ = 16 * chunkZ;
             this.skipSection = techHider.getLocationEvaluator().skipChunkSection(player, chunkX, chunkY, chunkZ);
 
             this.paletted = false;
@@ -210,7 +213,7 @@ public class ChunkHider {
         }
 
         public TechHider.State test(int x, int y, int z) {
-            return techHider.getLocationEvaluator().check(player, offsetX+x, offsetY+y, offsetZ+z);
+            return techHider.getLocationEvaluator().check(player, offsetX + x, offsetY + y, offsetZ + z);
         }
 
         public void copyBlockCount() {
@@ -231,33 +234,35 @@ public class ChunkHider {
 
         public void skipPalette() {
             int paletteLength = copyVarInt();
-            for(int i = 0; i < paletteLength; i++)
+            for (int i = 0; i < paletteLength; i++) {
                 copyVarInt();
+            }
         }
 
         public void processPalette() {
-            if(skipSection) {
+            if (skipSection) {
                 skipPalette();
                 return;
             }
 
             int paletteLength = copyVarInt();
-            if(paletteLength == 0)
-                return;
+            if (paletteLength == 0) return;
 
             paletted = true;
             air = 0;
             target = 0;
 
-            for(int i = 0; i < paletteLength; i++) {
+            for (int i = 0; i < paletteLength; i++) {
                 int entry = ProtocolUtils.readVarInt(in);
-                if(obfuscate.contains(entry))
+                if (obfuscate.contains(entry)) {
                     entry = techHider.getObfuscationTargetId();
+                }
 
-                if(entry == TechHider.AIR_ID)
+                if (entry == TechHider.AIR_ID) {
                     air = i;
-                else if(entry == techHider.getObfuscationTargetId())
+                } else if (entry == techHider.getObfuscationTargetId()) {
                     target = i;
+                }
 
                 ProtocolUtils.writeVarInt(out, entry);
             }
@@ -266,7 +271,7 @@ public class ChunkHider {
 
         public void skipDataArray() {
             int dataArrayLength = copyVarInt();
-            out.writeBytes(in, dataArrayLength*8);
+            out.writeBytes(in, dataArrayLength * 8);
         }
 
         public void skipNewDataArray(int entries) {
@@ -274,15 +279,16 @@ public class ChunkHider {
                 return;
             }
 
-            char valuesPerLong = (char)(64 / bitsPerBlock);
+            char valuesPerLong = (char) (64 / bitsPerBlock);
             int i1 = (entries + valuesPerLong - 1) / valuesPerLong;
             out.writeBytes(in, i1 * Long.BYTES);
         }
 
         public long[] readDataArray() {
             long[] array = new long[copyVarInt()];
-            for(int i = 0; i < array.length; i++)
+            for (int i = 0; i < array.length; i++) {
                 array[i] = in.readLong();
+            }
 
             return array;
         }
@@ -295,15 +301,17 @@ public class ChunkHider {
             char valuesPerLong = (char) (64 / bitsPerBlock);
             int i1 = (entries + valuesPerLong - 1) / valuesPerLong;
             long[] array = new long[i1];
-            for(int i = 0; i < i1; i++)
+            for (int i = 0; i < i1; i++) {
                 array[i] = in.readLong();
+            }
 
             return array;
         }
 
         public void writeDataArray(long[] array) {
-            for(long l : array)
+            for (long l : array) {
                 out.writeLong(l);
+            }
         }
     }
 }

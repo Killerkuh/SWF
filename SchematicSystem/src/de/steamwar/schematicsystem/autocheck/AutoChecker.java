@@ -24,7 +24,6 @@ import com.sk89q.worldedit.entity.Entity;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.world.block.BaseBlock;
-import de.steamwar.core.Core;
 import de.steamwar.sql.GameModeConfig;
 import lombok.Getter;
 import lombok.ToString;
@@ -106,8 +105,7 @@ public class AutoChecker {
         }
 
         List<CompoundTag> items = nbt.getList("Items", CompoundTag.class);
-        if (items.isEmpty())
-            return; // Leeres Inventar
+        if (items.isEmpty()) return; // Leeres Inventar
 
         int counter = 0;
         int windChargeCount = 0;
@@ -121,10 +119,9 @@ public class AutoChecker {
             if (itemType == null) // Leere Slots
                 continue;
 
-            if(type.Schematic.Type.getName().equals("wargearseason26") && material == Material.DISPENSER && itemType == Material.WIND_CHARGE) {
+            if (type.Schematic.Type.getName().equals("wargearseason26") && material == Material.DISPENSER && itemType == Material.WIND_CHARGE) {
                 windChargeCount += item.getInt("count");
-            }
-            else if (!itemsInInv.getOrDefault(itemType, EnumSet.noneOf(Material.class)).contains(material)) {
+            } else if (!itemsInInv.getOrDefault(itemType, EnumSet.noneOf(Material.class)).contains(material)) {
                 result.getForbiddenItems().computeIfAbsent(pos, blockVector3 -> new HashSet<>()).add(itemType);
             } else if (material == Material.DISPENSER && (itemType == Material.ARROW || itemType == Material.FIRE_CHARGE)) {
                 counter += item.getInt("count");

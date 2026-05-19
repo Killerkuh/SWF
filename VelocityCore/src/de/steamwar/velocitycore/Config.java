@@ -52,9 +52,9 @@ public class Config {
         Yaml yaml = new Yaml(constructor, representer);
         yaml.setBeanAccess(BeanAccess.FIELD);
 
-        try{
+        try {
             return yaml.load(new FileInputStream(file));
-        }catch(IOException e){
+        } catch (IOException e) {
             VelocityCore.getProxy().shutdown();
             throw new SecurityException("Could not load config", e);
         }

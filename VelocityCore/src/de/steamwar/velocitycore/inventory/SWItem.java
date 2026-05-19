@@ -21,8 +21,8 @@ package de.steamwar.velocitycore.inventory;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import de.steamwar.messages.Message;
 import de.steamwar.messages.Chatter;
+import de.steamwar.messages.Message;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -41,17 +41,11 @@ public class SWItem {
     private List<Message> lore = new ArrayList<>();
     @Getter
     private InvCallback callback;
-    private int color = 0;
     private int customModelData = 0;
 
     public SWItem(String material, Message title) {
         this.material = material.toUpperCase();
         this.title = title;
-    }
-
-    public SWItem(Message title, int color) {
-        this.title = title;
-        this.color = color;
     }
 
     public static SWItem getSkull(String skullOwner) {
@@ -75,15 +69,16 @@ public class SWItem {
         object.addProperty("material", material);
         object.addProperty("position", position);
         object.addProperty("title", player.parseToLegacy(title));
-        if(skullOwner != null)
+        if (skullOwner != null) {
             object.addProperty("skullOwner", skullOwner);
-        if(enchanted)
+        }
+        if (enchanted) {
             object.addProperty("enchanted", true);
-        if(hideAttributes)
+        }
+        if (hideAttributes) {
             object.addProperty("hideAttributes", true);
-        if(color != 0)
-            object.addProperty("color", color);
-        if(lore != null) {
+        }
+        if (lore != null) {
             JsonArray array = new JsonArray();
             for (Message lores : lore) {
                 array.add(player.parseToLegacy(lores));

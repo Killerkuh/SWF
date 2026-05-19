@@ -21,7 +21,6 @@ package de.steamwar.plugins
 
 import de.steamwar.sql.SWException
 import de.steamwar.sql.SteamwarUser
-import de.steamwar.sql.Token
 import de.steamwar.sql.UserPerm
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -29,8 +28,6 @@ import io.ktor.server.application.hooks.*
 import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
-import io.ktor.server.sessions.sessions
-import io.ktor.util.*
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -61,7 +58,7 @@ val SWPermissionCheck = createRouteScopedPlugin("SWAuth", ::SWAuthConfig) {
     pluginConfig.apply {
         on(AuthenticationChecked) { call ->
             if (call.request.httpMethod in allowedMethods) {
-                if(mustAuth) {
+                if (mustAuth) {
                     val token = call.principal<SWAuthPrincipal>()
 
                     if (token == null) {

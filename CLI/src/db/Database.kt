@@ -13,7 +13,7 @@ import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.io.File
 import java.sql.ResultSet
-import java.util.Properties
+import java.util.*
 
 object Database {
     lateinit var host: String
@@ -49,11 +49,12 @@ object Database {
     }
 }
 
-fun <T: BaseCliktCommand<T>> BaseCliktCommand<T>.findUser(query: String): SteamwarUser? = transaction {
-    SteamwarUser.find { joinedOr(query.toIntOrNull()?.let { SteamwarUserTable.id eq it }, (SteamwarUserTable.username eq query), SteamwarUserTable.uuid eq query, query.toLongOrNull()?.let { SteamwarUserTable.discordId eq it }) }
-        .firstOrNull()
-        ?.let { return@transaction it }
-}
+fun <T : BaseCliktCommand<T>> BaseCliktCommand<T>.findUser(query: String): SteamwarUser? =
+    transaction {
+        SteamwarUser.find { joinedOr(query.toIntOrNull()?.let { SteamwarUserTable.id eq it }, (SteamwarUserTable.username eq query), SteamwarUserTable.uuid eq query, query.toLongOrNull()?.let { SteamwarUserTable.discordId eq it }) }
+            .firstOrNull()
+            ?.let { return@transaction it }
+    }
 
 fun joinedOr(vararg expressions: Expression<Boolean>?): Op<Boolean> =
     expressions.filterNotNull().reduce { acc, expression -> acc or expression } as Op<Boolean>

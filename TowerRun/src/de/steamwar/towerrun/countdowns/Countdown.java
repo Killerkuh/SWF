@@ -43,13 +43,22 @@ public abstract class Countdown extends GameStateToggleListener {
     int defaultTime() {
         return 0;
     }
-    void timerEnd() {}
+
+    void timerEnd() {
+    }
+
     boolean timerShouldCancel() {
         return true;
     }
-    void run() {}
-    void timerStart() {}
-    void timerReset() {}
+
+    void run() {
+    }
+
+    void timerStart() {
+    }
+
+    void timerReset() {
+    }
 
     private void timer() {
         if (timerShouldCancel()) {

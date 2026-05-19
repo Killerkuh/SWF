@@ -70,7 +70,8 @@ public class CouncilChannel extends StaticMessageChannel {
                     });
 
             return messageCreateBuilder;
-        }, event -> {});
+        }, event -> {
+        });
 
         channels.add(this);
     }

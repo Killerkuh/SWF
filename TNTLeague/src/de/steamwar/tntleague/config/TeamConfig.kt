@@ -53,15 +53,16 @@ data class TeamWorldConfig(
             return TeamWorldConfig(spawnLocation, dealerSpawn, itemSpawn, Area(targetPos1, targetPos2))
         }
 
-        private fun spawnDealer(loc: Location) = world.spawn(loc, WanderingTrader::class.java)
-            .apply {
-                customName(Component.text("Shop"))
-                isCustomNameVisible = false
-                isInvulnerable = true
-                isSilent = true
-                isCollidable = false
-                isAware = false
-                setAI(false)
-            }
+        private fun spawnDealer(loc: Location) =
+            world.spawn(loc, WanderingTrader::class.java)
+                .apply {
+                    customName(Component.text("Shop"))
+                    isCustomNameVisible = false
+                    isInvulnerable = true
+                    isSilent = true
+                    isCollidable = false
+                    isAware = false
+                    setAI(false)
+                }
     }
 }

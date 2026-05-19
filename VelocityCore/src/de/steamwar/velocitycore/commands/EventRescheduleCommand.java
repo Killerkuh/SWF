@@ -43,7 +43,7 @@ public class EventRescheduleCommand extends SWCommand {
     @Register
     public void reschedule(Chatter sender, @Mapper("BLUE_TEAM") Team teamBlue, @Mapper("RED_TEAM") Team teamRed) {
         Event event = Event.get();
-        if(event == null){
+        if (event == null) {
             sender.system("EVENTRESCHEDULE_UNKNOWN_TEAM");
             return;
         }
@@ -51,12 +51,11 @@ public class EventRescheduleCommand extends SWCommand {
         List<EventFight> fights = EventFight.getEvent(event.getEventID());
         ListIterator<EventFight> it = fights.listIterator(fights.size());
         Timestamp now = Timestamp.from(new Date().toInstant());
-        while(it.hasPrevious()){
+        while (it.hasPrevious()) {
             EventFight fight = it.previous();
-            if(fight.getStartTime().after(now))
-                continue;
+            if (fight.getStartTime().after(now)) continue;
 
-            if(fight.getTeamBlue() == teamBlue.getTeamId() && fight.getTeamRed() == teamRed.getTeamId()){
+            if (fight.getTeamBlue() == teamBlue.getTeamId() && fight.getTeamRed() == teamRed.getTeamId()) {
                 sender.system("EVENTRESCHEDULE_STARTING");
                 fight.reschedule();
                 EventFight.loadAllComingFights();

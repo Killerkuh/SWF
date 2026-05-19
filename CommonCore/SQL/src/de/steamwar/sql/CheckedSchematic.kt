@@ -20,21 +20,17 @@
 package de.steamwar.sql
 
 import de.steamwar.sql.internal.useDb
-import org.jetbrains.exposed.v1.core.ReferenceOption
-import org.jetbrains.exposed.v1.core.SortOrder
-import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.core.dao.id.CompositeID
 import org.jetbrains.exposed.v1.core.dao.id.CompositeIdTable
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
-import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.dao.CompositeEntity
 import org.jetbrains.exposed.v1.dao.CompositeEntityClass
 import org.jetbrains.exposed.v1.javatime.timestamp
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
 import java.sql.Timestamp
 
-object CheckedSchematicTable: CompositeIdTable("CheckedSchematic") {
+object CheckedSchematicTable : CompositeIdTable("CheckedSchematic") {
     val nodeId = optReference("NodeId", SchematicNodeTable, onDelete = ReferenceOption.SET_NULL, onUpdate = ReferenceOption.SET_NULL).index()
     val nodeOwner = reference("NodeOwner", SteamwarUserTable).index()
     val nodeName = varchar("NodeName", 64).entityId().index()
@@ -55,37 +51,41 @@ object CheckedSchematicTable: CompositeIdTable("CheckedSchematic") {
     }
 }
 
-class CheckedSchematic(id: EntityID<CompositeID>): CompositeEntity(id) {
-    companion object: CompositeEntityClass<CheckedSchematic>(CheckedSchematicTable) {
+class CheckedSchematic(id: EntityID<CompositeID>) : CompositeEntity(id) {
+    companion object : CompositeEntityClass<CheckedSchematic>(CheckedSchematicTable) {
         @JvmStatic
-        fun create(node: SchematicNode, validator: Int, startTime: Timestamp, endTime: Timestamp, reason: String, seen: Boolean) = useDb {
-            CheckedSchematicTable.insertIgnore {
-                it[this.nodeId] = node.id
-                it[this.nodeOwner] = EntityID(node.owner, SteamwarUserTable)
-                it[this.nodeName] = node.name
-                it[this.validator] = EntityID(validator, SteamwarUserTable)
-                it[this.startTime] = startTime.toInstant()
-                it[this.endTime] = endTime.toInstant()
-                it[this.declineReason] = reason
-                it[this.seen] = seen
-                it[this.nodeType] = node.schemtype.toDB().substring(1)
+        fun create(node: SchematicNode, validator: Int, startTime: Timestamp, endTime: Timestamp, reason: String, seen: Boolean) =
+            useDb {
+                CheckedSchematicTable.insertIgnore {
+                    it[this.nodeId] = node.id
+                    it[this.nodeOwner] = EntityID(node.owner, SteamwarUserTable)
+                    it[this.nodeName] = node.name
+                    it[this.validator] = EntityID(validator, SteamwarUserTable)
+                    it[this.startTime] = startTime.toInstant()
+                    it[this.endTime] = endTime.toInstant()
+                    it[this.declineReason] = reason
+                    it[this.seen] = seen
+                    it[this.nodeType] = node.schemtype.toDB().substring(1)
+                }
             }
-        }
 
         @JvmStatic
-        fun getLastDeclinedOfNode(node: Int) = useDb {
-            find { (CheckedSchematicTable.nodeId eq node) and (CheckedSchematicTable.declineReason neq "Prüfvorgang abgebrochen") }.orderBy(CheckedSchematicTable.endTime to SortOrder.DESC).toList()
-        }
+        fun getLastDeclinedOfNode(node: Int) =
+            useDb {
+                find { (CheckedSchematicTable.nodeId eq node) and (CheckedSchematicTable.declineReason neq "Prüfvorgang abgebrochen") }.orderBy(CheckedSchematicTable.endTime to SortOrder.DESC).toList()
+            }
 
         @JvmStatic
-        fun previousChecks(node: SchematicNode) = useDb {
-            find { (CheckedSchematicTable.nodeId eq node.id) and (CheckedSchematicTable.declineReason neq "") and (CheckedSchematicTable.declineReason neq "Prüfvorgang abgebrochen") }.orderBy(CheckedSchematicTable.endTime to SortOrder.DESC).toList()
-        }
+        fun previousChecks(node: SchematicNode) =
+            useDb {
+                find { (CheckedSchematicTable.nodeId eq node.id) and (CheckedSchematicTable.declineReason neq "") and (CheckedSchematicTable.declineReason neq "Prüfvorgang abgebrochen") }.orderBy(CheckedSchematicTable.endTime to SortOrder.DESC).toList()
+            }
 
         @JvmStatic
-        fun getUnseen(owner: SteamwarUser) = useDb {
-            find { (CheckedSchematicTable.nodeOwner eq owner.id) and (CheckedSchematicTable.seen eq false) }.orderBy(CheckedSchematicTable.endTime to SortOrder.DESC).toList()
-        }
+        fun getUnseen(owner: SteamwarUser) =
+            useDb {
+                find { (CheckedSchematicTable.nodeOwner eq owner.id) and (CheckedSchematicTable.seen eq false) }.orderBy(CheckedSchematicTable.endTime to SortOrder.DESC).toList()
+            }
     }
 
     val node by CheckedSchematicTable.nodeId.transform({ it?.let { EntityID(it, SchematicNodeTable) } }, { it?.value })

@@ -27,14 +27,14 @@ import de.steamwar.fightsystem.states.OneShotStateDependent;
 import de.steamwar.linkage.Linked;
 
 @Linked
-public class EventTeamOffWincondition extends Wincondition{
+public class EventTeamOffWincondition extends Wincondition {
 
-    public EventTeamOffWincondition(){
+    public EventTeamOffWincondition() {
         super("TeamOffline");
         new OneShotStateDependent(ArenaMode.Event, FightState.PreRunning, () -> {
-            if(Fight.teams().stream().allMatch(FightTeam::allPlayersOut)){
+            if (Fight.teams().stream().allMatch(FightTeam::allPlayersOut)) {
                 win(null, "WIN_OFFLINE_BOTH");
-            }else{
+            } else {
                 Fight.teams().stream().filter(FightTeam::allPlayersOut).findAny(
                 ).ifPresent(team -> win(Fight.getOpposite(team), "WIN_OFFLINE", team.getColoredName()));
             }

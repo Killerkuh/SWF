@@ -19,17 +19,26 @@
 
 package de.steamwar.entity;
 
+import com.mojang.datafixers.util.Pair;
 import de.steamwar.Reflection;
 import de.steamwar.core.BountifulWrapper;
-import de.steamwar.core.ChatWrapper;
 import de.steamwar.core.FlatteningWrapper;
-import de.steamwar.core.ProtocolWrapper;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.ints.IntList;
 import lombok.Getter;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.*;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.phys.Vec3;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
+import org.bukkit.craftbukkit.util.CraftNamespacedKey;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
 
@@ -39,13 +48,11 @@ import java.util.function.Function;
 
 public class REntity {
 
-    private static final Object entityStatusWatcher = BountifulWrapper.impl.getDataWatcherObject(0, Byte.class);
-    private static final Object sneakingDataWatcher = BountifulWrapper.impl.getDataWatcherObject(6, FlatteningWrapper.impl.getPose(FlatteningWrapper.EntityPose.NORMAL).getClass());
-    private static final Object bowDrawnWatcher = BountifulWrapper.impl.getDataWatcherObject(6, FlatteningWrapper.impl.getPose(FlatteningWrapper.EntityPose.NORMAL).getClass());
-    private static final Object nameWatcher = BountifulWrapper.impl.getDataWatcherObject(2, Optional.class); // Optional<IChatBaseComponent>
-    private static final Object nameVisibleWatcher = BountifulWrapper.impl.getDataWatcherObject(3, Boolean.class);
-
-    private static final Object noGravityDataWatcher = BountifulWrapper.impl.getDataWatcherObject(5,Boolean.class);
+    private static final EntityDataAccessor<Byte> entityStatusWatcher = new EntityDataAccessor<>(0, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Pose> poseDataWatcher = new EntityDataAccessor<>(6, EntityDataSerializers.POSE);
+    private static final EntityDataAccessor<Optional<Component>> nameWatcher = new EntityDataAccessor<>(2, EntityDataSerializers.OPTIONAL_COMPONENT);
+    private static final EntityDataAccessor<Boolean> nameVisibleWatcher = new EntityDataAccessor<>(3, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> noGravityDataWatcher = new EntityDataAccessor<>(5, EntityDataSerializers.BOOLEAN);
 
     private static int entityIdCounter = -1;
     private static final Random random = new Random();
@@ -72,11 +79,12 @@ public class REntity {
     @Getter
     private boolean invisible;
     @Getter
-    private FlatteningWrapper.EntityPose pose = FlatteningWrapper.EntityPose.NORMAL;
+    private Pose pose = Pose.STANDING;
     @Getter
     private boolean bowDrawn;
     @Getter
     private boolean noGravity;
+    @Getter
     private boolean isGlowing;
     private int fireTick;
 
@@ -86,15 +94,15 @@ public class REntity {
     protected final Map<Object, ItemStack> itemSlots;
 
     public REntity(REntityServer server, EntityType entityType, Location location) {
-        this(server,entityType,location,0);
+        this(server, entityType, location, 0);
         server.addEntity(this);
     }
 
-    protected REntity(REntityServer server, EntityType entityType, Location location,int objectData) {
-        this(server, entityType, new UUID(random.nextLong() & -61441L | 16384L, random.nextLong() & 4611686018427387903L | -9223372036854775808L), location,objectData);
+    protected REntity(REntityServer server, EntityType entityType, Location location, int objectData) {
+        this(server, entityType, new UUID(random.nextLong() & -61441L | 16384L, random.nextLong() & 4611686018427387903L | -9223372036854775808L), location, objectData);
     }
 
-    protected REntity(REntityServer server, EntityType entityType, UUID uuid, Location location,int objectData) {
+    protected REntity(REntityServer server, EntityType entityType, UUID uuid, Location location, int objectData) {
         this.server = server;
         this.entityType = entityType;
         this.entityId = entityIdCounter--;
@@ -115,10 +123,9 @@ public class REntity {
     }
 
     public void hide(boolean hide) {
-        if(hidden == hide)
-            return;
+        if (hidden == hide) return;
 
-        if(hide) {
+        if (hide) {
             despawn(packet -> server.updateEntity(this, packet));
             hidden = true;
         } else {
@@ -132,6 +139,7 @@ public class REntity {
     }
 
     private static final double MAX_REL_MOVE = 8.0;
+
     public void move(double locX, double locY, double locZ, float pitch, float yaw, byte headYaw) {
         server.preEntityMove(this, locX, locZ);
 
@@ -148,16 +156,17 @@ public class REntity {
         this.yaw = rotToByte(yaw);
         this.pitch = rotToByte(pitch);
 
-        if(Math.abs(diffX) < MAX_REL_MOVE && Math.abs(diffY) < MAX_REL_MOVE && Math.abs(diffZ) < MAX_REL_MOVE) {
-            Object packet = getMoveLookPacket(diffX, diffY, diffZ,rotEq);
+        if (Math.abs(diffX) < MAX_REL_MOVE && Math.abs(diffY) < MAX_REL_MOVE && Math.abs(diffZ) < MAX_REL_MOVE) {
+            Object packet = getMoveLookPacket(diffX, diffY, diffZ, rotEq);
 
-            if(packet != null)
+            if (packet != null) {
                 server.updateEntity(this, packet);
+            }
         } else {
             server.updateEntity(this, getTeleportPacket());
         }
 
-        if(this.headYaw != headYaw) {
+        if (this.headYaw != headYaw) {
             this.headYaw = headYaw;
             server.updateEntity(this, getHeadRotationPacket());
         }
@@ -168,6 +177,7 @@ public class REntity {
     private static final Class<?> animationPacket = ClientboundAnimatePacket.class;
     private static final Reflection.Field<Integer> animationEntity = Reflection.getField(animationPacket, int.class, 5);
     private static final Reflection.Field<Integer> animationAnimation = Reflection.getField(animationPacket, int.class, 6);
+
     public void showAnimation(byte animation) {
         Object packet = Reflection.newInstance(animationPacket);
         animationEntity.set(packet, entityId);
@@ -175,23 +185,14 @@ public class REntity {
         server.updateEntity(this, packet);
     }
 
-    private static final Class<?> velocityPacket = ClientboundSetEntityMotionPacket.class;
-    private static final Reflection.Field<Integer> velocityEntity = Reflection.getField(velocityPacket, int.class, 0);
-    private static final Reflection.Field<Integer> velocityX = Reflection.getField(velocityPacket, int.class, 1);
-    private static final Reflection.Field<Integer> velocityY = Reflection.getField(velocityPacket, int.class, 2);
-    private static final Reflection.Field<Integer> velocityZ = Reflection.getField(velocityPacket, int.class, 3);
     public void setVelocity(double dX, double dY, double dZ) {
-        Object packet = Reflection.newInstance(velocityPacket);
-        velocityEntity.set(packet, entityId);
-        velocityX.set(packet, calcVelocity(dX));
-        velocityY.set(packet, calcVelocity(dY));
-        velocityZ.set(packet, calcVelocity(dZ));
-        server.updateEntity(this, packet);
+        server.updateEntity(this, new ClientboundSetEntityMotionPacket(entityId, new Vec3(calcVelocity(dX), calcVelocity(dY), calcVelocity(dZ))));
     }
 
     private static final Class<?> statusPacket = ClientboundEntityEventPacket.class;
     private static final Reflection.Field<Integer> statusEntity = Reflection.getField(statusPacket, int.class, 0);
     private static final Reflection.Field<Byte> statusStatus = Reflection.getField(statusPacket, byte.class, 0);
+
     public void showDamage() {
         Object packet = Reflection.newInstance(statusPacket);
         statusEntity.set(packet, entityId);
@@ -199,9 +200,9 @@ public class REntity {
         server.updateEntity(this, packet);
     }
 
-    public void setPose(FlatteningWrapper.EntityPose pose) {
+    public void setPose(Pose pose) {
         this.pose = pose;
-        server.updateEntity(this, getDataWatcherPacket(sneakingDataWatcher, FlatteningWrapper.impl.getPose(pose)));
+        server.updateEntity(this, getDataWatcherPacket(poseDataWatcher, pose));
     }
 
     public void setOnFire(boolean perma) {
@@ -220,13 +221,13 @@ public class REntity {
 
     public void setBowDrawn(boolean drawn, boolean offHand) {
         bowDrawn = drawn;
-        server.updateEntity(this, getDataWatcherPacket(bowDrawnWatcher, FlatteningWrapper.impl.getPose(FlatteningWrapper.EntityPose.SHOOTING)));
+        server.updateEntity(this, getDataWatcherPacket(poseDataWatcher, Pose.SHOOTING));
     }
 
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
         server.updateEntity(this, getDataWatcherPacket(
-                nameWatcher, FlatteningWrapper.impl.formatDisplayName(displayName),
+                nameWatcher, FlatteningWrapper.formatDisplayName(displayName),
                 nameVisibleWatcher, displayName != null
         ));
     }
@@ -242,21 +243,17 @@ public class REntity {
 
     public void setNoGravity(boolean noGravity) {
         this.noGravity = noGravity;
-        server.updateEntity(this,getDataWatcherPacket(noGravityDataWatcher,noGravity));
+        server.updateEntity(this, getDataWatcherPacket(noGravityDataWatcher, noGravity));
     }
 
     public void setGlowing(boolean glowing) {
         this.isGlowing = glowing;
-        server.updateEntity(this,getDataWatcherPacket(entityStatusWatcher,getEntityStatus()));
+        server.updateEntity(this, getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
     }
 
-    public boolean isGlowing() {
-        return isGlowing;
-    }
+    private static final Function<REntity, Object> spawnPacketGenerator = entitySpawnPacketGenerator(ClientboundAddEntityPacket.class, 2);
 
-    private static final Function<REntity, Object> spawnPacketGenerator = entitySpawnPacketGenerator(ProtocolWrapper.spawnPacket, 2);
-
-    private static final Reflection.Field<Integer> additionalData = Reflection.getField(ProtocolWrapper.spawnPacket, int.class, 4);
+    private static final Reflection.Field<Integer> additionalData = Reflection.getField(ClientboundAddEntityPacket.class, int.class, 4);
 
     private Object spawnPacketGenerator() {
         Object packet = spawnPacketGenerator.apply(this);
@@ -268,55 +265,45 @@ public class REntity {
         // empty for regular entity
     }
 
-    private static final Function<REntity, Object> livingSpawnPacketGenerator = REntity::spawnPacketGenerator;
     void spawn(Consumer<Object> packetSink) {
-        if(entityType.isAlive()) {
-            packetSink.accept(livingSpawnPacketGenerator.apply(this));
-        } else {
-            packetSink.accept(spawnPacketGenerator());
-        }
-
+        packetSink.accept(spawnPacketGenerator());
         postSpawn(packetSink);
     }
 
     protected void postSpawn(Consumer<Object> packetSink) {
-        if(headYaw != 0) {
+        if (headYaw != 0) {
             packetSink.accept(getHeadRotationPacket());
         }
 
-        if(pose != FlatteningWrapper.EntityPose.NORMAL) {
-            packetSink.accept(getDataWatcherPacket(sneakingDataWatcher, FlatteningWrapper.impl.getPose(pose)));
+        if (pose != Pose.STANDING) {
+            packetSink.accept(getDataWatcherPacket(poseDataWatcher, pose));
         }
 
         byte status = getEntityStatus();
-        if(status != 0) {
+        if (status != 0) {
             packetSink.accept(getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
         }
 
-        if(displayName != null) {
-            packetSink.accept(getDataWatcherPacket(nameWatcher, FlatteningWrapper.impl.formatDisplayName(displayName), nameVisibleWatcher, true));
+        if (displayName != null) {
+            packetSink.accept(getDataWatcherPacket(nameWatcher, FlatteningWrapper.formatDisplayName(displayName), nameVisibleWatcher, true));
         }
 
-        if(noGravity) {
+        if (noGravity) {
             packetSink.accept(getDataWatcherPacket(noGravityDataWatcher, true));
         }
     }
 
     void tick() {
-        if(fireTick > 0) {
+        if (fireTick > 0) {
             fireTick--;
-            if(fireTick == 0) {
+            if (fireTick == 0) {
                 server.updateEntity(this, getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
             }
         }
     }
 
-    private static final Class<?> destroyPacket = ClientboundRemoveEntitiesPacket.class;
-    private static final Reflection.Field<?> destroyEntities = Reflection.getField(destroyPacket, IntList.class, 0);
-    void despawn(Consumer<Object> packetSink){
-        Object packet = Reflection.newInstance(destroyPacket);
-        destroyEntities.set(packet, new IntArrayList(new int[]{entityId}));
-        packetSink.accept(packet);
+    void despawn(Consumer<Object> packetSink) {
+        packetSink.accept(new ClientboundRemoveEntitiesPacket(new IntArrayList(new int[]{entityId})));
     }
 
     void delist(Consumer<Object> packetSink) {
@@ -334,74 +321,60 @@ public class REntity {
     private byte getEntityStatus() {
         byte status = 0;
 
-        if(fireTick != 0)
-            status |= 1;
-        if(pose == FlatteningWrapper.EntityPose.SNEAKING)
-            status |= 2;
-        if(invisible)
-            status |= 0x20;
-        if(isGlowing)
-            status |= 0x40;
-
+        if (fireTick != 0) status |= 1;
+        if (pose == Pose.CROUCHING) status |= 2;
+        if (invisible) status |= 0x20;
+        if (isGlowing) status |= 0x40;
         return status;
     }
 
     protected Object getDataWatcherPacket(Object... dataWatcherKeyValues) {
-        return ChatWrapper.impl.getDataWatcherPacket(entityId, dataWatcherKeyValues);
-    }
-
-    public static final Class<?> teleportPacket = ClientboundTeleportEntityPacket.class;
-    public static final Reflection.Field<Integer> teleportEntity = Reflection.getField(teleportPacket, int.class, 0);
-    public static final BountifulWrapper.PositionSetter teleportPosition = BountifulWrapper.impl.getPositionSetter(teleportPacket, 0);
-    private Object getTeleportPacket(){
-        return PacketConstructor.impl.teleportPacket(entityId, x, y, z, pitch, yaw);
-    }
-
-    private static final Class<?> entityPacket = ClientboundMoveEntityPacket.class;
-    private static final Reflection.Field<Integer> moveEntityId = Reflection.getField(entityPacket, int.class, 0);
-    private static final BountifulWrapper.PositionSetter movePosition = BountifulWrapper.impl.getRelMoveSetter(entityPacket);
-    private static final Class<?> lookPacket = ClientboundMoveEntityPacket.Rot.class;
-    private static final Class<?> movePacket = ClientboundMoveEntityPacket.Pos.class;
-    private static final Class<?> moveLookPacket = ClientboundMoveEntityPacket.PosRot.class;
-    private Object getMoveLookPacket(double diffX, double diffY, double diffZ, boolean rotEq) {
-        Class<?> clazz;
-        if(diffX == 0 && diffY == 0 && diffZ == 0) {
-            if(rotEq)
-                return null;
-
-            clazz = lookPacket;
-        } else if (rotEq) {
-            clazz = movePacket;
-        } else {
-            clazz = moveLookPacket;
+        ArrayList<SynchedEntityData.DataValue<?>> nativeWatchers = new ArrayList<>(1);
+        for (int i = 0; i < dataWatcherKeyValues.length; i += 2) {
+            nativeWatchers.add(((SynchedEntityData.DataItem<?>) BountifulWrapper.impl.getDataWatcherItem(dataWatcherKeyValues[i], dataWatcherKeyValues[i + 1])).value());
         }
 
-        Object packet = Reflection.newInstance(clazz);
-        moveEntityId.set(packet, entityId);
-        movePosition.set(packet, diffX, diffY, diffZ, pitch, yaw);
-        return packet;
+        return new ClientboundSetEntityDataPacket(entityId, nativeWatchers);
+    }
+
+    private Object getTeleportPacket() {
+        PositionMoveRotation rot = new PositionMoveRotation(new Vec3(x, y, z), Vec3.ZERO, pitch, yaw);
+        return new ClientboundTeleportEntityPacket(entityId, rot, Collections.emptySet(), false);
+    }
+
+    private Object getMoveLookPacket(double diffX, double diffY, double diffZ, boolean rotEq) {
+        short x = (short) (diffX * 4096);
+        short y = (short) (diffY * 4096);
+        short z = (short) (diffZ * 4096);
+        byte yaw = (byte) (this.yaw * 256 / 360);
+        byte pitch = (byte) (this.pitch * 256 / 360);
+
+        if (diffX == 0 && diffY == 0 && diffZ == 0) {
+            if (rotEq) return null;
+            return new ClientboundMoveEntityPacket.Rot(entityId, pitch, yaw, false);
+        } else if (rotEq) {
+            return new ClientboundMoveEntityPacket.Pos(entityId, x, y, z, false);
+        } else {
+            return new ClientboundMoveEntityPacket.PosRot(entityId, x, y, z, pitch, yaw, false);
+        }
     }
 
     private static final Class<?> headRotationPacket = ClientboundRotateHeadPacket.class;
     private static final Reflection.Field<Integer> headRotationEntity = Reflection.getField(headRotationPacket, int.class, 0);
     private static final Reflection.Field<Byte> headRotationYaw = Reflection.getField(headRotationPacket, byte.class, 0);
-    private Object getHeadRotationPacket(){
+
+    private Object getHeadRotationPacket() {
         Object packet = Reflection.newInstance(headRotationPacket);
         headRotationEntity.set(packet, entityId);
         headRotationYaw.set(packet, headYaw);
         return packet;
     }
 
-    private static final Reflection.Field<Integer> equipmentEntity = Reflection.getField(ProtocolWrapper.equipmentPacket, int.class, 0);
-    private static final Reflection.Field<List> equipmentSlots = Reflection.getField(ProtocolWrapper.equipmentPacket, List.class, 0);
-
-    protected Object getEquipmentPacket(Object slot, ItemStack stack){
-        Object packet = Reflection.newInstance(ProtocolWrapper.equipmentPacket);
-        equipmentEntity.set(packet, entityId);
-        equipmentSlots.set(packet, new ArrayList<>());
-        ProtocolWrapper.impl.setEquipmentPacketStack(packet, slot, CraftItemStack.asNMSCopy(stack));
-        return packet;
+    protected Object getEquipmentPacket(Object slot, ItemStack stack) {
+        return new ClientboundSetEquipmentPacket(entityId, Collections.singletonList(Pair.of((EquipmentSlot) slot, CraftItemStack.asNMSCopy(stack))));
     }
+
+    private static final Reflection.Field<net.minecraft.world.entity.EntityType> spawnType = Reflection.getField(ClientboundAddEntityPacket.class, net.minecraft.world.entity.EntityType.class, 0);
 
     private static Function<REntity, Object> entitySpawnPacketGenerator(Class<?> spawnPacket, int posOffset) {
         BountifulWrapper.UUIDSetter uuid = BountifulWrapper.impl.getUUIDSetter(spawnPacket);
@@ -410,7 +383,8 @@ public class REntity {
         return entity -> {
             Object packet = packetGenerator.apply(entity);
             uuid.set(packet, entity.uuid);
-            FlatteningWrapper.impl.setSpawnPacketType(packet, entity.entityType);
+            ResourceLocation key = CraftNamespacedKey.toMinecraft(entity.entityType.getKey());
+            spawnType.set(packet, BuiltInRegistries.ENTITY_TYPE.get(key).get().value());
             return packet;
         };
     }
@@ -428,10 +402,10 @@ public class REntity {
     }
 
     private byte rotToByte(float rot) {
-        return (byte)((int)(rot * 256.0F / 360.0F));
+        return (byte) ((int) (rot * 256.0F / 360.0F));
     }
 
     private int calcVelocity(double value) {
-        return (int)(Math.max(-3.9, Math.min(value, 3.9)) * 8000);
+        return (int) (Math.max(-3.9, Math.min(value, 3.9)) * 8000);
     }
 }

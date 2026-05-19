@@ -52,31 +52,36 @@ class EventFight(id: EntityID<Int>) : IntEntity(id), Comparable<EventFight> {
             @JvmStatic get
 
         @JvmStatic
-        fun byId(fightId: Int) = useDb { findById(fightId) }
+        fun byId(fightId: Int) =
+            useDb { findById(fightId) }
 
         @JvmStatic
-        fun byId(group: EventGroup) = useDb {
-            find { EventFightTable.groupId eq group.id }.orderBy(EventFightTable.startTime to SortOrder.DESC).toList()
-        }
+        fun byId(group: EventGroup) =
+            useDb {
+                find { EventFightTable.groupId eq group.id }.orderBy(EventFightTable.startTime to SortOrder.DESC).toList()
+            }
 
         @JvmStatic
-        fun getLast(group: EventGroup) = useDb {
-            Optional.ofNullable(
-                find { EventFightTable.groupId eq group.id }.orderBy(EventFightTable.startTime to SortOrder.DESC)
-                    .firstOrNull()
-            )
-        }
+        fun getLast(group: EventGroup) =
+            useDb {
+                Optional.ofNullable(
+                    find { EventFightTable.groupId eq group.id }.orderBy(EventFightTable.startTime to SortOrder.DESC)
+                        .firstOrNull()
+                )
+            }
 
         @JvmStatic
-        fun loadAllComingFights() = useDb {
-            fights.clear()
-            fights.addAll(find { EventFightTable.startTime greaterEq Instant.now() }.orderBy(EventFightTable.startTime to SortOrder.ASC))
-        }
+        fun loadAllComingFights() =
+            useDb {
+                fights.clear()
+                fights.addAll(find { EventFightTable.startTime greaterEq Instant.now() }.orderBy(EventFightTable.startTime to SortOrder.ASC))
+            }
 
         @JvmStatic
-        fun getEvent(eventId: Int) = useDb {
-            find { EventFightTable.eventId eq eventId }.orderBy(EventFightTable.startTime to SortOrder.ASC).toList()
-        }
+        fun getEvent(eventId: Int) =
+            useDb {
+                find { EventFightTable.eventId eq eventId }.orderBy(EventFightTable.startTime to SortOrder.ASC).toList()
+            }
 
         private var activeFightsCache: List<EventFight>? = null
 
@@ -111,19 +116,20 @@ class EventFight(id: EntityID<Int>) : IntEntity(id), Comparable<EventFight> {
             blueTeam: Int,
             redTeam: Int,
             spectatePort: Int?
-        ) = useDb {
-            get(
-                EventFightTable.insertAndGetId {
-                    it[eventId] = EntityID(event, EventTable)
-                    it[startTime] = from.toInstant()
-                    it[gamemode] = spielmodus
-                    it[EventFightTable.map] = map
-                    it[teamBlue] = EntityID(blueTeam, TeamTable)
-                    it[teamRed] = EntityID(redTeam, TeamTable)
-                    it[EventFightTable.spectatePort] = spectatePort
-                }
-            )
-        }
+        ) =
+            useDb {
+                get(
+                    EventFightTable.insertAndGetId {
+                        it[eventId] = EntityID(event, EventTable)
+                        it[startTime] = from.toInstant()
+                        it[gamemode] = spielmodus
+                        it[EventFightTable.map] = map
+                        it[teamBlue] = EntityID(blueTeam, TeamTable)
+                        it[teamRed] = EntityID(redTeam, TeamTable)
+                        it[EventFightTable.spectatePort] = spectatePort
+                    }
+                )
+            }
     }
 
     val fightID by EventFightTable.id.transform({ EntityID(it, EventFightTable) }, { it.value })
@@ -155,16 +161,25 @@ class EventFight(id: EntityID<Int>) : IntEntity(id), Comparable<EventFight> {
     val losser: Team?
         get() = useDb { if (ergebnis == 1) Team[teamRed] else if (ergebnis == 2) Team[teamBlue] else null }
 
-    fun setGroup(group: Int?) = useDb { groupId = group?.let { EntityID(it, EventGroupTable) } }
-    fun hasFinished() = fight != null || ergebnis != 0
+    fun setGroup(group: Int?) =
+        useDb { groupId = group?.let { EntityID(it, EventGroupTable) } }
 
-    fun reschedule() = useDb {
-        startTime = Timestamp.from(Instant.now().plusSeconds(30))
-    }
+    fun hasFinished() =
+        fight != null || ergebnis != 0
 
-    override fun hashCode() = fightID
-    override fun equals(other: Any?) = other is EventFight && other.fightID == fightID
-    override fun compareTo(other: EventFight): Int = startTime.compareTo(other.startTime)
+    fun reschedule() =
+        useDb {
+            startTime = Timestamp.from(Instant.now().plusSeconds(30))
+        }
+
+    override fun hashCode() =
+        fightID
+
+    override fun equals(other: Any?) =
+        other is EventFight && other.fightID == fightID
+
+    override fun compareTo(other: EventFight): Int =
+        startTime.compareTo(other.startTime)
 
     fun update(
         startTime: Timestamp,
@@ -173,16 +188,18 @@ class EventFight(id: EntityID<Int>) : IntEntity(id), Comparable<EventFight> {
         teamBlue: Int,
         teamRed: Int,
         spectatePort: Int?
-    ) = useDb {
-        this@EventFight.startTime = startTime
-        this@EventFight.spielmodus = spielmodus
-        this@EventFight.map = map
-        this@EventFight.teamBlue = teamBlue
-        this@EventFight.teamRed = teamRed
-        this@EventFight.spectatePort = spectatePort
-    }
+    ) =
+        useDb {
+            this@EventFight.startTime = startTime
+            this@EventFight.spielmodus = spielmodus
+            this@EventFight.map = map
+            this@EventFight.teamBlue = teamBlue
+            this@EventFight.teamRed = teamRed
+            this@EventFight.spectatePort = spectatePort
+        }
 
-    override fun delete() = useDb {
-        super.delete()
-    }
+    override fun delete() =
+        useDb {
+            super.delete()
+        }
 }

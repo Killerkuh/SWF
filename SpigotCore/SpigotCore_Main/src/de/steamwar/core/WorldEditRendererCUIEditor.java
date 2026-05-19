@@ -104,10 +104,10 @@ public class WorldEditRendererCUIEditor implements Listener {
 
     @AllArgsConstructor
     public enum Width {
-        HUGE(15, "WORLDEDIT_CUI_WIDTH_HUGE", 2/16f),
-        LARGE(8, "WORLDEDIT_CUI_WIDTH_LARGE", 1/16f),
-        MEDIUM(4, "WORLDEDIT_CUI_WIDTH_MEDIUM", 1/32f),
-        SLIM(0, "WORLDEDIT_CUI_WIDTH_SLIM", 1/64f);
+        HUGE(15, "WORLDEDIT_CUI_WIDTH_HUGE", 2 / 16f),
+        LARGE(8, "WORLDEDIT_CUI_WIDTH_LARGE", 1 / 16f),
+        MEDIUM(4, "WORLDEDIT_CUI_WIDTH_MEDIUM", 1 / 32f),
+        SLIM(0, "WORLDEDIT_CUI_WIDTH_SLIM", 1 / 64f);
 
         public final int lightLevel;
         public final String name;

@@ -27,9 +27,8 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.CompositeEntity
 import org.jetbrains.exposed.v1.dao.CompositeEntityClass
-import org.jetbrains.exposed.v1.jdbc.insert
 
-object PersonalKitTable: CompositeIdTable("PersonalKit") {
+object PersonalKitTable : CompositeIdTable("PersonalKit") {
     val userId = reference("UserId", SteamwarUserTable)
     val gamemode = varchar("Gamemode", 64).entityId()
     val kitName = varchar("Name", 64).entityId()
@@ -45,43 +44,47 @@ object PersonalKitTable: CompositeIdTable("PersonalKit") {
     }
 }
 
-class InternalKit(id: EntityID<CompositeID>): CompositeEntity(id) {
-    companion object: CompositeEntityClass<InternalKit>(PersonalKitTable) {
+class InternalKit(id: EntityID<CompositeID>) : CompositeEntity(id) {
+    companion object : CompositeEntityClass<InternalKit>(PersonalKitTable) {
         @JvmStatic
-        fun get(userId: Int, gamemode: String) = useDb {
-            find { PersonalKitTable.userId eq userId and (PersonalKitTable.gamemode eq gamemode) }
-                .toList()
-        }
+        fun get(userId: Int, gamemode: String) =
+            useDb {
+                find { PersonalKitTable.userId eq userId and (PersonalKitTable.gamemode eq gamemode) }
+                    .toList()
+            }
 
         @JvmStatic
-        fun get(userId: Int, gamemode: String, kitName: String) = useDb {
-            findById(CompositeID {
-                it[PersonalKitTable.userId] = EntityID(userId, SteamwarUserTable)
-                it[PersonalKitTable.gamemode] = gamemode
-                it[PersonalKitTable.kitName] = kitName
-            })
-        }
-
-        @JvmStatic
-        fun create(userId: Int, gamemode: String, kitName: String, rawInventory: String, rawArmor: String) = useDb {
-            new(
-                CompositeID {
+        fun get(userId: Int, gamemode: String, kitName: String) =
+            useDb {
+                findById(CompositeID {
                     it[PersonalKitTable.userId] = EntityID(userId, SteamwarUserTable)
                     it[PersonalKitTable.gamemode] = gamemode
                     it[PersonalKitTable.kitName] = kitName
-                }
-            ) {
-                this.rawInventory = rawInventory
-                this.rawArmor = rawArmor
-                this.inUse = false
-            }.also { it.setDefault() }
-        }
+                })
+            }
 
         @JvmStatic
-        fun getKitInUse(userId: Int, gamemode: String) = useDb {
-            find { PersonalKitTable.userId eq userId and (PersonalKitTable.gamemode eq gamemode) and (PersonalKitTable.inUse eq true) }
-                .firstOrNull()
-        }
+        fun create(userId: Int, gamemode: String, kitName: String, rawInventory: String, rawArmor: String) =
+            useDb {
+                new(
+                    CompositeID {
+                        it[PersonalKitTable.userId] = EntityID(userId, SteamwarUserTable)
+                        it[PersonalKitTable.gamemode] = gamemode
+                        it[PersonalKitTable.kitName] = kitName
+                    }
+                ) {
+                    this.rawInventory = rawInventory
+                    this.rawArmor = rawArmor
+                    this.inUse = false
+                }.also { it.setDefault() }
+            }
+
+        @JvmStatic
+        fun getKitInUse(userId: Int, gamemode: String) =
+            useDb {
+                find { PersonalKitTable.userId eq userId and (PersonalKitTable.gamemode eq gamemode) and (PersonalKitTable.inUse eq true) }
+                    .firstOrNull()
+            }
     }
 
     var userID by PersonalKitTable.userId.transform({ EntityID(it, SteamwarUserTable) }, { it.value })
@@ -109,14 +112,16 @@ class InternalKit(id: EntityID<CompositeID>): CompositeEntity(id) {
         get() = rawArmor
         set(value) = useDb { rawArmor = value }
 
-    fun setDefault() = useDb {
-        find { PersonalKitTable.userId eq userID and (PersonalKitTable.gamemode eq gameMode) and (PersonalKitTable.inUse eq true) }
-            .filter { it.id.value != this@InternalKit.id.value }
-            .forEach { it.inUse = false }
-        inUse = true
-    }
+    fun setDefault() =
+        useDb {
+            find { PersonalKitTable.userId eq userID and (PersonalKitTable.gamemode eq gameMode) and (PersonalKitTable.inUse eq true) }
+                .filter { it.id.value != this@InternalKit.id.value }
+                .forEach { it.inUse = false }
+            inUse = true
+        }
 
-    override fun delete() = useDb {
-        super.delete()
-    }
+    override fun delete() =
+        useDb {
+            super.delete()
+        }
 }

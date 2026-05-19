@@ -26,7 +26,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 
 @Getter
-public class RFallingBlockEntity extends REntity{
+public class RFallingBlockEntity extends REntity {
 
     private final Material material;
 

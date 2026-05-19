@@ -41,14 +41,13 @@ public class BountifulWrapper {
     }
 
     public void sendMessage(Player player, ChatMessageType type, BaseComponent... msg) {
-        if(type == ChatMessageType.CHAT)
-            type = ChatMessageType.SYSTEM;
-
+        if (type == ChatMessageType.CHAT) type = ChatMessageType.SYSTEM;
         player.spigot().sendMessage(type, msg);
     }
 
     private static final Class<?> dataWatcherRegistry = EntityDataSerializers.class;
     private static final Class<?> dataWatcherSerializer = EntityDataSerializer.class;
+
     public Object getDataWatcherObject(int index, Class<?> type) {
         return new EntityDataAccessor<>(index, (EntityDataSerializer<Object>) Reflection.getField(dataWatcherRegistry, dataWatcherSerializer, 0, type).get(null));
     }
@@ -62,14 +61,12 @@ public class BountifulWrapper {
             Reflection.Field<PositionMoveRotation> field = Reflection.getField(packetClass, PositionMoveRotation.class, 0);
 
             return (packet, x, y, z, pitch, yaw) -> {
-                PositionMoveRotation pos = field.get(packet);
-
-                field.set(packet, new PositionMoveRotation(new Vec3(x, y, z), pos.deltaMovement(), yaw, pitch));
+                field.set(packet, new PositionMoveRotation(new Vec3(x, y, z), field.get(packet).deltaMovement(), yaw, pitch));
             };
         } catch (IllegalArgumentException e) {
             Reflection.Field<Double> posX = Reflection.getField(packetClass, double.class, fieldOffset);
-            Reflection.Field<Double> posY = Reflection.getField(packetClass, double.class, fieldOffset+1);
-            Reflection.Field<Double> posZ = Reflection.getField(packetClass, double.class, fieldOffset+2);
+            Reflection.Field<Double> posY = Reflection.getField(packetClass, double.class, fieldOffset + 1);
+            Reflection.Field<Double> posZ = Reflection.getField(packetClass, double.class, fieldOffset + 2);
             boolean isByteClass = packetClass.getSimpleName().contains("PacketPlayOutEntityTeleport") || packetClass.getSimpleName().contains("PacketPlayOutNamedEntitySpawn");
             Class<?> pitchYawType = isByteClass ? byte.class : int.class;
             Reflection.Field<?> lookYaw = Reflection.getField(packetClass, pitchYawType, isByteClass ? 0 : 1);
@@ -80,32 +77,14 @@ public class BountifulWrapper {
                 posY.set(packet, y);
                 posZ.set(packet, z);
                 if (isByteClass) {
-                    lookYaw.set(packet, (byte) (yaw*256/360));
-                    lookPitch.set(packet, (byte) (pitch*256/360));
+                    lookYaw.set(packet, (byte) (yaw * 256 / 360));
+                    lookPitch.set(packet, (byte) (pitch * 256 / 360));
                 } else {
-                    lookYaw.set(packet, (int) (yaw*256/360));
-                    lookPitch.set(packet, (int) (pitch*256/360));
+                    lookYaw.set(packet, (int) (yaw * 256 / 360));
+                    lookPitch.set(packet, (int) (pitch * 256 / 360));
                 }
             };
         }
-    }
-
-
-    public BountifulWrapper.PositionSetter getRelMoveSetter(Class<?> packetClass) {
-        Class<?> type = short.class;
-        Reflection.Field<?> moveX = Reflection.getField(packetClass, type, 0);
-        Reflection.Field<?> moveY = Reflection.getField(packetClass, type, 1);
-        Reflection.Field<?> moveZ = Reflection.getField(packetClass, type, 2);
-        Reflection.Field<Byte> moveYaw = Reflection.getField(packetClass,  byte.class, 0);
-        Reflection.Field<Byte> movePitch = Reflection.getField(packetClass, byte.class, 1);
-
-        return (packet, x, y, z, pitch, yaw) -> {
-            moveX.set(packet, (short)(x*4096));
-            moveY.set(packet, (short)(y*4096));
-            moveZ.set(packet, (short)(z*4096));
-            moveYaw.set(packet, (byte)(yaw*256/360));
-            movePitch.set(packet, (byte)(pitch*256/360));
-        };
     }
 
     public BountifulWrapper.UUIDSetter getUUIDSetter(Class<?> packetClass) {

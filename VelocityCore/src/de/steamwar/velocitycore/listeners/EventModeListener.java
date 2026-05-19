@@ -74,8 +74,7 @@ public class EventModeListener extends BasicListener {
             return;
         }
 
-        if (Referee.get(event.getEventID()).contains(user.getId()))
-            return;
+        if (Referee.get(event.getEventID()).contains(user.getId())) return;
 
         if (player.getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_20_5)) {
             sender.system("EVENTMODE_KICK");
@@ -94,8 +93,7 @@ public class EventModeListener extends BasicListener {
 
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
         Event event = Event.get();
-        if (event != null && Referee.get(event.getEventID()).contains(user.getId()))
-            return;
+        if (event != null && Referee.get(event.getEventID()).contains(user.getId())) return;
 
         List<EventFight> activeFights = EventFight.getActiveFights();
 

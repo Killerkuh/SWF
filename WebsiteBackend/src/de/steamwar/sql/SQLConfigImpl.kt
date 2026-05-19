@@ -22,8 +22,10 @@ package de.steamwar.sql
 import de.steamwar.sql.internal.SQLConfig
 import java.util.logging.Logger
 
-class SQLConfigImpl: SQLConfig {
-    override fun getLogger(): Logger = Logger.getGlobal()
+class SQLConfigImpl : SQLConfig {
+    override fun getLogger(): Logger =
+        Logger.getGlobal()
 
-    override fun maxConnections(): Int = 1
+    override fun maxConnections(): Int =
+        1
 }

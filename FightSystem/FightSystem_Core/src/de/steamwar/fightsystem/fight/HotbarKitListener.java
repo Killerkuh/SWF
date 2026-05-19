@@ -50,8 +50,7 @@ public class HotbarKitListener implements Listener {
 
     @EventHandler
     public void handlePlayerInteract(PlayerInteractEvent event) {
-        if (event.getAction() == Action.PHYSICAL || event.getHand() != EquipmentSlot.HAND)
-            return;
+        if (event.getAction() == Action.PHYSICAL || event.getHand() != EquipmentSlot.HAND) return;
 
         Player player = event.getPlayer();
         int slot = player.getInventory().getHeldItemSlot();
@@ -70,12 +69,12 @@ public class HotbarKitListener implements Listener {
 
     private void click(Player player, int slot, Cancellable event) {
         Kit activeKit = Kit.activeKits.get(player);
-        if (!(activeKit instanceof HotbarKit) || PersonalKitCreator.inKitCreator(player) || activeKit.getInventory()[slot] == null)
+        if (!(activeKit instanceof HotbarKit) || PersonalKitCreator.inKitCreator(player) || activeKit.getInventory()[slot] == null) {
             return;
+        }
 
         event.setCancelled(true);
-        if (!clicked.add(player))
-            return;
+        if (!clicked.add(player)) return;
 
         ((HotbarKit) activeKit).onClicks[slot].accept(player);
     }

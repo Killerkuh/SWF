@@ -34,12 +34,11 @@ import org.bukkit.NamespacedKey
 import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
-import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import java.util.*
 
-class DealerInventory(player: Player): KotlinInventory(player) {
+class DealerInventory(player: Player) : KotlinInventory(player) {
 
     init {
         this[10] = SWItem(Material.REDSTONE_BLOCK, message.parse("DEALER_REDSTONE", player)).itemStack to openCategory(TNTLeagueConfig.ItemCategory.REDSTONE)
@@ -52,9 +51,11 @@ class DealerInventory(player: Player): KotlinInventory(player) {
         }
     }
 
-    private fun openCategory(cat: TNTLeagueConfig.ItemCategory): (e: InventoryClickEvent) -> Unit = { CategoryInventory(player, cat).open() }
+    private fun openCategory(cat: TNTLeagueConfig.ItemCategory): (e: InventoryClickEvent) -> Unit =
+        { CategoryInventory(player, cat).open() }
 
-    override fun createInventory() = SWInventory(player, 9 * 6, message.parse("DEALER", player))
+    override fun createInventory() =
+        SWInventory(player, 9 * 6, message.parse("DEALER", player))
 
     companion object {
         private val priceKey = NamespacedKey(plugin, "price")
@@ -92,7 +93,8 @@ class DealerInventory(player: Player): KotlinInventory(player) {
             val price = item.second.price * if (e.isShiftClick) 5 else 1
             val amount = item.second.amount * if (e.isShiftClick) 5 else 1
 
-            val team = TNTLeagueGame.getTeam(player) ?: return
+            val team = TNTLeagueGame.getTeam(player)
+                ?: return
 
             if (team.coins < price) {
                 message.send("NOT_ENOUGH_COINS", player)
@@ -110,9 +112,12 @@ class DealerInventory(player: Player): KotlinInventory(player) {
             prices.map { (material, price) ->
                 ItemStack(material).apply {
                     itemMeta = itemMeta.apply {
-                        displayName(Component.text(material.name.lowercase().replace("_", " ")
-                            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() })
-                            .color(NamedTextColor.GRAY).appendSpace().append(Component.text(price.amount).color(NamedTextColor.YELLOW)))
+                        displayName(
+                            Component.text(
+                                material.name.lowercase().replace("_", " ")
+                                    .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() })
+                                .color(NamedTextColor.GRAY).appendSpace().append(Component.text(price.amount).color(NamedTextColor.YELLOW))
+                        )
 
 
                         amount = price.amount

@@ -136,14 +136,14 @@ public class GDPRQuery extends SWCommand {
                 OutputStreamWriter writer = new OutputStreamWriter(stream);
                 int columns = rs.getMetaData().getColumnCount();
 
-                for(int i = 1; i <= columns; i++) {
+                for (int i = 1; i <= columns; i++) {
                     writer.write(rs.getMetaData().getColumnLabel(i));
                     writer.write(";");
                 }
                 writer.write("\n");
 
-                while(rs.next()) {
-                    for(int i = 1; i <= columns; i++) {
+                while (rs.next()) {
+                    for (int i = 1; i <= columns; i++) {
                         try {
                             writer.write(rs.getString(i));
                         } catch (NullPointerException e) {
@@ -163,13 +163,13 @@ public class GDPRQuery extends SWCommand {
 
     private void personalKits(SteamwarUser user, ZipOutputStream out) {
         personalKitData.select(rs -> {
-            while(rs.next()) {
+            while (rs.next()) {
                 try {
                     String path = "PersonalKit/" + rs.getString("GameMode") + "/" + rs.getString("Name");
-                    try(InputStream data = rs.getBinaryStream("Inventory")) {
+                    try (InputStream data = rs.getBinaryStream("Inventory")) {
                         copy(data, out, path + ".Inventory.yml");
                     }
-                    try(InputStream data = rs.getBinaryStream("Armor")) {
+                    try (InputStream data = rs.getBinaryStream("Armor")) {
                         copy(data, out, path + ".Armor.yml");
                     }
                 } catch (IOException e) {
@@ -182,10 +182,10 @@ public class GDPRQuery extends SWCommand {
 
     private void schematics(SteamwarUser user, ZipOutputStream out) {
         schematicData.select(rs -> {
-            while(rs.next()) {
+            while (rs.next()) {
                 String name = (rs.getString("ParentNode") != null ? rs.getString("ParentNode") : "") + ":" + rs.getString("NodeName");
                 boolean format = rs.getBoolean("NodeFormat");
-                try(InputStream data = rs.getBinaryStream("NodeData")) {
+                try (InputStream data = rs.getBinaryStream("NodeData")) {
                     copy(data, out, "Schematics/" + name + (format ? ".schem" : ".schematic"));
                 } catch (IOException e) {
                     throw new SecurityException("Could not export Schematic", e);
@@ -197,9 +197,9 @@ public class GDPRQuery extends SWCommand {
 
     private void userConfig(SteamwarUser user, ZipOutputStream out) {
         userConfig.select(rs -> {
-            while(rs.next()) {
+            while (rs.next()) {
                 String name = rs.getString("Config");
-                try(InputStream data = rs.getBinaryStream("Value")) {
+                try (InputStream data = rs.getBinaryStream("Value")) {
                     copy(data, out, name + ".yapion");
                 } catch (IOException e) {
                     throw new SecurityException("Could not export UserConfig", e);
@@ -211,7 +211,7 @@ public class GDPRQuery extends SWCommand {
 
     private void copyLogs(SteamwarUser user, ZipOutputStream out, File log, String outFile) throws IOException {
         if (log.isDirectory()) {
-            for(File logfile : log.listFiles()) {
+            for (File logfile : log.listFiles()) {
                 copyLogs(user, out, logfile, outFile + "/" + logfile.getName().replace(".gz", ""));
             }
         } else {
@@ -222,26 +222,26 @@ public class GDPRQuery extends SWCommand {
 
     private void copyBauwelt(SteamwarUser user, ZipOutputStream out, String inDir, String outDir) throws IOException {
         File world = new File(inDir);
-        if(!world.exists())
-            return;
+        if (!world.exists()) return;
 
         copy(new File(world, "level.dat"), out, outDir + "/level.dat");
 
         File region = new File(world, "region");
-        for(File regionfile : region.listFiles()) {
+        for (File regionfile : region.listFiles()) {
             copy(regionfile, out, outDir + "/region/" + regionfile.getName());
         }
 
         File poi = new File(world, "poi");
-        if(poi.exists()) {
-            for(File regionfile : poi.listFiles()) {
+        if (poi.exists()) {
+            for (File regionfile : poi.listFiles()) {
                 copy(regionfile, out, outDir + "/poi/" + regionfile.getName());
             }
         }
 
         File playerdata = new File(world, "playerdata/" + user.getUUID().toString() + ".dat");
-        if(playerdata.exists())
+        if (playerdata.exists()) {
             copy(playerdata, out, outDir + "/playerdata/" + user.getUUID().toString() + ".dat");
+        }
     }
 
     private void copyLegacyBauwelt(SteamwarUser user, ZipOutputStream out, ServerVersion version) throws IOException {
@@ -261,17 +261,16 @@ public class GDPRQuery extends SWCommand {
         String path = "playerdata/" + user.getUUID().toString() + ".dat";
 
         int i = 0;
-        for(File world : worlds.listFiles()) {
+        for (File world : worlds.listFiles()) {
             File playerdata = new File(world, path);
-            if(!playerdata.exists())
-                continue;
+            if (!playerdata.exists()) continue;
 
             copy(playerdata, out, outDir + "/" + (i++) + "/" + user.getUUID().toString() + ".dat");
         }
     }
 
     private void copy(File file, ZipOutputStream out, String path) throws IOException {
-        try(FileInputStream in = new FileInputStream(file)) {
+        try (FileInputStream in = new FileInputStream(file)) {
             copy(in, out, path);
         }
     }
@@ -280,8 +279,8 @@ public class GDPRQuery extends SWCommand {
         boolean initialized = false;
 
         int bytes;
-        for(byte[] buf = new byte[8192]; (bytes = in.read(buf)) > 0; ) {
-            if(!initialized) {
+        for (byte[] buf = new byte[8192]; (bytes = in.read(buf)) > 0; ) {
+            if (!initialized) {
                 ZipEntry entry = new ZipEntry(path);
                 out.putNextEntry(entry);
                 initialized = true;
@@ -290,7 +289,7 @@ public class GDPRQuery extends SWCommand {
             out.write(buf, 0, bytes);
         }
 
-        if(initialized) {
+        if (initialized) {
             out.closeEntry();
         }
     }

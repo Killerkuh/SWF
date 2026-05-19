@@ -4,5 +4,5 @@ authors:
   - Lixfel
   - YoyoNow
 main: de.steamwar.lobby.LobbySystem
-depend: [SpigotCore, WorldEdit]
+depend: [ SpigotCore, WorldEdit ]
 api-version: "1.13"

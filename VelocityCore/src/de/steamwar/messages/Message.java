@@ -19,4 +19,5 @@
 
 package de.steamwar.messages;
 
-public record Message(String format, Object... params) { }
+public record Message(String format, Object... params) {
+}

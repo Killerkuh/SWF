@@ -182,8 +182,9 @@ public abstract class AbstractSWCommand<T> {
         if (!checkType(method.getAnnotations(), method.getReturnType(), false, annotation -> {
             CommandMetaData.Method methodMetaData = annotation.annotationType().getAnnotation(CommandMetaData.Method.class);
             if (methodMetaData == null) return (aClass, varArg) -> true;
-            if (method.getParameterCount() > methodMetaData.maxParameterCount() || method.getParameterCount() < methodMetaData.minParameterCount())
+            if (method.getParameterCount() > methodMetaData.maxParameterCount() || method.getParameterCount() < methodMetaData.minParameterCount()) {
                 return (aClass, varArg) -> false;
+            }
             return (aClass, varArg) -> {
                 Class<?>[] types = methodMetaData.value();
                 if (types == null) return true;

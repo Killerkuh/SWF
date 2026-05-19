@@ -53,14 +53,13 @@ public class Border {
         this.name = name;
         this.region = region;
         this.ghostRange = ghostRange;
-        this.ghostSize = 2*ghostRange + 1;
+        this.ghostSize = 2 * ghostRange + 1;
 
         new StateDependentTask(ArenaMode.All, FightState.All, this::run, 1, 1);
     }
 
     public void addPlayer(Player player) {
-        if(ghostBarriers.containsKey(player.getUniqueId()))
-            return;
+        if (ghostBarriers.containsKey(player.getUniqueId())) return;
 
         ghostBarriers.put(player.getUniqueId(), new HashSet<>());
         lastLocation.put(player.getUniqueId(), player.getLocation());
@@ -73,25 +72,25 @@ public class Border {
     public void removePlayer(Player player) {
         lastLocation.remove(player.getUniqueId());
         Set<Block> blocks = ghostBarriers.remove(player.getUniqueId());
-        if(blocks == null || !player.isOnline())
-            return;
+        if (blocks == null || !player.isOnline()) return;
 
-        for(Block block : blocks)
+        for (Block block : blocks) {
             sendChange(player, block, Material.AIR);
+        }
     }
 
     private void run() {
         List<UUID> offline = new ArrayList<>();
-        for(Map.Entry<UUID, Set<Block>> entry : ghostBarriers.entrySet()) {
+        for (Map.Entry<UUID, Set<Block>> entry : ghostBarriers.entrySet()) {
             UUID uuid = entry.getKey();
             Player player = Bukkit.getPlayer(uuid);
-            if(player == null) {
+            if (player == null) {
                 offline.add(uuid);
                 continue;
             }
 
             Location location = player.getLocation();
-            if(region.playerInRegion(location) != contain) {
+            if (region.playerInRegion(location) != contain) {
                 player.teleport(lastLocation.get(uuid));
                 FightSystem.getMessage().sendPrefixless(resetMessage, player, ChatMessageType.ACTION_BAR);
                 return;
@@ -100,17 +99,17 @@ public class Border {
             Set<Block> ghostBlocks = entry.getValue();
             Region ghostRegion = Region.fromSize(location.getBlockX() - ghostRange, location.getBlockY() - ghostRange, location.getBlockZ() - ghostRange, ghostSize, ghostSize, ghostSize);
             ghostBlocks.removeIf(block -> {
-                if(!ghostRegion.inRegion(block)) {
+                if (!ghostRegion.inRegion(block)) {
                     sendChange(player, block, Material.AIR);
                     return true;
                 }
                 return false;
             });
 
-            if(contain) {
-                borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX()-1, region.getMinY(), region.getMinZ(), 1, region.getSizeY(), region.getSizeZ()).intersection(ghostRegion));
-                borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMinY()-1, region.getMinZ(), region.getSizeX(), 1, region.getSizeZ()).intersection(ghostRegion));
-                borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMinY(), region.getMinZ()-1, region.getSizeX(), region.getSizeY(), 1).intersection(ghostRegion));
+            if (contain) {
+                borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX() - 1, region.getMinY(), region.getMinZ(), 1, region.getSizeY(), region.getSizeZ()).intersection(ghostRegion));
+                borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMinY() - 1, region.getMinZ(), region.getSizeX(), 1, region.getSizeZ()).intersection(ghostRegion));
+                borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMinY(), region.getMinZ() - 1, region.getSizeX(), region.getSizeY(), 1).intersection(ghostRegion));
                 borderIteration(player, ghostBlocks, Region.fromSize(region.getMaxX(), region.getMinY(), region.getMinZ(), 1, region.getSizeY(), region.getSizeZ()).intersection(ghostRegion));
                 borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMaxY(), region.getMinZ(), region.getSizeX(), 1, region.getSizeZ()).intersection(ghostRegion));
                 borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMinY(), region.getMaxZ(), region.getSizeX(), region.getSizeY(), 1).intersection(ghostRegion));
@@ -118,9 +117,9 @@ public class Border {
                 borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMinY(), region.getMinZ(), 1, region.getSizeY(), region.getSizeZ()).intersection(ghostRegion));
                 borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMinY(), region.getMinZ(), region.getSizeX(), 1, region.getSizeZ()).intersection(ghostRegion));
                 borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMinY(), region.getMinZ(), region.getSizeX(), region.getSizeY(), 1).intersection(ghostRegion));
-                borderIteration(player, ghostBlocks, Region.fromSize(region.getMaxX()-1, region.getMinY(), region.getMinZ(), 1, region.getSizeY(), region.getSizeZ()).intersection(ghostRegion));
-                borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMaxY()-1, region.getMinZ(), region.getSizeX(), 1, region.getSizeZ()).intersection(ghostRegion));
-                borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMinY(), region.getMaxZ()-1, region.getSizeX(), region.getSizeY(), 1).intersection(ghostRegion));
+                borderIteration(player, ghostBlocks, Region.fromSize(region.getMaxX() - 1, region.getMinY(), region.getMinZ(), 1, region.getSizeY(), region.getSizeZ()).intersection(ghostRegion));
+                borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMaxY() - 1, region.getMinZ(), region.getSizeX(), 1, region.getSizeZ()).intersection(ghostRegion));
+                borderIteration(player, ghostBlocks, Region.fromSize(region.getMinX(), region.getMinY(), region.getMaxZ() - 1, region.getSizeX(), region.getSizeY(), 1).intersection(ghostRegion));
             }
 
             lastLocation.put(entry.getKey(), location);
@@ -134,13 +133,15 @@ public class Border {
     private void borderIteration(Player player, Set<Block> ghostBlocks, Region border) {
         border.forEach((x, y, z) -> {
             Block block = Config.world.getBlockAt(x, y, z);
-            if(ghostBlocks.add(block))
+            if (ghostBlocks.add(block)) {
                 sendChange(player, block, Material.BARRIER);
+            }
         });
     }
 
     private void sendChange(Player player, Block block, Material type) {
-        if(block.getType() == Material.AIR)
+        if (block.getType() == Material.AIR) {
             FlatteningWrapper.impl.sendBlockChange(player, block, type);
+        }
     }
 }

@@ -38,13 +38,11 @@ public class EntityDamage implements Listener {
 
     @EventHandler
     public void handleEntityDamage(EntityDamageEvent event) {
-        if(Config.ArenaRegion.in2dRegion(event.getEntity().getLocation()))
-            event.setCancelled(true);
+        if (Config.ArenaRegion.in2dRegion(event.getEntity().getLocation())) event.setCancelled(true);
     }
 
     @EventHandler
     public void handleEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        if(Config.ArenaRegion.in2dRegion(event.getEntity().getLocation()))
-            event.setCancelled(true);
+        if (Config.ArenaRegion.in2dRegion(event.getEntity().getLocation())) event.setCancelled(true);
     }
 }

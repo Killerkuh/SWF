@@ -36,10 +36,8 @@ public class CookieEvents extends BasicListener {
     @Subscribe
     public void handleCookies(CookieReceiveEvent e) {
         System.out.println(e.getOriginalKey() + " " + e.getOriginalData());
-        if (!e.getOriginalKey().namespace().equals(EventModeListener.EVENT_TO_SPECTATE_KEY.namespace()))
-            return;
-        if (!e.getOriginalKey().value().equals(EventModeListener.EVENT_TO_SPECTATE_KEY.value()))
-            return;
+        if (!e.getOriginalKey().namespace().equals(EventModeListener.EVENT_TO_SPECTATE_KEY.namespace())) return;
+        if (!e.getOriginalKey().value().equals(EventModeListener.EVENT_TO_SPECTATE_KEY.value())) return;
         e.setResult(CookieReceiveEvent.ForwardResult.handled());
         Player player = e.getPlayer();
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());

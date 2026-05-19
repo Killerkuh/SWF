@@ -40,7 +40,7 @@ public enum DiscordTicketType {
     private final String url;
 
     public Button toButton() {
-        if(style == ButtonStyle.LINK) {
+        if (style == ButtonStyle.LINK) {
             return Button.link(url, label).withEmoji(Emoji.fromUnicode(emoji));
         }
         return Button.of(style, name().toLowerCase(), Emoji.fromUnicode(emoji)).withLabel(label);

@@ -27,7 +27,6 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import de.steamwar.command.AbstractSWCommand;
 import de.steamwar.command.SWCommand;
-import de.steamwar.core.Core;
 import de.steamwar.linkage.Linked;
 import de.steamwar.schematicsystem.SchematicSystem;
 import de.steamwar.schematicsystem.autocheck.AutoChecker;
@@ -95,7 +94,7 @@ public class CheckPart extends SWCommand {
             return;
         }
         AutoCheckerResult result = AutoChecker.impl.check(clipboard, type);
-        if(result.isOk()) {
+        if (result.isOk()) {
             SchematicSystem.MESSAGE.send("COMMAND_FIX_OK", player);
             return;
         }
@@ -103,7 +102,7 @@ public class CheckPart extends SWCommand {
             clipboard = SchematicCommand.fixClipboard(clipboard, result, type);
             WorldEdit.getInstance().getSessionManager().get(new BukkitPlayer(player)).setClipboard(new ClipboardHolder(clipboard));
             AutoCheckerResult after = AutoChecker.impl.check(clipboard, type);
-            if(after.isOk()) {
+            if (after.isOk()) {
                 SchematicSystem.MESSAGE.send("COMMAND_FIX_DONE", player);
             } else {
                 after.sendErrorMessage(player, SchematicSystem.MESSAGE.parse("COMMAND_FIX_MANUAL", player));

@@ -42,7 +42,7 @@ public class RunningWorldInteraction implements Listener {
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent e) {
         FightPlayer fp = Fight.getFightPlayer(e.getPlayer());
-        if(fp != null && !fp.getKit().isTnt() && e.getBlockPlaced().getType() == Material.TNT){
+        if (fp != null && !fp.getKit().isTnt() && e.getBlockPlaced().getType() == Material.TNT) {
             FightSystem.getMessage().sendPrefixless("NO_TNT_PLACE", e.getPlayer(), ChatMessageType.ACTION_BAR);
             e.setCancelled(true);
         }

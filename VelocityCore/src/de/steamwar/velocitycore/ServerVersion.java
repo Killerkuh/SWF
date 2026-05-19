@@ -21,7 +21,6 @@ package de.steamwar.velocitycore;
 
 import com.velocitypowered.api.network.ProtocolVersion;
 import de.steamwar.sql.GameModeConfig;
-import de.steamwar.sql.SchematicType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -93,8 +92,9 @@ public enum ServerVersion {
     private static final Map<Integer, ServerVersion> versionMap = new HashMap<>();
 
     static {
-        for(ServerVersion version : values())
+        for (ServerVersion version : values()) {
             versionMap.put(version.getVersionSuffix(), version);
+        }
     }
 
     public static ServerVersion get(int version) {

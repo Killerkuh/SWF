@@ -38,26 +38,30 @@ public class SWStreamInv<T> extends SWInventory {
     }
 
     @Override
-    public void open(){
+    public void open() {
         List<SWListInv.SWListEntry<T>> entries = constructor.apply(page);
 
-        if(page != 0)
-            addItem(45, new SWItem(new Message("INV_PAGE_BACK", "e"), 10), (InvCallback.ClickType click) -> {
+        if (page != 0) {
+            addItem(45, new SWItem("LIME_DYE", new Message("INV_PAGE_BACK", "e")), (InvCallback.ClickType click) -> {
                 page--;
                 open();
             });
-        else
-            addItem(45, new SWItem(new Message("INV_PAGE_BACK", "7"), 8), (InvCallback.ClickType click) -> {});
+        } else {
+            addItem(45, new SWItem("GRAY_DYE", new Message("INV_PAGE_BACK", "7")), (InvCallback.ClickType click) -> {
+            });
+        }
 
-        if(entries.size() == 45)
-            addItem(53, new SWItem(new Message("INV_PAGE_NEXT", "e"), 10), (InvCallback.ClickType click) -> {
+        if (entries.size() == 45) {
+            addItem(53, new SWItem("LIME_DYE", new Message("INV_PAGE_NEXT", "e")), (InvCallback.ClickType click) -> {
                 page++;
                 open();
             });
-        else
-            addItem(53, new SWItem(new Message("INV_PAGE_NEXT", "7"), 8), (InvCallback.ClickType click) -> {});
+        } else {
+            addItem(53, new SWItem("GRAY_DYE", new Message("INV_PAGE_NEXT", "7")), (InvCallback.ClickType click) -> {
+            });
+        }
 
-        for(int i = 0; i < entries.size(); i++) {
+        for (int i = 0; i < entries.size(); i++) {
             SWListInv.SWListEntry<T> item = entries.get(i);
             addItem(i, item.getItem());
             setCallback(i, (InvCallback.ClickType click) -> {

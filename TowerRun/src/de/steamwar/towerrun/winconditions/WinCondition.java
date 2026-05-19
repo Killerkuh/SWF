@@ -24,7 +24,7 @@ import de.steamwar.towerrun.state.GameStates;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.*;
+import java.util.EnumSet;
 
 @Getter
 public abstract class WinCondition extends GameStateBukkitListener {

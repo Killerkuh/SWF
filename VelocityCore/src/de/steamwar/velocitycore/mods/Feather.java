@@ -30,6 +30,7 @@ public class Feather {
     public static final String CHANNEL = "feather:client";
 
     private final byte[] packet;
+
     public Feather() {
         JsonArray array = new JsonArray();
         array.add("clearWater");

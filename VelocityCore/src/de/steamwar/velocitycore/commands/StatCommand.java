@@ -19,11 +19,11 @@
 
 package de.steamwar.velocitycore.commands;
 
-import de.steamwar.linkage.Linked;
-import de.steamwar.velocitycore.Node;
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.sql.UserPerm;
+import de.steamwar.velocitycore.Node;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -43,8 +43,7 @@ public class StatCommand extends SWCommand {
         try {
             Process process = new ProcessBuilder("ps", "x").start();
             new BufferedReader(new InputStreamReader(process.getInputStream())).lines().forEach(s -> {
-                if (!s.contains("--port"))
-                    return;
+                if (!s.contains("--port")) return;
                 serverCount.compute(
                         s.contains("ssh -L") ? s.substring(s.indexOf("ssh -L") + 6).split(" ")[2] : "sw",
                         (server, count) -> (count != null ? count : 0) + 1

@@ -65,24 +65,22 @@ public abstract class Countdown {
     }
 
     public void disable() {
-        if(task != null){
+        if (task != null) {
             task.cancel();
             currentCountdowns.remove(this);
             task = null;
         }
     }
 
-    public static void skip(){
-        if(currentCountdowns.isEmpty())
-            return;
+    public static void skip() {
+        if (currentCountdowns.isEmpty()) return;
 
         int smallestTime = currentCountdowns.get(0).time;
-        for(Countdown countdown : currentCountdowns){
-            if(countdown.time < smallestTime)
-                smallestTime = countdown.time;
+        for (Countdown countdown : currentCountdowns) {
+            if (countdown.time < smallestTime) smallestTime = countdown.time;
         }
 
-        for(Countdown countdown : new ArrayList<>(currentCountdowns)) {
+        for (Countdown countdown : new ArrayList<>(currentCountdowns)) {
             countdown.time -= smallestTime;
             countdown.show();
         }
@@ -94,15 +92,16 @@ public abstract class Countdown {
         FightSystem.getMessage().sendPrefixless(message, p, ChatMessageType.ACTION_BAR, displaytime, FightSystem.getMessage().parse(appendix.getMsg(), p, appendix.getParams()));
     }
 
-    protected void broadcast(String message, int divisor){
-        if(this.sound != null && divisor == 1)
+    protected void broadcast(String message, int divisor) {
+        if (this.sound != null && divisor == 1) {
             Fight.playSound(this.sound, 100.0F, 1.0F);
+        }
 
         GlobalRecorder.getInstance().countdown(message, time / divisor, appendix);
         Bukkit.getOnlinePlayers().forEach(p -> sendCountdownMessage(p, message, time / divisor, appendix));
     }
 
-    public int getTimeLeft(){
+    public int getTimeLeft() {
         return time;
     }
 
@@ -111,20 +110,33 @@ public abstract class Countdown {
         show();
     }
 
-    private void show(){
+    private void show() {
         switch (time) {
-            case 900: case 600: case 300: case 180: case 120:
+            case 900:
+            case 600:
+            case 300:
+            case 180:
+            case 120:
                 broadcast("COUNTDOWN_MINUTES", 60);
                 break;
-            case 60: case 30: case 20: case 15: case 10: case 5: case 4: case 3: case 2:
+            case 60:
+            case 30:
+            case 20:
+            case 15:
+            case 10:
+            case 5:
+            case 4:
+            case 3:
+            case 2:
                 broadcast("COUNTDOWN_SECONDS", 1);
                 break;
             case 1:
                 broadcast("COUNTDOWN_SECOND", 1);
                 break;
             case 0:
-                if(this.sound != null)
+                if (this.sound != null) {
                     Fight.playSound(this.sound, 100.0F, 2.0F);
+                }
 
                 disable();
                 countdownFinished();
@@ -132,7 +144,8 @@ public abstract class Countdown {
             default:
         }
 
-        if(this.level)
+        if (this.level) {
             Bukkit.getServer().getOnlinePlayers().forEach(player -> player.setLevel(time));
+        }
     }
 }

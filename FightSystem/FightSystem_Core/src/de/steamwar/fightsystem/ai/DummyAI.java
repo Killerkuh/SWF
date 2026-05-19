@@ -52,7 +52,6 @@ public class DummyAI extends AI {
 
     @Override
     protected void plan() {
-        if(FightState.getFightState() == FightState.POST_SCHEM_SETUP)
-            setReady();
+        if (FightState.getFightState() == FightState.POST_SCHEM_SETUP) setReady();
     }
 }

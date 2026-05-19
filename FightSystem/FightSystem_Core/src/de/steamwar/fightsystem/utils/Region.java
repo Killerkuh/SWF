@@ -40,7 +40,7 @@ public class Region {
     }
 
     public static Region fromSize(int minX, int minY, int minZ, int sizeX, int sizeY, int sizeZ) {
-        return new Region(minX, minY, minZ, minX+sizeX, minY+sizeY, minZ+sizeZ);
+        return new Region(minX, minY, minZ, minX + sizeX, minY + sizeY, minZ + sizeZ);
     }
 
     private final int minX;
@@ -62,19 +62,19 @@ public class Region {
         return maxZ - minZ;
     }
 
-    private int getMinChunkX(){
+    private int getMinChunkX() {
         return ProtocolUtils.posToChunk(minX);
     }
 
-    private int getMaxChunkX(){
+    private int getMaxChunkX() {
         return ProtocolUtils.posToChunk(maxX);
     }
 
-    private int getMinChunkZ(){
+    private int getMinChunkZ() {
         return ProtocolUtils.posToChunk(minZ);
     }
 
-    private int getMaxChunkZ(){
+    private int getMaxChunkZ() {
         return ProtocolUtils.posToChunk(maxZ);
     }
 
@@ -88,7 +88,7 @@ public class Region {
 
     public boolean chunkOutside(int cX, int cZ) {
         return getMinChunkX() > cX || cX > getMaxChunkX() ||
-               getMinChunkZ() > cZ || cZ > getMaxChunkZ();
+                getMinChunkZ() > cZ || cZ > getMaxChunkZ();
     }
 
     public boolean chunkSectionOutside(int cX, int cY, int cZ) {
@@ -98,14 +98,16 @@ public class Region {
     }
 
     public void forEachChunk(ObjIntConsumer<Integer> executor) {
-        for(int x = getMinChunkX(); x <= getMaxChunkX(); x++)
-            for(int z = getMinChunkZ(); z <= getMaxChunkZ(); z++)
+        for (int x = getMinChunkX(); x <= getMaxChunkX(); x++) {
+            for (int z = getMinChunkZ(); z <= getMaxChunkZ(); z++) {
                 executor.accept(x, z);
+            }
+        }
     }
 
     public void forEach(TriConsumer<Integer, Integer, Integer> executor) {
-        for(int x = minX; x < maxX; x++) {
-            for(int y = minY; y < maxY; y++) {
+        for (int x = minX; x < maxX; x++) {
+            for (int y = minY; y < maxY; y++) {
                 for (int z = minZ; z < maxZ; z++) {
                     executor.accept(x, y, z);
                 }
@@ -113,7 +115,7 @@ public class Region {
         }
     }
 
-    public int volume(){
+    public int volume() {
         return (maxX - minX) * (maxY - minY) * (maxZ - minZ);
     }
 
@@ -125,19 +127,19 @@ public class Region {
         return (maxZ - minZ) / 2.0 + minZ;
     }
 
-    public boolean in2dRegion(Location location){
+    public boolean in2dRegion(Location location) {
         return minX <= location.getX() && location.getX() < maxX && minZ <= location.getZ() && location.getZ() <= maxZ;
     }
 
-    public boolean inRegion(Location location){
+    public boolean inRegion(Location location) {
         return in2dRegion(location) && minY < location.getY() && location.getY() < maxY;
     }
 
-    public boolean playerInRegion(Location location){
+    public boolean playerInRegion(Location location) {
         return in2dRegion(location) && minY <= location.getY() && location.getY() < maxY;
     }
 
-    public boolean in2dRegion(Block block){
+    public boolean in2dRegion(Block block) {
         return in2dRegion(block.getX(), block.getZ());
     }
 
@@ -145,7 +147,7 @@ public class Region {
         return minX <= x && x < maxX && minZ <= z && z < maxZ;
     }
 
-    public boolean inRegion(Block block){
+    public boolean inRegion(Block block) {
         return in2dRegion(block) && minY <= block.getY() && block.getY() < maxY;
     }
 
@@ -162,10 +164,10 @@ public class Region {
     }
 
     public Region to2d() {
-        return new Region(minX, Integer.MIN_VALUE/2, minZ, maxX, Integer.MAX_VALUE/2, maxZ);
+        return new Region(minX, Integer.MIN_VALUE / 2, minZ, maxX, Integer.MAX_VALUE / 2, maxZ);
     }
 
-    public interface TriConsumer<T, V, U>{
+    public interface TriConsumer<T, V, U> {
         void accept(T x, V y, U z);
     }
 

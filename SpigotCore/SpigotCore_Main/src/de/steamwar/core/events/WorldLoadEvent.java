@@ -28,8 +28,8 @@ import org.bukkit.event.world.WorldInitEvent;
 public class WorldLoadEvent implements Listener {
 
     @EventHandler
-    public void onWorldInit(WorldInitEvent e){
-        if(Integer.parseInt(System.getProperty("fightID", "0")) != -1)  // On testarenas not
+    public void onWorldInit(WorldInitEvent e) {
+        if (Integer.parseInt(System.getProperty("fightID", "0")) != -1)  // On testarenas not
             e.getWorld().setKeepSpawnInMemory(false);
     }
 }

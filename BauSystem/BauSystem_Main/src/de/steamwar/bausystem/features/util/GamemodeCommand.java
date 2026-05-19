@@ -28,33 +28,33 @@ import org.bukkit.entity.Player;
 @Linked
 public class GamemodeCommand extends SWCommand {
 
-	public GamemodeCommand()  {
-		super("gamemode", "gm", "g");
-	}
+    public GamemodeCommand() {
+        super("gamemode", "gm", "g");
+    }
 
-	@Register(help = true)
-	public void help(final Player p, final String... args) {
-		BauSystem.MESSAGE.sendPrefixless("OTHER_GAMEMODE_UNKNOWN", p);
-		BauSystem.MESSAGE.sendPrefixless("OTHER_GAMEMODE_POSSIBLE", p);
-	}
+    @Register(help = true)
+    public void help(final Player p, final String... args) {
+        BauSystem.MESSAGE.sendPrefixless("OTHER_GAMEMODE_UNKNOWN", p);
+        BauSystem.MESSAGE.sendPrefixless("OTHER_GAMEMODE_POSSIBLE", p);
+    }
 
-	@Register
-	public void genericCommand(final Player p) {
+    @Register
+    public void genericCommand(final Player p) {
         SWPlayer swPlayer = SWPlayer.of(p);
         if (swPlayer.hasComponent(NoClipCommand.NoClipData.class)) {
             swPlayer.removeComponent(NoClipCommand.NoClipData.class);
             return;
         }
-		if (p.getGameMode() == GameMode.CREATIVE) {
-			p.setGameMode(GameMode.SPECTATOR);
-		} else {
-			p.setGameMode(GameMode.CREATIVE);
-		}
-	}
+        if (p.getGameMode() == GameMode.CREATIVE) {
+            p.setGameMode(GameMode.SPECTATOR);
+        } else {
+            p.setGameMode(GameMode.CREATIVE);
+        }
+    }
 
-	@Register
-	public void gamemodeCommand(final Player p, final GameMode gameMode) {
+    @Register
+    public void gamemodeCommand(final Player p, final GameMode gameMode) {
         SWPlayer.of(p).removeComponent(NoClipCommand.NoClipData.class);
-		p.setGameMode(gameMode);
-	}
+        p.setGameMode(gameMode);
+    }
 }

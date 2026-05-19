@@ -60,8 +60,7 @@ public class HologramCommand extends SWCommand {
         if (PortalCommand.noPermissions(player)) return;
 
         Hologram hologram = Hologram.getHologram(id);
-        if (hologram == null)
-            return;
+        if (hologram == null) return;
 
         hologram.delete();
         LobbySystem.config().save();

@@ -26,7 +26,8 @@ import org.bukkit.entity.Player;
 
 public class RemoveScript implements RunnableScript {
 
-    public RemoveScript(JsonObject jsonObject) {}
+    public RemoveScript(JsonObject jsonObject) {
+    }
 
     @Override
     public boolean execute(RunnableScriptEvent runnableScriptEvent) {

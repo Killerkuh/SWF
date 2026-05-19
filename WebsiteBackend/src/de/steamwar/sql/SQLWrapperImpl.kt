@@ -21,7 +21,7 @@ package de.steamwar.sql
 
 import java.io.File
 
-class SQLWrapperImpl: SQLWrapper<String> {
+class SQLWrapperImpl : SQLWrapper<String> {
     override fun getSchemTypesFolder(): File {
         return File("/configs/GameModes")
     }

@@ -48,8 +48,10 @@ public class RayTraceUtils {
         REntity nearestHitEntity = null;
         RRayTraceResult nearestHitResult = null;
         double nearestDistanceSq = Double.MAX_VALUE;
-        for (REntity entity: entityList) {
-            if (!isOccluded(startPos.toVector(), direction, new Vector(entity.getX(), entity.getY() + 0.5, entity.getZ()))) continue;
+        for (REntity entity : entityList) {
+            if (!isOccluded(startPos.toVector(), direction, new Vector(entity.getX(), entity.getY() + 0.5, entity.getZ()))) {
+                continue;
+            }
             double distanceSq = new Vector(entity.getX(), entity.getY() + 0.5, entity.getZ()).distanceSquared(startPos.toVector());
             if (distanceSq > 100.0) continue;
             if (distanceSq < nearestDistanceSq) {

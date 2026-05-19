@@ -21,15 +21,15 @@ package de.steamwar.velocitycore.network.handlers;
 
 import com.velocitypowered.api.proxy.Player;
 import de.steamwar.linkage.Linked;
-import de.steamwar.velocitycore.inventory.InvCallback;
-import de.steamwar.velocitycore.inventory.SWInventory;
-import de.steamwar.velocitycore.network.NetworkSender;
-import de.steamwar.velocitycore.network.ServerMetaInfo;
 import de.steamwar.messages.Chatter;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.client.InventoryCallbackPacket;
 import de.steamwar.network.packets.server.CloseInventoryPacket;
 import de.steamwar.sql.SteamwarUser;
+import de.steamwar.velocitycore.inventory.InvCallback;
+import de.steamwar.velocitycore.inventory.SWInventory;
+import de.steamwar.velocitycore.network.NetworkSender;
+import de.steamwar.velocitycore.network.ServerMetaInfo;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -43,19 +43,19 @@ public class InventoryCallbackHandler extends PacketHandler {
     public void handle(InventoryCallbackPacket packet) {
         SteamwarUser owner = SteamwarUser.byId(packet.getOwner());
         InventoryCallbackPacket.CallbackType type = packet.getType();
-        if(!inventoryHashMap.containsKey(owner.getId())) {
+        if (!inventoryHashMap.containsKey(owner.getId())) {
             Chatter.of(owner).system("UPDATE_INTERRUPTION");
-            if(type == InventoryCallbackPacket.CallbackType.CLICK) {
+            if (type == InventoryCallbackPacket.CallbackType.CLICK) {
                 NetworkSender.send((Player) ((ServerMetaInfo) packet.getMetaInfos()).sender(), new CloseInventoryPacket(owner.getId()));
             }
             return;
         }
-        if(type == InventoryCallbackPacket.CallbackType.CLICK) {
+        if (type == InventoryCallbackPacket.CallbackType.CLICK) {
             int pos = packet.getPosition();
             InvCallback.ClickType clickType = InvCallback.ClickType.valueOf(packet.getClickType().name());
             inventoryHashMap.get(owner.getId()).handleCallback(clickType, pos);
-        }else if(type == InventoryCallbackPacket.CallbackType.CLOSE) {
-            if(inventoryHashMap.get(owner.getId()).isNext()) {
+        } else if (type == InventoryCallbackPacket.CallbackType.CLOSE) {
+            if (inventoryHashMap.get(owner.getId()).isNext()) {
                 inventoryHashMap.get(owner.getId()).handleClose();
                 return;
             }

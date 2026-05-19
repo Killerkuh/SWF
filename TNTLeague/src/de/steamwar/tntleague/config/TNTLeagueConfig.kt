@@ -53,7 +53,8 @@ data class TNTLeagueConfig(
 
     init {
         if (eventFightId != null && eventFightId > 0) {
-            eventFight = EventFight.byId(eventFightId) ?: throw IllegalArgumentException("EventFight with ID $eventFightId not found")
+            eventFight = EventFight.byId(eventFightId)
+                ?: throw IllegalArgumentException("EventFight with ID $eventFightId not found")
 
             event = Event.byId(eventFight.eventID)!!
 
@@ -80,14 +81,20 @@ data class TNTLeagueConfig(
                 Price(
                     config.getInt("$it.amount"),
                     config.getInt("$it.price"),
-                    config.getString("$it.category")?.let { s -> categoryFromString[s] } ?: ItemCategory.REDSTONE,
+                    config.getString("$it.category")?.let { s -> categoryFromString[s] }
+                        ?: ItemCategory.REDSTONE,
                     config.getInt("$it.pinned", -1),
                     config.getStringList("$it.extras").map { s -> extrasFromString[s]!! }.toSet()
                 )
-            }.mapKeys { Material.getMaterial(it.key) ?: Material.BARRIER }
+            }.mapKeys {
+                Material.getMaterial(it.key)
+                    ?: Material.BARRIER
+            }
         }
 
-        fun isEvent() = (config.eventFightId ?: 0) > 0
+        fun isEvent() =
+            (config.eventFightId
+                ?: 0) > 0
     }
 
     data class Price(
