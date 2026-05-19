@@ -21,7 +21,6 @@ import de.steamwar.fightsystem.ArenaMode;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentCommand;
-import de.steamwar.fightsystem.utils.TpsWarper;
 import de.steamwar.linkage.Linked;
 import net.minecraft.server.MinecraftServer;
 import org.bukkit.command.Command;
@@ -46,7 +45,6 @@ public class TPSWarpCommand implements CommandExecutor {
             return false;
         }
 
-        TpsWarper warper = TpsWarper.impl;
         MinecraftServer.getServer().tickRateManager().setTickRate(tps);
 
         FightSystem.getMessage().broadcastActionbar("TPSWARP_SET", tps);
