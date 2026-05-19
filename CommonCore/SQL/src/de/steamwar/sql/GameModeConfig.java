@@ -411,7 +411,7 @@ public final class GameModeConfig<M, W> {
     }
 
     @ToString
-    public static final class ArenaConfig {
+    public static final class ArenaConfig<M, W> {
 
         public final boolean loaded;
 
@@ -461,11 +461,11 @@ public final class GameModeConfig<M, W> {
         public final boolean DisableSnowMelt;
 
         /**
-         * Disable ice forming
+         * Disable the forming of certain blocks
          *
-         * @implSpec {@code false} by default
+         * @implSpec {@code empty} by default
          */
-        public final boolean DisableIceForm;
+        public final Set<M> DisabledBlockForms;
 
         /**
          * Allow leaving the arena area as spectator
@@ -488,7 +488,7 @@ public final class GameModeConfig<M, W> {
          */
         public final boolean NoFloor;
 
-        private ArenaConfig(YMLWrapper loader, SchematicConfig.SizeConfig Size, List<Integer> EnterStages) {
+        private ArenaConfig(YMLWrapper<M, W> loader, SchematicConfig.SizeConfig Size, List<Integer> EnterStages) {
             loaded = loader.canLoad();
             WaterDepth = loader.getInt("WaterDepth", 0);
             WaterDamage = loader.getBoolean("WaterDamage", true);
@@ -497,7 +497,11 @@ public final class GameModeConfig<M, W> {
             BorderFromSchematic = loader.getInt("BorderFromSchematic", 21);
             GroundWalkable = loader.getBoolean("GroundWalkable", true);
             DisableSnowMelt = loader.getBoolean("DisableSnowMelt", false);
-            DisableIceForm = loader.getBoolean("DisableIceForm", false);
+            Set<M> disabledBlockForms = new HashSet<>(loader.getMaterialList("DisabledBlockForms"));
+            if (loader.getBoolean("DisableIceForm", false)) {
+                disabledBlockForms.add(loader.materialMapper.apply("ICE"));
+            }
+            DisabledBlockForms = Collections.unmodifiableSet(disabledBlockForms);
             Leaveable = loader.getBoolean("Leaveable", false);
             AllowMissiles = loader.getBoolean("AllowMissiles", !EnterStages.isEmpty());
             NoFloor = loader.getBoolean("NoFloor", false);

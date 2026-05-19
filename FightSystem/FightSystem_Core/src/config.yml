@@ -48,6 +48,16 @@ Arena:
   GroundWalkable: true # defaults to true if missing
   # Disable snow and ice melting
   DisableSnowMelt: false # defaults to false if missing
+  # Disabled blocks from forming
+  DisabledBlockForms:
+    # For Cobble Generators
+    # - COBBLESTONE
+    # - BASALT
+    # - STONE
+    # - OBSIDIAN
+  # Disable ice specifically from forming
+  # Deprecated, add ICE to DisabledBlockForms list instead
+  DisableIceForm: false
   # Allow leaving the arena area as spectator
   Leaveable: false # defaults to false if missing
   # Allow missiles to fly to the enemy and not stop at the schem border.
