@@ -24,7 +24,6 @@ import de.steamwar.linkage.Linked;
 import de.steamwar.sql.SteamwarWorld;
 import de.steamwar.velocitycore.ArenaMode;
 import de.steamwar.velocitycore.ServerStarter;
-import de.steamwar.velocitycore.ServerVersion;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
@@ -120,7 +119,7 @@ public class BuilderCloudCommand extends SWCommand {
             @Override
             public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
                 ServerVersion version = getVersion(previousArguments, 1);
-                if (version == null)
+                if (version == null) {
                     return Collections.emptyList();
                 }
 
