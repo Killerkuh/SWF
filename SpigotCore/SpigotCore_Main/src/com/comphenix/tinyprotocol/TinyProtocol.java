@@ -356,6 +356,8 @@ public class TinyProtocol {
 
         // Lookup channel again
         if (channel == null) {
+            System.out.println(((CraftPlayer) player).getHandle());
+            System.out.println(((CraftPlayer) player).getHandle().connection);
             Channel playerChannel = ((CraftPlayer) player).getHandle().connection.connection.channel;
             channelLookup.put(player.getName(), channel = playerChannel);
         }
