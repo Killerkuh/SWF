@@ -42,7 +42,11 @@ public class KickallCommand extends SWCommand {
         if (!Permission.OWNER.hasPermission(player)) return;
 
         Bukkit.getOnlinePlayers().forEach(p -> {
-            if (!bauServer.getOwner().equals(p.getUniqueId())) p.kickPlayer("");
+            if (bauServer.isTeamWorld()) {
+                if (!Permission.SUPERVISOR.hasPermission(p)) p.kickPlayer("");
+            } else if (!bauServer.getOwner().equals(p.getUniqueId())) {
+                p.kickPlayer("");
+            }
         });
     }
 }

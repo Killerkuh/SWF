@@ -19,12 +19,6 @@
 
 package de.steamwar.velocitycore.commands;
 
-import de.steamwar.sql.GameModeConfig;
-import de.steamwar.linkage.Linked;
-import de.steamwar.sql.SteamwarWorld;
-import de.steamwar.velocitycore.ArenaMode;
-import de.steamwar.velocitycore.ServerStarter;
-import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
@@ -32,6 +26,7 @@ import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.sql.GameModeConfig;
+import de.steamwar.sql.SteamwarWorld;
 import de.steamwar.sql.UserPerm;
 import de.steamwar.velocitycore.ArenaMode;
 import de.steamwar.velocitycore.ServerStarter;
@@ -53,14 +48,18 @@ public class BuilderCloudCommand extends SWCommand {
     }
 
     @Register(value = "create", description = "BUILDERCLOUD_CREATE_USAGE")
-    public void create(Chatter sender, @ErrorMessage("BUILDERCLOUD_VERSION") ServerVersion version, @Mapper("map") String map, @OptionalValue("") @Mapper("generator") @AllowNull File generator) {
+    public void create(Chatter sender, @ErrorMessage("BUILDERCLOUD_VERSION") ServerVersion version, @Mapper("map") String map, @Mapper("templateWorld") SteamwarWorld template) {
         if(mapExists(version, map)) {
             sender.system("BUILDERCLOUD_EXISTING_MAP");
             return;
         }
+        if (template == null || template.getVersion() != version.getVersionSuffix()) {
+            sender.system("BAU_WORLD_UNKNOWN");
+            return;
+        }
 
-        SteamwarWorld.getOrCreateBuilderWorld(map, version.getVersionSuffix()).setupAndGetStoragePath();
-        sender.withPlayer(p -> new ServerStarter().builder(version, map, generator).send(p).start());
+        SteamwarWorld.getOrCreateBuilderWorld(map, version.getVersionSuffix(), template.getStorageDirectory());
+        sender.withPlayer(p -> new ServerStarter().builder(version, map, template.getStorageDirectory()).send(p).start());
     }
 
     @Register(description = "BUILDERCLOUD_USAGE")
@@ -100,7 +99,9 @@ public class BuilderCloudCommand extends SWCommand {
         }
 
         VelocityCore.schedule(() -> {
-            VelocityCore.local.execute("deployarena.py", arenaMode.configFile.getName(), Integer.toString(version.getVersionSuffix()), map, builderWorld.setupAndGetStoragePath());
+            String modeName = arenaMode.configFile.getName().replace(".yml", "");
+            SteamwarWorld arenaWorld = SteamwarWorld.getOrCreateArenaWorld(modeName, map, version.getVersionSuffix());
+            VelocityCore.local.execute("deployarena.py", arenaMode.configFile.getName(), Integer.toString(version.getVersionSuffix()), map, builderWorld.setupAndGetStoragePath(), arenaWorld.setupAndGetStoragePath());
             ArenaMode.init();
             sender.system("BUILDERCLOUD_DEPLOY_FINISHED");
         }).schedule();
@@ -141,36 +142,27 @@ public class BuilderCloudCommand extends SWCommand {
     }
 
     @Cached(global = true)
-    @Mapper(value = "generator", local = true)
-    private TypeMapper<File> generatorTypeMapper() {
+    @Mapper(value = "templateWorld", local = true)
+    private TypeMapper<SteamwarWorld> templateWorldMapper() {
 
-        return new TypeMapper<File>() {
+        return new TypeMapper<>() {
             @Override
-            public File map(Chatter sender, PreviousArguments previousArguments, String s) {
-                if (s.isEmpty()) return null;
-
-                File folder = getLegacyWorldFolder(previousArguments, 2);
-
-                if (folder == null) throw new SecurityException();
-
-                File generator = new File(folder, s + ".dat");
-                if (!generator.exists() || !generator.isFile()) {
-                    throw new SecurityException();
-                }
-
-                return generator;
+            public SteamwarWorld map(Chatter sender, PreviousArguments previousArguments, String s) {
+                ServerVersion version = previousArguments.getAll(ServerVersion.class).stream().findFirst().orElse(null);
+                if (version == null) return null;
+                return SteamwarWorld.getTemplateWorld(s, version.getVersionSuffix());
             }
 
             @Override
             public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
-                File folder = getLegacyWorldFolder(previousArguments, 2);
-
-                String[] files;
-                if (folder == null || (files = folder.list()) == null) {
+                ServerVersion version = previousArguments.getAll(ServerVersion.class).stream().findFirst().orElse(null);
+                if (version == null) {
                     return Collections.emptyList();
                 }
 
-                return Arrays.stream(files).filter(file -> new File(folder, file).isFile()).filter(file -> file.endsWith(".dat")).map(file -> file.substring(0, file.length() - 4)).toList();
+                return SteamwarWorld.getTemplateWorlds(version.getVersionSuffix()).stream()
+                        .map(SteamwarWorld::getName)
+                        .toList();
             }
         };
     }
@@ -193,14 +185,6 @@ public class BuilderCloudCommand extends SWCommand {
 
     private File mapFile(ServerVersion version, String map) {
         return new File(version.getWorldFolder(ServerStarter.LEGACY_BUILDER_BASE_PATH), map);
-    }
-
-    private File getLegacyWorldFolder(PreviousArguments previousArguments, int offset) {
-        ServerVersion v = getVersion(previousArguments, offset);
-        if (v == null) {
-            return null;
-        }
-        return new File(v.getWorldFolder(ServerStarter.LEGACY_BUILDER_BASE_PATH));
     }
 
     private ServerVersion getVersion(PreviousArguments previousArguments, int offset) {

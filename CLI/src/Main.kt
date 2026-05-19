@@ -11,12 +11,22 @@ import de.steamwar.commands.profiler.ProfilerCommand
 import de.steamwar.commands.user.UserCommand
 import de.steamwar.commands.user.UserInfoCommand
 import de.steamwar.commands.user.UserSearchCommand
+import de.steamwar.commands.world.MigrationCommand
+import de.steamwar.commands.world.SaveToStorageCommand
+import de.steamwar.commands.world.TemplateCommand
+import de.steamwar.commands.world.TemplateCreateCommand
+import de.steamwar.commands.world.WorldCommand
 
 fun main(args: Array<String>) =
     SteamWar()
         .subcommands(
             DatabaseCommand().subcommands(InfoCommand(), ResetCommand()),
             UserCommand().subcommands(UserInfoCommand(), UserSearchCommand()),
+            WorldCommand().subcommands(
+                MigrationCommand(),
+                SaveToStorageCommand(),
+                TemplateCommand().subcommands(TemplateCreateCommand())
+            ),
             DevCommand(),
             ProfilerCommand()
         )
