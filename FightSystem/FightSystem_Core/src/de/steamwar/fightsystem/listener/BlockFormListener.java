@@ -32,7 +32,7 @@ import org.bukkit.event.block.BlockFormEvent;
 public class BlockFormListener implements Listener {
 
     public BlockFormListener() {
-        boolean enabled = !Config.GameModeConfig.Arena.BlockedFormedBlocks.isEmpty();
+        boolean enabled = !Config.GameModeConfig.Arena.DisabledBlockForms.isEmpty();
         new StateDependentListener(enabled, FightState.All, this);
     }
 
@@ -41,7 +41,7 @@ public class BlockFormListener implements Listener {
         if (!Config.ArenaRegion.inRegion(event.getBlock())) return;
 
         Material material = event.getNewState().getType();
-        if (Config.GameModeConfig.Arena.BlockedFormedBlocks.contains(material)) {
+        if (Config.GameModeConfig.Arena.DisabledBlockForms.contains(material)) {
             event.setCancelled(true);
         }
     }

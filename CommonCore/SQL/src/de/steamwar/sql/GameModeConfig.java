@@ -465,7 +465,7 @@ public final class GameModeConfig<M, W> {
          *
          * @implSpec {@code empty} by default
          */
-        public final Set<M> BlockedFormedBlocks;
+        public final Set<M> DisabledBlockForms;
 
         /**
          * Allow leaving the arena area as spectator
@@ -488,7 +488,7 @@ public final class GameModeConfig<M, W> {
          */
         public final boolean NoFloor;
 
-        private ArenaConfig(YMLWrapper<M,W> loader, SchematicConfig.SizeConfig Size, List<Integer> EnterStages) {
+        private ArenaConfig(YMLWrapper<M, W> loader, SchematicConfig.SizeConfig Size, List<Integer> EnterStages) {
             loaded = loader.canLoad();
             WaterDepth = loader.getInt("WaterDepth", 0);
             WaterDamage = loader.getBoolean("WaterDamage", true);
@@ -497,11 +497,11 @@ public final class GameModeConfig<M, W> {
             BorderFromSchematic = loader.getInt("BorderFromSchematic", 21);
             GroundWalkable = loader.getBoolean("GroundWalkable", true);
             DisableSnowMelt = loader.getBoolean("DisableSnowMelt", false);
-            Set<M> blockedFormedBlocks = new HashSet<>(loader.getMaterialList("BlockedFormedBlocks"));
+            Set<M> disabledBlockForms = new HashSet<>(loader.getMaterialList("DisabledBlockForms"));
             if (loader.getBoolean("DisableIceForm", false)) {
-                blockedFormedBlocks.add(loader.materialMapper.apply("ICE"));
+                disabledBlockForms.add(loader.materialMapper.apply("ICE"));
             }
-            BlockedFormedBlocks = Collections.unmodifiableSet(blockedFormedBlocks);
+            DisabledBlockForms = Collections.unmodifiableSet(disabledBlockForms);
             Leaveable = loader.getBoolean("Leaveable", false);
             AllowMissiles = loader.getBoolean("AllowMissiles", !EnterStages.isEmpty());
             NoFloor = loader.getBoolean("NoFloor", false);
