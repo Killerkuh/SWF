@@ -58,7 +58,6 @@ dependencies {
     compileOnly(libs.netty)
     compileOnly(libs.brigadier)
     compileOnly(libs.fastutil)
-    compileOnly(libs.nms21)
 
     implementation(libs.anvilgui)
 }
