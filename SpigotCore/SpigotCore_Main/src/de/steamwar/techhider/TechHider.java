@@ -186,11 +186,29 @@ public abstract class TechHider {
 
     private final Block blockUsedForObfuscation;
     private final BlockState blockStateUsedForObfuscation;
+    private ChunkHider chunkHider;
 
     // TODO handle packet bundle
     public TechHider(Plugin plugin, Block blockUsedForObfuscation) {
         this.blockUsedForObfuscation = blockUsedForObfuscation;
         this.blockStateUsedForObfuscation = blockUsedForObfuscation.defaultBlockState();
+
+        this.chunkHider = new ChunkHider(blockUsedForObfuscation) {
+            @Override
+            public boolean isPlayerPrivilegedToAccessBlock(Player p, int blockX, int blockY, int blockZ, Block block) {
+                return TechHider.this.isPlayerPrivilegedToAccessBlock(p, blockX, blockY, blockZ, block);
+            }
+
+            @Override
+            public boolean isPlayerPrivilegedToAccessBlockEntity(Player p, int blockX, int blockY, int blockZ, BlockEntityType<?> type) {
+                return TechHider.this.isPlayerPrivilegedToAccessBlocEntity(p, blockX, blockY, blockZ, type);
+            }
+
+            @Override
+            public boolean isPlayerPrivilegedToAccessPosition(Player p, int blockX, int blockY, int blockZ) {
+                return TechHider.this.isPlayerPrivilegedToAccessPosition(p, blockX, blockY, blockZ);
+            }
+        };
 
         this.bypassingPackets = new HashSet<>(List.of(
                 // --- 5.1.x Login Protocol ---
@@ -621,9 +639,8 @@ public abstract class TechHider {
         }
     }
 
-    private final ChunkHider chunkHider = new ChunkHider();
     private ClientboundLevelChunkWithLightPacket processChunkWithLight(Player p, ClientboundLevelChunkWithLightPacket packet) {
-        return chunkHider.processLevelChunkWithLightPacket(p, blockEntitiesToHide, this::isPlayerPrivilegedToAccessBlockPos, blockToObfuscateTo, blockIdsToObfuscate, packet);
+        return chunkHider.processLevelChunkWithLightPacket(p, packet);
     }
 
     private Packet<? extends PacketListener> processContainerPacket(Player player, int containerId, Packet<? extends PacketListener> packet) {
