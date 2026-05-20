@@ -133,12 +133,7 @@ public class BauSystem extends JavaPlugin implements Listener {
 
         Bukkit.getWorlds().get(0).setGameRule(GameRule.SEND_COMMAND_FEEDBACK, false);
 
-        String identifier;
-        if (BauServerInfo.getWorldId() != null) {
-            identifier = BauServerInfo.getWorldId().toString().replace("-", "");
-        } else {
-            identifier = BauServerInfo.getOwnerUser().getUUID().toString().replace("-", "");
-        }
+        String identifier = BauServerInfo.getOwnerUser().getUUID().toString().replace("-", "");
         WorldIdentifier.set("bau/" + Core.getVersion() + "/" + identifier);
     }
 

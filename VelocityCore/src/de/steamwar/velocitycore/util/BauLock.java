@@ -25,39 +25,37 @@ import de.steamwar.network.packets.server.BaulockUpdatePacket;
 import de.steamwar.persistent.Bauserver;
 import de.steamwar.sql.BauweltMember;
 import de.steamwar.sql.SteamwarUser;
-import de.steamwar.sql.SteamwarWorld;
+import de.steamwar.sql.UserConfig;
 import de.steamwar.sql.UserPerm;
-import de.steamwar.sql.WorldType;
 import de.steamwar.velocitycore.network.NetworkSender;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class BauLock {
 
-    public static void setLocked(Chatter owner, SteamwarWorld world, BauLockState state) {
-        world.changeLockState(state == BauLockState.OPEN ? null : state.name());
+    private static final String BAU_LOCK_CONFIG_NAME = "baulockstate";
+
+    public static void setLocked(Chatter owner, BauLockState state) {
+        UserConfig.updatePlayerConfig(owner.user().getId(), BAU_LOCK_CONFIG_NAME, state == BauLockState.OPEN ? null : state.name());
         owner.system("BAU_LOCKED_" + state.name());
 
-        Bauserver bauserver = Bauserver.getByWorld(world.getUuid());
+        Bauserver bauserver = Bauserver.get(owner.user().getUUID());
         if (bauserver != null) {
             bauserver.getRegisteredServer().getPlayersConnected().stream().findAny().ifPresent(player -> NetworkSender.send(player, new BaulockUpdatePacket()));
         }
     }
 
-    public static boolean isLocked(SteamwarWorld world, SteamwarUser target) {
-        if (world.getType() != WorldType.BAU || world.getOwner() == null) return false;
-
-        SteamwarUser owner = SteamwarUser.byId(world.getOwner().getValue());
-        if (owner == null || owner.getId() == target.getId()) return false;
+    public static boolean isLocked(SteamwarUser owner, SteamwarUser target) {
+        if (owner.getId() == target.getId()) return false;
 
         boolean locked;
-        String state = world.getLockState();
+        String state = UserConfig.getConfig(owner.getId(), BAU_LOCK_CONFIG_NAME);
         switch (state == null ? BauLockState.OPEN : BauLockState.valueOf(state)) {
             case NOBODY:
                 locked = true;
                 break;
             case SUPERVISOR:
-                BauweltMember member = BauweltMember.getBauMember(world.getUuid(), target.getId());
+                BauweltMember member = BauweltMember.getBauMember(owner.getId(), target.getId());
                 locked = member == null || !member.isSupervisor();
                 break;
             case SERVERTEAM:

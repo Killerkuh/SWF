@@ -60,15 +60,10 @@ public enum Permission {
     }
 
     public boolean hasPermission(Player member) {
-        SteamwarUser steamwarUser = SteamwarUser.get(member.getUniqueId());
-        BauServer server = BauServer.getInstance();
-        if (!server.isTeamWorld() && steamwarUser.getId() == server.getOwnerID()) {
+        if (SteamwarUser.get(member.getUniqueId()).getId() == BauServer.getInstance().getOwnerID()) {
             return this != SPECTATOR;
         }
-        if (server.isTeamWorld() && steamwarUser.getTeam() == server.getTeamID()) {
-            return this != SPECTATOR;
-        }
-        BauweltMember bauweltMember = BauweltMember.getBauMember(server.getWorldID(), steamwarUser.getId());
+        BauweltMember bauweltMember = BauweltMember.getBauMember(BauServer.getInstance().getOwner(), member.getUniqueId());
         if (bauweltMember == null) return this == SPECTATOR;
         return permissionPredicate.test(bauweltMember);
     }

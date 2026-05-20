@@ -27,18 +27,12 @@ import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
-import de.steamwar.persistent.Bauserver;
 import de.steamwar.sql.Event;
 import de.steamwar.sql.SteamwarUser;
-import de.steamwar.sql.SteamwarWorld;
 import de.steamwar.sql.Team;
 import de.steamwar.sql.TeamTeilnahme;
-import de.steamwar.velocitycore.ServerStarter;
-import de.steamwar.velocitycore.ServerVersion;
-import de.steamwar.velocitycore.SubserverSystem;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.DiscordBot;
-import de.steamwar.velocitycore.inventory.SWInventory;
 import de.steamwar.velocitycore.inventory.SWItem;
 import de.steamwar.velocitycore.inventory.SWListInv;
 import net.kyori.adventure.text.Component;
@@ -405,117 +399,6 @@ public class TeamCommand extends SWCommand {
         }
     }
 
-    @Register("worlds")
-    @Register("world")
-    public void worlds(@Validator("isInTeam") PlayerChatter sender) {
-        List<SWListInv.SWListEntry<SteamwarWorld>> entries = SteamwarWorld.getTeamWorlds(Team.byId(sender.user().getTeam())).stream()
-                .map(world -> new SWListInv.SWListEntry<>(
-                        new SWItem("GRASS_BLOCK", new Message("PLAIN_STRING", "§e" + world.getName()))
-                                .addLore(new Message("PLAIN_STRING", "§7Version: §e" + world.getVersion()))
-                                .addLore(new Message("PLAIN_STRING", "§7Left: start, right: manage")),
-                        world
-                ))
-                .toList();
-        SWListInv<SteamwarWorld> inv = new SWListInv<>(sender, new Message("TEAM_WORLD_GUI_TITLE"), entries, (click, world) -> {
-            if (click.isRightClick() && sender.user().isLeader()) {
-                openTeamWorldManagement(sender, world);
-            } else {
-                startTeamWorld(sender, world);
-            }
-        });
-        inv.open();
-    }
-
-    @Register("world")
-    public void world(@Validator("isInTeam") PlayerChatter sender, @Mapper("teamWorld") SteamwarWorld world) {
-        startTeamWorld(sender, world);
-    }
-
-    @Register(value = "world create", description = "TEAM_WORLD_CREATE_USAGE")
-    public void createWorld(@Validator("isLeader") Chatter sender, String name, @ErrorMessage("BAU_WORLD_VERSION") ServerVersion version, @Mapper("templateWorld") SteamwarWorld template) {
-        Team team = Team.byId(sender.user().getTeam());
-        if (template == null || template.getVersion() != version.getVersionSuffix()) {
-            sender.system("BAU_WORLD_UNKNOWN");
-            return;
-        }
-        if (SteamwarWorld.getTeamWorld(team, name, version.getVersionSuffix()) != null) {
-            sender.system("TEAM_WORLD_EXISTS");
-            return;
-        }
-        long count = SteamwarWorld.countTeamWorlds(team);
-        if (count > SteamwarWorld.TEAM_WORLD_LIMIT) {
-            sender.system("TEAM_WORLD_OVER_LIMIT_DELETE", SteamwarWorld.TEAM_WORLD_LIMIT);
-            return;
-        }
-        if (count >= SteamwarWorld.TEAM_WORLD_LIMIT) {
-            sender.system("TEAM_WORLD_LIMIT", SteamwarWorld.TEAM_WORLD_LIMIT);
-            return;
-        }
-        SteamwarWorld.getOrCreateTeamWorld(team, name, version.getVersionSuffix(), template.getStorageDirectory());
-        sender.system("TEAM_WORLD_CREATED");
-    }
-
-    @Register(value = "world rename", description = "TEAM_WORLD_RENAME_USAGE")
-    public void renameWorld(@Validator("isLeader") Chatter sender, @Mapper("teamWorld") SteamwarWorld world, String newName) {
-        Team team = Team.byId(sender.user().getTeam());
-        if (hasTooManyTeamWorlds(sender, team)) return;
-        if (SteamwarWorld.getTeamWorld(team, newName, world.getVersion()) != null) {
-            sender.system("TEAM_WORLD_EXISTS");
-            return;
-        }
-        world.rename(newName);
-        sender.system("TEAM_WORLD_RENAMED");
-    }
-
-    @Register(value = "world upgrade", description = "TEAM_WORLD_UPGRADE_USAGE")
-    public void upgradeWorld(@Validator("isLeader") Chatter sender, @Mapper("teamWorld") SteamwarWorld world, @ErrorMessage("BAU_WORLD_VERSION") ServerVersion version) {
-        if (hasTooManyTeamWorlds(sender, Team.byId(sender.user().getTeam()))) return;
-        world.changeVersion(version.getVersionSuffix());
-        sender.system("TEAM_WORLD_UPGRADED");
-    }
-
-    @Register(value = "world delete", description = "TEAM_WORLD_DELETE_USAGE")
-    public void deleteWorld(@Validator("isLeader") PlayerChatter sender, @Mapper("teamWorld") SteamwarWorld world) {
-        SWInventory inventory = new SWInventory(sender, 9, new Message("BAU_DELETE_GUI_NAME"));
-        inventory.addItem(0, new SWItem("LIME_DYE", new Message("BAU_DELETE_GUI_DELETE")), click -> {
-            VelocityCore.schedule(() -> {
-                Bauserver subserver = Bauserver.getByWorld(world.getUuid());
-                if (subserver != null) {
-                    subserver.stop();
-                }
-                world.markDeleted();
-                SubserverSystem.deleteFolder(VelocityCore.local, world.getStorageDirectory().getPath());
-                sender.system("TEAM_WORLD_DELETED");
-            }).schedule();
-            inventory.close();
-        });
-        inventory.addItem(8, new SWItem("RED_DYE", new Message("BAU_DELETE_GUI_CANCEL")), click -> inventory.close());
-        inventory.open();
-    }
-
-    private void startTeamWorld(PlayerChatter sender, SteamwarWorld world) {
-        new ServerStarter().build(ServerVersion.get(world.getVersion()), world).send(sender.getPlayer()).start();
-    }
-
-    private void openTeamWorldManagement(PlayerChatter sender, SteamwarWorld world) {
-        SWInventory inventory = new SWInventory(sender, 9, new Message("PLAIN_STRING", "§e" + world.getName()));
-        inventory.addItem(0, new SWItem("ENDER_PEARL", new Message("PLAIN_STRING", "§aStart")), click -> {
-            inventory.close();
-            startTeamWorld(sender, world);
-        });
-        inventory.addItem(3, new SWItem("EXPERIENCE_BOTTLE", new Message("PLAIN_STRING", "§eUpgrade to latest")), click -> {
-            if (hasTooManyTeamWorlds(sender, Team.byId(sender.user().getTeam()))) {
-                inventory.close();
-                return;
-            }
-            world.changeVersion(ServerVersion.PAPER_21.getVersionSuffix());
-            sender.system("TEAM_WORLD_UPGRADED");
-            inventory.close();
-        });
-        inventory.addItem(8, new SWItem("BARRIER", new Message("PLAIN_STRING", "§cDelete")), click -> deleteWorld(sender, world));
-        inventory.open();
-    }
-
     @Register("event")
     public void event(@Validator("isLeader") Chatter sender, Event event) {
         Team team = Team.byId(sender.user().getTeam());
@@ -659,56 +542,6 @@ public class TeamCommand extends SWCommand {
                         .toList();
             }
         };
-    }
-
-    @Mapper(value = "teamWorld", local = true)
-    public TypeMapper<SteamwarWorld> teamWorldMapper() {
-        return new TypeMapper<>() {
-            @Override
-            public SteamwarWorld map(Chatter sender, PreviousArguments previousArguments, String s) {
-                Team team = Team.byId(sender.user().getTeam());
-                return SteamwarWorld.getTeamWorlds(team).stream()
-                        .filter(world -> world.getName().equalsIgnoreCase(s) || world.getUuid().toString().equalsIgnoreCase(s))
-                        .findFirst()
-                        .orElse(null);
-            }
-
-            @Override
-            public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
-                if (sender.user().getTeam() == 0) return List.of();
-                return SteamwarWorld.getTeamWorlds(Team.byId(sender.user().getTeam())).stream()
-                        .map(SteamwarWorld::getName)
-                        .toList();
-            }
-        };
-    }
-
-    @Mapper(value = "templateWorld", local = true)
-    public TypeMapper<SteamwarWorld> templateWorldMapper() {
-        return new TypeMapper<>() {
-            @Override
-            public SteamwarWorld map(Chatter sender, PreviousArguments previousArguments, String s) {
-                ServerVersion version = previousArguments.getAll(ServerVersion.class).stream().findFirst().orElse(null);
-                if (version == null) return null;
-                return SteamwarWorld.getTemplateWorld(s, version.getVersionSuffix());
-            }
-
-            @Override
-            public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
-                ServerVersion version = previousArguments.getAll(ServerVersion.class).stream().findFirst().orElse(null);
-                if (version == null) return List.of();
-                return SteamwarWorld.getTemplateWorlds(version.getVersionSuffix()).stream().map(SteamwarWorld::getName).toList();
-            }
-        };
-    }
-
-    private boolean hasTooManyTeamWorlds(Chatter sender, Team team) {
-        if (SteamwarWorld.countTeamWorlds(team) <= SteamwarWorld.TEAM_WORLD_LIMIT) {
-            return false;
-        }
-
-        sender.system("TEAM_WORLD_OVER_LIMIT_DELETE", SteamwarWorld.TEAM_WORLD_LIMIT);
-        return true;
     }
 
     private boolean checkTeamName(Chatter sender, Team team, String arg) {

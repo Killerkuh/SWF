@@ -34,41 +34,16 @@ public class BauServer {
     }
 
     private Integer owner;
-    private UUID world;
-    private Integer team;
 
     public UUID getOwner() {
-        Integer ownerId = getOwnerID();
-        return ownerId == null ? null : SteamwarUser.byId(ownerId).getUUID();
+        return SteamwarUser.byId(getOwnerID()).getUUID();
     }
 
-    public Integer getOwnerID() {
+    public int getOwnerID() {
         //Lazy loading to improve startup time of the server in 1.15
         if (owner == null) {
             owner = BauServerInfo.getOwnerId();
         }
         return owner;
-    }
-
-    public boolean hasOwner() {
-        return getOwnerID() != null;
-    }
-
-    public UUID getWorldID() {
-        if (world == null) {
-            world = BauServerInfo.getWorldId();
-        }
-        return world;
-    }
-
-    public Integer getTeamID() {
-        if (team == null) {
-            team = BauServerInfo.getTeamId();
-        }
-        return team;
-    }
-
-    public boolean isTeamWorld() {
-        return getTeamID() != null;
     }
 }

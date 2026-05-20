@@ -120,26 +120,17 @@ public class TpCommand extends SWCommand {
             }
         } else if (Subserver.isBuild(subserver)) {
             Bauserver bauserver = (Bauserver) subserver;
-            SteamwarWorld world = SteamwarWorld.getWorld(bauserver.getWorld());
-            if (world != null && world.getType() == WorldType.TEAM) {
-                if (sender.user().getTeam() != world.getTeam().getValue()) {
-                    sender.system("JOIN_PLAYER_BLOCK");
-                    return;
-                }
-                SubserverSystem.sendPlayer(subserver, sender.getPlayer());
-                return;
-            }
             Player checker = VelocityCore.getProxy().getPlayer(bauserver.getOwner()).orElse(null);
             if (checker != null && CheckCommand.isChecking(checker)) {
                 if (!sender.user().hasPerm(UserPerm.CHECK) && CheckCommand.getCheckingSchem(checker).getOwner() != sender.user().getId()) {
                     sender.system("JOIN_PLAYER_BLOCK");
                     return;
                 }
-            } else if (world != null && BauLock.isLocked(world, sender.user())) {
+            } else if (BauLock.isLocked(SteamwarUser.get(bauserver.getOwner()), sender.user())) {
                 sender.system("BAU_LOCKED_NOALLOWED");
                 Chatter.of(bauserver.getOwner()).system("BAU_LOCK_BLOCKED", sender);
                 return;
-            } else if (!bauserver.getOwner().equals(sender.user().getUUID()) && BauweltMember.getBauMember(bauserver.getWorld(), sender.user().getUUID()) == null) {
+            } else if (!bauserver.getOwner().equals(sender.user().getUUID()) && BauweltMember.getBauMember(bauserver.getOwner(), sender.user().getUUID()) == null) {
                 SubserverSystem.sendDeniedMessage(sender, bauserver.getOwner());
                 sender.system("JOIN_PLAYER_BLOCK");
                 return;
