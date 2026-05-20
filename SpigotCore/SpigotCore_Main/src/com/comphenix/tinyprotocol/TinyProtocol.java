@@ -26,6 +26,8 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.MapMaker;
 import com.mojang.authlib.GameProfile;
 
+import java.util.function.BiFunction;
+
 /**
  * Represents a very tiny alternative to ProtocolLib.
  * <p>
@@ -58,6 +60,7 @@ public class TinyProtocol {
 
     public static final TinyProtocol instance = new TinyProtocol(Core.getInstance());
     private final Map<Class<?>, List<BiFunction<Player, Object, Object>>> packetFilters = new HashMap<>();
+    private final Set<BiFunction<Player, Object, Object>> globalFilters = new HashSet<>();
 
     public static void init() {
         // enforce init
@@ -233,6 +236,10 @@ public class TinyProtocol {
 
     public void removeFilter(Class<?> packetType, BiFunction<Player, ?, Object> filter) {
         packetFilters.getOrDefault(packetType, Collections.emptyList()).remove(filter);
+    }
+
+    public void addGlobalFilter(BiFunction<Player, Object, Object> filter) {
+        globalFilters.add(filter);
     }
 
     /**
@@ -465,6 +472,11 @@ public class TinyProtocol {
             List<BiFunction<Player, Object, Object>> filters = packetFilters.getOrDefault(packet.getClass(), Collections.emptyList());
 
             for (BiFunction<Player, Object, Object> filter : filters) {
+                packet = filter.apply(player, packet);
+                if (packet == null) break;
+            }
+
+            for (BiFunction<Player, Object, Object> filter : globalFilters) {
                 packet = filter.apply(player, packet);
                 if (packet == null) break;
             }

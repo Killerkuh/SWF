@@ -449,6 +449,18 @@ public abstract class TechHider {
         });
 
         this.packetProcessors = processors;
+
+        TinyProtocol.instance.addGlobalFilter((player, packet) -> {
+            if(bypassingPackets.contains(packet.getClass())) {
+                return packet;
+            }
+            else if(packetProcessors.containsKey(packet.getClass())) {
+                return packetProcessors.get(packet.getClass()).apply(player, packet);
+            }
+            else {
+                return null;
+            }
+        });
     }
 
     private Packet<? extends PacketListener> processAddEntityPacket(Player player, ClientboundAddEntityPacket packet) {
