@@ -30,7 +30,7 @@ import java.util.Optional;
 public class NoCreativeKnockback {
 
     public NoCreativeKnockback() {
-        TinyProtocol.instance.addTypedFilter(ClientboundExplodePacket.class, (player, o) -> {
+        TinyProtocol.instance.addFilter(ClientboundExplodePacket.class, (player, o) -> {
             if (player.getGameMode() != GameMode.CREATIVE) return o;
             return new ClientboundExplodePacket(
                     o.center(),

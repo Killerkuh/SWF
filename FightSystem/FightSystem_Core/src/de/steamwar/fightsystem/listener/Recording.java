@@ -118,7 +118,7 @@ public class Recording implements Listener {
 
             @Override
             public void enable() {
-                TinyProtocol.instance.addTypedFilter(ServerboundUseItemPacket.class, place);
+                TinyProtocol.instance.addFilter(ServerboundUseItemPacket.class, place);
                 TinyProtocol.instance.addFilter(blockDigPacket, dig);
             }
 
