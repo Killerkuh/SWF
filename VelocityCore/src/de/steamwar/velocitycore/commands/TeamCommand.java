@@ -570,7 +570,7 @@ public class TeamCommand extends SWCommand {
         return new TypeMapper<Team>() {
             @Override
             public Team map(Chatter sender, PreviousArguments previousArguments, String s) {
-                if ((s.equalsIgnoreCase("sw") || s.equalsIgnoreCase("steamwar"))) {
+                if ((s.equalsIgnoreCase(SW) || s.equalsIgnoreCase(STEAM_WAR))) {
                     return null;
                 }
                 return Team.get(s);
