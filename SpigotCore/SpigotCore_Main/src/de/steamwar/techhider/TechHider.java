@@ -189,7 +189,7 @@ public abstract class TechHider {
     private ChunkHider chunkHider;
 
     // TODO handle packet bundle
-    public TechHider(Plugin plugin, Block blockUsedForObfuscation) {
+    public TechHider(Block blockUsedForObfuscation) {
         this.blockUsedForObfuscation = blockUsedForObfuscation;
         this.blockStateUsedForObfuscation = blockUsedForObfuscation.defaultBlockState();
 
