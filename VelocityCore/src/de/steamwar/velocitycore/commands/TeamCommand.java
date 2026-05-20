@@ -27,10 +27,7 @@ import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
-import de.steamwar.sql.Event;
-import de.steamwar.sql.SteamwarUser;
-import de.steamwar.sql.Team;
-import de.steamwar.sql.TeamTeilnahme;
+import de.steamwar.sql.*;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.inventory.SWItem;
@@ -324,24 +321,45 @@ public class TeamCommand extends SWCommand {
         }
     }
 
-    private String getMemberList(List<SteamwarUser> users, boolean leaders) {
-        return users.stream()
-                .filter(user -> user.isLeader() == leaders)
-                .map(user -> {
-                    StringBuilder st = new StringBuilder();
-                    if (VelocityCore.getProxy().getPlayer(user.getUUID()).isPresent()) {
-                        if (!StreamingCommand.isNotStreaming(user)) {
-                            st.append("§5");
-                        } else {
-                            st.append("§a");
-                        }
-                    } else {
-                        st.append("§e");
+    @Register(value = "info", description = "TEAM_INFO_SW_USAGE")
+    public void infoServerTeam(Chatter sender, @Mapper(value = "SW_TEAM", local = true) String teamName) {
+        sender.system("TEAM_INFO_SW_HEADER");
+
+        UserPerm.prefixes.keySet().stream()
+                .filter(rank -> rank != UserPerm.PREFIX_NONE && rank != UserPerm.PREFIX_YOUTUBER && rank != UserPerm.PREFIX_GUIDE)
+                .sorted(Comparator.reverseOrder())
+                .forEach(rank -> {
+                    List<SteamwarUser> users = SteamwarUser.getUsersWithPerm(rank);
+                    if (!users.isEmpty()) {
+                        UserPerm.Prefix prefix = UserPerm.prefixes.get(rank);
+                        String memberList = getMemberList(users);
+                        sender.prefixless("TEAM_INFO_SW_RANK",
+                                prefix.getColorCode() + prefix.getChatPrefix(),
+                                users.size(), memberList);
                     }
-                    st.append(user.getUserName());
-                    return st.toString();
-                })
+                });
+    }
+
+    private static boolean isSWTeamName(String value) {
+        return value != null && (value.equalsIgnoreCase("sw") || value.equalsIgnoreCase("steamwar"));
+    }
+
+    private String getMemberList(List<SteamwarUser> users, boolean leaders) {
+        return getMemberList(users.stream().filter(u -> u.isLeader() == leaders).toList());
+    }
+
+    private String getMemberList(List<SteamwarUser> users) {
+        return users.stream()
+                .map(user -> getUserColor(user) + user.getUserName())
                 .collect(Collectors.joining("§8,§r "));
+    }
+
+    private String getUserColor(SteamwarUser user) {
+        if (VelocityCore.getProxy().getPlayer(user.getUUID()).isPresent()) {
+            return StreamingCommand.isNotStreaming(user) ? /*Not Streaming*/ "§a" : /*Streaming*/ "§5";
+        }
+        // Offline
+        return "§e";
     }
 
     @Register("list")
@@ -526,12 +544,30 @@ public class TeamCommand extends SWCommand {
         };
     }
 
+    @Mapper(value = "SW_TEAM", local = true)
+    public TypeMapper<String> swTeam() {
+        return new TypeMapper<String>() {
+            @Override
+            public String map(Chatter sender, PreviousArguments previousArguments, String s) {
+                return isSWTeamName(s) ? s : null;
+            }
+
+            @Override
+            public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
+                return List.of("SW", "SteamWar");
+            }
+        };
+    }
+
     @ClassMapper(Team.class)
     @Cached(global = true, cacheDuration = 60)
     public TypeMapper<Team> team() {
         return new TypeMapper<Team>() {
             @Override
             public Team map(Chatter sender, PreviousArguments previousArguments, String s) {
+                if (isSWTeamName(s)) {
+                    return null;
+                }
                 return Team.get(s);
             }
 
