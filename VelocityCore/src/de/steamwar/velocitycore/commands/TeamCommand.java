@@ -27,14 +27,12 @@ import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
-import de.steamwar.sql.Event;
-import de.steamwar.sql.SteamwarUser;
-import de.steamwar.sql.Team;
-import de.steamwar.sql.TeamTeilnahme;
+import de.steamwar.sql.*;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.inventory.SWItem;
 import de.steamwar.velocitycore.inventory.SWListInv;
+import de.steamwar.velocitycore.util.SteamwarPrefix;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -50,6 +48,9 @@ import static de.steamwar.persistent.Storage.teamInvitations;
 
 @Linked
 public class TeamCommand extends SWCommand {
+
+    public static final String STEAM_WAR = "SteamWar";
+    public static final String SW = "SW";
 
     public TeamCommand() {
         super("team");
@@ -324,24 +325,61 @@ public class TeamCommand extends SWCommand {
         }
     }
 
+    @Register(value = "info", description = "TEAM_INFO_SW_USAGE")
+    public void infoServerTeam(Chatter sender, @StaticValue({SW, STEAM_WAR}) String __) {
+        sender.system("TEAM_INFO_SW_HEADER");
+
+        UserPerm.prefixes.entrySet().stream()
+                .filter(entry -> entry.getValue().getTeamPrefix())
+                .sorted(Map.Entry.<UserPerm, UserPerm.Prefix>comparingByKey().reversed())
+                .map(entry -> Map.entry(SteamwarUser.getUsersWithPerm(entry.getKey()), entry.getValue()))
+                .filter(entry -> !entry.getKey().isEmpty())
+                .forEach(entry -> {
+                    UserPerm.Prefix prefix = entry.getValue();
+                    String memberList = getMemberList(entry.getKey().stream());
+                    sender.prefixless("TEAM_INFO_SW_RANK",
+                            prefix.getColorCode() + prefix.getChatPrefix(),
+                            entry.getKey().size(), memberList);
+                });
+    }
+
     private String getMemberList(List<SteamwarUser> users, boolean leaders) {
-        return users.stream()
-                .filter(user -> user.isLeader() == leaders)
-                .map(user -> {
-                    StringBuilder st = new StringBuilder();
-                    if (VelocityCore.getProxy().getPlayer(user.getUUID()).isPresent()) {
-                        if (!StreamingCommand.isNotStreaming(user)) {
-                            st.append("§5");
-                        } else {
-                            st.append("§a");
-                        }
-                    } else {
-                        st.append("§e");
-                    }
-                    st.append(user.getUserName());
-                    return st.toString();
-                })
+        return getMemberList(users.stream().filter(u -> u.isLeader() == leaders));
+    }
+
+    private String getMemberList(Stream<SteamwarUser> users) {
+        return users.map(user -> getUserColor(user) + user.getUserName())
                 .collect(Collectors.joining("§8,§r "));
+    }
+
+    private String getUserColor(SteamwarUser user) {
+        if (VelocityCore.getProxy().getPlayer(user.getUUID()).isPresent()) {
+            return StreamingCommand.isNotStreaming(user) ? /* Not Streaming */ "§a" : /* Streaming */ "§5";
+        }
+        return "§e"; // Offline
+    }
+
+    @Register(value = "prefix", description = "TEAM_PREFIX_USAGE")
+    public void prefix(@Validator("canUseTeamPrefix") Chatter sender) {
+        boolean swPrefix = SteamwarPrefix.usesSWPrefix(sender.user());
+        sender.system("TEAM_PREFIX_CURRENT", swPrefix ? STEAM_WAR : sender.parse("TEAM_PREFIX_TEAM"));
+    }
+
+    @Register(value = "prefix", description = "TEAM_PREFIX_USAGE")
+    public void prefix(@Validator("canUseTeamPrefix") Chatter sender, @StaticValue(value = {SW, STEAM_WAR, "Team"}, falseValues = {2}) boolean useSWTeamTag) {
+        SteamwarPrefix.setSWPrefix(sender.user(), useSWTeamTag);
+        sender.system("TEAM_PREFIX_SET", useSWTeamTag ? STEAM_WAR : sender.parse("TEAM_PREFIX_TEAM"));
+    }
+
+    @Validator(value = "canUseTeamPrefix", local = true)
+    public TypeValidator<Chatter> canUseTeamPrefixValidator() {
+        return (sender, value, messageSender) -> {
+            SteamwarUser user = value.user();
+
+            return user.hasPerm(UserPerm.TEAM)
+                    && user.getTeam() != 0
+                    && user.prefix() != UserPerm.emptyPrefix;
+        };
     }
 
     @Register("list")
@@ -532,6 +570,9 @@ public class TeamCommand extends SWCommand {
         return new TypeMapper<Team>() {
             @Override
             public Team map(Chatter sender, PreviousArguments previousArguments, String s) {
+                if ((s.equalsIgnoreCase(SW) || s.equalsIgnoreCase(STEAM_WAR))) {
+                    return null;
+                }
                 return Team.get(s);
             }
 
