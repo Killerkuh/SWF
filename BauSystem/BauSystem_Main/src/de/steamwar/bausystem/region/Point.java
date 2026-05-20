@@ -48,8 +48,16 @@ public class Point {
         return new Point(blockVector3.getBlockX(), blockVector3.getBlockY(), blockVector3.getBlockZ());
     }
 
+    public Point add(Point point) {
+        return add(point.x, point.y, point.z);
+    }
+
     public Point add(int x, int y, int z) {
         return new Point(this.x + x, this.y + y, this.z + z);
+    }
+
+    public Point subtract(Point point) {
+        return subtract(point.x, point.y, point.z);
     }
 
     public Point subtract(int x, int y, int z) {
@@ -59,6 +67,18 @@ public class Point {
     public Point divide(int factor) {
         return new Point(x / factor, y / factor, z / factor);
     }
+
+	public Point setX(int x) {
+		return new Point(x, this.y, this.z);
+	}
+
+	public Point setY(int y) {
+		return new Point(this.x, y, this.z);
+	}
+
+	public Point setZ(int z) {
+		return new Point(this.x, this.y, z);
+	}
 
     public Location toLocation(World world) {
         return new Location(world, x, y, z);
