@@ -32,6 +32,7 @@ import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.inventory.SWItem;
 import de.steamwar.velocitycore.inventory.SWListInv;
+import de.steamwar.velocitycore.util.SteamwarPrefix;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -47,8 +48,9 @@ import static de.steamwar.persistent.Storage.teamInvitations;
 
 @Linked
 public class TeamCommand extends SWCommand {
-    private static final String PREFIX_MODE_CONFIG = "chatprefix";
-    private static final String PREFIX_MODE_SW = "SW";
+
+    public static final String STEAM_WAR = "SteamWar";
+    public static final String SW = "SW";
 
     public TeamCommand() {
         super("team");
@@ -324,64 +326,52 @@ public class TeamCommand extends SWCommand {
     }
 
     @Register(value = "info", description = "TEAM_INFO_SW_USAGE")
-    public void infoServerTeam(Chatter sender, @Mapper(value = "SW_TEAM", local = true) String teamName) {
+    public void infoServerTeam(Chatter sender, @StaticValue({SW, STEAM_WAR}) String __) {
         sender.system("TEAM_INFO_SW_HEADER");
 
-        UserPerm.prefixes.keySet().stream()
-                .filter(rank -> rank != UserPerm.PREFIX_NONE && rank != UserPerm.PREFIX_YOUTUBER && rank != UserPerm.PREFIX_GUIDE)
-                .sorted(Comparator.reverseOrder())
-                .forEach(rank -> {
-                    List<SteamwarUser> users = SteamwarUser.getUsersWithPerm(rank);
-                    if (!users.isEmpty()) {
-                        UserPerm.Prefix prefix = UserPerm.prefixes.get(rank);
-                        String memberList = getMemberList(users);
-                        sender.prefixless("TEAM_INFO_SW_RANK",
-                                prefix.getColorCode() + prefix.getChatPrefix(),
-                                users.size(), memberList);
-                    }
+        UserPerm.prefixes.entrySet().stream()
+                .filter(entry -> entry.getValue().getTeamPrefix())
+                .sorted(Map.Entry.<UserPerm, UserPerm.Prefix>comparingByKey().reversed())
+                .map(entry -> Map.entry(SteamwarUser.getUsersWithPerm(entry.getKey()), entry.getValue()))
+                .filter(entry -> !entry.getKey().isEmpty())
+                .forEach(entry -> {
+                    UserPerm.Prefix prefix = entry.getValue();
+                    String memberList = getMemberList(entry.getKey().stream());
+                    sender.prefixless("TEAM_INFO_SW_RANK",
+                            prefix.getColorCode() + prefix.getChatPrefix(),
+                            entry.getKey().size(), memberList);
                 });
     }
 
-    private static boolean isSWTeamName(String value) {
-        return value != null && (value.equalsIgnoreCase("sw") || value.equalsIgnoreCase("steamwar"));
-    }
-
     private String getMemberList(List<SteamwarUser> users, boolean leaders) {
-        return getMemberList(users.stream().filter(u -> u.isLeader() == leaders).toList());
+        return getMemberList(users.stream().filter(u -> u.isLeader() == leaders));
     }
 
-    private String getMemberList(List<SteamwarUser> users) {
-        return users.stream()
-                .map(user -> getUserColor(user) + user.getUserName())
+    private String getMemberList(Stream<SteamwarUser> users) {
+        return users.map(user -> getUserColor(user) + user.getUserName())
                 .collect(Collectors.joining("§8,§r "));
     }
 
     private String getUserColor(SteamwarUser user) {
         if (VelocityCore.getProxy().getPlayer(user.getUUID()).isPresent()) {
-            return StreamingCommand.isNotStreaming(user) ? /*Not Streaming*/ "§a" : /*Streaming*/ "§5";
+            return StreamingCommand.isNotStreaming(user) ? /* Not Streaming */ "§a" : /* Streaming */ "§5";
         }
-        // Offline
-        return "§e";
+        return "§e"; // Offline
     }
 
     @Register(value = "prefix", description = "TEAM_PREFIX_USAGE")
-    public void prefix(@Validator("canUseTeamPrefix") Chatter sender){
-        boolean swPrefix = PREFIX_MODE_SW.equals(UserConfig.getConfig(sender.user().getId(), PREFIX_MODE_CONFIG));
-        sender.system(swPrefix ? "TEAM_PREFIX_CURRENT_SW" : "TEAM_PREFIX_CURRENT_TEAM");
+    public void prefix(@Validator("canUseTeamPrefix") Chatter sender) {
+        boolean swPrefix = SteamwarPrefix.usesSWPrefix(sender.user());
+        sender.system("TEAM_PREFIX_CURRENT", swPrefix ? STEAM_WAR : sender.parse("TEAM_PREFIX_TEAM"));
     }
 
     @Register(value = "prefix", description = "TEAM_PREFIX_USAGE")
-    public void prefix(@Validator("canUseTeamPrefix") Chatter sender, PrefixMode mode) {
-        if (mode == PrefixMode.SW) {
-            UserConfig.updatePlayerConfig(sender.user().getId(), PREFIX_MODE_CONFIG, PREFIX_MODE_SW);
-            sender.system("TEAM_PREFIX_SET_SW");
-        } else {
-            UserConfig.updatePlayerConfig(sender.user().getId(), PREFIX_MODE_CONFIG, null);
-            sender.system("TEAM_PREFIX_SET_TEAM");
-        }
+    public void prefix(@Validator("canUseTeamPrefix") Chatter sender, @StaticValue(value = {SW, STEAM_WAR, "Team"}, falseValues = {2}) boolean useSWTeamTag) {
+        SteamwarPrefix.setSWPrefix(sender.user(), useSWTeamTag);
+        sender.system("TEAM_PREFIX_SET", useSWTeamTag ? STEAM_WAR : sender.parse("TEAM_PREFIX_TEAM"));
     }
 
-    @Validator("canUseTeamPrefix")
+    @Validator(value = "canUseTeamPrefix", local = true)
     public TypeValidator<Chatter> canUseTeamPrefixValidator() {
         return (sender, value, messageSender) -> {
             SteamwarUser user = value.user();
@@ -390,11 +380,6 @@ public class TeamCommand extends SWCommand {
                     && user.getTeam() != 0
                     && user.prefix() != UserPerm.emptyPrefix;
         };
-    }
-
-    private enum PrefixMode {
-        TEAM,
-        SW
     }
 
     @Register("list")
@@ -579,28 +564,13 @@ public class TeamCommand extends SWCommand {
         };
     }
 
-    @Mapper(value = "SW_TEAM", local = true)
-    public TypeMapper<String> swTeam() {
-        return new TypeMapper<String>() {
-            @Override
-            public String map(Chatter sender, PreviousArguments previousArguments, String s) {
-                return isSWTeamName(s) ? s : null;
-            }
-
-            @Override
-            public Collection<String> tabCompletes(Chatter sender, PreviousArguments previousArguments, String s) {
-                return List.of("SW", "SteamWar");
-            }
-        };
-    }
-
     @ClassMapper(Team.class)
     @Cached(global = true, cacheDuration = 60)
     public TypeMapper<Team> team() {
         return new TypeMapper<Team>() {
             @Override
             public Team map(Chatter sender, PreviousArguments previousArguments, String s) {
-                if (isSWTeamName(s)) {
+                if ((s.equalsIgnoreCase("sw") || s.equalsIgnoreCase("steamwar"))) {
                     return null;
                 }
                 return Team.get(s);

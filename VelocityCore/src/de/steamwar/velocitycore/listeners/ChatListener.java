@@ -42,6 +42,7 @@ import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.commands.PunishmentCommand;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.network.NetworkSender;
+import de.steamwar.velocitycore.util.SteamwarPrefix;
 
 import java.util.Arrays;
 import java.util.List;
@@ -59,9 +60,6 @@ public class ChatListener extends BasicListener {
     private static final List<String> rankedModes = ArenaMode.getAllModes().stream().filter(gameModeConfig -> gameModeConfig.Server.Ranked).map(GameModeConfig::getSchemTypeOrInternalName).toList();
 
     private static final Set<String> noLogCommands = Set.of("webpw", "webpassword", "web");
-
-    private static final String PREFIX_MODE_CONFIG = "chatprefix";
-    private static final String PREFIX_MODE_SW = "SW";
 
     @Subscribe(order = PostOrder.FIRST)
     public void fixCommands(CommandExecuteEvent e) {
@@ -248,18 +246,8 @@ public class ChatListener extends BasicListener {
         UserPerm.Prefix prefix = sender.prefix();
 
         String teamPrefix = "";
-        String swPrefix = prefix.getChatPrefix().length() == 0 ? "§f" : prefix.getChatPrefix() + " ";
-        String nameColor = prefix == UserPerm.emptyPrefix ? "§f" : prefix.getColorCode();
-
-        if (sender.hasPerm(UserPerm.TEAM)) {
-            swPrefix = "§f";
-
-            if (useSwPrefix) {
-                swPrefix = "§eS§8W ";
-            } else if (sender.getTeam() != 0) {
-                Team team = Team.byId(sender.getTeam());
-                teamPrefix = "§" + team.getTeamColor() + team.getTeamKuerzel() + " ";
-            }
+        if (sender.hasPerm(UserPerm.TEAM) && useSwPrefix) {
+            teamPrefix = "§eS§8W ";
         } else if (sender.getTeam() != 0) {
             Team team = Team.byId(sender.getTeam());
             teamPrefix = "§" + team.getTeamColor() + team.getTeamKuerzel() + " ";
@@ -272,8 +260,8 @@ public class ChatListener extends BasicListener {
                 highlightMentions(message, chatColorCode, receiver),
                 teamPrefix,
                 "",
-                nameColor,
-                swPrefix,
+                prefix == UserPerm.emptyPrefix ? "§f" : prefix.getColorCode(),
+                prefix.getChatPrefix().length() == 0 ? "§f" : prefix.getChatPrefix() + " ",
                 chatColorCode);
     }
 
@@ -290,7 +278,7 @@ public class ChatListener extends BasicListener {
         if (!hasSwPrefix) return false;
         if (!hasTeamPrefix) return true;
 
-        return PREFIX_MODE_SW.equals(UserConfig.getConfig(user.getId(), PREFIX_MODE_CONFIG));
+        return SteamwarPrefix.usesSWPrefix(user);
     }
 
     private static boolean filteredCommand(Chatter sender, String message) {

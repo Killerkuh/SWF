@@ -45,6 +45,7 @@ import de.steamwar.velocitycore.commands.TeamCommand;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.discord.DiscordConfig;
 import de.steamwar.velocitycore.listeners.BasicListener;
+import de.steamwar.velocitycore.util.SteamwarPrefix;
 import lombok.Getter;
 import lombok.NonNull;
 
@@ -185,6 +186,7 @@ public class VelocityCore implements ReloadablePlugin {
         schedule(() -> {
             SteamwarUser.clear();
             Team.clear();
+            SteamwarPrefix.clearCache();
         }).repeat(1, TimeUnit.HOURS).schedule();
 
         DiscordConfig discordConfig = DiscordConfig.load();
