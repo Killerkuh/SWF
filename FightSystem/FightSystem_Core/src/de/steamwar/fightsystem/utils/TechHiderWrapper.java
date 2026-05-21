@@ -107,16 +107,6 @@ public class TechHiderWrapper extends StateDependent implements Listener {
                 Region hiddenRegion = getHiddenRegion(p);
                 return !hiddenRegion.inRegion(blockX, blockY, blockZ) || !blockEntityTypeToObfuscate.contains(type);
             }
-
-            @Override
-            public boolean isPlayerPrivilegedToAccessContainer(Player p, int containerId) {
-                return true;
-            }
-
-            @Override
-            public boolean isPlayerPrivilegedToAccessSound(Player p, ResourceLocation soundId) {
-                return true;
-            }
         };
 
         new StateDependentListener(ENABLED, FightState.Schem, this);
