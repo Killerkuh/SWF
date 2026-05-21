@@ -22,6 +22,7 @@ package de.steamwar.fightsystem.utils;
 import de.steamwar.Reflection;
 import de.steamwar.core.CraftbukkitWrapper;
 import de.steamwar.fightsystem.Config;
+import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.events.BoardingEvent;
 import de.steamwar.fightsystem.events.TeamLeaveEvent;
 import de.steamwar.fightsystem.events.TeamSpawnEvent;
@@ -107,6 +108,11 @@ public class TechHiderWrapper extends StateDependent implements Listener {
                 Region hiddenRegion = getHiddenRegion(p);
                 return !hiddenRegion.inRegion(blockX, blockY, blockZ) || !blockEntityTypeToObfuscate.contains(type);
             }
+
+            @Override
+            public boolean isEveryonePrivilegedToAccessAllDataWithinChunk(int chunkX, int chunkZ) {
+                return getHiddenRegions().stream().allMatch(region -> region.chunkOutside(chunkX, chunkZ));
+            }
         };
 
         new StateDependentListener(ENABLED, FightState.Schem, this);
@@ -156,6 +162,10 @@ public class TechHiderWrapper extends StateDependent implements Listener {
                 CraftbukkitWrapper.sendChunk(player, chunkX, chunkZ);
             }
         });
+    }
+
+    private Set<Region> getHiddenRegions() {
+        return Fight.teams().stream().map(FightTeam::getExtendRegion).collect(Collectors.toSet());
     }
 
     private Region getHiddenRegion(Player player) {
