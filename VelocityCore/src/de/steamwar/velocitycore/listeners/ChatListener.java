@@ -42,6 +42,7 @@ import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.commands.PunishmentCommand;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import de.steamwar.velocitycore.network.NetworkSender;
+import de.steamwar.velocitycore.util.SteamwarPrefix;
 
 import java.util.Arrays;
 import java.util.List;
@@ -176,19 +177,21 @@ public class ChatListener extends BasicListener {
         final String coloredMessage = user.hasPerm(UserPerm.COLOR_CHAT) ? message.replace('&', '§') : message;
         if (chatFilter(sender, coloredMessage)) return;
 
+        boolean useSwPrefix = useSwPrefix(user);
+
         boolean noReceiver = true;
         for (Chatter player : receivers.getChatters()) {
             if (player.chatShown()) {
-                chatToReciever(player, msgReceiver, user, format, coloredMessage);
+                chatToReciever(player, msgReceiver, user, format, coloredMessage, useSwPrefix);
                 if (sender.user().getId() != player.user().getId()) noReceiver = false;
             }
 
         }
 
         if (format.equals("CHAT_GLOBAL")) {
-            DiscordBot.withBot(bot -> chatToReciever(bot.getIngameChat(), msgReceiver, user, format, coloredMessage));
+            DiscordBot.withBot(bot -> chatToReciever(bot.getIngameChat(), msgReceiver, user, format, coloredMessage, useSwPrefix));
         } else if (format.equals("CHAT_SERVERTEAM")) {
-            DiscordBot.withBot(bot -> chatToReciever(bot.getServerTeamChat(), msgReceiver, user, "CHAT_GLOBAL", coloredMessage));
+            DiscordBot.withBot(bot -> chatToReciever(bot.getServerTeamChat(), msgReceiver, user, "CHAT_GLOBAL", coloredMessage, useSwPrefix));
         } else if (noReceiver) {
             sender.system("CHAT_NO_RECEIVER");
         }
@@ -239,18 +242,43 @@ public class ChatListener extends BasicListener {
         return false;
     }
 
-    private static void chatToReciever(Chatter receiver, Chatter msgReceiver, SteamwarUser sender, String format, String message) {
+    private static void chatToReciever(Chatter receiver, Chatter msgReceiver, SteamwarUser sender, String format, String message, boolean useSwPrefix) {
         UserPerm.Prefix prefix = sender.prefix();
+
+        String teamPrefix = "";
+        if (sender.hasPerm(UserPerm.TEAM) && useSwPrefix) {
+            teamPrefix = "§eS§8W ";
+        } else if (sender.getTeam() != 0) {
+            Team team = Team.byId(sender.getTeam());
+            teamPrefix = "§" + team.getTeamColor() + team.getTeamKuerzel() + " ";
+        }
+
         String chatColorCode = sender.hasPerm(UserPerm.TEAM) ? "§f" : "§7";
         receiver.prefixless(format,
                 sender,
                 msgReceiver == null ? receiver : msgReceiver,
                 highlightMentions(message, chatColorCode, receiver),
-                sender.getTeam() == 0 ? "" : "§" + Team.byId(sender.getTeam()).getTeamColor() + Team.byId(sender.getTeam()).getTeamKuerzel() + " ",
+                teamPrefix,
                 "",
-                prefix.getColorCode(),
+                prefix == UserPerm.emptyPrefix ? "§f" : prefix.getColorCode(),
                 prefix.getChatPrefix().length() == 0 ? "§f" : prefix.getChatPrefix() + " ",
                 chatColorCode);
+    }
+
+    private static boolean useSwPrefix(SteamwarUser user) {
+        if (!user.hasPerm(UserPerm.TEAM)) {
+            return false;
+        }
+
+        UserPerm.Prefix prefix = user.prefix();
+
+        boolean hasTeamPrefix = user.getTeam() != 0;
+        boolean hasSwPrefix = prefix != UserPerm.emptyPrefix;
+
+        if (!hasSwPrefix) return false;
+        if (!hasTeamPrefix) return true;
+
+        return SteamwarPrefix.usesSWPrefix(user);
     }
 
     private static boolean filteredCommand(Chatter sender, String message) {

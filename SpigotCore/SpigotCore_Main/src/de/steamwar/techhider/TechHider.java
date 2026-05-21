@@ -357,7 +357,7 @@ public abstract class TechHider {
         processors.put(ClientboundRemoveMobEffectPacket.class, this.buildEntityPacketProcessor(ClientboundRemoveMobEffectPacket::entityId));
         // 7.1.98 Set Entity Metadata: entity state can reveal blocks/items/displays.
         processors.put(ClientboundSetEntityDataPacket.class, this.buildEntityPacketProcessor(ClientboundSetEntityDataPacket::id));
-        // 7.1.26 Damage Event: entity ids and damage source location can leak hidde activity.
+        // 7.1.26 Damage Event: entity ids and damage source location can leak hide activity.
         processors.put(ClientboundDamageEventPacket.class, this.buildEntityPacketProcessor(ClientboundDamageEventPacket::entityId));
         // 7.1.54 Move Minecart Along Track: entity path and position signal.
         processors.put(ClientboundMoveMinecartPacket.class, this.buildEntityPacketProcessor(ClientboundMoveMinecartPacket::entityId));

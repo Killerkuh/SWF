@@ -122,7 +122,7 @@ dependencyResolutionManagement {
             library("fawe", "de.steamwar:fastasyncworldedit:1.21")
 
             library("velocity", "de.steamwar:velocity:RELEASE")
-            library("velocityapi", "com.velocitypowered:velocity-api:3.3.0-SNAPSHOT")
+            library("velocityapi", "com.velocitypowered:velocity-api:3.5.0-SNAPSHOT")
             library("viaapi", "com.viaversion:viaversion-api:4.3.1")
             library("viavelocity", "com.viaversion:viaversion-velocity:4.3.1")
             library("jda", "net.dv8tion:JDA:5.5.1")

@@ -79,11 +79,14 @@ class CheckpointUtilsJ9 {
                 return;
             }
 
+            e.printStackTrace();
+
             Bukkit.shutdown();
 
             if (!message.contains("Can't dump ghost file") && !message.contains("Can't create link remap")) // File/Jar has been updated
                 throw new SecurityException(e);
         } finally {
+            if (true) return;
             // Delete checkpoint
             try (Stream<Path> stream = Files.walk(path)) {
                 stream.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);

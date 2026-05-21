@@ -43,9 +43,8 @@ public class WorldIdentifier {
     }
 
     public WorldIdentifier() {
-        TinyProtocol.instance.addFilter(ClientboundLoginPacket.class, (player, o) -> {
-            if (resourceKey == null) return o;
-            ClientboundLoginPacket packet = (ClientboundLoginPacket) o;
+        TinyProtocol.instance.addFilter(ClientboundLoginPacket.class, (player, packet) -> {
+            if (resourceKey == null) return packet;
 
             return new ClientboundLoginPacket(packet.playerId(),
                     packet.hardcore(),
