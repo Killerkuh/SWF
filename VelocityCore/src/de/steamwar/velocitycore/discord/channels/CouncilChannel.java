@@ -20,47 +20,97 @@
 package de.steamwar.velocitycore.discord.channels;
 
 import de.steamwar.sql.SteamwarUser;
-import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.DiscordBot;
 import net.dv8tion.jda.api.EmbedBuilder;
+import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 public class CouncilChannel extends StaticMessageChannel {
 
     private static final Set<CouncilChannel> channels = new HashSet<>();
 
+    private static final Set<Role> roleSet = DiscordBot.getInstance()
+            .getConfig()
+            .getCouncilThread()
+            .keySet()
+            .stream()
+            .map(roleId -> DiscordBot.getGuild().getRoleById(roleId))
+            .collect(Collectors.toSet());
+
+    private static final Map<Role, List<Member>> membersByRole = new HashMap<>();
+
+    private static void initRolesAndMembers(Runnable loaded) {
+        List<Long> discordIds = SteamwarUser.getUsersWithDiscordId().stream()
+                .map(SteamwarUser::getDiscordId)
+                .collect(Collectors.toList());
+
+        membersByRole.clear();
+        AtomicInteger countdown = new AtomicInteger(0);
+        for (int i = 0; i < discordIds.size(); i += 100) {
+            countdown.incrementAndGet();
+
+            List<Long> retrieveIds = discordIds.subList(i, Math.min(discordIds.size(), i + 100));
+
+            DiscordBot.getGuild().retrieveMembersByIds(retrieveIds)
+                    .onSuccess(members -> {
+                        members.forEach(member -> {
+                            for (Role role : roleSet) {
+                                if (member.getUnsortedRoles().contains(role)) {
+                                    membersByRole.computeIfAbsent(role, __ -> new ArrayList<>()).add(member);
+                                }
+                            }
+                        });
+
+                        if (countdown.decrementAndGet() == 0) {
+                            loaded.run();
+                        }
+                    });
+        }
+    }
+
+    public static void initCouncilChannels() {
+        initRolesAndMembers(() -> {
+            DiscordBot.getInstance()
+                    .getConfig()
+                    .getCouncilThread()
+                    .forEach((roleId, threadId) -> {
+                        new CouncilChannel(DiscordBot.getGuild().getRoleById(roleId), DiscordBot.getGuild().getThreadChannelById(threadId));
+                    });
+        });
+    }
+
     public static void updateAll() {
-        channels.forEach(StaticMessageChannel::update);
+        initRolesAndMembers(() -> {
+            channels.forEach(StaticMessageChannel::update);
+        });
     }
 
     public CouncilChannel(Role role, ThreadChannel threadChannel) {
-        super(threadChannel, (consumer) -> {
+        super(threadChannel, () -> {
             MessageCreateBuilder messageCreateBuilder = new MessageCreateBuilder();
             messageCreateBuilder.setContent("# Ratsmitglieder");
-            DiscordBot.getGuild().findMembersWithRoles(role).onError(throwable -> {
-                VelocityCore.getLogger().warning("Could not get members for " + role.getName());
-                consumer.accept(messageCreateBuilder);
-            }).onSuccess(members -> {
-                members.stream()
-                        .map(member -> {
-                            SteamwarUser steamwarUser = SteamwarUser.get(member.getIdLong());
-                            String name = steamwarUser == null ? member.getEffectiveName() : steamwarUser.getUserName();
-                            UUID uuid = steamwarUser == null ? null : steamwarUser.getUUID();
-                            return Map.entry(name, uuid);
-                        })
-                        .sorted(Comparator.comparing(Map.Entry::getKey))
-                        .forEach(entry -> {
-                            messageCreateBuilder.addEmbeds(new EmbedBuilder()
-                                    .setTitle(entry.getKey())
-                                    .setImage(entry.getValue() == null ? null : "https://api.steamwar.de/data/skin/" + entry.getValue().toString())
-                                    .build());
-                        });
-                consumer.accept(messageCreateBuilder);
-            });
+            membersByRole.get(role)
+                    .stream()
+                    .map(member -> {
+                        SteamwarUser steamwarUser = SteamwarUser.get(member.getIdLong());
+                        String name = steamwarUser == null ? member.getEffectiveName() : steamwarUser.getUserName();
+                        UUID uuid = steamwarUser == null ? null : steamwarUser.getUUID();
+                        return Map.entry(name, uuid);
+                    })
+                    .sorted(Map.Entry.comparingByKey())
+                    .forEach(entry -> {
+                        messageCreateBuilder.addEmbeds(new EmbedBuilder()
+                                .setTitle(entry.getKey())
+                                .setImage(entry.getValue() == null ? null : "https://api.steamwar.de/data/skin/" + entry.getValue())
+                                .build());
+                    });
+            return messageCreateBuilder;
         }, event -> {
         });
 
