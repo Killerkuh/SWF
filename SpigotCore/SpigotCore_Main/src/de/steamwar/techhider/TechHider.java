@@ -475,7 +475,7 @@ public abstract class TechHider {
         };
     }
 
-    private final Reflection.Field<Integer> moveEntityPacketEntityIdField = Reflection.getField(ClientboundMoveEntityPacket.class, Integer.class, 0);
+    private final Reflection.Field<Integer> moveEntityPacketEntityIdField = Reflection.getField(ClientboundMoveEntityPacket.class, int.class, 0);
     private Packet<?> processMoveEntityPacket(Player player, ClientboundMoveEntityPacket packet) {
         int entityId = moveEntityPacketEntityIdField.get(packet);
 
@@ -487,7 +487,7 @@ public abstract class TechHider {
         }
     }
 
-    private  final Reflection.Field<Integer> rotateHeadPacketEntityIdField = Reflection.getField(ClientboundRotateHeadPacket.class, Integer.class, 0);
+    private  final Reflection.Field<Integer> rotateHeadPacketEntityIdField = Reflection.getField(ClientboundRotateHeadPacket.class, int.class, 0);
     private Packet<?> processRotateHeadPacket(Player player, ClientboundRotateHeadPacket packet) {
         int entityId = rotateHeadPacketEntityIdField.get(packet);
 

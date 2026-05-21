@@ -59,12 +59,12 @@ public class TechHiderWrapper extends StateDependent implements Listener {
         Set<Block> blocksToObfuscate = Config.GameModeConfig.Techhider.HiddenBlocks.stream()
                 .map(CraftMagicNumbers::getBlock)
                 .collect(Collectors.toUnmodifiableSet());
-        Set<BlockEntityType<?>> blockEntityTypeToObfuscate =  Config.GameModeConfig.Techhider.HiddenBlockEntities.stream()
+        /* Set<BlockEntityType<?>> blockEntityTypeToObfuscate =  Config.GameModeConfig.Techhider.HiddenBlockEntities.stream()
                 .map((id) -> {
                     ResourceLocation loc = ResourceLocation.parse(id);
                     return BuiltInRegistries.BLOCK_ENTITY_TYPE.get(loc).get().value();
                 })
-                .collect(Collectors.toUnmodifiableSet());
+                .collect(Collectors.toUnmodifiableSet()); */
         techHider = new TechHider(CraftMagicNumbers.getBlock(Config.GameModeConfig.Techhider.ObfuscateWith)) {
             @Override
             public boolean isPlayerPrivilegedToAccessPosition(Player p, int blockX, int blockY, int blockZ) {
@@ -84,8 +84,9 @@ public class TechHiderWrapper extends StateDependent implements Listener {
 
             @Override
             public boolean isPlayerPrivilegedToAccessBlocEntity(Player p, int blockX, int blockY, int blockZ, BlockEntityType<?> type) {
-                Region hiddenRegion = getHiddenRegion(p);
-                return !hiddenRegion.inRegion(blockX, blockY, blockZ) || !blockEntityTypeToObfuscate.contains(type);
+                //Region hiddenRegion = getHiddenRegion(p);
+                //return !hiddenRegion.inRegion(blockX, blockY, blockZ) || !blockEntityTypeToObfuscate.contains(type);
+                return false;
             }
 
             @Override

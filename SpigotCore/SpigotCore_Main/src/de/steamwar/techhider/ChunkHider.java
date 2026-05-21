@@ -62,10 +62,10 @@ public abstract class ChunkHider {
 
     private final byte BITS_PER_LONG = 64;
 
-    private final int blockIdUsedForHiding;
+    private final int blockIdUsedForHiding = 121;
 
     public ChunkHider(Block blockUsedForObfuscation) {
-        blockIdUsedForHiding =  Block.BLOCK_STATE_REGISTRY.getId(blockUsedForObfuscation.defaultBlockState());
+        // blockIdUsedForHiding =  Block.BLOCK_STATE_REGISTRY.getId(blockUsedForObfuscation.defaultBlockState());
     }
 
     private long[] readSectionDataFromBuffer(ByteBuf dataSource, short bitsPerEntry, int entryCount) {
@@ -251,8 +251,8 @@ public abstract class ChunkHider {
     private static final Class<?> blockEntitiyInfoClass = Reflection.getClass("net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityInfo");
 
     private static final Reflection.Field<BlockEntityType> blockEntityInfoTypeField = Reflection.getField(blockEntitiyInfoClass, BlockEntityType.class, 0);
-    private static final Reflection.Field<Integer> packedXZField = Reflection.getField(blockEntitiyInfoClass, Integer.class, 0);
-    private static final Reflection.Field<Integer> yField = Reflection.getField(blockEntitiyInfoClass, Integer.class, 1);
+    private static final Reflection.Field<Integer> packedXZField = Reflection.getField(blockEntitiyInfoClass, int.class, 0);
+    private static final Reflection.Field<Integer> yField = Reflection.getField(blockEntitiyInfoClass, int.class, 1);
     private List<Object> filterBlockEntities(Player player, List<Object> blockEntities) {
         return blockEntities.stream()
                 .filter((blockEntityInfo) -> {
