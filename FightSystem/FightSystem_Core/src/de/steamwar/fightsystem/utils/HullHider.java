@@ -138,7 +138,7 @@ public class HullHider implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockPhysic(BlockPhysicsEvent e) {
-        if (FlatteningWrapper.impl.doRecord(e)) {
+        if (e.getBlock() == e.getSourceBlock() || e.getChangedType() == Material.AIR) {
             blockUpdate(e.getBlock(), e.getChangedType());
         }
     }
@@ -222,7 +222,7 @@ public class HullHider implements Listener {
     }
 
     private Object explosionHider(Player player, Object packet) {
-        return ReflectionWrapper.impl.explosionHider(player, packet, this::packetHider);
+        return packet;
     }
 
     private void posHiderGenerator(Class<?> type, Class<? extends Number> posType, double factor) {
