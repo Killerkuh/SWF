@@ -491,7 +491,6 @@ public abstract class TechHider {
 
             if (isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ) && isPlayerPrivilegedToAccessBlock(p, worldX, worldY, worldZ, block)) {
                 // TODO statefull !!!
-                modified = true;
                 filteredPos.add(posShort);
                 filteredStates.add(state);
             } else if(isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ)){
