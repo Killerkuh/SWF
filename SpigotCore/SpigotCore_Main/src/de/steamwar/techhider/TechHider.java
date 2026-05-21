@@ -319,7 +319,10 @@ public abstract class TechHider {
                 ClientboundUpdateTagsPacket.class, // 7.1.133 Update Tags (play)
                 ClientboundPlayerInfoRemovePacket.class, // 7.1.68 Player Info Remove
                 ClientboundPlayerInfoUpdatePacket.class, // 7.1.69 Player Info Update
-                ClientboundMoveVehiclePacket.class // 7.1.56 Move Vehicle (vehicle the player is in)
+                ClientboundMoveVehiclePacket.class, // 7.1.56 Move Vehicle (vehicle the player is in)
+
+                //TODO rem later
+                ClientboundBundlePacket.class
         ));
 
         BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>> tossPacket = (p, packet) -> null;
@@ -368,6 +371,10 @@ public abstract class TechHider {
         processors.put(ClientboundPlayerCombatKillPacket.class, this.buildEntityPacketProcessor(ClientboundPlayerCombatKillPacket::playerId));
         // 7.1.52/53/55 Update Entity Position/Rotation: entity id and movement signal.
         processors.put(ClientboundMoveEntityPacket.class, (p, packet) -> this.processMoveEntityPacket(p, (ClientboundMoveEntityPacket) packet));
+        processors.put(ClientboundMoveEntityPacket.Pos.class, (p, packet) -> this.processMoveEntityPacket(p, (ClientboundMoveEntityPacket.Pos) packet));
+        processors.put(ClientboundMoveEntityPacket.Rot.class, (p, packet) -> this.processMoveEntityPacket(p, (ClientboundMoveEntityPacket.Rot) packet));
+        processors.put(ClientboundMoveEntityPacket.PosRot.class, (p, packet) -> this.processMoveEntityPacket(p, (ClientboundMoveEntityPacket.PosRot) packet));
+
         // 7.1.82 Set Head Rotation: entity id and rotation.
         processors.put(ClientboundRotateHeadPacket.class, (p, packet) -> this.processRotateHeadPacket(p, (ClientboundRotateHeadPacket) packet));
         // 7.1.76 Remove Entities: entity id visibility side channel.
@@ -445,18 +452,19 @@ public abstract class TechHider {
         this.packetProcessors = processors;
 
         TinyProtocol.instance.addGlobalClientboundFilter((player, packet) -> {
-            System.out.println(packet.getClass().toString());
+
 
             if(bypassingPackets.contains(packet.getClass())) {
-                System.out.println("bypassing");
                 return packet;
             }
             else if(packetProcessors.containsKey(packet.getClass())) {
-                System.out.println("processing");
+                //System.out.println("processing");
+                //System.out.println(packet.getClass());
                 return packetProcessors.get(packet.getClass()).apply(player, (Packet<? extends PacketListener>) packet);
             }
             else {
                 System.out.println("dropping");
+                System.out.println(packet.getClass());
                 return null;
             }
         });
@@ -608,9 +616,12 @@ public abstract class TechHider {
             int worldZ = sectionPos.relativeToBlockZ(posShort);
 
             if (isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ) && isPlayerPrivilegedToAccessBlock(p, worldX, worldY, worldZ, block)) {
+                // TODO statefull !!!
+                modified = true;
                 filteredPos.add(posShort);
                 filteredStates.add(state);
             } else if(isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ)){
+                modified = true;
                 filteredPos.add(posShort);
                 filteredStates.add(blockStateUsedForObfuscation);
             }
