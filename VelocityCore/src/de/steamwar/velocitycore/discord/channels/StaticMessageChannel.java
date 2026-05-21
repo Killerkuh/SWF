@@ -40,7 +40,7 @@ public class StaticMessageChannel extends DiscordChannel {
     }
 
     private Message message;
-    private final Consumer<Consumer<MessageCreateBuilder>> supplier;
+    private final Supplier<MessageCreateBuilder> supplier;
     private final Consumer<GenericComponentInteractionCreateEvent> interaction;
 
     public StaticMessageChannel(String channel, Supplier<MessageCreateBuilder> supplier) {
@@ -50,12 +50,12 @@ public class StaticMessageChannel extends DiscordChannel {
 
     public StaticMessageChannel(String channel, Supplier<MessageCreateBuilder> supplier, Consumer<GenericComponentInteractionCreateEvent> interaction) {
         super(channel, 0);
-        this.supplier = messageCreateBuilderConsumer -> supplier.get();
+        this.supplier = supplier;
         this.interaction = interaction;
         init();
     }
 
-    public StaticMessageChannel(MessageChannel channel, Consumer<Consumer<MessageCreateBuilder>> supplier, Consumer<GenericComponentInteractionCreateEvent> interaction) {
+    public StaticMessageChannel(MessageChannel channel, Supplier<MessageCreateBuilder> supplier, Consumer<GenericComponentInteractionCreateEvent> interaction) {
         super(channel, 0);
         this.supplier = supplier;
         this.interaction = interaction;
@@ -77,13 +77,11 @@ public class StaticMessageChannel extends DiscordChannel {
     }
 
     public void update() {
-        supplier.accept(messageCreateBuilder -> {
-            if (message == null) {
-                getChannel().sendMessage(messageCreateBuilder.build()).queue(m -> message = m);
-            } else {
-                message.editMessage(MessageEditData.fromCreateData(messageCreateBuilder.build())).queue();
-            }
-        });
+        if (message == null) {
+            getChannel().sendMessage(supplier.get().build()).queue(m -> message = m);
+        } else {
+            message.editMessage(MessageEditData.fromCreateData(supplier.get().build())).queue();
+        }
     }
 
     @Override
