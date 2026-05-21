@@ -14,6 +14,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.shorts.ShortArraySet;
 import it.unimi.dsi.fastutil.shorts.ShortSets;
+import net.minecraft.network.UnconfiguredPipelineHandler;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.Vec3;
@@ -26,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.common.ClientboundClearDialogPacket;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ClientboundCustomReportDetailsPacket;
@@ -162,6 +164,7 @@ import net.minecraft.network.protocol.login.ClientboundHelloPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginDisconnectPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginFinishedPacket;
+import net.minecraft.network.protocol.configuration.ClientboundSelectKnownPacks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -171,7 +174,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * way that is also compliant with the principle of default-deny.
  */
 public abstract class TechHider {
-    private final Set<Class<? extends Packet<? extends PacketListener>>> bypassingPackets;
+    private final Set<Class<?>> bypassingPackets;
     private final Map<Class<? extends Packet<? extends PacketListener>>, BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>>> packetProcessors;
 
     private final Block blockUsedForObfuscation;
@@ -210,6 +213,7 @@ public abstract class TechHider {
                 ClientboundCookieRequestPacket.class, // 5.1.6 Cookie Request
 
                 // --- 6.1.x Configuration Protocol ---
+                ClientboundSelectKnownPacks.class,
                 ClientboundCustomPayloadPacket.class, // 6.1.2 Clientbound Plugin Message
                 ClientboundFinishConfigurationPacket.class, // 6.1.4 Finish Configuration
                 ClientboundKeepAlivePacket.class, // 6.1.5 Clientbound Keep Alive
@@ -440,14 +444,19 @@ public abstract class TechHider {
 
         this.packetProcessors = processors;
 
-        TinyProtocol.instance.addGlobalFilter((player, packet) -> {
+        TinyProtocol.instance.addGlobalClientboundFilter((player, packet) -> {
+            System.out.println(packet.getClass().toString());
+
             if(bypassingPackets.contains(packet.getClass())) {
+                System.out.println("bypassing");
                 return packet;
             }
             else if(packetProcessors.containsKey(packet.getClass())) {
+                System.out.println("processing");
                 return packetProcessors.get(packet.getClass()).apply(player, (Packet<? extends PacketListener>) packet);
             }
             else {
+                System.out.println("dropping");
                 return null;
             }
         });

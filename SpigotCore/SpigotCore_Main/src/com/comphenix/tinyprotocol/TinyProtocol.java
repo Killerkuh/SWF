@@ -57,7 +57,7 @@ public class TinyProtocol {
 
     public static final TinyProtocol instance = new TinyProtocol(Core.getInstance());
     private final Map<Class<?>, List<BiFunction<Player, Object, Object>>> packetFilters = new HashMap<>();
-    private final Set<BiFunction<Player, Object, Object>> globalFilters = new HashSet<>();
+    private final Set<BiFunction<Player, Object, Object>> globalClientboundFilters = new HashSet<>();
 
     public static void init() {
         // enforce init
@@ -235,8 +235,8 @@ public class TinyProtocol {
         packetFilters.getOrDefault(packetType, Collections.emptyList()).remove(filter);
     }
 
-    public void addGlobalFilter(BiFunction<Player, Object, Object> filter) {
-        globalFilters.add(filter);
+    public void addGlobalClientboundFilter(BiFunction<Player, Object, Object> filter) {
+        globalClientboundFilters.add(filter);
     }
 
     /**
@@ -450,6 +450,13 @@ public class TinyProtocol {
         public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
             try {
                 msg = filterPacket(player, msg);
+
+                if(msg instanceof Packet<?>) {
+                    for (BiFunction<Player, Object, Object> filter : globalClientboundFilters) {
+                        msg = filter.apply(player, msg);
+                        if (msg == null) break;
+                    }
+                }
             } catch (Exception e) {
                 plugin.getLogger().log(Level.SEVERE, "Error in onPacketOutAsync().", e);
             }
@@ -469,11 +476,6 @@ public class TinyProtocol {
             List<BiFunction<Player, Object, Object>> filters = packetFilters.getOrDefault(packet.getClass(), Collections.emptyList());
 
             for (BiFunction<Player, Object, Object> filter : filters) {
-                packet = filter.apply(player, packet);
-                if (packet == null) break;
-            }
-
-            for (BiFunction<Player, Object, Object> filter : globalFilters) {
                 packet = filter.apply(player, packet);
                 if (packet == null) break;
             }

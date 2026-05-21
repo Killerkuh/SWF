@@ -56,6 +56,7 @@ public abstract class ChunkHider {
 
     private final int SECTION_SPAN_SIZE = 16;
     private final byte BIT_PER_BLOCK_INDIRECTION_LIMIT = 8;
+    private final byte BIT_PER_BIOME_INDIRECTION_LIMIT = 3;
 
     private final int BLOCKS_PER_SECTION = 4096;
     private final int BIOMES_PER_SECTION = 64;
@@ -108,6 +109,8 @@ public abstract class ChunkHider {
                 int palletLength = ProtocolUtils.readVarInt(in);
                 int[] pallet = ProtocolUtils.readVarIntArray(in, palletLength);
 
+                System.out.println(Arrays.toString(pallet));
+
                 long[] rawData = readSectionDataFromBuffer(in, bitsPerBlock,  BLOCKS_PER_SECTION);
                 SimpleBitStorage data = new SimpleBitStorage(bitsPerBlock, BLOCKS_PER_SECTION, rawData);
 
@@ -128,6 +131,7 @@ public abstract class ChunkHider {
                             int worldZ = sectionZ * chunkZ;
 
                             int blockId = resolvedData[blockDataIndex];
+                            System.out.println("DEV - " + blockId);
                             Block block =  BuiltInRegistries.BLOCK.get(blockId).get().value();
 
                             if(isPlayerPrivilegedToAccessPosition(player, worldX, worldY, worldZ) && isPlayerPrivilegedToAccessBlock(player, worldX, worldY, worldZ, block)) {
@@ -271,12 +275,12 @@ public abstract class ChunkHider {
     private void copyOverSectionBiomeData(ByteBuf oldData, ByteBuf newData){
         short bitsPerBiome = oldData.readShort();
         newData.writeShort(bitsPerBiome);
-
+        System.out.println(bitsPerBiome);
         if(bitsPerBiome == 0) {
             int sectionBiomeId = ProtocolUtils.readVarInt(oldData);
             ProtocolUtils.writeVarInt(newData, sectionBiomeId);
         }
-        else if(bitsPerBiome <= BIT_PER_BLOCK_INDIRECTION_LIMIT) {
+        else if(bitsPerBiome <= BIT_PER_BIOME_INDIRECTION_LIMIT) {
             int palletLength = ProtocolUtils.readVarInt(oldData);
             ProtocolUtils.writeVarInt(newData, palletLength);
 
