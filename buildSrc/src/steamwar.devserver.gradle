@@ -51,6 +51,10 @@ class DevServer extends DefaultTask {
 
     @Input
     @Optional
+    String jvmArgs = null
+
+    @Input
+    @Optional
     String checkpointFolder = null
 
     @Input
@@ -221,6 +225,7 @@ class DevServer extends DefaultTask {
             devPy.append(" -D${dParam.key}=${dParam.value}")
         }
         devPy.append(" $template")
+        if (jvmArgs != null) devPy.append(" $jvmArgs")
         println("Starting $template with command ${devPy.toString()}")
 
         def process = new ProcessBuilder("ssh", host, "-T", devPy.toString()).start()
