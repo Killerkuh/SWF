@@ -57,9 +57,19 @@ public class TechHiderWrapper extends StateDependent implements Listener {
 
     @Getter
     private final ConcurrentHashMap<Player, Region> hiddenRegion = new ConcurrentHashMap<>();
+    private final HullHider hullHider;
 
     public TechHiderWrapper(HullHider hullHider) {
         super(ENABLED, FightState.All);
+
+        this.hullHider = hullHider;
+
+        new StateDependentListener(ENABLED, FightState.All, this);
+        register();
+    }
+
+    @Override
+    public void enable() {
         Set<Block> blocksToObfuscate = Config.GameModeConfig.Techhider.HiddenBlocks.stream()
                 .map(CraftMagicNumbers::getBlock)
                 .collect(Collectors.toUnmodifiableSet());
@@ -116,13 +126,6 @@ public class TechHiderWrapper extends StateDependent implements Listener {
                 return p.getGameMode() != GameMode.SPECTATOR;
             }
         });
-
-        new StateDependentListener(ENABLED, FightState.All, this);
-        register();
-    }
-
-    @Override
-    public void enable() {
     }
 
     @Override
