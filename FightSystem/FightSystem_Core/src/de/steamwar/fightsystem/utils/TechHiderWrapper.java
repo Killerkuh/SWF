@@ -38,6 +38,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import org.bukkit.GameMode;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.util.CraftMagicNumbers;
 import org.bukkit.entity.Player;
@@ -60,7 +61,7 @@ public class TechHiderWrapper extends StateDependent implements Listener {
 
 
     public TechHiderWrapper(HullHider hullHider) {
-        super(ENABLED, FightState.Schem);
+        super(ENABLED, FightState.All);
         Set<Block> blocksToObfuscate = Config.GameModeConfig.Techhider.HiddenBlocks.stream()
                 .map(CraftMagicNumbers::getBlock)
                 .collect(Collectors.toUnmodifiableSet());
@@ -91,6 +92,7 @@ public class TechHiderWrapper extends StateDependent implements Listener {
                 return !hiddenRegion.inRegion(blockX, blockY, blockZ) || !blocksToObfuscate.contains(block);
             }
 
+            // TODO will require entity tracking on the netty thread to prevent future race conditions
             @Override
             public boolean isPlayerPrivilegedToAccessEntity(Player p, int entityId) {
                 net.minecraft.world.entity.Entity nmsEntity =  ((CraftWorld) p.getWorld()).getHandle().moonrise$getEntityLookup().get(entityId);
@@ -99,12 +101,12 @@ public class TechHiderWrapper extends StateDependent implements Listener {
                     return !hullHider.isBlockHidden(p, nmsEntity.getBlockX(), nmsEntity.getBlockY(), nmsEntity.getBlockZ());
                 }
                 else {
-                    return false;
+                    return true;
                 }
             }
 
             @Override
-            public boolean isPlayerPrivilegedToAccessBlocEntity(Player p, int blockX, int blockY, int blockZ, BlockEntityType<?> type) {
+            public boolean isPlayerPrivilegedToAccessBlockEntity(Player p, int blockX, int blockY, int blockZ, BlockEntityType<?> type) {
                 Region hiddenRegion = getHiddenRegion(p);
                 return !hiddenRegion.inRegion(blockX, blockY, blockZ) || !blockEntityTypeToObfuscate.contains(type);
             }
@@ -113,9 +115,14 @@ public class TechHiderWrapper extends StateDependent implements Listener {
             public boolean isEveryonePrivilegedToAccessAllDataWithinChunk(int chunkX, int chunkZ) {
                 return getHiddenRegions().stream().allMatch(region -> region.chunkOutside(chunkX, chunkZ));
             }
+
+                @Override
+            public boolean isPlayerPrivalegedToPerformAction(Player p) {
+                return  !(p.getGameMode() == GameMode.SPECTATOR);
+            }
         };
 
-        new StateDependentListener(ENABLED, FightState.Schem, this);
+        new StateDependentListener(ENABLED, FightState.All, this);
         register();
     }
 

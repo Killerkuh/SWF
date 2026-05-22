@@ -110,6 +110,7 @@ public class FightSystem extends JavaPlugin {
 
         hullHider = new HullHider();
         techHider = new TechHiderWrapper(hullHider);
+        FightSystem.getHullHider().getHullMap().values().forEach(hull -> hull.fill(true));
 
 
         FileSource.startReplay();
