@@ -190,6 +190,8 @@ public abstract class TechHider {
                 ClientboundMoveVehiclePacket.class, // 7.1.56 Move Vehicle (vehicle the player is in)
                 ClientboundStopSoundPacket.class, // 7.1.118 Stop Sound: sound state side channel
 
+                ClientboundLightUpdatePacket.class, // 7.1.48 Update Light
+
                 ClientboundContainerSetContentPacket.class, // 7.1.19 Set Container Content
                 ClientboundContainerSetDataPacket.class, // 7.1.20 Set Container Property
                 ClientboundContainerSetSlotPacket.class // 7.1.21 Set Container Slot
@@ -273,10 +275,6 @@ public abstract class TechHider {
         // --- Particle packets ---
         // 7.1.47 Particle: particle type and position can reveal hidden machinery.
         processors.put(ClientboundLevelParticlesPacket.class, (p, packet) -> processLevelParticlesPacket(p, (ClientboundLevelParticlesPacket) packet));
-
-        // --- Lighting packets ---
-        // 7.1.48 Update Light: lighting can reveal hidden blocks/operations.
-        processors.put(ClientboundLightUpdatePacket.class, tossPacket);
 
         // --- Sound packets ---
         // 7.1.115 Entity Sound Effect: entity id and sound.
