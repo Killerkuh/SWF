@@ -495,7 +495,6 @@ public abstract class TechHider implements AccessPrivilegeProvider {
 
             if (isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ) && isPlayerPrivilegedToAccessBlock(p, worldX, worldY, worldZ, block)) {
                 // TODO statefull !!!
-                modified = true;
                 filteredPos.add(posShort);
                 filteredStates.add(state);
             } else if(isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ)){
@@ -540,7 +539,12 @@ public abstract class TechHider implements AccessPrivilegeProvider {
     }
 
     private ClientboundLevelChunkWithLightPacket processChunkWithLight(Player p, ClientboundLevelChunkWithLightPacket packet) {
-        return chunkHider.processLevelChunkWithLightPacket(p, packet);
+        if(isEveryonePrivilegedToAccessAllDataWithinChunk(packet.getX(), packet.getZ())) {
+            return packet;
+        }
+        else {
+            return chunkHider.processLevelChunkWithLightPacket(p, packet);
+        }
     }
 
     private Packet<? extends PacketListener> proccessPositionBasedPacket(Player player, int blockX, int blockY, int blockZ, Packet<? extends PacketListener> packet) {
@@ -565,6 +569,8 @@ public abstract class TechHider implements AccessPrivilegeProvider {
     public abstract boolean isPlayerPrivilegedToAccessPosition(Player p, int blockX, int blockY, int blockZ);
     public abstract boolean isPlayerPrivilegedToAccessBlock(Player p, int blockX, int blockY, int blockZ, Block block);
     public abstract boolean isPlayerPrivilegedToAccessEntity(Player p, int entityId);
+    public abstract boolean isEveryonePrivilegedToAccessAllDataWithinChunk(int chunkX, int chunkZ);
     public abstract boolean isPlayerPrivilegedToAccessBlockEntity(Player p, int blockX, int blockY, int blockZ, BlockEntityType<?> type);
     public abstract boolean isPlayerPrivalegedToPerformAction(Player p);
+
 }
