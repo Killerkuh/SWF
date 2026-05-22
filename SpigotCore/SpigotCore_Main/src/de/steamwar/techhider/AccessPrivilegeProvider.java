@@ -28,4 +28,5 @@ public interface AccessPrivilegeProvider {
     boolean isPlayerPrivilegedToAccessBlock(Player p, int blockX, int blockY, int blockZ, Block block);
     boolean isPlayerPrivilegedToAccessEntity(Player p, int entityId);
     boolean isPlayerPrivilegedToAccessBlockEntity(Player p, int blockX, int blockY, int blockZ, BlockEntityType<?> type);
+    boolean isPlayerPrivalegedToPerformAction(Player p);
 }
