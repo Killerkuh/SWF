@@ -362,13 +362,13 @@ public class TeamCommand extends SWCommand {
     @Register(value = "prefix", description = "TEAM_PREFIX_USAGE")
     public void prefix(@Validator("canUseTeamPrefix") Chatter sender) {
         boolean swPrefix = SteamwarPrefix.usesSWPrefix(sender.user());
-        sender.system("TEAM_PREFIX_CURRENT", swPrefix ? STEAM_WAR : sender.parse("TEAM_PREFIX_TEAM"));
+        sender.system("TEAM_PREFIX_CURRENT", swPrefix ? STEAM_WAR : sender.parseToPlain("TEAM_PREFIX_TEAM"));
     }
 
     @Register(value = "prefix", description = "TEAM_PREFIX_USAGE")
     public void prefix(@Validator("canUseTeamPrefix") Chatter sender, @StaticValue(value = {SW, STEAM_WAR, "Team"}, falseValues = {2}, allowISE = true) boolean useSWTeamTag) {
         SteamwarPrefix.setSWPrefix(sender.user(), useSWTeamTag);
-        sender.system("TEAM_PREFIX_SET", useSWTeamTag ? STEAM_WAR : sender.parse("TEAM_PREFIX_TEAM"));
+        sender.system("TEAM_PREFIX_SET", useSWTeamTag ? STEAM_WAR : sender.parseToPlain("TEAM_PREFIX_TEAM"));
     }
 
     @Validator(value = "canUseTeamPrefix", local = true)
