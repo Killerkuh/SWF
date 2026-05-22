@@ -110,7 +110,7 @@ public class TechHiderWrapper extends StateDependent implements Listener {
             }
         };
 
-        new StateDependentListener(ENABLED, FightState.Schem, this);
+        new StateDependentListener(ENABLED, FightState.All, this);
         register();
     }
 
