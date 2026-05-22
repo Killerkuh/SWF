@@ -125,7 +125,7 @@ public class Recording implements Listener {
 
             @Override
             public void disable() {
-                TinyProtocol.instance.removeFilter(blockPlacePacket, place);
+                TinyProtocol.instance.removeFilter(ServerboundUseItemPacket.class, place);
                 TinyProtocol.instance.removeFilter(blockDigPacket, dig);
             }
         }.register();
@@ -154,8 +154,6 @@ public class Recording implements Listener {
         }
         return packet;
     }
-
-    public static final Class<?> blockPlacePacket = ServerboundUseItemPacket.class;
 
     private Object blockPlace(Player p, ServerboundUseItemPacket packet) {
         boolean mainHand = packet.getHand() == InteractionHand.MAIN_HAND;
