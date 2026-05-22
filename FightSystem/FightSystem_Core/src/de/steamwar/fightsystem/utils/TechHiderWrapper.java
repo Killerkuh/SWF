@@ -113,11 +113,10 @@ public class TechHiderWrapper extends StateDependent implements Listener {
 
             @Override
             public boolean isEveryonePrivilegedToAccessAllDataWithinChunk(int chunkX, int chunkZ) {
-                Set<Region> hiddenRegions = Fight.teams().stream().map(FightTeam::getExtendRegion).collect(Collectors.toSet());
-                return hiddenRegions.stream().allMatch(region -> region.chunkOutside(chunkX, chunkZ));
+                return Fight.teams().stream().map(FightTeam::getExtendRegion).allMatch(region -> region.chunkOutside(chunkX, chunkZ));
             }
 
-                @Override
+            @Override
             public boolean isPlayerPrivalegedToPerformAction(Player p) {
                 return  !(p.getGameMode() == GameMode.SPECTATOR);
             }
