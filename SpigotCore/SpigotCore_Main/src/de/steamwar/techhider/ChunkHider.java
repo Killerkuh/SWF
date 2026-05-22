@@ -22,9 +22,6 @@ package de.steamwar.techhider;
 import de.steamwar.Reflection;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import it.unimi.dsi.fastutil.ints.Int2IntMap;
-import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
@@ -34,9 +31,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.entity.Player;
 
-import java.util.*;
+import java.util.List;
 import java.util.function.UnaryOperator;
-
 
 public class ChunkHider {
     private static final UnaryOperator<Object> chunkPacketShallowCloner = ProtocolUtils.shallowCloneGenerator(ClientboundLevelChunkWithLightPacket.class);
@@ -54,18 +50,16 @@ public class ChunkHider {
     private final int BLOCKS_PER_SECTION = 4096;
     private final int BIOMES_PER_SECTION = 64;
 
-    private final byte BITS_PER_LONG = Long.SIZE;
-
     private final int blockIdUsedForHiding;
     private final AccessPrivilegeProvider accessPrivilegeProvider;
 
     public ChunkHider(Block blockUsedForObfuscation, AccessPrivilegeProvider accessPrivilegeProvider) {
-        blockIdUsedForHiding =  Block.BLOCK_STATE_REGISTRY.getId(blockUsedForObfuscation.defaultBlockState());
+        blockIdUsedForHiding = Block.BLOCK_STATE_REGISTRY.getId(blockUsedForObfuscation.defaultBlockState());
         this.accessPrivilegeProvider = accessPrivilegeProvider;
     }
 
     private int getLongsRequiredToEncodeEntries(int bitsPerEntry, int entryCount) {
-        int entriesPerLong =  BITS_PER_LONG / bitsPerEntry;
+        int entriesPerLong = Long.SIZE / bitsPerEntry;
         int dataLengthAsLongCount = (entryCount + entriesPerLong - 1) / entriesPerLong;
 
         return dataLengthAsLongCount;
@@ -75,7 +69,7 @@ public class ChunkHider {
         int dataLengthAsLongCount = getLongsRequiredToEncodeEntries(bitsPerEntry, entryCount);
         long[] dataArray = new long[dataLengthAsLongCount];
 
-        for(int i = 0; i < dataLengthAsLongCount; i++){
+        for (int i = 0; i < dataLengthAsLongCount; i++) {
             dataArray[i] = dataSource.readLong();
         }
 
@@ -98,22 +92,21 @@ public class ChunkHider {
 
             byte bitsPerBlock = in.readByte();
 
-            if(bitsPerBlock == 0) {
+            if (bitsPerBlock == 0) {
                 int sectionBlockId = ProtocolUtils.readVarInt(in);
 
                 out.writeShort(blockCount);
                 out.writeByte(bitsPerBlock);
                 ProtocolUtils.writeVarInt(out, sectionBlockId);
-            }
-            else if (bitsPerBlock <= BIT_PER_BLOCK_INDIRECTION_LIMIT) {
+            } else if (bitsPerBlock <= BIT_PER_BLOCK_INDIRECTION_LIMIT) {
                 int palletLength = ProtocolUtils.readVarInt(in);
                 int[] pallet = ProtocolUtils.readVarIntArray(in, palletLength);
 
-                long[] rawData = readSectionDataFromBuffer(in, bitsPerBlock,  BLOCKS_PER_SECTION);
+                long[] rawData = readSectionDataFromBuffer(in, bitsPerBlock, BLOCKS_PER_SECTION);
                 SimpleBitStorage data = new SimpleBitStorage(bitsPerBlock, BLOCKS_PER_SECTION, rawData);
 
                 int[] resolvedData = new int[BLOCKS_PER_SECTION];
-                for(int i = 0; i < BLOCKS_PER_SECTION; i++){
+                for (int i = 0; i < BLOCKS_PER_SECTION; i++) {
                     int palletReference = data.get(i);
                     resolvedData[i] = pallet[palletReference];
                 }
@@ -125,7 +118,7 @@ public class ChunkHider {
 
                 out.writeShort(blockCount);
                 out.writeByte(15);
-                for(long rawDataSegment : reEncodedData) {
+                for (long rawDataSegment : reEncodedData) {
                     out.writeLong(rawDataSegment);
                 }
                 /*
@@ -158,9 +151,8 @@ public class ChunkHider {
                     out.writeLong(rawDataSegment);
                 }*/
 
-            }
-            else {
-                long[] rawData = readSectionDataFromBuffer(in, bitsPerBlock,  BLOCKS_PER_SECTION);
+            } else {
+                long[] rawData = readSectionDataFromBuffer(in, bitsPerBlock, BLOCKS_PER_SECTION);
 
                 int[] blockData = resolveDirectBlockDataArray(rawData, bitsPerBlock);
 
@@ -171,7 +163,7 @@ public class ChunkHider {
 
                 out.writeShort(blockCount);
                 out.writeByte(15);
-                for(long rawDataSegment : reEncodedData) {
+                for (long rawDataSegment : reEncodedData) {
                     out.writeLong(rawDataSegment);
                 }
             }
@@ -205,15 +197,13 @@ public class ChunkHider {
                     int worldZ = sectionZ + (SECTION_SPAN_SIZE * chunkZ);
 
                     int blockId = blockDataArray[blockDataIndex];
-                    BlockState blockState =  Block.BLOCK_STATE_REGISTRY.byId(blockId);
+                    BlockState blockState = Block.BLOCK_STATE_REGISTRY.byId(blockId);
                     Block block = blockState.getBlock();
 
 
-
-                    if(accessPrivilegeProvider.isPlayerPrivilegedToAccessPosition(player, worldX, worldY, worldZ) && accessPrivilegeProvider.isPlayerPrivilegedToAccessBlock(player, worldX, worldY, worldZ, block)) {
+                    if (accessPrivilegeProvider.isPlayerPrivilegedToAccessPosition(player, worldX, worldY, worldZ) && accessPrivilegeProvider.isPlayerPrivilegedToAccessBlock(player, worldX, worldY, worldZ, block)) {
                         obfuscatedData[blockDataIndex] = blockId;
-                    }
-                    else {
+                    } else {
                         obfuscatedData[blockDataIndex] = blockIdUsedForHiding;
                     }
                 }
@@ -227,7 +217,7 @@ public class ChunkHider {
         SimpleBitStorage data = new SimpleBitStorage(bitsPerBlock, BLOCKS_PER_SECTION, rawDataArray);
 
         int[] resolvedData = new int[BLOCKS_PER_SECTION];
-        for(int i = 0; i < BLOCKS_PER_SECTION; i++){
+        for (int i = 0; i < BLOCKS_PER_SECTION; i++) {
             resolvedData[i] = data.get(i);
         }
 
@@ -238,7 +228,7 @@ public class ChunkHider {
         int longsRequiredToEncodeData = getLongsRequiredToEncodeEntries(15, blockDataArray.length);
 
         SimpleBitStorage reEncodedData = new SimpleBitStorage(15, BLOCKS_PER_SECTION, new long[longsRequiredToEncodeData]);
-        for(int i = 0; i < blockDataArray.length; i++) {
+        for (int i = 0; i < blockDataArray.length; i++) {
             int blockId = blockDataArray[i];
 
             reEncodedData.set(i, blockId);
@@ -256,7 +246,7 @@ public class ChunkHider {
 
         levelChunkPacketDataField.set(clonedPacket, clonedPacketChunkData);
 
-        return  clonedPacket;
+        return clonedPacket;
     }
 
 
@@ -265,6 +255,7 @@ public class ChunkHider {
     private static final Reflection.Field<BlockEntityType> blockEntityInfoTypeField = Reflection.getField(blockEntitiyInfoClass, BlockEntityType.class, 0);
     private static final Reflection.Field<Integer> packedXZField = Reflection.getField(blockEntitiyInfoClass, int.class, 0);
     private static final Reflection.Field<Integer> yField = Reflection.getField(blockEntitiyInfoClass, int.class, 1);
+
     private List<Object> filterBlockEntities(Player player, List<Object> blockEntities) {
         return blockEntities.stream()
                 .filter((blockEntityInfo) -> {
@@ -280,33 +271,30 @@ public class ChunkHider {
                 }).toList();
     }
 
-    private void copyOverSectionBiomeData(ByteBuf oldData, ByteBuf newData){
+    private void copyOverSectionBiomeData(ByteBuf oldData, ByteBuf newData) {
         short bitsPerBiome = oldData.readByte();
         newData.writeByte(bitsPerBiome);
-        if(bitsPerBiome == 0) {
+        if (bitsPerBiome == 0) {
             int sectionBiomeId = ProtocolUtils.readVarInt(oldData);
             ProtocolUtils.writeVarInt(newData, sectionBiomeId);
-        }
-        else if(bitsPerBiome <= BIT_PER_BIOME_INDIRECTION_LIMIT) {
+        } else if (bitsPerBiome <= BIT_PER_BIOME_INDIRECTION_LIMIT) {
             int palletLength = ProtocolUtils.readVarInt(oldData);
             ProtocolUtils.writeVarInt(newData, palletLength);
 
-            for(int i = 0; i < palletLength; i++) {
+            for (int i = 0; i < palletLength; i++) {
                 int palletEntry = ProtocolUtils.readVarInt(oldData);
                 ProtocolUtils.writeVarInt(newData, palletEntry);
             }
 
-            long[] rawData = readSectionDataFromBuffer(oldData, bitsPerBiome,  BIOMES_PER_SECTION);
-            for(long rawDataSegment : rawData ) {
+            long[] rawData = readSectionDataFromBuffer(oldData, bitsPerBiome, BIOMES_PER_SECTION);
+            for (long rawDataSegment : rawData) {
+                newData.writeLong(rawDataSegment);
+            }
+        } else {
+            long[] rawData = readSectionDataFromBuffer(oldData, bitsPerBiome, BIOMES_PER_SECTION);
+            for (long rawDataSegment : rawData) {
                 newData.writeLong(rawDataSegment);
             }
         }
-        else {
-            long[] rawData = readSectionDataFromBuffer(oldData, bitsPerBiome,  BIOMES_PER_SECTION);
-            for(long rawDataSegment : rawData ) {
-                newData.writeLong(rawDataSegment);
-            }
-        }
-
     }
 }

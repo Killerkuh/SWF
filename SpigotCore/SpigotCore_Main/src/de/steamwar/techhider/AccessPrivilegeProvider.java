@@ -24,9 +24,15 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.bukkit.entity.Player;
 
 public interface AccessPrivilegeProvider {
+    boolean isEveryonePrivilegedToAccessAllDataWithinChunk(int chunkX, int chunkZ);
+
     boolean isPlayerPrivilegedToAccessPosition(Player p, int blockX, int blockY, int blockZ);
+
     boolean isPlayerPrivilegedToAccessBlock(Player p, int blockX, int blockY, int blockZ, Block block);
+
     boolean isPlayerPrivilegedToAccessEntity(Player p, int entityId);
+
     boolean isPlayerPrivilegedToAccessBlockEntity(Player p, int blockX, int blockY, int blockZ, BlockEntityType<?> type);
-    boolean isPlayerPrivalegedToPerformAction(Player p);
+
+    boolean isPlayerPrivilegedToPerformAction(Player p);
 }

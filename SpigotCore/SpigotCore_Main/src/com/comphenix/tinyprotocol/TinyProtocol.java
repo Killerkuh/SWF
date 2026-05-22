@@ -227,7 +227,7 @@ public class TinyProtocol {
         }
     }
 
-    public <T> void addFilter(Class<T> packetType, BiFunction<Player, ? super T, Object> filter) {
+    public <T extends Packet<?>> void addFilter(Class<T> packetType, BiFunction<Player, ? super T, Object> filter) {
         packetFilters.computeIfAbsent(packetType, c -> new CopyOnWriteArrayList<>()).add((BiFunction) filter);
     }
 
@@ -235,8 +235,8 @@ public class TinyProtocol {
         packetFilters.getOrDefault(packetType, Collections.emptyList()).remove(filter);
     }
 
-    public void addGlobalClientboundFilter(BiFunction<Player, Object, Object> filter) {
-        globalClientboundFilters.add(filter);
+    public void addGlobalClientboundFilter(BiFunction<Player, Packet<?>, Object> filter) {
+        globalClientboundFilters.add((BiFunction) filter);
     }
 
     /**
@@ -453,7 +453,7 @@ public class TinyProtocol {
             try {
                 msg = filterPacket(player, msg);
 
-                if(msg instanceof Packet<?>) {
+                if (msg instanceof Packet<?>) {
                     for (BiFunction<Player, Object, Object> filter : globalClientboundFilters) {
                         msg = filter.apply(player, msg);
                         if (msg == null) break;

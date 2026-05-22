@@ -20,6 +20,7 @@
 package de.steamwar.techhider.legacy;
 
 import de.steamwar.Reflection;
+import de.steamwar.techhider.ProtocolUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import lombok.Getter;
@@ -39,6 +40,7 @@ import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
+@Deprecated
 public class ChunkHider {
     public static final ChunkHider impl = new ChunkHider();
 

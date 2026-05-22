@@ -25,10 +25,6 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.shorts.ShortArraySet;
 import it.unimi.dsi.fastutil.shorts.ShortSets;
-import net.minecraft.network.protocol.game.*;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.phys.Vec3;
-import org.bukkit.entity.Player;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.PacketListener;
@@ -41,13 +37,11 @@ import net.minecraft.network.protocol.configuration.ClientboundUpdateEnabledFeat
 import net.minecraft.network.protocol.cookie.ClientboundCookieRequestPacket;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.network.protocol.login.*;
-import net.minecraft.network.protocol.login.ClientboundCustomQueryPacket;
-import net.minecraft.network.protocol.login.ClientboundHelloPacket;
-import net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket;
-import net.minecraft.network.protocol.login.ClientboundLoginDisconnectPacket;
-import net.minecraft.network.protocol.login.ClientboundLoginFinishedPacket;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.bukkit.entity.Player;
 
 import java.util.*;
 import java.util.function.BiFunction;
@@ -59,20 +53,21 @@ import java.util.function.ToIntFunction;
  * any packet must be explicitly whitelisted or processed in a
  * way that is also compliant with the principle of default-deny.
  */
-public abstract class TechHider implements AccessPrivilegeProvider {
+public class TechHider {
     private final Set<Class<?>> bypassingPackets;
     private final Map<Class<? extends Packet<? extends PacketListener>>, BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>>> packetProcessors;
 
-    private final Block blockUsedForObfuscation;
     private final BlockState blockStateUsedForObfuscation;
     private final ChunkHider chunkHider;
 
+    private final AccessPrivilegeProvider privilegeProvider;
+
     // TODO handle packet bundle
-    protected TechHider(Block blockUsedForObfuscation) {
-        this.blockUsedForObfuscation = blockUsedForObfuscation;
+    public TechHider(Block blockUsedForObfuscation, AccessPrivilegeProvider privilegeProvider) {
         this.blockStateUsedForObfuscation = blockUsedForObfuscation.defaultBlockState();
 
-        this.chunkHider = new ChunkHider(blockUsedForObfuscation, this);
+        this.chunkHider = new ChunkHider(blockUsedForObfuscation, privilegeProvider);
+        this.privilegeProvider = privilegeProvider;
 
         this.bypassingPackets = new HashSet<>(List.of(
                 // --- 5.1.x Login Protocol ---
@@ -84,8 +79,7 @@ public abstract class TechHider implements AccessPrivilegeProvider {
                 ClientboundCookieRequestPacket.class, // 5.1.6 Cookie Request
 
                 // --- 6.1.x Configuration Protocol ---
-                ClientboundSelectKnownPacks.class,
-                ClientboundCustomPayloadPacket.class, // 6.1.2 Clientbound Plugin Message
+                ClientboundSelectKnownPacks.class, ClientboundCustomPayloadPacket.class, // 6.1.2 Clientbound Plugin Message
                 ClientboundFinishConfigurationPacket.class, // 6.1.4 Finish Configuration
                 ClientboundKeepAlivePacket.class, // 6.1.5 Clientbound Keep Alive
                 ClientboundPingPacket.class, // 6.1.6 Ping
@@ -98,7 +92,7 @@ public abstract class TechHider implements AccessPrivilegeProvider {
                 ClientboundCustomReportDetailsPacket.class, // 6.1.16 Custom Report Details
                 ClientboundServerLinksPacket.class, // 6.1.17 Server Links
                 ClientboundSystemChatPacket.class, // 6.1.18/19 Dialogs are often handled via System Chat or Custom
-                                                   // Payloads
+                // Payloads
                 ClientboundServerDataPacket.class, // 6.1.20 Code of Conduct is usually in Server Data
 
                 // --- 7.1.x Play Protocol ---
@@ -237,7 +231,7 @@ public abstract class TechHider implements AccessPrivilegeProvider {
         // 7.1.134 Projectile Power: projectile/entity signal.
         processors.put(ClientboundProjectilePowerPacket.class, this.buildEntityPacketProcessor(ClientboundProjectilePowerPacket::getId));
         // 7.1.123 Pickup Item: item/entity ids and pickup activity.
-        processors.put(ClientboundTakeItemEntityPacket.class,  this.buildEntityPacketProcessor(ClientboundTakeItemEntityPacket::getItemId));
+        processors.put(ClientboundTakeItemEntityPacket.class, this.buildEntityPacketProcessor(ClientboundTakeItemEntityPacket::getItemId));
         // 7.1.67 Combat Death: entity/player ids and death message context.
         processors.put(ClientboundPlayerCombatKillPacket.class, this.buildEntityPacketProcessor(ClientboundPlayerCombatKillPacket::playerId));
         // 7.1.52/53/55 Update Entity Position/Rotation: entity id and movement signal.
@@ -305,51 +299,50 @@ public abstract class TechHider implements AccessPrivilegeProvider {
             int blockZ = (int) pos.z;
 
 
-            return  proccessPositionBasedPacket(p, blockX, blockY, blockZ, packet);
+            return proccessPositionBasedPacket(p, blockX, blockY, blockZ, packet);
         });
 
         this.packetProcessors = processors;
 
         TinyProtocol.instance.addGlobalClientboundFilter((player, rawPacket) -> {
-            if(rawPacket instanceof ClientboundBundlePacket bundlePacket) {
-                List<Packet<? super ClientGamePacketListener>> processedPackets = new ArrayList<>();
+            try {
+                if (rawPacket instanceof ClientboundBundlePacket bundlePacket) {
+                    List<Packet<? super ClientGamePacketListener>> processedPackets = new ArrayList<>();
 
-                for(Packet<? super ClientGamePacketListener> packet : bundlePacket.subPackets()) {
-                    Packet<? super ClientGamePacketListener> processedPacket = (Packet<? super ClientGamePacketListener>) processPacket(player, packet);
+                    for (Packet<? super ClientGamePacketListener> packet : bundlePacket.subPackets()) {
+                        Packet<? super ClientGamePacketListener> processedPacket = (Packet<? super ClientGamePacketListener>) processPacket(player, packet);
 
-                    if(processedPacket != null) {
-                        processedPackets.add(processedPacket);
+                        if (processedPacket != null) {
+                            processedPackets.add(processedPacket);
+                        }
                     }
-                }
 
-                return new ClientboundBundlePacket(processedPackets);
-            }
-            else if(rawPacket instanceof Packet) {
-                return processPacket(player, (Packet<?>) rawPacket);
-            }
-            else {
+                    return new ClientboundBundlePacket(processedPackets);
+                } else {
+                    return processPacket(player, rawPacket);
+                }
+            } catch (Throwable t) {
+                t.printStackTrace();
                 return null;
             }
         });
 
-        TinyProtocol.instance.addFilter(ServerboundUseItemOnPacket.class, (p, packet) -> isPlayerPrivalegedToPerformAction(p) ? packet : null);
-        TinyProtocol.instance.addFilter(ServerboundInteractPacket.class, (p, packet) -> isPlayerPrivalegedToPerformAction(p) ? packet : null);
+        TinyProtocol.instance.addFilter(ServerboundUseItemOnPacket.class, (p, packet) -> privilegeProvider.isPlayerPrivilegedToPerformAction(p) ? packet : null);
+        TinyProtocol.instance.addFilter(ServerboundInteractPacket.class, (p, packet) -> privilegeProvider.isPlayerPrivilegedToPerformAction(p) ? packet : null);
     }
 
     private Packet<?> processPacket(Player player, Packet<?> packet) {
-        if(bypassingPackets.contains(packet.getClass())) {
+        if (bypassingPackets.contains(packet.getClass())) {
             return packet;
-        }
-        else if(packetProcessors.containsKey(packet.getClass())) {
-            return packetProcessors.get(packet.getClass()).apply(player, (Packet<? extends PacketListener>) packet);
-        }
-        else {
+        } else if (packetProcessors.containsKey(packet.getClass())) {
+            return packetProcessors.get(packet.getClass()).apply(player, packet);
+        } else {
             return null;
         }
     }
 
     private Packet<? extends PacketListener> processAddEntityPacket(Player player, ClientboundAddEntityPacket packet) {
-        if(isPlayerPrivilegedToAccessEntity(player, packet.getId()) && isPlayerPrivilegedToAccessPosition(player, (int) packet.getX(), (int) packet.getY(), (int) packet.getZ())) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, packet.getId()) && privilegeProvider.isPlayerPrivilegedToAccessPosition(player, (int) packet.getX(), (int) packet.getY(), (int) packet.getZ())) {
             return packet;
         } else {
             return null;
@@ -357,13 +350,14 @@ public abstract class TechHider implements AccessPrivilegeProvider {
     }
 
     private Packet<? extends PacketListener> processEntityPacket(Player player, int entityId, Packet<? extends PacketListener> packet) {
-        if(isPlayerPrivilegedToAccessEntity(player, entityId)) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, entityId)) {
             return packet;
         } else {
             return null;
         }
     }
-    private <TTargetPacket extends Packet<?>> BiFunction<Player,  Packet<? extends PacketListener>, Packet<? extends PacketListener>> buildEntityPacketProcessor(ToIntFunction<TTargetPacket> entityIdExtractor) {
+
+    private <TTargetPacket extends Packet<?>> BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>> buildEntityPacketProcessor(ToIntFunction<TTargetPacket> entityIdExtractor) {
         return (p, rawPacket) -> {
             TTargetPacket packet = (TTargetPacket) rawPacket;
             return processEntityPacket(p, entityIdExtractor.applyAsInt(packet), packet);
@@ -371,25 +365,25 @@ public abstract class TechHider implements AccessPrivilegeProvider {
     }
 
     private final Reflection.Field<Integer> moveEntityPacketEntityIdField = Reflection.getField(ClientboundMoveEntityPacket.class, int.class, 0);
+
     private Packet<?> processMoveEntityPacket(Player player, ClientboundMoveEntityPacket packet) {
         int entityId = moveEntityPacketEntityIdField.get(packet);
 
-        if(isPlayerPrivilegedToAccessEntity(player, entityId)) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, entityId)) {
             return packet;
-        }
-        else {
+        } else {
             return null;
         }
     }
 
-    private  final Reflection.Field<Integer> rotateHeadPacketEntityIdField = Reflection.getField(ClientboundRotateHeadPacket.class, int.class, 0);
+    private final Reflection.Field<Integer> rotateHeadPacketEntityIdField = Reflection.getField(ClientboundRotateHeadPacket.class, int.class, 0);
+
     private Packet<?> processRotateHeadPacket(Player player, ClientboundRotateHeadPacket packet) {
         int entityId = rotateHeadPacketEntityIdField.get(packet);
 
-        if(isPlayerPrivilegedToAccessEntity(player, entityId)) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, entityId)) {
             return packet;
-        }
-        else {
+        } else {
             return null;
         }
     }
@@ -397,9 +391,7 @@ public abstract class TechHider implements AccessPrivilegeProvider {
     private Packet<?> processRemoveEntitiesPacket(Player player, ClientboundRemoveEntitiesPacket packet) {
         IntList entityIdsToRemove = packet.getEntityIds();
 
-        IntList filteredEntitiesToRemove = entityIdsToRemove.intStream()
-                .filter((id) -> isPlayerPrivilegedToAccessEntity(player, id))
-                .collect(IntArrayList::new, IntList::add, IntList::addAll);
+        IntList filteredEntitiesToRemove = entityIdsToRemove.intStream().filter((id) -> privilegeProvider.isPlayerPrivilegedToAccessEntity(player, id)).collect(IntArrayList::new, IntList::add, IntList::addAll);
 
         return new ClientboundRemoveEntitiesPacket(filteredEntitiesToRemove);
     }
@@ -408,10 +400,9 @@ public abstract class TechHider implements AccessPrivilegeProvider {
         int fromEntityId = packet.getSourceId();
         int toEntityId = packet.getDestId();
 
-        if(isPlayerPrivilegedToAccessEntity(player, fromEntityId) && isPlayerPrivilegedToAccessEntity(player, toEntityId)) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, fromEntityId) && privilegeProvider.isPlayerPrivilegedToAccessEntity(player, toEntityId)) {
             return packet;
-        }
-        else {
+        } else {
             return null;
         }
     }
@@ -423,7 +414,7 @@ public abstract class TechHider implements AccessPrivilegeProvider {
         int blockY = blockPos.getY();
         int blockZ = blockPos.getZ();
 
-        if (isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ) && isPlayerPrivilegedToAccessBlock(player, blockX, blockY, blockZ, block)) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ) && privilegeProvider.isPlayerPrivilegedToAccessBlock(player, blockX, blockY, blockZ, block)) {
             return packet;
         } else {
             return null;
@@ -437,9 +428,9 @@ public abstract class TechHider implements AccessPrivilegeProvider {
         int blockY = blockPos.getY();
         int blockZ = blockPos.getZ();
 
-        if (isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ) && isPlayerPrivilegedToAccessBlock(player, blockX, blockY, blockZ, block)) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ) && privilegeProvider.isPlayerPrivilegedToAccessBlock(player, blockX, blockY, blockZ, block)) {
             return packet;
-        } else if(isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ)) {
+        } else if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ)) {
             return new ClientboundBlockUpdatePacket(blockPos, blockStateUsedForObfuscation);
         } else {
             return null;
@@ -453,7 +444,7 @@ public abstract class TechHider implements AccessPrivilegeProvider {
         int blockY = blockPos.getY();
         int blockZ = blockPos.getZ();
 
-        if (isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ) && isPlayerPrivilegedToAccessBlockEntity(player, blockX, blockY, blockZ, blockEntityType)) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ) && privilegeProvider.isPlayerPrivilegedToAccessBlockEntity(player, blockX, blockY, blockZ, blockEntityType)) {
             return packet;
         } else {
             return null;
@@ -464,10 +455,9 @@ public abstract class TechHider implements AccessPrivilegeProvider {
         BlockPos blockPos = packet.getPos();
         int entityBreakingBlockId = packet.getId();
 
-        if(isPlayerPrivilegedToAccessEntity(player, entityBreakingBlockId) && isPlayerPrivilegedToAccessPosition(player, blockPos.getX(), blockPos.getY(), blockPos.getZ())) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, entityBreakingBlockId) && privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockPos.getX(), blockPos.getY(), blockPos.getZ())) {
             return packet;
-        }
-        else {
+        } else {
             return null;
         }
     }
@@ -475,6 +465,7 @@ public abstract class TechHider implements AccessPrivilegeProvider {
     private final Reflection.Field<SectionPos> sectionPosField = Reflection.getField(ClientboundSectionBlocksUpdatePacket.class, SectionPos.class, 0);
     private final Reflection.Field<short[]> oldPosField = Reflection.getField(ClientboundSectionBlocksUpdatePacket.class, short[].class, 0);
     private final Reflection.Field<BlockState[]> oldStatesField = Reflection.getField(ClientboundSectionBlocksUpdatePacket.class, BlockState[].class, 0);
+
     private ClientboundSectionBlocksUpdatePacket processSectionUpdate(Player p, ClientboundSectionBlocksUpdatePacket packet) {
         SectionPos sectionPos = sectionPosField.get(packet);
         short[] oldPos = oldPosField.get(packet);
@@ -493,11 +484,11 @@ public abstract class TechHider implements AccessPrivilegeProvider {
             int worldY = sectionPos.relativeToBlockY(posShort);
             int worldZ = sectionPos.relativeToBlockZ(posShort);
 
-            if (isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ) && isPlayerPrivilegedToAccessBlock(p, worldX, worldY, worldZ, block)) {
+            if (privilegeProvider.isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ) && privilegeProvider.isPlayerPrivilegedToAccessBlock(p, worldX, worldY, worldZ, block)) {
                 // TODO statefull !!!
                 filteredPos.add(posShort);
                 filteredStates.add(state);
-            } else if(isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ)){
+            } else if (privilegeProvider.isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ)) {
                 modified = true;
                 filteredPos.add(posShort);
                 filteredStates.add(blockStateUsedForObfuscation);
@@ -518,11 +509,7 @@ public abstract class TechHider implements AccessPrivilegeProvider {
 
         BlockState[] newStates = filteredStates.toArray(new BlockState[0]);
 
-        return new ClientboundSectionBlocksUpdatePacket(
-                sectionPos,
-                ShortSets.unmodifiable(new ShortArraySet(newPos)),
-                newStates
-        );
+        return new ClientboundSectionBlocksUpdatePacket(sectionPos, ShortSets.unmodifiable(new ShortArraySet(newPos)), newStates);
     }
 
     private Packet<?> processLevelParticlesPacket(Player player, ClientboundLevelParticlesPacket packet) {
@@ -530,30 +517,29 @@ public abstract class TechHider implements AccessPrivilegeProvider {
         int blockY = (int) packet.getY();
         int blockZ = (int) packet.getZ();
 
-        if(isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ)) {
-            return packet;
-        }
-        else {
-            return null;
-        }
-    }
-
-    private ClientboundLevelChunkWithLightPacket processChunkWithLight(Player p, ClientboundLevelChunkWithLightPacket packet) {
-        if(isEveryonePrivilegedToAccessAllDataWithinChunk(packet.getX(), packet.getZ())) {
-            return packet;
-        }
-        else {
-            return chunkHider.processLevelChunkWithLightPacket(p, packet);
-        }
-    }
-
-    private Packet<? extends PacketListener> proccessPositionBasedPacket(Player player, int blockX, int blockY, int blockZ, Packet<? extends PacketListener> packet) {
-        if(isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ)) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ)) {
             return packet;
         } else {
             return null;
         }
     }
+
+    private ClientboundLevelChunkWithLightPacket processChunkWithLight(Player p, ClientboundLevelChunkWithLightPacket packet) {
+        if (privilegeProvider.isEveryonePrivilegedToAccessAllDataWithinChunk(packet.getX(), packet.getZ())) {
+            return packet;
+        } else {
+            return chunkHider.processLevelChunkWithLightPacket(p, packet);
+        }
+    }
+
+    private Packet<? extends PacketListener> proccessPositionBasedPacket(Player player, int blockX, int blockY, int blockZ, Packet<? extends PacketListener> packet) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ)) {
+            return packet;
+        } else {
+            return null;
+        }
+    }
+
     private <TTargetPacket extends Packet<?>> BiFunction<Player, Packet<?>, Packet<?>> buildPositionBasedPacketProcessor(Function<TTargetPacket, BlockPos> positionExtractor) {
         return (p, rawPacket) -> {
             TTargetPacket packet = (TTargetPacket) rawPacket;
@@ -565,12 +551,4 @@ public abstract class TechHider implements AccessPrivilegeProvider {
             return proccessPositionBasedPacket(p, blockX, blockY, blockZ, packet);
         };
     }
-
-    public abstract boolean isPlayerPrivilegedToAccessPosition(Player p, int blockX, int blockY, int blockZ);
-    public abstract boolean isPlayerPrivilegedToAccessBlock(Player p, int blockX, int blockY, int blockZ, Block block);
-    public abstract boolean isPlayerPrivilegedToAccessEntity(Player p, int entityId);
-    public abstract boolean isEveryonePrivilegedToAccessAllDataWithinChunk(int chunkX, int chunkZ);
-    public abstract boolean isPlayerPrivilegedToAccessBlockEntity(Player p, int blockX, int blockY, int blockZ, BlockEntityType<?> type);
-    public abstract boolean isPlayerPrivalegedToPerformAction(Player p);
-
 }

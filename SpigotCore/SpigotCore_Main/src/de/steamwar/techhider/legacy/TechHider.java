@@ -21,6 +21,8 @@ package de.steamwar.techhider.legacy;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.Reflection;
+import de.steamwar.techhider.BlockIds;
+import de.steamwar.techhider.ProtocolUtils;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -39,6 +41,7 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
+@Deprecated
 public class TechHider {
 
     public static final Class<?> blockPosition = BlockPos.class;
@@ -87,7 +90,7 @@ public class TechHider {
     }
 
     public void enable() {
-        techhiders.forEach(TinyProtocol.instance::addFilter);
+        techhiders.forEach((type, playerObjectBiFunction) -> TinyProtocol.instance.addFilter((Class) type, playerObjectBiFunction));
     }
 
     public void disable() {

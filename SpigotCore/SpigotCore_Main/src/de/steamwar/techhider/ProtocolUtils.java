@@ -143,7 +143,7 @@ public class ProtocolUtils {
     public static int[] readVarIntArray(ByteBuf buffer, int length) {
         int[] array = new int[length];
 
-        for(int i = 0; i < length; i++) {
+        for (int i = 0; i < length; i++) {
             array[i] = readVarInt(buffer);
         }
 
@@ -162,8 +162,8 @@ public class ProtocolUtils {
         } while (value != 0);
     }
 
-    public static void writeVarIntArray(ByteBuf buf, int[] values){
-        for(int varInt : values) {
+    public static void writeVarIntArray(ByteBuf buf, int[] values) {
+        for (int varInt : values) {
             writeVarInt(buf, varInt);
         }
     }
