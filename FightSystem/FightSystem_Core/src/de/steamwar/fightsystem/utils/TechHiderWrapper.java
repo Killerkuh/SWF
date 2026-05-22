@@ -113,7 +113,8 @@ public class TechHiderWrapper extends StateDependent implements Listener {
 
             @Override
             public boolean isEveryonePrivilegedToAccessAllDataWithinChunk(int chunkX, int chunkZ) {
-                return getHiddenRegions().stream().allMatch(region -> region.chunkOutside(chunkX, chunkZ));
+                Set<Region> hiddenRegions = Fight.teams().stream().map(FightTeam::getExtendRegion).collect(Collectors.toSet());
+                return hiddenRegions.stream().allMatch(region -> region.chunkOutside(chunkX, chunkZ));
             }
 
                 @Override
@@ -169,10 +170,6 @@ public class TechHiderWrapper extends StateDependent implements Listener {
                 CraftbukkitWrapper.sendChunk(player, chunkX, chunkZ);
             }
         });
-    }
-
-    private Set<Region> getHiddenRegions() {
-        return Fight.teams().stream().map(FightTeam::getExtendRegion).collect(Collectors.toSet());
     }
 
     private Region getHiddenRegion(Player player) {
