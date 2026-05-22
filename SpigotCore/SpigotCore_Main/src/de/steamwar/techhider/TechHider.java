@@ -68,7 +68,7 @@ public abstract class TechHider implements AccessPrivilegeProvider {
     private final ChunkHider chunkHider;
 
     // TODO handle packet bundle
-    public TechHider(Block blockUsedForObfuscation) {
+    protected TechHider(Block blockUsedForObfuscation) {
         this.blockUsedForObfuscation = blockUsedForObfuscation;
         this.blockStateUsedForObfuscation = blockUsedForObfuscation.defaultBlockState();
 
