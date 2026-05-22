@@ -140,6 +140,16 @@ public class ProtocolUtils {
         return result;
     }
 
+    public static int[] readVarIntArray(ByteBuf buffer, int length) {
+        int[] array = new int[length];
+
+        for (int i = 0; i < length; i++) {
+            array[i] = readVarInt(buffer);
+        }
+
+        return array;
+    }
+
     public static void writeVarInt(ByteBuf buf, int value) {
         do {
             int temp = value & 0b01111111;
@@ -150,6 +160,12 @@ public class ProtocolUtils {
             }
             buf.writeByte(temp);
         } while (value != 0);
+    }
+
+    public static void writeVarIntArray(ByteBuf buf, int[] values) {
+        for (int varInt : values) {
+            writeVarInt(buf, varInt);
+        }
     }
 
     @Deprecated
