@@ -42,6 +42,7 @@ public class ReplayCommand extends SWCommand {
         super("replay");
     }
 
+    @Register
     public void genericCommand(PlayerChatter sender) {
         sender.system("REPLAY_UNAVAILABLE");
         return;
