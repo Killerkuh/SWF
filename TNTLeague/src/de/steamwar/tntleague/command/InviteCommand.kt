@@ -28,6 +28,9 @@ import net.md_5.bungee.api.chat.ClickEvent
 import org.bukkit.entity.Player
 
 object InviteCommand : SWCommand("invite") {
+    init {
+        message = de.steamwar.tntleague.message
+    }
 
     @Register
     fun invitePlayer(@Validator("isLeader") sender: Player, target: Player) {
