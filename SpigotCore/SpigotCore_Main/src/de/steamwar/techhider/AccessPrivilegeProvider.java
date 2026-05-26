@@ -21,6 +21,7 @@ package de.steamwar.techhider;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.entity.Player;
 
 public interface AccessPrivilegeProvider {
@@ -29,6 +30,8 @@ public interface AccessPrivilegeProvider {
     boolean isPlayerPrivilegedToAccessPosition(Player p, int blockX, int blockY, int blockZ);
 
     boolean isPlayerPrivilegedToAccessBlock(Player p, int blockX, int blockY, int blockZ, Block block);
+
+    boolean isPlayerPrivilegedToAccessBlockState(Player p, int blockX, int blockY, int blockZ, BlockState blockState);
 
     boolean isPlayerPrivilegedToAccessEntity(Player p, int entityId);
 
