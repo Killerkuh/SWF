@@ -21,8 +21,8 @@ package de.steamwar.bausystem.features.experimental.redstone_engine;
 
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.utils.ScoreboardElement;
+import de.steamwar.command.AbstractSWCommand;
 import de.steamwar.command.SWCommand;
-import de.steamwar.linkage.Linked;
 import io.papermc.paper.configuration.WorldConfiguration;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -37,18 +37,19 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import java.util.Collection;
 import java.util.List;
 
-@Linked
-public class RedstoneEngineCommand extends SWCommand implements Listener, ScoreboardElement {
+@AbstractSWCommand.PartOf(RedstoneEngine.class)
+public class RedstoneEngine extends SWCommand implements Listener, ScoreboardElement {
 
-    public RedstoneEngineCommand() {
-        super("redstoneengine");
+    public RedstoneEngine() {
+        super("");
     }
 
     private WorldConfiguration.Misc getConfig() {
         return ((CraftWorld) Bukkit.getWorlds().get(0)).getHandle().paperConfig().misc;
     }
 
-    @Register
+    @Register("redstone")
+    @Register("redstoneengine")
     public void setRedstoneEngine(Player player, @StaticValue("alternate_current") String __, WorldConfiguration.Misc.AlternateCurrentUpdateOrder updateOrder) {
         WorldConfiguration.Misc misc = getConfig();
         misc.redstoneImplementation = WorldConfiguration.Misc.RedstoneImplementation.ALTERNATE_CURRENT;
@@ -56,7 +57,8 @@ public class RedstoneEngineCommand extends SWCommand implements Listener, Scoreb
         broadcastTitle(Bukkit.getOnlinePlayers());
     }
 
-    @Register
+    @Register("redstone")
+    @Register("redstoneengine")
     public void setRedstoneEngine(Player player, WorldConfiguration.Misc.RedstoneImplementation implementation) {
         getConfig().redstoneImplementation = implementation;
         broadcastTitle(Bukkit.getOnlinePlayers());
