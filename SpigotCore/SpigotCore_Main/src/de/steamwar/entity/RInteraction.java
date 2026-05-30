@@ -20,7 +20,6 @@
 package de.steamwar.entity;
 
 import de.steamwar.core.BountifulWrapper;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
@@ -40,7 +39,6 @@ public class RInteraction extends REntity implements RInteractableEntity<RIntera
     protected final Consumer<Object> updatePacketSink = o -> server.updateEntity(this, o);
 
     @Setter
-    @Getter(AccessLevel.PRIVATE)
     private REntityActionListener<RInteraction> callback = null;
 
     private float interactionWidth = 1.0f;

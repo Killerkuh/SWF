@@ -33,7 +33,6 @@ public class RFallingBlockEntity extends REntity implements RInteractableEntity<
     private final Material material;
 
     @Setter
-    @Getter(AccessLevel.PRIVATE)
     private REntityActionListener<RFallingBlockEntity> callback = null;
 
     public RFallingBlockEntity(REntityServer server, Location location, Material material) {

@@ -26,7 +26,6 @@ import de.steamwar.core.ProtocolWrapper;
 import de.steamwar.network.CoreNetworkHandler;
 import de.steamwar.network.NetworkSender;
 import de.steamwar.network.packets.common.PlayerSkinRequestPacket;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -51,7 +50,7 @@ public class RPlayer extends REntity implements RInteractableEntity<RPlayer> {
     private final String name;
 
     @Setter
-    @Getter(AccessLevel.PRIVATE)
+    @Getter
     private REntityActionListener<RPlayer> callback = null;
 
     public RPlayer(REntityServer server, UUID uuid, String name, Location location) {

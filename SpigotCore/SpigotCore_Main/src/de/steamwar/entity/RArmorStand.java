@@ -19,7 +19,6 @@
 
 package de.steamwar.entity;
 
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -29,15 +28,14 @@ import org.bukkit.entity.EntityType;
 
 import java.util.function.Consumer;
 
+@Getter
 public class RArmorStand extends REntity implements RInteractableEntity<RArmorStand> {
 
     private static final EntityDataAccessor<Byte> sizeWatcher = new EntityDataAccessor<>(15, EntityDataSerializers.BYTE);
 
-    @Getter
     private final Size size;
 
     @Setter
-    @Getter(AccessLevel.PRIVATE)
     private REntityActionListener<RArmorStand> callback = null;
 
     public RArmorStand(REntityServer server, Location location, Size size) {
