@@ -59,7 +59,6 @@ public class REntityServer implements Listener {
     private final BiFunction<Player, ServerboundInteractPacket, Object> filter = (player, packet) -> {
         REntity entity = entityMap.get(packet.getEntityId());
         if (entity == null) return packet;
-        REntity targetEntity = entity instanceof RInteractionEntity ? ((RInteractionEntity) entity).getOwner() : entity;
 
         if (playersThatClicked.contains(player)) return null;
 
