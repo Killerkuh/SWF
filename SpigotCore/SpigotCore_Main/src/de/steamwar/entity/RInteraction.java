@@ -20,11 +20,10 @@
 package de.steamwar.entity;
 
 import de.steamwar.core.BountifulWrapper;
-import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,12 +34,12 @@ import java.util.function.Consumer;
  * !! This class cannot be used in Versions lower than or equal to 1.19.4 !!
  */
 @Getter
-public class RInteraction extends REntity {
+public class RInteraction extends REntity implements RInteractableEntity<RInteraction> {
 
     protected final Consumer<Object> updatePacketSink = o -> server.updateEntity(this, o);
 
-    @Getter(AccessLevel.PRIVATE)
-    protected REntityActionListener<RInteraction> callback = null;
+    @Setter
+    private REntityActionListener<RInteraction> callback = null;
 
     private float interactionWidth = 1.0f;
     private float interactionHeight = 1.0f;
@@ -113,13 +112,5 @@ public class RInteraction extends REntity {
         if (ignoreDefault || !responsive) {
             dataSink.accept(responsiveWatcher, responsive);
         }
-    }
-
-    public void setCallback(REntityActionListener<RInteraction> callback) {
-        this.callback = callback;
-    }
-
-    public void setCallback(BiConsumer<Player, REntityAction> callback) {
-        this.callback = (player, interaction, entityAction) -> callback.accept(player, entityAction);
     }
 }
