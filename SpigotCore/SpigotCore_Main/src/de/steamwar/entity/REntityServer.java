@@ -51,7 +51,6 @@ public class REntityServer implements Listener {
     private final HashMap<Player, Location> lastLocation = new HashMap<>();
     private final HashMap<Player, Integer> viewDistance = new HashMap<>();
 
-    private EntityActionListener callback = null;
     private final Set<Player> playersThatClicked = Collections.synchronizedSet(new HashSet<>());
 
     private final BiFunction<Player, ServerboundInteractPacket, Object> filter = (player, packet) -> {
@@ -61,25 +60,19 @@ public class REntityServer implements Listener {
         if (playersThatClicked.contains(player)) return null;
 
         playersThatClicked.add(player);
-        EntityAction action = packet.isAttack() ? EntityAction.ATTACK : EntityAction.INTERACT;
+        REntityAction action = packet.isAttack() ? REntityAction.ATTACK : REntityAction.INTERACT;
         Bukkit.getScheduler().runTask(Core.getInstance(), () -> {
             playersThatClicked.remove(player);
-            callback.onAction(player, entity, action);
+            if (entity instanceof RInteractableEntity interactable && interactable.getCallback() != null) {
+                interactable.getCallback().onAction(player, entity, action);
+            }
         });
         return null;
     };
 
     public REntityServer() {
         Core.getInstance().getServer().getPluginManager().registerEvents(this, Core.getInstance());
-    }
-
-    public void setCallback(EntityActionListener callback) {
-        boolean uninitialized = this.callback == null;
-        this.callback = callback;
-
-        if (uninitialized) {
-            TinyProtocol.instance.addTypedFilter(ServerboundInteractPacket.class, filter);
-        }
+        TinyProtocol.instance.addFilter(ServerboundInteractPacket.class, filter);
     }
 
     public void addPlayer(Player player) {
@@ -292,14 +285,5 @@ public class REntityServer implements Listener {
 
     private long chunkToId(int x, int z) {
         return ((long) x << 32) + z;
-    }
-
-    public enum EntityAction {
-        INTERACT,
-        ATTACK,
-    }
-
-    public interface EntityActionListener {
-        void onAction(Player player, REntity entity, EntityAction action);
     }
 }
