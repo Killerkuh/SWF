@@ -196,7 +196,7 @@ public class Advancements {
                             2f + (placementCount - 1f),
                             yCoord
                     ),
-                    Advancement.HidePolicy.WITH_PREVIOUS,
+                    placementCount == 1 ? Advancement.HidePolicy.WITH_PREVIOUS : Advancement.HidePolicy.PREVIOUS_UNFINISHED,
                     1,
                     user -> EventFight.countPlacement(user, placement) >= finalPlacementCount ? 1 : 0
             );
