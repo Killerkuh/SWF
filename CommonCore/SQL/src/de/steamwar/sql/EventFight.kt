@@ -148,19 +148,19 @@ class EventFight(id: EntityID<Int>) : IntEntity(id), Comparable<EventFight> {
             }
 
         @JvmStatic
-        fun getHighestPlacement(fighter: SteamwarUser) =
+        fun countPlacement(fighter: SteamwarUser, placement: Int) =
             useDb {
                 exec(
-                    "SELECT MIN(TT.Placement) AS Placement FROM FightPlayer INNER JOIN Fight F on FightPlayer.FightID = F.FightID INNER JOIN EventFight EF on F.FightID = EF.Fight INNER JOIN TeamTeilnahme TT on TT.EventID = EF.EventID WHERE UserID = ?",
-                    args = listOf(IntegerColumnType() to fighter.id.value)
+                    "SELECT COUNT(*) AS PlacementCount FROM FightPlayer INNER JOIN Fight F on FightPlayer.FightID = F.FightID INNER JOIN EventFight EF on F.FightID = EF.Fight INNER JOIN TeamTeilnahme TT on TT.EventID = EF.EventID WHERE UserID = ? AND Placement = ?",
+                    args = listOf(IntegerColumnType() to fighter.id.value, IntegerColumnType() to placement)
                 ) {
                     if (it.next()) {
-                        it.getInt("Placement")
+                        it.getInt("PlacementCount")
                     } else {
-                        Int.MAX_VALUE
+                        0
                     }
                 }
-                    ?: Int.MAX_VALUE
+                    ?: 0
             }
     }
 

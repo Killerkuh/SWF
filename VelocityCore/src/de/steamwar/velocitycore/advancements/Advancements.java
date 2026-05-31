@@ -173,56 +173,33 @@ public class Advancements {
                         return (int) (fights / Math.max(eventFightCount / 100.0, 1));
                     }
             );
-            // playtime.add(previous);
-            // TODO: Implement per Type counter!
 
             if (i == 0) {
-                Advancement third = new Advancement(
-                        "steamwar:advancements/event_placement_3",
-                        Optional.of(previous),
-                        new Advancement.Display(
-                                Component.text("3. Place in Event"),
-                                Component.text(""),
-                                "copper_block",
-                                Advancement.Display.FrameType.TASK,
-                                2f,
-                                9.5f
-                        ),
-                        Advancement.HidePolicy.PREVIOUS_UNFINISHED,
-                        1,
-                        user -> EventFight.getHighestPlacement(user) <= 3 ? 1 : 0
-                );
-                Advancement first = new Advancement(
-                        "steamwar:advancements/event_placement_1",
-                        Optional.of(third),
-                        new Advancement.Display(
-                                Component.text("1. Place in Event"),
-                                Component.text(""),
-                                "gold_block",
-                                Advancement.Display.FrameType.CHALLENGE,
-                                3f,
-                                9f
-                        ),
-                        Advancement.HidePolicy.WITH_PREVIOUS,
-                        1,
-                        user -> EventFight.getHighestPlacement(user) == 1 ? 1 : 0
-                );
-                new Advancement(
-                        "steamwar:advancements/event_placement_2",
-                        Optional.of(first),
-                        new Advancement.Display(
-                                Component.text("2. Place in Event"),
-                                Component.text(""),
-                                "iron_block",
-                                Advancement.Display.FrameType.GOAL,
-                                4f,
-                                9.25f
-                        ),
-                        Advancement.HidePolicy.WITH_PREVIOUS,
-                        1,
-                        user -> EventFight.getHighestPlacement(user) <= 2 ? 1 : 0
-                );
+                placementsCounts(previous, 9f, 1, "gold_block", Advancement.Display.FrameType.CHALLENGE);
+                placementsCounts(previous, 10f, 2, "iron_block", Advancement.Display.FrameType.GOAL);
+                placementsCounts(previous, 11f, 3, "copper_block", Advancement.Display.FrameType.TASK);
             }
+        }
+    }
+
+    private static void placementsCounts(Advancement previous, float yCoord, int placement, String item, Advancement.Display.FrameType frameType) {
+        for (int placementCount = 1; placementCount <= 10; placementCount++) {
+            int finalPlacementCount = placementCount;
+            previous = new Advancement(
+                    "steamwar:advancements/event_placement_" + placement + "_" + placementCount,
+                    Optional.of(previous),
+                    new Advancement.Display(
+                            Component.text(placementCount + "x " + placement + ". Place in Event"),
+                            Component.text(""),
+                            item,
+                            frameType,
+                            2f + (placementCount - 1f),
+                            yCoord
+                    ),
+                    Advancement.HidePolicy.WITH_PREVIOUS,
+                    1,
+                    user -> EventFight.countPlacement(user, placement) >= finalPlacementCount ? 1 : 0
+            );
         }
     }
 
@@ -254,9 +231,6 @@ public class Advancements {
     }
 
     static {
-        // WarGear
-        // MiniWarGear
-        // WarShip
         Advancement previous = ROOT;
         int[] acceptedCounts = new int[]{1, 5, 10, 15, 25, 50, 100, 150, 200, 250, 500, 750, 1000};
         for (int i = 0; i < acceptedCounts.length; i++) {
