@@ -19,6 +19,7 @@
 
 package de.steamwar.bausystem.features.experimental.redstone_engine;
 
+import de.steamwar.bausystem.features.experimental.ExperimentalCommand;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.utils.ScoreboardElement;
 import de.steamwar.command.AbstractSWCommand;
@@ -38,7 +39,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import java.util.Collection;
 import java.util.List;
 
-@AbstractSWCommand.PartOf(RedstoneEngine.class)
+@AbstractSWCommand.PartOf(ExperimentalCommand.class)
 @Linked
 public class RedstoneEngine extends SWCommand implements Listener, ScoreboardElement {
 
