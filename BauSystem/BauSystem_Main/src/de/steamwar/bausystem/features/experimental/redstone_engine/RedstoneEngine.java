@@ -23,6 +23,7 @@ import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.utils.ScoreboardElement;
 import de.steamwar.command.AbstractSWCommand;
 import de.steamwar.command.SWCommand;
+import de.steamwar.linkage.Linked;
 import io.papermc.paper.configuration.WorldConfiguration;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -38,6 +39,7 @@ import java.util.Collection;
 import java.util.List;
 
 @AbstractSWCommand.PartOf(RedstoneEngine.class)
+@Linked
 public class RedstoneEngine extends SWCommand implements Listener, ScoreboardElement {
 
     public RedstoneEngine() {
