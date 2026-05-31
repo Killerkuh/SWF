@@ -28,6 +28,7 @@ import com.velocitypowered.proxy.protocol.MinecraftPacket;
 import com.velocitypowered.proxy.protocol.ProtocolUtils;
 import com.velocitypowered.proxy.protocol.StateRegistry;
 import de.steamwar.linkage.Linked;
+import de.steamwar.messages.Chatter;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.listeners.BasicListener;
@@ -55,6 +56,14 @@ public class AdvancementsManager extends BasicListener {
         } catch (Exception e) {
             // Ignore
         }
+
+         VelocityCore.schedule(() -> {
+             for (Advancement advancement : Advancements.getPlaytime()) {
+                 Chatter.allPlayers().forEach(player -> {
+                     advancement.get(SteamwarUser.get(player.getUniqueId())).update();
+                 });
+             }
+         }).repeat(10, TimeUnit.MINUTES).schedule();
     }
 
     @Subscribe(priority = -1000)

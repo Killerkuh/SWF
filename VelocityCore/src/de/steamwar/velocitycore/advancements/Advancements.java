@@ -36,6 +36,9 @@ public class Advancements {
     @Getter
     static final List<Advancement> all = new ArrayList<>();
 
+    @Getter
+    private static final List<Advancement> playtime = new ArrayList<>();
+
     public static final Advancement ROOT = new Advancement(
             "steamwar:advancements/root",
             Optional.empty(),
@@ -80,6 +83,7 @@ public class Advancements {
                         return (int) (playtime / (neededPlayTime / 100));
                     }
             );
+            playtime.add(previous);
         }
     }
 }
