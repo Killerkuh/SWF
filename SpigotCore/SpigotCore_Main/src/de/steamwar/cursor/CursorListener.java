@@ -7,17 +7,19 @@ import lombok.Getter;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInteractEvent;
 
 import java.util.*;
 
 
 @Linked
-public class CursorUpdater implements Listener {
+public class CursorListener implements Listener {
     @Getter
-    private static CursorUpdater instance;
+    private static CursorListener instance;
 
-    public CursorUpdater() {
+    public CursorListener() {
         if (instance == null) {
             instance = this;
         }
@@ -34,5 +36,13 @@ public class CursorUpdater implements Listener {
         activeCursor.ifPresent(Cursor::renderDeduplicated);
 
         return packet;
+    }
+
+    @EventHandler
+    public void onPlayerInteract(PlayerInteractEvent event) {
+        SWPlayer.of(event.getPlayer()).getComponent(Cursor.class).ifPresent(cursor -> {
+            event.setCancelled(true);
+            cursor.handlePlayerClick(event.getAction());
+        });
     }
 }

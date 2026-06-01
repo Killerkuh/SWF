@@ -19,12 +19,13 @@ import org.bukkit.util.Vector;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 @Getter
-public abstract class Cursor implements SWPlayer.Component {
+public class Cursor implements SWPlayer.Component {
     private final World WORLD = Bukkit.getWorlds().get(0);
 
     private final REntityServer targetServer;
@@ -35,18 +36,17 @@ public abstract class Cursor implements SWPlayer.Component {
     private RFallingBlockEntity cursorEntity;
     private final REntityServer cursorServer;
     private Location cursorLocation;
-    private boolean isHittingEntity = false;
+    private REntity hitEntity;
 
     @Setter
     private Material cursorMaterial;
     @Setter
     private List<CursorMode> allowedCursorModes;
     private final Material highlightMaterial;
-    private final TriConsumer<Location, Boolean, Action> onClick;
+    private final TriConsumer<Location, Optional<REntity>, Action> onClick;
 
 
-
-    public Cursor(REntityServer targetServer, Player owner, Material highlightMaterial, Material cursorMaterial, List<CursorMode> allowedModes, TriConsumer<Location, Boolean, Action> onClick) {
+    public Cursor(REntityServer targetServer, Player owner, Material highlightMaterial, Material cursorMaterial, List<CursorMode> allowedModes, TriConsumer<Location, Optional<REntity>, Action> onClick) {
         this.targetServer = targetServer;
         this.owner = owner;
         this.highlightMaterial = highlightMaterial;
@@ -60,7 +60,7 @@ public abstract class Cursor implements SWPlayer.Component {
     }
 
     public void renderDeduplicated() {
-        if(!isRendering.getAndSet(true)) {
+        if (!isRendering.getAndSet(true)) {
             render();
             isRendering.set(false);
         }
@@ -86,7 +86,7 @@ public abstract class Cursor implements SWPlayer.Component {
                 : new Vector(hitEntity.getX(), hitEntity.getY(), hitEntity.getZ()).toLocation(WORLD);
 
         cursorLocation = activeCursorLocation;
-        isHittingEntity = hitEntity != null;
+        this.hitEntity = hitEntity;
 
         if (cursorEntity == null) {
             cursorEntity = new RFallingBlockEntity(cursorServer, activeCursorLocation, activeCursorMaterial);
@@ -100,6 +100,14 @@ public abstract class Cursor implements SWPlayer.Component {
             if (activeCursorMaterial == highlightMaterial) {
                 cursorEntity.setGlowing(true);
             }
+        }
+    }
+
+    protected void handlePlayerClick(Action clickAction) {
+        renderDeduplicated();
+
+        if(cursorLocation != null) {
+            onClick.accept(this.cursorLocation, Optional.ofNullable(this.hitEntity), clickAction);
         }
     }
 
