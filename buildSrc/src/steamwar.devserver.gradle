@@ -278,6 +278,19 @@ class DevServer extends DefaultTask {
     }
 }
 
+class VelocityServer extends DevServer {
+    @Input
+    @Optional
+    Boolean packetDecodeLogging = false
+
+    VelocityServer() {
+        super()
+        doFirst {
+            if(packetDecodeLogging) dParams.put("velocity.packet-decode-logging", "true")
+        }
+    }
+}
+
 class FightServer extends DevServer {
 
     @Input
