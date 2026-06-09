@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 /*
  *   This file is a part of the SteamWar software.
  *
@@ -40,4 +42,9 @@ dependencies {
     implementation(libs.exposedTime)
     implementation(libs.mysql)
     implementation("org.slf4j:slf4j-simple:2.0.17")
+}
+val compileKotlin: KotlinCompile by tasks
+
+compileKotlin.compilerOptions {
+    freeCompilerArgs.set(listOf("-XXLanguage:+ContextParameters"))
 }
