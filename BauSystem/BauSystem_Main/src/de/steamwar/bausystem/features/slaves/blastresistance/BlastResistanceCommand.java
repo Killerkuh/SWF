@@ -43,7 +43,7 @@ public class BlastResistanceCommand extends SWCommand {
     }
 
     @Register(description = "BLASTRESISTANCE_HELP")
-    public void command(Player player) {
+    public void command(@Validator Player player) {
         LocalSession localSession = WorldEdit.getInstance().getSessionManager().get(BukkitAdapter.adapt(player));
         Clipboard clipboard;
         try {
