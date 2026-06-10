@@ -28,6 +28,10 @@ class DevServer extends DefaultTask {
 
     @Input
     @Optional
+    boolean debug = false
+
+    @Input
+    @Optional
     String worldName = null
 
     @Input
@@ -95,7 +99,7 @@ class DevServer extends DefaultTask {
         doLast {
             setupTemplate(template)
             uploadDependencies()
-            startDebugPort()
+            if (debug) startDebugPort()
             startDevServer()
         }
         finalizedBy(new Finalizer())
@@ -241,7 +245,7 @@ class DevServer extends DefaultTask {
             devPy.append(" -D${dParam.key}=${dParam.value}")
         }
         devPy.append(" $template")
-        devPy.append(" -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:$debugPort")
+        if (debug) devPy.append(" -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:$debugPort")
         if (jvmArgs != null) devPy.append(" $jvmArgs")
         println("Starting $template with command ${devPy.toString()}")
 
@@ -275,6 +279,19 @@ class DevServer extends DefaultTask {
         }
         processInput = null
         running = false
+    }
+}
+
+class VelocityServer extends DevServer {
+    @Input
+    @Optional
+    Boolean packetDecodeLogging = false
+
+    VelocityServer() {
+        super()
+        doFirst {
+            if (packetDecodeLogging) dParams.put("velocity.packet-decode-logging", "true")
+        }
     }
 }
 
