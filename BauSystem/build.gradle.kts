@@ -39,5 +39,4 @@ tasks.register<DevServer>("DevBau21") {
     dependsOn(":SchematicSystem:shadowJar")
     dependsOn(":KotlinCore:shadowJar")
     template = "Bau21"
-    worldName = "73"
 }

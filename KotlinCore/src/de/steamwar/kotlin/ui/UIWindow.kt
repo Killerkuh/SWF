@@ -70,9 +70,8 @@ class UIWindow(val player: Player, val render: WindowContext.() -> Unit): Invent
 
         @EventHandler
         fun onInventoryClick(event: InventoryClickEvent) {
-            if (event.inventory.holder is UIWindow) {
-                val window = event.inventory.holder as UIWindow
-
+            val window = event.inventory.holder
+            if (window is UIWindow) {
                 event.isCancelled = true
 
                 if (window.context.skipDoubleClick && event.click == ClickType.DOUBLE_CLICK) return
@@ -82,9 +81,8 @@ class UIWindow(val player: Player, val render: WindowContext.() -> Unit): Invent
 
         @EventHandler
         fun onInventoryClose(event: InventoryCloseEvent) {
-            if (event.inventory.holder is UIWindow) {
-                val window = event.inventory.holder as UIWindow
-
+            val window = event.inventory.holder
+            if (window is UIWindow) {
                 window.onClose()
             }
         }
