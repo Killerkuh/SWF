@@ -26,7 +26,7 @@ import org.bukkit.inventory.ItemStack
 
 class TestInv(player: Player): UIInventory(player) {
 
-    override fun render() {
+    override fun view() {
         inventory(3, title = "TEST_TITLE") {
             group {
                 item {

@@ -19,28 +19,28 @@
 
 package de.steamwar.kotlin.ui
 
-import de.steamwar.kotlin.KotlinCore
 import de.steamwar.kotlin.ui.context.WindowContext
-import net.kyori.adventure.text.event.ClickEvent
-import org.bukkit.Bukkit
 import org.bukkit.entity.Player
-import org.bukkit.event.EventHandler
-import org.bukkit.event.Listener
-import org.bukkit.event.inventory.InventoryClickEvent
-import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryType
 
-abstract class UIInventory(val player: Player) {
-    lateinit var window: UIWindow
+abstract class UIInventory(val player: Player): RenderBoundary() {
+    var window: UIWindow? = null
 
-    abstract fun render()
+    abstract fun view()
 
     fun open() {
-        if (!::window.isInitialized) {
-            render()
+        if (window == null) {
+            view()
+            assert(window != null) { "View method must create a inventory" }
         }
 
-        window.open()
+        window!!.open()
+    }
+
+    override fun render() {
+        window?.onClose()
+        window = null
+        open()
     }
 
     protected fun inventory(size: Int, title: String, init: WindowContext.() -> Unit) {

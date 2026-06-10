@@ -32,7 +32,7 @@ fun ItemStack.count(count: Int) = apply { amount = count }
 
 fun ItemStack.name(name: Component) = apply { itemMeta = itemMeta.also { it.displayName(name) } }
 
-fun ItemStack.lore(lore: List<Component>) = apply { itemMeta = itemMeta.also { it.lore(lore) } }
+fun ItemStack.lored(lore: List<Component>) = apply { itemMeta = itemMeta.also { it.lore(lore) } }
 
 fun String.asMaterial(): Material = Material.matchMaterial(this) ?: Material.BARRIER
 
