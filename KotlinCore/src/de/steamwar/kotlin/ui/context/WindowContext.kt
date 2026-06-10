@@ -21,6 +21,7 @@ package de.steamwar.kotlin.ui.context
 
 import de.steamwar.kotlin.ui.RenderMarker
 import de.steamwar.kotlin.ui.UIWindow
+import org.bukkit.Material
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 
@@ -31,9 +32,14 @@ class WindowContext(val window: UIWindow): GroupContext(null, {}) {
         window.onClicks[x + y * 9] = onClick
     }
 
-    override fun updateInv() = window.openInv()
+    override fun resetSlot(x: Int, y: Int) {
+        window.bukkitInv.setItem(x + y * 9, ItemStack.of(Material.AIR))
+        window.onClicks.remove(x + y * 9)
+    }
 
     fun outsideClick(click: (event: InventoryClickEvent) -> Unit) {
         window.onClicks[-999] = click
     }
+
+    var skipDoubleClick = true
 }

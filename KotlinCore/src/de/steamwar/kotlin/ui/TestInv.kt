@@ -31,7 +31,8 @@ class TestInv(player: Player): UIInventory(player) {
             group {
                 item {
                     var test by Test.test.listen()
-                    x = 1
+
+                    x = test % 9
                     y = 1
                     item = ItemStack.of(Material.STONE, test)
 

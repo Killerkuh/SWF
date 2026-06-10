@@ -26,58 +26,66 @@ import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
+import org.bukkit.event.inventory.ClickType
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
+import org.bukkit.inventory.InventoryHolder
 
-class UIWindow(val bukkitInv: Inventory, val player: Player, val render: WindowContext.() -> Unit): Listener {
+class UIWindow(val player: Player, val render: WindowContext.() -> Unit): InventoryHolder {
     val onClicks = mutableMapOf<Int, (event: InventoryClickEvent) -> Unit>()
     private var updating = false
+    lateinit var bukkitInv: Inventory
+        private set
+    val context by lazy { WindowContext(this) }
 
-    constructor(size: Int, title: String, player: Player, render: WindowContext.() -> Unit): this(
-        Bukkit.createInventory(null, size * 9, Component.translatable(title)), player, render
-    )
+    constructor(size: Int, title: String, player: Player, render: WindowContext.() -> Unit): this(player, render) {
+        bukkitInv = KotlinCore.plugin.server.createInventory(this, size * 9, Component.translatable(title))
+    }
 
-    constructor(type: InventoryType, title: String, player: Player, render: WindowContext.() -> Unit): this(
-        Bukkit.createInventory(null, type, Component.translatable(title)), player, render
-    )
+    constructor(type: InventoryType, title: String, player: Player, render: WindowContext.() -> Unit): this(player, render) {
+        bukkitInv = KotlinCore.plugin.server.createInventory(this, type, Component.translatable(title));
+    }
 
     fun open() {
-        render(getContext())
-        openInv()
-    }
-
-    fun openInv() {
-        updating = true
+        render(context)
         player.openInventory(bukkitInv)
-        Bukkit.getPluginManager().registerEvents(this, KotlinCore.plugin)
-        updating = false
     }
-
-    @EventHandler
-    fun onInventoryClick(event: InventoryClickEvent) {
-        if (event.whoClicked != player) return
-
-        event.isCancelled = true
-        onClicks[event.slot]?.invoke(event)
-    }
-
-    @EventHandler
-    fun onInventoryClose(event: InventoryCloseEvent) {
-        if (event.player != player) return
-
-        onClose()
-
-        InventoryClickEvent.getHandlerList().unregister(this)
-        InventoryCloseEvent.getHandlerList().unregister(this)
-    }
-
-    fun getContext() = WindowContext(this)
 
     fun onClose() {
         if (updating) return
 
         onClicks.clear()
+        context.destroy()
+    }
+
+    override fun getInventory() = bukkitInv
+
+    companion object : Listener {
+        init {
+            Bukkit.getPluginManager().registerEvents(this, KotlinCore.plugin)
+        }
+
+        @EventHandler
+        fun onInventoryClick(event: InventoryClickEvent) {
+            if (event.inventory.holder is UIWindow) {
+                val window = event.inventory.holder as UIWindow
+
+                event.isCancelled = true
+
+                if (window.context.skipDoubleClick && event.click == ClickType.DOUBLE_CLICK) return
+                window.onClicks[event.slot]?.invoke(event)
+            }
+        }
+
+        @EventHandler
+        fun onInventoryClose(event: InventoryCloseEvent) {
+            if (event.inventory.holder is UIWindow) {
+                val window = event.inventory.holder as UIWindow
+
+                window.onClose()
+            }
+        }
     }
 }

@@ -25,8 +25,9 @@ import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 
 @RenderMarker
-open class GroupContext(val parent: GroupContext?, val init: GroupContext.() -> Unit): RenderBoundary(parent) {
+open class GroupContext(val parent: RenderParent?, val init: GroupContext.() -> Unit): RenderBoundary(), RenderParent {
     val children = mutableListOf<RenderBoundary>()
+    val updatedSlots = mutableSetOf<Pair<Int, Int>>()
 
     override fun destroy() {
         children.forEach { it.destroy() }
@@ -37,8 +38,13 @@ open class GroupContext(val parent: GroupContext?, val init: GroupContext.() -> 
         init(this)
     }
 
-    open fun renderItem(x: Int, y: Int, item: ItemStack, onClick: (event: InventoryClickEvent) -> Unit) {
+    override fun renderItem(x: Int, y: Int, item: ItemStack, onClick: (event: InventoryClickEvent) -> Unit) {
+        updatedSlots.add(x to y)
         parent?.renderItem(x, y, item, onClick)
+    }
+
+    override fun resetSlot(x: Int, y: Int) {
+        parent?.resetSlot(x, y)
     }
 
     fun group(init: GroupContext.() -> Unit) {
@@ -48,6 +54,9 @@ open class GroupContext(val parent: GroupContext?, val init: GroupContext.() -> 
     override fun render() {
         children.forEach { it.destroy() }
         children.clear()
+        val oldUpdatedSlots = updatedSlots.toList()
+        updatedSlots.clear()
         init(this)
+        (oldUpdatedSlots - updatedSlots).forEach { resetSlot(it.first, it.second) }
     }
 }

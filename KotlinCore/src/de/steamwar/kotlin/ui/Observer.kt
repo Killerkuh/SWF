@@ -51,7 +51,7 @@ class Observer<T>(private var value: T): ReadWriteProperty<Any?, T> {
     }
 
     private fun notifyListeners() {
-        listeners.forEach { it.update() }
+        listeners.forEach { it.render() }
     }
 
     context(render: RenderBoundary)

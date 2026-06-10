@@ -19,17 +19,8 @@
 
 package de.steamwar.kotlin.ui
 
-abstract class RenderBoundary(private val parent: RenderBoundary?) {
+abstract class RenderBoundary {
     val observers = mutableSetOf<Observer<*>>()
-
-    fun update() {
-        render()
-        updateInv()
-    }
-
-    protected open fun updateInv() {
-        parent?.updateInv()
-    }
 
     abstract fun render()
 
