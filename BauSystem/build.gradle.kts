@@ -38,7 +38,4 @@ tasks.register<DevServer>("DevBau21") {
     dependsOn(":BauSystem:shadowJar")
     dependsOn(":SchematicSystem:shadowJar")
     template = "Bau21"
-    // TODO: Add to every new server start! newer than 1.21 inclusive!
-    jvmArgs = "-javaagent:/jars/AccessWidener.jar=start"
-    setdParams(mapOf("paper.disablePluginRemapping" to "true"))
 }

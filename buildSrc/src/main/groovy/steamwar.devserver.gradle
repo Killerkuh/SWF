@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -245,8 +245,10 @@ class DevServer extends DefaultTask {
         for (Map.Entry<String, String> dParam : dParams.entrySet()) {
             devPy.append(" -D${dParam.key}=${dParam.value}")
         }
+        devPy.append(" -Dpaper.disablePluginRemapping=true")
         devPy.append(" $template")
         if (debug) devPy.append(" -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:$debugPort")
+        devPy.append(" -javaagent:/jars/AccessWidener.jar=start")
         if (jvmArgs != null) devPy.append(" $jvmArgs")
         println("Starting $template with command ${devPy.toString()}")
 
