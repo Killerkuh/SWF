@@ -44,7 +44,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 public class REntity {
 
@@ -174,14 +173,10 @@ public class REntity {
         server.postEntityMove(this, fromX, fromZ);
     }
 
-    private static final Class<?> animationPacket = ClientboundAnimatePacket.class;
-    private static final Reflection.Field<Integer> animationEntity = Reflection.getField(animationPacket, int.class, 5);
-    private static final Reflection.Field<Integer> animationAnimation = Reflection.getField(animationPacket, int.class, 6);
-
     public void showAnimation(byte animation) {
-        Object packet = Reflection.newInstance(animationPacket);
-        animationEntity.set(packet, entityId);
-        animationAnimation.set(packet, (int) animation);
+        ClientboundAnimatePacket packet = (ClientboundAnimatePacket) Reflection.newInstance(ClientboundAnimatePacket.class);
+        packet.id = entityId;
+        packet.action = animation;
         server.updateEntity(this, packet);
     }
 
@@ -189,14 +184,10 @@ public class REntity {
         server.updateEntity(this, new ClientboundSetEntityMotionPacket(entityId, new Vec3(calcVelocity(dX), calcVelocity(dY), calcVelocity(dZ))));
     }
 
-    private static final Class<?> statusPacket = ClientboundEntityEventPacket.class;
-    private static final Reflection.Field<Integer> statusEntity = Reflection.getField(statusPacket, int.class, 0);
-    private static final Reflection.Field<Byte> statusStatus = Reflection.getField(statusPacket, byte.class, 0);
-
     public void showDamage() {
-        Object packet = Reflection.newInstance(statusPacket);
-        statusEntity.set(packet, entityId);
-        statusStatus.set(packet, (byte) 2);
+        ClientboundEntityEventPacket packet = (ClientboundEntityEventPacket) Reflection.newInstance(ClientboundEntityEventPacket.class);
+        packet.entityId = entityId;
+        packet.eventId = (byte) 2;
         server.updateEntity(this, packet);
     }
 
@@ -251,14 +242,10 @@ public class REntity {
         server.updateEntity(this, getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
     }
 
-    private static final Function<REntity, Object> spawnPacketGenerator = entitySpawnPacketGenerator(ClientboundAddEntityPacket.class, 2);
-
-    private static final Reflection.Field<Integer> additionalData = Reflection.getField(ClientboundAddEntityPacket.class, int.class, 4);
-
-    private Object spawnPacketGenerator() {
-        Object packet = spawnPacketGenerator.apply(this);
-        additionalData.set(packet, objectData);
-        return packet;
+    private ClientboundAddEntityPacket spawnPacketGenerator() {
+        ResourceLocation key = CraftNamespacedKey.toMinecraft(entityType.getKey());
+        net.minecraft.world.entity.EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(key).get().value();
+        return new ClientboundAddEntityPacket(entityId, uuid, x, y, z, pitch, yaw, entityType, objectData, Vec3.ZERO, 0);
     }
 
     void list(Consumer<Object> packetSink) {
@@ -359,46 +346,15 @@ public class REntity {
         }
     }
 
-    private static final Class<?> headRotationPacket = ClientboundRotateHeadPacket.class;
-    private static final Reflection.Field<Integer> headRotationEntity = Reflection.getField(headRotationPacket, int.class, 0);
-    private static final Reflection.Field<Byte> headRotationYaw = Reflection.getField(headRotationPacket, byte.class, 0);
-
     private Object getHeadRotationPacket() {
-        Object packet = Reflection.newInstance(headRotationPacket);
-        headRotationEntity.set(packet, entityId);
-        headRotationYaw.set(packet, headYaw);
+        ClientboundRotateHeadPacket packet = (ClientboundRotateHeadPacket) Reflection.newInstance(ClientboundRotateHeadPacket.class);
+        packet.entityId = entityId;
+        packet.yHeadRot = headYaw;
         return packet;
     }
 
     protected Object getEquipmentPacket(Object slot, ItemStack stack) {
         return new ClientboundSetEquipmentPacket(entityId, Collections.singletonList(Pair.of((EquipmentSlot) slot, CraftItemStack.asNMSCopy(stack))));
-    }
-
-    private static final Reflection.Field<net.minecraft.world.entity.EntityType> spawnType = Reflection.getField(ClientboundAddEntityPacket.class, net.minecraft.world.entity.EntityType.class, 0);
-
-    private static Function<REntity, Object> entitySpawnPacketGenerator(Class<?> spawnPacket, int posOffset) {
-        BountifulWrapper.UUIDSetter uuid = BountifulWrapper.impl.getUUIDSetter(spawnPacket);
-        Function<REntity, Object> packetGenerator = spawnPacketGenerator(spawnPacket, posOffset);
-
-        return entity -> {
-            Object packet = packetGenerator.apply(entity);
-            uuid.set(packet, entity.uuid);
-            ResourceLocation key = CraftNamespacedKey.toMinecraft(entity.entityType.getKey());
-            spawnType.set(packet, BuiltInRegistries.ENTITY_TYPE.get(key).get().value());
-            return packet;
-        };
-    }
-
-    protected static Function<REntity, Object> spawnPacketGenerator(Class<?> spawnPacket, int posOffset) {
-        Reflection.Field<Integer> entityId = Reflection.getField(spawnPacket, int.class, 0);
-        BountifulWrapper.PositionSetter position = BountifulWrapper.impl.getPositionSetter(spawnPacket, posOffset);
-
-        return entity -> {
-            Object packet = Reflection.newInstance(spawnPacket);
-            entityId.set(packet, entity.entityId);
-            position.set(packet, entity.x, entity.y, entity.z, entity.pitch, entity.yaw);
-            return packet;
-        };
     }
 
     private byte rotToByte(float rot) {

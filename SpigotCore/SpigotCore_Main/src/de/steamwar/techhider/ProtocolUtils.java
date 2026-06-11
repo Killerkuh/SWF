@@ -50,33 +50,23 @@ public class ProtocolUtils {
         };
     }
 
-    public static UnaryOperator<Object> shallowCloneGenerator(Class<?> clazz) {
-        BiConsumer<Object, Object> filler = shallowFill(clazz);
+    public static <T> UnaryOperator<T> shallowCloneGenerator(Class<T> clazz) {
+        BiConsumer<T, T> filler = shallowFill(clazz);
 
         return source -> {
-            Object clone = Reflection.newInstance(clazz);
+            T clone = (T) Reflection.newInstance(clazz);
             filler.accept(source, clone);
             return clone;
         };
     }
 
-    public static <T> UnaryOperator<T> shallowTypedCloneGenerator(Class<T> clazz) {
-        BiConsumer<Object, Object> filler = shallowFill(clazz);
-
-        return source -> {
-            Object clone = Reflection.newInstance(clazz);
-            filler.accept(source, clone);
-            return (T) clone;
-        };
-    }
-
-    private static BiConsumer<Object, Object> shallowFill(Class<?> clazz) {
+    private static <T> BiConsumer<T, T> shallowFill(Class<T> clazz) {
         if (clazz == null) {
             return (source, clone) -> {
             };
         }
 
-        BiConsumer<Object, Object> superFiller = shallowFill(clazz.getSuperclass());
+        BiConsumer superFiller = shallowFill(clazz.getSuperclass());
 
         Field[] fds = clazz.getDeclaredFields();
         List<Field> fields = new ArrayList<>();
