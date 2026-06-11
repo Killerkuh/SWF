@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -18,19 +18,20 @@
  */
 
 plugins {
-    id 'groovy-gradle-plugin'
-}
-
-sourceSets {
-    main {
-        groovy {
-            srcDirs("src/")
-        }
-    }
+    `kotlin-dsl`
+    `groovy-gradle-plugin`
 }
 
 repositories {
     mavenCentral()
+    gradlePluginPortal()
+}
+
+sourceSets {
+    main {
+        groovy.srcDirs("src/main/groovy")
+        kotlin.srcDirs("src/main/kotlin")
+    }
 }
 
 dependencies {
