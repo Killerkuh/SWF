@@ -23,8 +23,6 @@ widener.accessWidenerFiles.setFrom(
     fileTree("src/") { include("**/*.accesswidener") }
 )
 
-// ─── Tasks (unchanged from before) ───────────────────────────────────────────
-
 val jarWidenerClasspath = rootProject.project(":AccessWidener")
     .tasks.named("shadowJar")
     .get().outputs.files
@@ -68,7 +66,6 @@ project.gradle.projectsEvaluated {
     }
 
     tasks.named("compileJava") {
-        // dependsOn(allWidenedJars.buildDependencies)
         dependsOn(allWidenedJars)
     }
 }

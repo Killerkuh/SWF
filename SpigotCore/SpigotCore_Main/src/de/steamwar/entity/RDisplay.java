@@ -89,18 +89,13 @@ public abstract class RDisplay extends REntity {
     }
 
     @SafeVarargs
-    protected final void sendPacket(Consumer<Object> packetSink, BiConsumer<Boolean, BiConsumer<Object, Object>>... dataSinkSinks) {
-        List<Object> keyValueData = new ArrayList<>();
+    protected final void sendPacket(Consumer<Object> packetSink, BiConsumer<Boolean, EntityDataPacketBuilder>... dataSinkSinks) {
+        EntityDataPacketBuilder builder = entityDataPacket();
         boolean ignoreDefault = packetSink == updatePacketSink;
-        for (BiConsumer<Boolean, BiConsumer<Object, Object>> dataSinkSink : dataSinkSinks) {
-            dataSinkSink.accept(ignoreDefault, (dataWatcher, value) -> {
-                keyValueData.add(dataWatcher);
-                keyValueData.add(value);
-            });
+        for (BiConsumer<Boolean, EntityDataPacketBuilder> dataSinkSink : dataSinkSinks) {
+            dataSinkSink.accept(ignoreDefault, builder);
         }
-        if (!keyValueData.isEmpty()) {
-            packetSink.accept(getDataWatcherPacket(keyValueData.toArray()));
-        }
+        if (!builder.isEmpty()) builder.send(packetSink);
     }
 
     public void setTransform(@NonNull Transformation transform) {
@@ -113,12 +108,12 @@ public abstract class RDisplay extends REntity {
     private static final EntityDataAccessor<Vector3f> scaleWatcher = new EntityDataAccessor<>(12, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Quaternionf> rightRotationWatcher = new EntityDataAccessor<>(14, EntityDataSerializers.QUATERNION);
 
-    private void getTransformData(boolean ignoreDefault, BiConsumer<Object, Object> dataSink) {
+    private void getTransformData(boolean ignoreDefault, EntityDataPacketBuilder dataSink) {
         if (ignoreDefault || !transform.equals(DEFAULT_TRANSFORM)) {
-            dataSink.accept(translationWatcher, transform.getTranslation());
-            dataSink.accept(leftRotationWatcher, transform.getLeftRotation());
-            dataSink.accept(scaleWatcher, transform.getScale());
-            dataSink.accept(rightRotationWatcher, transform.getRightRotation());
+            dataSink.add(translationWatcher, transform.getTranslation());
+            dataSink.add(leftRotationWatcher, transform.getLeftRotation());
+            dataSink.add(scaleWatcher, transform.getScale());
+            dataSink.add(rightRotationWatcher, transform.getRightRotation());
         }
     }
 
@@ -130,10 +125,10 @@ public abstract class RDisplay extends REntity {
     private static final EntityDataAccessor<Integer> transformationInterpolationDurationWatcher = new EntityDataAccessor<>(9, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> positionOrRotationInterpolationDurationWatcher = new EntityDataAccessor<>(10, EntityDataSerializers.INT);
 
-    private void getInterpolationDuration(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getInterpolationDuration(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || interpolationDelay != 0) {
-            packetSink.accept(transformationInterpolationDurationWatcher, interpolationDuration);
-            packetSink.accept(positionOrRotationInterpolationDurationWatcher, interpolationDuration);
+            packetSink.add(transformationInterpolationDurationWatcher, interpolationDuration);
+            packetSink.add(positionOrRotationInterpolationDurationWatcher, interpolationDuration);
         }
     }
 
@@ -144,9 +139,9 @@ public abstract class RDisplay extends REntity {
 
     private static final EntityDataAccessor<Float> viewRangeWatcher = new EntityDataAccessor<>(17, EntityDataSerializers.FLOAT);
 
-    private void getViewRange(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getViewRange(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || viewRange != 1.0F) {
-            packetSink.accept(viewRangeWatcher, viewRange);
+            packetSink.add(viewRangeWatcher, viewRange);
         }
     }
 
@@ -157,9 +152,9 @@ public abstract class RDisplay extends REntity {
 
     private static final EntityDataAccessor<Float> shadowRadiusWatcher = new EntityDataAccessor<>(18, EntityDataSerializers.FLOAT);
 
-    private void getShadowRadius(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getShadowRadius(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || shadowRadius != 0.0F) {
-            packetSink.accept(shadowRadiusWatcher, shadowRadius);
+            packetSink.add(shadowRadiusWatcher, shadowRadius);
         }
     }
 
@@ -170,9 +165,9 @@ public abstract class RDisplay extends REntity {
 
     private static final EntityDataAccessor<Float> shadowStrengthWatcher = new EntityDataAccessor<>(19, EntityDataSerializers.FLOAT);
 
-    private void getShadowStrength(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getShadowStrength(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || shadowStrength != 1.0F) {
-            packetSink.accept(shadowStrengthWatcher, shadowStrength);
+            packetSink.add(shadowStrengthWatcher, shadowStrength);
         }
     }
 
@@ -183,9 +178,9 @@ public abstract class RDisplay extends REntity {
 
     private static final EntityDataAccessor<Float> displayWidthWatcher = new EntityDataAccessor<>(20, EntityDataSerializers.FLOAT);
 
-    private void getDisplayWidth(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getDisplayWidth(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || displayWidth != 0.0F) {
-            packetSink.accept(displayWidthWatcher, displayWidth);
+            packetSink.add(displayWidthWatcher, displayWidth);
         }
     }
 
@@ -196,9 +191,9 @@ public abstract class RDisplay extends REntity {
 
     private static final EntityDataAccessor<Float> displayHeightWatcher = new EntityDataAccessor<>(21, EntityDataSerializers.FLOAT);
 
-    private void getDisplayHeight(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getDisplayHeight(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || displayHeight != 0.0F) {
-            packetSink.accept(displayHeightWatcher, displayHeight);
+            packetSink.add(displayHeightWatcher, displayHeight);
         }
     }
 
@@ -209,9 +204,9 @@ public abstract class RDisplay extends REntity {
 
     private static final EntityDataAccessor<Integer> interpolationDelayWatcher = new EntityDataAccessor<>(8, EntityDataSerializers.INT);
 
-    private void getInterpolationDelay(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getInterpolationDelay(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || interpolationDelay != 0) {
-            packetSink.accept(interpolationDelayWatcher, interpolationDelay);
+            packetSink.add(interpolationDelayWatcher, interpolationDelay);
         }
     }
 
@@ -222,9 +217,9 @@ public abstract class RDisplay extends REntity {
 
     private static final EntityDataAccessor<Byte> billboardWatcher = new EntityDataAccessor<>(15, EntityDataSerializers.BYTE);
 
-    private void getBillboard(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getBillboard(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || billboard != Display.Billboard.FIXED) {
-            packetSink.accept(billboardWatcher, (byte) billboard.ordinal());
+            packetSink.add(billboardWatcher, (byte) billboard.ordinal());
         }
     }
 
@@ -235,9 +230,9 @@ public abstract class RDisplay extends REntity {
 
     private static final EntityDataAccessor<Integer> glowColorOverrideWatcher = new EntityDataAccessor<>(22, EntityDataSerializers.INT);
 
-    private void getGlowColorOverride(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getGlowColorOverride(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || glowColorOverride != null) {
-            packetSink.accept(glowColorOverrideWatcher, glowColorOverride == null ? -1 : glowColorOverride.asARGB());
+            packetSink.add(glowColorOverrideWatcher, glowColorOverride == null ? -1 : glowColorOverride.asARGB());
         }
     }
 
@@ -248,9 +243,9 @@ public abstract class RDisplay extends REntity {
 
     private static final EntityDataAccessor<Integer> brightnessWatcher = new EntityDataAccessor<>(16, EntityDataSerializers.INT);
 
-    private void getBrightness(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getBrightness(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || brightness != null) {
-            packetSink.accept(brightnessWatcher, brightness == null ? -1 : brightness.getBlockLight() << 4 | brightness.getSkyLight() << 20);
+            packetSink.add(brightnessWatcher, brightness == null ? -1 : brightness.getBlockLight() << 4 | brightness.getSkyLight() << 20);
         }
     }
 }

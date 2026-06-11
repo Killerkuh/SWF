@@ -21,12 +21,12 @@ package de.steamwar.entity;
 
 import com.mojang.datafixers.util.Pair;
 import de.steamwar.Reflection;
-import de.steamwar.core.BountifulWrapper;
-import de.steamwar.core.FlatteningWrapper;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -193,12 +193,12 @@ public class REntity {
 
     public void setPose(Pose pose) {
         this.pose = pose;
-        server.updateEntity(this, getDataWatcherPacket(poseDataWatcher, pose));
+        server.updateEntity(this, entityDataPacket().add(poseDataWatcher, pose).build());
     }
 
     public void setOnFire(boolean perma) {
         fireTick = perma ? -1 : 21;
-        server.updateEntity(this, getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
+        server.updateEntity(this, entityDataPacket().add(entityStatusWatcher, getEntityStatus()).build());
     }
 
     public boolean isOnFire() {
@@ -207,20 +207,18 @@ public class REntity {
 
     public void setInvisible(boolean invisible) {
         this.invisible = invisible;
-        server.updateEntity(this, getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
+        server.updateEntity(this, entityDataPacket().add(entityStatusWatcher, getEntityStatus()).build());
     }
 
     public void setBowDrawn(boolean drawn, boolean offHand) {
         bowDrawn = drawn;
-        server.updateEntity(this, getDataWatcherPacket(poseDataWatcher, Pose.SHOOTING));
+        server.updateEntity(this, entityDataPacket().add(poseDataWatcher, Pose.SHOOTING).build());
     }
 
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
-        server.updateEntity(this, getDataWatcherPacket(
-                nameWatcher, FlatteningWrapper.formatDisplayName(displayName),
-                nameVisibleWatcher, displayName != null
-        ));
+        server.updateEntity(this, entityDataPacket().add(nameWatcher, formatDisplayName(displayName))
+                .add(nameVisibleWatcher, displayName != null).build());
     }
 
     public void setItem(Object slot, ItemStack stack) {
@@ -234,12 +232,12 @@ public class REntity {
 
     public void setNoGravity(boolean noGravity) {
         this.noGravity = noGravity;
-        server.updateEntity(this, getDataWatcherPacket(noGravityDataWatcher, noGravity));
+        server.updateEntity(this, entityDataPacket().add(noGravityDataWatcher, noGravity).build());
     }
 
     public void setGlowing(boolean glowing) {
         this.isGlowing = glowing;
-        server.updateEntity(this, getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
+        server.updateEntity(this, entityDataPacket().add(entityStatusWatcher, getEntityStatus()).build());
     }
 
     private ClientboundAddEntityPacket spawnPacketGenerator() {
@@ -263,20 +261,22 @@ public class REntity {
         }
 
         if (pose != Pose.STANDING) {
-            packetSink.accept(getDataWatcherPacket(poseDataWatcher, pose));
+            entityDataPacket().add(poseDataWatcher, pose).send(packetSink);
         }
 
         byte status = getEntityStatus();
         if (status != 0) {
-            packetSink.accept(getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
+            entityDataPacket().add(entityStatusWatcher, getEntityStatus()).send(packetSink);
         }
 
         if (displayName != null) {
-            packetSink.accept(getDataWatcherPacket(nameWatcher, FlatteningWrapper.formatDisplayName(displayName), nameVisibleWatcher, true));
+            entityDataPacket().add(nameWatcher, formatDisplayName(displayName))
+                    .add(nameVisibleWatcher, true)
+                    .send(packetSink);
         }
 
         if (noGravity) {
-            packetSink.accept(getDataWatcherPacket(noGravityDataWatcher, true));
+            entityDataPacket().add(noGravityDataWatcher, true).send(packetSink);
         }
     }
 
@@ -284,7 +284,7 @@ public class REntity {
         if (fireTick > 0) {
             fireTick--;
             if (fireTick == 0) {
-                server.updateEntity(this, getDataWatcherPacket(entityStatusWatcher, getEntityStatus()));
+                server.updateEntity(this, entityDataPacket().add(entityStatusWatcher, getEntityStatus()).build());
             }
         }
     }
@@ -315,13 +315,29 @@ public class REntity {
         return status;
     }
 
-    protected Object getDataWatcherPacket(Object... dataWatcherKeyValues) {
-        ArrayList<SynchedEntityData.DataValue<?>> nativeWatchers = new ArrayList<>(1);
-        for (int i = 0; i < dataWatcherKeyValues.length; i += 2) {
-            nativeWatchers.add(((SynchedEntityData.DataItem<?>) BountifulWrapper.impl.getDataWatcherItem(dataWatcherKeyValues[i], dataWatcherKeyValues[i + 1])).value());
+    protected EntityDataPacketBuilder entityDataPacket() {
+        return new EntityDataPacketBuilder();
+    }
+
+    public class EntityDataPacketBuilder {
+        private List<SynchedEntityData.DataValue<?>> values = new ArrayList<>();
+
+        public <T> EntityDataPacketBuilder add(EntityDataAccessor<T> accessor, T value) {
+            values.add(new SynchedEntityData.DataItem<>(accessor, value).value());
+            return null;
         }
 
-        return new ClientboundSetEntityDataPacket(entityId, nativeWatchers);
+        public boolean isEmpty() {
+            return values.isEmpty();
+        }
+
+        public ClientboundSetEntityDataPacket build() {
+            return new ClientboundSetEntityDataPacket(entityId, values);
+        }
+
+        public void send(Consumer<Object> packetSink) {
+            packetSink.accept(build());
+        }
     }
 
     private Object getTeleportPacket() {
@@ -363,5 +379,9 @@ public class REntity {
 
     private int calcVelocity(double value) {
         return (int) (Math.max(-3.9, Math.min(value, 3.9)) * 8000);
+    }
+
+    private static Optional<Component> formatDisplayName(String displayName) {
+        return displayName != null ? Optional.of(MutableComponent.create(PlainTextContents.create(displayName))) : Optional.empty();
     }
 }

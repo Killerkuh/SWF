@@ -32,7 +32,7 @@ abstract class WidenerExtension {
     abstract val accessWidenerFiles: ConfigurableFileCollection
 
     fun fromCatalog(vararg dependencies: Provider<MinimalExternalModuleDependency>) {
-        val files = dependencies.map { dependency ->
+        dependencies.map { dependency ->
             project.provider {
                 val dep = dependency.get()
 
@@ -45,8 +45,6 @@ abstract class WidenerExtension {
                     }
                     .file
             }
-        }
-
-        inputJars.from(files)
+        }.let { inputJars.from(it) }
     }
 }

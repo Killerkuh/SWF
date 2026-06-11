@@ -39,11 +39,6 @@ public class WideningTransformer implements ClassFileTransformer {
 
     @Override
     public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
-        byte[] result = patcher.patch(className, classfileBuffer);
-        if (result == null) {
-            return classfileBuffer;
-        } else {
-            return result;
-        }
+        return patcher.patch(className, classfileBuffer);
     }
 }

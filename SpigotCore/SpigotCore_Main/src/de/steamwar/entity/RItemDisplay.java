@@ -63,9 +63,9 @@ public class RItemDisplay extends RDisplay {
 
     private static final EntityDataAccessor<net.minecraft.world.item.ItemStack> itemStackWatcher = new EntityDataAccessor<>(23, EntityDataSerializers.ITEM_STACK);
 
-    private void getItemStack(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getItemStack(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || !itemStack.equals(DEFAULT_ITEM_STACK)) {
-            packetSink.accept(itemStackWatcher, CraftItemStack.asNMSCopy(itemStack));
+            packetSink.add(itemStackWatcher, CraftItemStack.asNMSCopy(itemStack));
         }
     }
 
@@ -76,9 +76,9 @@ public class RItemDisplay extends RDisplay {
         sendPacket(updatePacketSink, this::getItemDisplayTransform);
     }
 
-    private void getItemDisplayTransform(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getItemDisplayTransform(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || itemDisplayTransform != ItemDisplay.ItemDisplayTransform.NONE) {
-            packetSink.accept(itemDisplayTransformWatcher, (byte) itemDisplayTransform.ordinal());
+            packetSink.add(itemDisplayTransformWatcher, (byte) itemDisplayTransform.ordinal());
         }
     }
 }

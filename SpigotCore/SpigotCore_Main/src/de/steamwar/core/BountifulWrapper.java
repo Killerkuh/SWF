@@ -19,13 +19,8 @@
 
 package de.steamwar.core;
 
-import de.steamwar.Reflection;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.BaseComponent;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -39,16 +34,5 @@ public class BountifulWrapper {
     public void sendMessage(Player player, ChatMessageType type, BaseComponent... msg) {
         if (type == ChatMessageType.CHAT) type = ChatMessageType.SYSTEM;
         player.spigot().sendMessage(type, msg);
-    }
-
-    private static final Class<?> dataWatcherRegistry = EntityDataSerializers.class;
-    private static final Class<?> dataWatcherSerializer = EntityDataSerializer.class;
-
-    public Object getDataWatcherObject(int index, Class<?> type) {
-        return new EntityDataAccessor<>(index, (EntityDataSerializer<Object>) Reflection.getField(dataWatcherRegistry, dataWatcherSerializer, 0, type).get(null));
-    }
-
-    public Object getDataWatcherItem(Object dwo, Object value) {
-        return new SynchedEntityData.DataItem<>((EntityDataAccessor<Object>) dwo, value);
     }
 }
