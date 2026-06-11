@@ -163,6 +163,10 @@ dependencyResolutionManagement {
 }
 
 include(
+    "AccessWidener"
+)
+
+include(
     "BauSystem",
     "BauSystem:BauSystem_Main",
     "BauSystem:BauSystem_RegionFixed"
