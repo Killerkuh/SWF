@@ -102,7 +102,7 @@ public class NoClipCommand extends SWCommand implements Listener {
     }
 
     private void setInternalGameMode(Player player, GameMode gameMode) {
-        // ((CraftPlayer) player).getHandle().gameMode.gameModeForPlayer = GameType.byId(gameMode.getValue());
+        ((CraftPlayer) player).getHandle().gameMode.gameModeForPlayer = GameType.byId(gameMode.getValue());
     }
 
     @Register(help = true)
