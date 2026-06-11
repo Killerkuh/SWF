@@ -48,9 +48,17 @@ public class ClassTransformer extends ClassVisitor {
         }
         if (appendPublicConstructor) {
             MethodVisitor methodVisitor = visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
-            methodVisitor.visitMaxs(0, 0);
             methodVisitor.visitCode();
+            methodVisitor.visitVarInsn(Opcodes.ALOAD, 0);
+            methodVisitor.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    "java/lang/Object",
+                    "<init>",
+                    "()V",
+                    false
+            );
             methodVisitor.visitInsn(Opcodes.RETURN);
+            methodVisitor.visitMaxs(1, 1);
             methodVisitor.visitEnd();
         }
         super.visit(version, newAccess, name, signature, superName, interfaces);
