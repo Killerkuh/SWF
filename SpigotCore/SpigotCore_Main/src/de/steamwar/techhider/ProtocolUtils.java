@@ -20,41 +20,25 @@
 package de.steamwar.techhider;
 
 import com.google.common.primitives.Bytes;
-import de.steamwar.Reflection;
 import io.netty.buffer.ByteBuf;
 
-import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 public class ProtocolUtils {
     private ProtocolUtils() {
     }
 
-    @Deprecated
-    public static BiFunction<Object, UnaryOperator<Object>, Object> arrayCloneGenerator(Class<?> elementClass) {
-        return (array, worker) -> {
-            int length = Array.getLength(array);
-            Object result = Array.newInstance(elementClass, length);
-
-            for (int i = 0; i < length; i++) {
-                Array.set(result, i, worker.apply(Array.get(array, i)));
-            }
-
-            return result;
-        };
-    }
-
-    public static <T> UnaryOperator<T> shallowCloneGenerator(Class<T> clazz) {
+    public static <T> UnaryOperator<T> shallowCloneGenerator(Class<T> clazz, Supplier<T> supplier) {
         BiConsumer<T, T> filler = shallowFill(clazz);
 
         return source -> {
-            T clone = (T) Reflection.newInstance(clazz);
+            T clone = supplier.get();
             filler.accept(source, clone);
             return clone;
         };

@@ -11,6 +11,3 @@ mutable field org/bukkit/craftbukkit/block/CraftBlockState world Lorg/bukkit/cra
 
 # For TickManager
 accessible field net/minecraft/server/ServerTickRateManager remainingSprintTicks J
-
-# Test
-accessible field net/minecraft/core/registries/BuiltInRegistries BLOCK_ENTITY_TYPE Lnet/minecraft/core/Registry;

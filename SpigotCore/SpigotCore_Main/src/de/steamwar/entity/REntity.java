@@ -20,7 +20,6 @@
 package de.steamwar.entity;
 
 import com.mojang.datafixers.util.Pair;
-import de.steamwar.Reflection;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -174,7 +173,7 @@ public class REntity {
     }
 
     public void showAnimation(byte animation) {
-        ClientboundAnimatePacket packet = (ClientboundAnimatePacket) Reflection.newInstance(ClientboundAnimatePacket.class);
+        ClientboundAnimatePacket packet = new ClientboundAnimatePacket();
         packet.id = entityId;
         packet.action = animation;
         server.updateEntity(this, packet);
@@ -185,7 +184,7 @@ public class REntity {
     }
 
     public void showDamage() {
-        ClientboundEntityEventPacket packet = (ClientboundEntityEventPacket) Reflection.newInstance(ClientboundEntityEventPacket.class);
+        ClientboundEntityEventPacket packet = new ClientboundEntityEventPacket();
         packet.entityId = entityId;
         packet.eventId = (byte) 2;
         server.updateEntity(this, packet);
@@ -363,7 +362,7 @@ public class REntity {
     }
 
     private Object getHeadRotationPacket() {
-        ClientboundRotateHeadPacket packet = (ClientboundRotateHeadPacket) Reflection.newInstance(ClientboundRotateHeadPacket.class);
+        ClientboundRotateHeadPacket packet = new ClientboundRotateHeadPacket();
         packet.entityId = entityId;
         packet.yHeadRot = headYaw;
         return packet;
