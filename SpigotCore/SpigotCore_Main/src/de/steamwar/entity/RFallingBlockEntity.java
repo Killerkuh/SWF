@@ -20,7 +20,6 @@
 package de.steamwar.entity;
 
 import de.steamwar.techhider.BlockIds;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;

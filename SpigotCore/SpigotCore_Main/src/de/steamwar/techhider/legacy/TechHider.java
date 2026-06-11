@@ -20,7 +20,6 @@
 package de.steamwar.techhider.legacy;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.Reflection;
 import de.steamwar.techhider.BlockIds;
 import de.steamwar.techhider.ProtocolUtils;
 import lombok.Getter;
