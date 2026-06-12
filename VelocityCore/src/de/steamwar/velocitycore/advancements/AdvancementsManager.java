@@ -33,7 +33,6 @@ import de.steamwar.velocitycore.listeners.BasicListener;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 
 import java.lang.reflect.Field;
-import java.util.HashMap;
 import java.util.Optional;
 
 @Linked
@@ -73,11 +72,6 @@ public class AdvancementsManager extends BasicListener {
 
         ((ConnectedPlayer) event.getPlayer()).getConnection().write(selectAdvancementTabPacket);
         SteamwarUser user = SteamwarUser.get(event.getPlayer().getUniqueId());
-        Advancement.Value.Key.keys.forEach(key -> {
-            Advancement.Value value = new Advancement.Value();
-            value.update(user, key);
-            Advancement.values.computeIfAbsent(user, k -> new HashMap<>()).put(key, value);
-        });
         for (Advancement advancement : Advancements.getAll()) {
             advancement.get(user);
         }

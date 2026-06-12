@@ -152,13 +152,18 @@ public class Advancement {
 
             private final Function<SteamwarUser, T> valueFunction;
 
-            public T get(SteamwarUser user) {
-                return valueFunction.apply(user);
+            private Advancement.Value get(SteamwarUser user) {
+                Key self = this;
+                return values.computeIfAbsent(user, __ -> new HashMap<>()).computeIfAbsent(self, __ -> {
+                    Value data = new Advancement.Value();
+                    data.update(user, self);
+                    return data;
+                });
             }
 
             public Function<SteamwarUser, Integer> max(int neededValue) {
                 return user -> {
-                    double value = values.get(user).get(Key.this).value.doubleValue();
+                    double value = get(user).value.doubleValue();
                     if (value > neededValue) return Math.min(neededValue, 100);
                     return (int) (value / Math.max(neededValue / 100.0, 1));
                 };
@@ -166,7 +171,7 @@ public class Advancement {
 
             public Function<SteamwarUser, Integer> reached(int neededValue) {
                 return user -> {
-                    double value = values.get(user).get(Key.this).value.doubleValue();
+                    double value = get(user).value.doubleValue();
                     return value >= neededValue ? 1 : 0;
                 };
             }
