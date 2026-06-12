@@ -42,6 +42,65 @@ public class Advancements {
     @Getter
     private static final List<Advancement> playtime = new ArrayList<>();
 
+    public static final Advancement.Value.Key<Double> PLAY_TIME_KEY = new Advancement.Value.Key<>(user -> {
+        double playtime = user.getOnlinetime();
+        playtime += Instant.now().getEpochSecond() - Storage.sessions.get(Chatter.of(user).getPlayer()).toInstant().getEpochSecond();
+        playtime /= 60d * 60d;
+        return playtime;
+    });
+
+    public static final Advancement.Value.Key<Long> FIGHT_COUNT = new Advancement.Value.Key<>(user -> {
+        return FightPlayer.countFights(user.getId());
+    });
+
+    public static final Advancement.Value.Key<Integer> FIGHT_COUNT_WAR_GEAR = new Advancement.Value.Key<>(user -> {
+        return FightPlayer.countFights(user.getId(), "WarGear");
+    });
+
+    public static final Advancement.Value.Key<Integer> FIGHT_COUNT_MINI_WAR_GEAR = new Advancement.Value.Key<>(user -> {
+        return FightPlayer.countFights(user.getId(), "MiniWarGear");
+    });
+
+    public static final Advancement.Value.Key<Integer> FIGHT_COUNT_WAR_SHIP = new Advancement.Value.Key<>(user -> {
+        return FightPlayer.countFights(user.getId(), "WarShip");
+    });
+
+    public static final Advancement.Value.Key<Long> EVENT_FIGHT_COUNT = new Advancement.Value.Key<>(user -> {
+        return EventFight.countEventFights(user);
+    });
+
+    public static final Advancement.Value.Key<Integer> EVENT_FIGHT_FIRST_PLACE_COUNT = new Advancement.Value.Key<>(user -> {
+        return EventFight.countPlacement(user, 1);
+    });
+
+    public static final Advancement.Value.Key<Integer> EVENT_FIGHT_SECOND_PLACE_COUNT = new Advancement.Value.Key<>(user -> {
+        return EventFight.countPlacement(user, 2);
+    });
+
+    public static final Advancement.Value.Key<Integer> EVENT_FIGHT_THIRDPLACE_COUNT = new Advancement.Value.Key<>(user -> {
+        return EventFight.countPlacement(user, 3);
+    });
+
+    public static final Advancement.Value.Key<Long> CHECKED_SCHEMATIC_COUNT = new Advancement.Value.Key<>(user -> {
+        return CheckedSchematic.countChecked(user);
+    });
+
+    public static final Advancement.Value.Key<Long> ACCEPTED_SCHEMATIC_COUNT = new Advancement.Value.Key<>(user -> {
+        return CheckedSchematic.countAccepted(user);
+    });
+
+    public static final Advancement.Value.Key<Long> ACCEPTED_SCHEMATIC_COUNT_WAR_GEAR = new Advancement.Value.Key<>(user -> {
+        return CheckedSchematic.countAccepted(user, "WarGear");
+    });
+
+    public static final Advancement.Value.Key<Long> ACCEPTED_SCHEMATIC_COUNT_MINI_WAR_GEAR = new Advancement.Value.Key<>(user -> {
+        return CheckedSchematic.countAccepted(user, "MiniWarGear");
+    });
+
+    public static final Advancement.Value.Key<Long> ACCEPTED_SCHEMATIC_COUNT_WAR_SHIP = new Advancement.Value.Key<>(user -> {
+        return CheckedSchematic.countAccepted(user, "WarShip");
+    });
+
     public static final Advancement ROOT = new Advancement(
             "steamwar:advancements/root",
             Optional.empty(),
@@ -77,14 +136,7 @@ public class Advancements {
                     ),
                     Advancement.HidePolicy.PREVIOUS_UNFINISHED,
                     Math.min(neededPlayTime, 100),
-                    user -> {
-                        double playtime = user.getOnlinetime();
-                        playtime += Instant.now().getEpochSecond() - Storage.sessions.get(Chatter.of(user).getPlayer()).toInstant().getEpochSecond();
-                        playtime /= 60d * 60d;
-
-                        if (playtime > neededPlayTime) return Math.min(neededPlayTime, 100);
-                        return (int) (playtime / Math.max(neededPlayTime / 100.0, 1));
-                    }
+                    PLAY_TIME_KEY.max(neededPlayTime)
             );
             playtime.add(previous);
         }
@@ -108,22 +160,18 @@ public class Advancements {
                     ),
                     Advancement.HidePolicy.PREVIOUS_UNFINISHED,
                     Math.min(fightCount, 100),
-                    user -> {
-                        long fights = FightPlayer.countFights(user.getId());
-                        if (fights > fightCount) return Math.min(fightCount, 100);
-                        return (int) (fights / Math.max(fightCount / 100.0, 1));
-                    }
+                    FIGHT_COUNT.max(fightCount)
             );
 
             if (i == 0) {
-                fightsPerType(previous, 5f, "WarGear", "stone_bricks");
-                fightsPerType(previous, 6f, "MiniWarGear", "stone_brick_slab");
-                fightsPerType(previous, 7f, "WarShip", "dark_oak_boat");
+                fightsPerType(previous, 5f, "WarGear", FIGHT_COUNT_WAR_GEAR, "stone_bricks");
+                fightsPerType(previous, 6f, "MiniWarGear", FIGHT_COUNT_MINI_WAR_GEAR, "stone_brick_slab");
+                fightsPerType(previous, 7f, "WarShip", FIGHT_COUNT_WAR_SHIP, "dark_oak_boat");
             }
         }
     }
 
-    private static void fightsPerType(Advancement previous, float yCoord, String type, String item) {
+    private static void fightsPerType(Advancement previous, float yCoord, String type, Advancement.Value.Key<Integer> typeKey, String item) {
         int[] fightCounts = new int[]{1, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 2500, 5000, 7500, 10000};
         for (int i = 0; i < fightCounts.length; i++) {
             int fightCount = fightCounts[i];
@@ -140,11 +188,7 @@ public class Advancements {
                     ),
                     i == 0 ? Advancement.HidePolicy.WITH_PREVIOUS : Advancement.HidePolicy.PREVIOUS_UNFINISHED,
                     Math.min(fightCount, 100),
-                    user -> {
-                        long fights = FightPlayer.countFights(user.getId(), type);
-                        if (fights > fightCount) return Math.min(fightCount, 100);
-                        return (int) (fights / Math.max(fightCount / 100.0, 1));
-                    }
+                    typeKey.max(fightCount)
             );
         }
     }
@@ -167,22 +211,18 @@ public class Advancements {
                     ),
                     Advancement.HidePolicy.PREVIOUS_UNFINISHED,
                     Math.min(eventFightCount, 100),
-                    user -> {
-                        long fights = EventFight.countEventFights(user);
-                        if (fights > eventFightCount) return Math.min(eventFightCount, 100);
-                        return (int) (fights / Math.max(eventFightCount / 100.0, 1));
-                    }
+                    EVENT_FIGHT_COUNT.max(eventFightCount)
             );
 
             if (i == 0) {
-                placementsCounts(previous, 9f, 1, "gold_block", Advancement.Display.FrameType.CHALLENGE);
-                placementsCounts(previous, 10f, 2, "iron_block", Advancement.Display.FrameType.GOAL);
-                placementsCounts(previous, 11f, 3, "copper_block", Advancement.Display.FrameType.TASK);
+                placementsCounts(previous, 9f, 1, "gold_block", EVENT_FIGHT_FIRST_PLACE_COUNT, Advancement.Display.FrameType.CHALLENGE);
+                placementsCounts(previous, 10f, 2, "iron_block", EVENT_FIGHT_SECOND_PLACE_COUNT, Advancement.Display.FrameType.GOAL);
+                placementsCounts(previous, 11f, 3, "copper_block", EVENT_FIGHT_THIRDPLACE_COUNT, Advancement.Display.FrameType.TASK);
             }
         }
     }
 
-    private static void placementsCounts(Advancement previous, float yCoord, int placement, String item, Advancement.Display.FrameType frameType) {
+    private static void placementsCounts(Advancement previous, float yCoord, int placement, String item, Advancement.Value.Key<Integer> typeKey, Advancement.Display.FrameType frameType) {
         for (int placementCount = 1; placementCount <= 10; placementCount++) {
             int finalPlacementCount = placementCount;
             previous = new Advancement(
@@ -198,7 +238,7 @@ public class Advancements {
                     ),
                     placementCount == 1 ? Advancement.HidePolicy.WITH_PREVIOUS : Advancement.HidePolicy.PREVIOUS_UNFINISHED,
                     1,
-                    user -> EventFight.countPlacement(user, placement) >= finalPlacementCount ? 1 : 0
+                    typeKey.reached(placementCount)
             );
         }
     }
@@ -221,11 +261,7 @@ public class Advancements {
                     ),
                     i == 0 ? Advancement.HidePolicy.NO_PROGRESS : Advancement.HidePolicy.PREVIOUS_UNFINISHED,
                     Math.min(checkedCount, 100),
-                    user -> {
-                        long checked = CheckedSchematic.countChecked(user);
-                        if (checked > checkedCount) return Math.min(checkedCount, 100);
-                        return (int) (checked / Math.max(checkedCount / 100.0, 1));
-                    }
+                    CHECKED_SCHEMATIC_COUNT.max(checkedCount)
             );
         }
     }
@@ -248,22 +284,18 @@ public class Advancements {
                     ),
                     Advancement.HidePolicy.PREVIOUS_UNFINISHED,
                     Math.min(acceptedCount, 100),
-                    user -> {
-                        long accepted = CheckedSchematic.countAccepted(user);
-                        if (accepted > acceptedCount) return Math.min(acceptedCount, 100);
-                        return (int) (accepted / Math.max(acceptedCount / 100.0, 1));
-                    }
+                    ACCEPTED_SCHEMATIC_COUNT.max(acceptedCount)
             );
 
             if (i == 0) {
-                acceptedPerType(previous, 2f, "WarGear", "end_stone_bricks");
-                acceptedPerType(previous, 3f, "MiniWarGear", "end_stone_brick_slab");
-                acceptedPerType(previous, 4f, "WarShip", "oak_boat");
+                acceptedPerType(previous, 2f, "WarGear", ACCEPTED_SCHEMATIC_COUNT_WAR_GEAR, "end_stone_bricks");
+                acceptedPerType(previous, 3f, "MiniWarGear", ACCEPTED_SCHEMATIC_COUNT_MINI_WAR_GEAR, "end_stone_brick_slab");
+                acceptedPerType(previous, 4f, "WarShip", ACCEPTED_SCHEMATIC_COUNT_WAR_SHIP, "oak_boat");
             }
         }
     }
 
-    private static void acceptedPerType(Advancement previous, float xCoord, String type, String item) {
+    private static void acceptedPerType(Advancement previous, float xCoord, String type, Advancement.Value.Key<Long> typeKey, String item) {
         new Advancement(
                 "steamwar:advancements/accepted_" + type,
                 Optional.of(previous),
@@ -277,7 +309,7 @@ public class Advancements {
                 ),
                 Advancement.HidePolicy.WITH_PREVIOUS,
                 1,
-                user -> CheckedSchematic.countAccepted(user, type) > 0 ? 1 : 0
+                typeKey.reached(1)
         );
     }
 }

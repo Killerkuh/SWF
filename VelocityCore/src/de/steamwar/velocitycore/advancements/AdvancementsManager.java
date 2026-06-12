@@ -35,6 +35,7 @@ import de.steamwar.velocitycore.listeners.BasicListener;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 
 import java.lang.reflect.Field;
+import java.util.HashMap;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
@@ -46,16 +47,11 @@ public class AdvancementsManager extends BasicListener {
     static {
         selectAdvancementTabPacket = new SelectAdvancementTabPacket(Optional.of("steamwar:advancements/root"));
 
-        try {
-            StateRegistry.PacketRegistry.ProtocolRegistry registry = StateRegistry.PLAY.getProtocolRegistry(ProtocolUtils.Direction.CLIENTBOUND, ProtocolVersion.MINECRAFT_1_21_6);
-            Field field = StateRegistry.PacketRegistry.ProtocolRegistry.class.getDeclaredField("packetClassToId");
-            field.setAccessible(true);
-            Object2IntMap<Class<? extends MinecraftPacket>> map = (Object2IntMap) field.get(registry);
-            map.put(SelectAdvancementTabPacket.class, 0x4E);
-            map.put(Advancement.Packet.class, 0x7B);
-        } catch (Exception e) {
-            // Ignore
-        }
+        registerPacketId(ProtocolVersion.MINECRAFT_1_21_9, 0x53, 0x80);
+        registerPacketId(ProtocolVersion.MINECRAFT_1_21_7, 0x4E, 0x7B);
+        registerPacketId(ProtocolVersion.MINECRAFT_1_21_6, 0x4E, 0x7B);
+        registerPacketId(ProtocolVersion.MINECRAFT_1_21_5, 0x4E, 0x7B);
+        registerPacketId(ProtocolVersion.MINECRAFT_1_21_4, 0x4F, 0x7B);
 
          VelocityCore.schedule(() -> {
              for (Advancement advancement : Advancements.getPlaytime()) {
@@ -66,18 +62,44 @@ public class AdvancementsManager extends BasicListener {
          }).repeat(10, TimeUnit.MINUTES).schedule();
     }
 
+    private static void registerPacketId(ProtocolVersion version, int selectAdvancementTabPacket, int advancementPacket) {
+        try {
+            StateRegistry.PacketRegistry.ProtocolRegistry registry = StateRegistry.PLAY.getProtocolRegistry(ProtocolUtils.Direction.CLIENTBOUND, version);
+            Field field = StateRegistry.PacketRegistry.ProtocolRegistry.class.getDeclaredField("packetClassToId");
+            field.setAccessible(true);
+            Object2IntMap<Class<? extends MinecraftPacket>> map = (Object2IntMap) field.get(registry);
+            map.put(SelectAdvancementTabPacket.class, selectAdvancementTabPacket);
+            map.put(Advancement.Packet.class, advancementPacket);
+        } catch (Exception e) {
+            // Ignore
+        }
+    }
+
     @Subscribe(priority = -1000)
     public void onPostLogin(PostLoginEvent event) {
+        // Only enable for 1.21.4 or higher
+        if (event.getPlayer().getProtocolVersion().lessThan(ProtocolVersion.MINECRAFT_1_21_4)) {
+            return;
+        }
+
         ((ConnectedPlayer) event.getPlayer()).getConnection().write(selectAdvancementTabPacket);
+        SteamwarUser user = SteamwarUser.get(event.getPlayer().getUniqueId());
+        Advancement.Value.Key.keys.forEach(key -> {
+            Advancement.Value value = new Advancement.Value();
+            value.update(user, key);
+            Advancement.values.computeIfAbsent(user, k -> new HashMap<>()).put(key, value);
+        });
         for (Advancement advancement : Advancements.getAll()) {
-            advancement.get(SteamwarUser.get(event.getPlayer().getUniqueId()));
+            advancement.get(user);
         }
     }
 
     @Subscribe
     public void onDisconnect(DisconnectEvent event) {
+        SteamwarUser user = SteamwarUser.get(event.getPlayer().getUniqueId());
         for (Advancement advancement : Advancements.getAll()) {
-            advancement.data.remove(SteamwarUser.get(event.getPlayer().getUniqueId()));
+            advancement.data.remove(user);
         }
+        Advancement.values.remove(user);
     }
 }
