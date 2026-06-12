@@ -18,8 +18,8 @@
  */
 
 plugins {
-    widener
     steamwar.kotlin
+    widener
 }
 
 tasks.compileJava {

@@ -52,7 +52,7 @@ object CannonCoreWand: Listener {
     fun onPlayerEquip(event: PlayerItemHeldEvent) {
         val player = event.player
         val swPlayer = SWPlayer.of(event.player)
-        val item = swPlayer.inventory.itemInMainHand
+        val item = player.inventory.getItem(event.newSlot) ?: return
 
         if(!isWandItem(item)) {
             swPlayer.removeComponent(EmptyCannonCoreWandDisplay::class.java)
