@@ -7,8 +7,6 @@ import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
@@ -20,8 +18,6 @@ import org.bukkit.craftbukkit.util.CraftChatMessage;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
-
-import java.lang.reflect.Method;
 
 public final class VersionWrapper {
     public static final VersionWrapper INSTANCE = new VersionWrapper();
@@ -67,26 +63,6 @@ public final class VersionWrapper {
             );
             this.checkReachable = false;
             setTitle(guiTitle);
-        }
-
-        public void l() {
-            // If the output is empty copy the left input into the output
-            Slot output = this.getSlot(2);
-            if (!output.hasItem()) {
-                output.set(this.getSlot(0).getItem().copy());
-            }
-
-            this.cost.set(0);
-
-            // Sync to the client
-            this.sendAllDataToRemote();
-            this.broadcastChanges();
-        }
-
-        public void a(LivingEntity player) {
-        }
-
-        protected void a(LivingEntity player, Container container) {
         }
 
         public int getContainerId() {

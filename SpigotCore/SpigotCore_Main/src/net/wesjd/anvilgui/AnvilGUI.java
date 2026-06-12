@@ -1,5 +1,6 @@
 package net.wesjd.anvilgui;
 
+import lombok.Getter;
 import lombok.NonNull;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.wesjd.anvilgui.version.VersionWrapper;
@@ -76,10 +77,7 @@ public class AnvilGUI {
      * A state that decides where the anvil GUI is able to get closed by the user
      */
     private final boolean preventClose;
-    /**
-     * A state that decides whether compatibility with Geyser software is enabled
-     */
-    private final boolean geyserCompatibility;
+
     /**
      * A set of slot numbers that are permitted to be interacted with by the user. An interactable
      * slot is one that is able to be minipulated by the player, i.e. clicking and picking up an item,
@@ -102,6 +100,7 @@ public class AnvilGUI {
     /**
      * The inventory that is used on the Bukkit side of things
      */
+    @Getter
     private Inventory inventory;
     /**
      * The listener holder class
@@ -127,7 +126,6 @@ public class AnvilGUI {
      * @param titleComponent      What to have the text already set to
      * @param initialContents     The initial contents of the inventory
      * @param preventClose        Whether to prevent the inventory from closing
-     * @param geyserCompatibility Whether to enable compatibility with Geyser software
      * @param closeListener       A {@link Consumer} when the inventory closes
      * @param concurrentClickHandlerExecution Flag to allow concurrent execution of the click handler
      * @param clickHandler        A {@link ClickHandler} that is called when the player clicks a slot
@@ -139,7 +137,6 @@ public class AnvilGUI {
             Object titleComponent,
             ItemStack[] initialContents,
             boolean preventClose,
-            boolean geyserCompatibility,
             Set<Integer> interactableSlots,
             Consumer<StateSnapshot> closeListener,
             boolean concurrentClickHandlerExecution,
@@ -150,7 +147,6 @@ public class AnvilGUI {
         this.titleComponent = titleComponent;
         this.initialContents = initialContents;
         this.preventClose = preventClose;
-        this.geyserCompatibility = geyserCompatibility;
         this.interactableSlots = Collections.unmodifiableSet(interactableSlots);
         this.closeListener = closeListener;
         this.concurrentClickHandlerExecution = concurrentClickHandlerExecution;
@@ -181,11 +177,6 @@ public class AnvilGUI {
         WRAPPER.setActiveContainerId(container, containerId);
         WRAPPER.addActiveContainerSlotListener(container, player);
 
-        // Primitive Geyser Check!
-        if (player.getName().startsWith(".")) {
-            WRAPPER.sendPacketExperienceChange(player, 20);
-        }
-
         open = true;
     }
 
@@ -210,14 +201,19 @@ public class AnvilGUI {
 
         HandlerList.unregisterAll(listener);
 
+        inventory = container.getBukkitInventory();
+        // We need to use setItem instead of setContents because a Minecraft ContainerAnvil
+        // contains two separate inventories: the result inventory and the ingredients inventory.
+        // The setContents method only updates the ingredients inventory unfortunately,
+        // but setItem handles the index going into the result inventory.
+        for (int i = 0; i < initialContents.length; i++) {
+            inventory.setItem(i, new ItemStack(Material.AIR));
+        }
+
         if (sendClosePacket) {
             WRAPPER.handleInventoryCloseEvent(player);
             WRAPPER.setActiveContainerDefault(player);
             WRAPPER.sendPacketCloseWindow(player, containerId);
-        }
-        // Primitive Geyser Check!
-        if (player.getName().startsWith(".")) {
-            WRAPPER.sendPacketExperienceChange(player, player.getLevel());
         }
 
         if (closeListener != null) {
@@ -256,24 +252,12 @@ public class AnvilGUI {
      * @param preserveRenameText Whether to preserve the entered rename text
      */
     private void setTitle(Object title, boolean preserveRenameText) {
-        if (!true) {
-            return;
-        }
         String renameText = container.getRenameText();
         WRAPPER.sendPacketOpenWindow(player, containerId, title);
         if (preserveRenameText) {
             // The renameText field is marked as @Nullable in newer versions
             container.setRenameText(renameText == null ? "" : renameText);
         }
-    }
-
-    /**
-     * Returns the Bukkit inventory for this anvil gui
-     *
-     * @return the {@link Inventory} for this anvil gui
-     */
-    public Inventory getInventory() {
-        return inventory;
     }
 
     /**
@@ -324,7 +308,7 @@ public class AnvilGUI {
             }
 
             if (rawSlot < 3 && rawSlot >= 0 || event.getAction().equals(InventoryAction.MOVE_TO_OTHER_INVENTORY)) {
-                event.setCancelled(!interactableSlots.contains(rawSlot));
+                event.setCancelled(true);
                 if (clickHandlerRunning && !concurrentClickHandlerExecution) {
                     // A click handler is running, don't launch another one
                     return;
@@ -368,12 +352,7 @@ public class AnvilGUI {
         @EventHandler
         public void onInventoryDrag(InventoryDragEvent event) {
             if (event.getInventory().equals(inventory)) {
-                for (int slot : Slot.values()) {
-                    if (event.getRawSlots().contains(slot)) {
-                        event.setCancelled(!interactableSlots.contains(slot));
-                        break;
-                    }
-                }
+                event.setCancelled(true);
             }
         }
 
@@ -401,8 +380,6 @@ public class AnvilGUI {
         private ClickHandler clickHandler;
         /** A state that decides where the anvil GUI is able to be closed by the user */
         private boolean preventClose = false;
-        /** A state that determines whether support for Geyser software is enabled */
-        private boolean geyserCompatibility = true;
         /** A set of integers containing the slot numbers that should be modifiable by the user. */
         private Set<Integer> interactableSlots = Collections.emptySet();
         /** The {@link Plugin} that this anvil GUI is associated with */
@@ -437,14 +414,6 @@ public class AnvilGUI {
          */
         public Builder preventClose() {
             preventClose = true;
-            return this;
-        }
-
-        /**
-         * Disables compatibility with Geyser software
-         */
-        public Builder disableGeyserCompat() {
-            geyserCompatibility = false;
             return this;
         }
 
@@ -653,7 +622,6 @@ public class AnvilGUI {
                     titleComponent,
                     new ItemStack[] {itemLeft, itemRight, itemOutput},
                     preventClose,
-                    geyserCompatibility,
                     interactableSlots,
                     closeListener,
                     concurrentClickHandlerExecution,
