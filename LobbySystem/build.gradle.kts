@@ -19,6 +19,7 @@
 
 plugins {
     steamwar.java
+    widener
 }
 
 dependencies {
@@ -30,6 +31,11 @@ dependencies {
 
     compileOnly(libs.nms)
     compileOnly(libs.fawe)
+}
+
+widener {
+    fromCatalog(libs.nms)
+    fromCatalog(libs.paperapi)
 }
 
 tasks.register<DevServer>("DevLobby20") {
