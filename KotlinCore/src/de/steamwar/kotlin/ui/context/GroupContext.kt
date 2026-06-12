@@ -19,15 +19,18 @@
 
 package de.steamwar.kotlin.ui.context
 
-import de.steamwar.kotlin.ui.RenderBoundary
+import de.steamwar.kotlin.ui.ObserverListener
 import de.steamwar.kotlin.ui.RenderMarker
+import de.steamwar.kotlin.ui.RenderObject
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 
 @RenderMarker
-open class GroupContext(val parent: RenderParent?, val init: GroupContext.() -> Unit): RenderBoundary(), RenderParent {
-    val children = mutableListOf<RenderBoundary>()
+open class GroupContext(val parent: RenderParent?, val init: GroupContext.() -> Unit): ObserverListener(), RenderObject, RenderParent {
+    val children = mutableListOf<RenderObject>()
     val updatedSlots = mutableSetOf<Pair<Int, Int>>()
+
+    override fun update() = render()
 
     override fun destroy() {
         children.forEach { it.destroy() }

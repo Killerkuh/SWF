@@ -19,13 +19,8 @@
 
 package de.steamwar.kotlin.ui
 
-abstract class RenderBoundary {
-    val observers = mutableSetOf<Observer<*>>()
+interface RenderObject {
+    fun destroy()
 
-    abstract fun render()
-
-    open fun destroy() {
-        observers.forEach { it.removeListener(this) }
-        observers.clear()
-    }
+    fun render()
 }

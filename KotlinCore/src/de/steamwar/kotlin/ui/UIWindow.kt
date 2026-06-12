@@ -46,7 +46,8 @@ class UIWindow(val player: Player, val render: WindowContext.() -> Unit): Invent
     }
 
     constructor(type: InventoryType, title: String, player: Player, render: WindowContext.() -> Unit): this(player, render) {
-        bukkitInv = KotlinCore.plugin.server.createInventory(this, type, Component.translatable(title));
+        assert(type != InventoryType.CHEST) { "Chest inventories should use the constructor with size" }
+        bukkitInv = KotlinCore.plugin.server.createInventory(this, type, Component.translatable(title))
     }
 
     fun open() {

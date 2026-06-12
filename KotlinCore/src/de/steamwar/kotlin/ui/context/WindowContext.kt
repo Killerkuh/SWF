@@ -23,18 +23,27 @@ import de.steamwar.kotlin.ui.RenderMarker
 import de.steamwar.kotlin.ui.UIWindow
 import org.bukkit.Material
 import org.bukkit.event.inventory.InventoryClickEvent
+import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.ItemStack
 
 @RenderMarker
 class WindowContext(val window: UIWindow): GroupContext(null, {}) {
     override fun renderItem(x: Int, y: Int, item: ItemStack, onClick: (event: InventoryClickEvent) -> Unit) {
-        window.bukkitInv.setItem(x + y * 9, item)
-        window.onClicks[x + y * 9] = onClick
+        val slot = calculateSlot(x, y)
+        window.bukkitInv.setItem(slot, item)
+        window.onClicks[slot] = onClick
     }
 
     override fun resetSlot(x: Int, y: Int) {
-        window.bukkitInv.setItem(x + y * 9, ItemStack.of(Material.AIR))
-        window.onClicks.remove(x + y * 9)
+        val slot = calculateSlot(x, y)
+        window.bukkitInv.setItem(slot, ItemStack.of(Material.AIR))
+        window.onClicks.remove(slot)
+    }
+
+    private fun calculateSlot(x: Int, y: Int) = when (window.inventory.type) {
+        InventoryType.DROPPER, InventoryType.DISPENSER -> x + y * 3
+        InventoryType.HOPPER -> x
+        else -> x + y * 9
     }
 
     fun outsideClick(click: (event: InventoryClickEvent) -> Unit) {

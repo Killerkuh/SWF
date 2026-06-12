@@ -19,16 +19,46 @@
 
 package de.steamwar.kotlin.ui
 
+import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
-class Observer<T>(private var value: T): ReadWriteProperty<Any?, T> {
-    private val listeners = mutableSetOf<RenderBoundary>()
+abstract class Observable<T> {
+    private val listeners = mutableSetOf<ObserverListener>()
 
-    fun removeListener(render: RenderBoundary) {
+    fun removeListener(render: ObserverListener) {
         listeners.remove(render)
     }
 
+    internal fun notifyListeners() {
+        listeners.forEach { it.update() }
+    }
+
+    context(render: ObserverListener)
+    fun listen(): Observable<T> {
+        listeners.add(render)
+        render.observers.add(this)
+        return this
+    }
+
+    fun listen(callback: (T) -> Unit): () -> Unit {
+        val listener = object: ObserverListener() {
+            override fun update() = callback(get())
+        }
+        listeners.add(listener)
+        return { removeListener(listener) }
+    }
+
+    abstract fun get(): T
+
+    fun <R> map(mapper: (T) -> R): ReadOnlyProperty<Any?, R> = Delegate(mapper(get()))
+
+    class Delegate<T>(val value: T): ReadOnlyProperty<Any?, T> {
+        override fun getValue(thisRef: Any?, property: KProperty<*>): T = value
+    }
+}
+
+class Observer<T>(private var value: T): ReadWriteProperty<Any?, T>, Observable<T>() {
     override fun getValue(thisRef: Any?, property: KProperty<*>): T {
         return value
     }
@@ -43,21 +73,10 @@ class Observer<T>(private var value: T): ReadWriteProperty<Any?, T> {
         notifyListeners()
     }
 
-    fun get() = value
+    override fun get() = value
 
     fun update(update: (T) -> T) {
         this.value = update(value)
         notifyListeners()
-    }
-
-    private fun notifyListeners() {
-        listeners.forEach { it.render() }
-    }
-
-    context(render: RenderBoundary)
-    fun listen(): Observer<T> {
-        listeners.add(render)
-        render.observers.add(this)
-        return this
     }
 }

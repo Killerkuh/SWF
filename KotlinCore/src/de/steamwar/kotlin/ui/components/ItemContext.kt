@@ -19,8 +19,9 @@
 
 package de.steamwar.kotlin.ui.components
 
-import de.steamwar.kotlin.ui.RenderBoundary
+import de.steamwar.kotlin.ui.ObserverListener
 import de.steamwar.kotlin.ui.RenderMarker
+import de.steamwar.kotlin.ui.RenderObject
 import de.steamwar.kotlin.ui.context.GroupContext
 import de.steamwar.kotlin.ui.context.RenderParent
 import org.bukkit.Material
@@ -28,15 +29,23 @@ import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 
 @RenderMarker
-class ItemContext(val parent: RenderParent, val renderFunc: ItemContext.() -> Unit): RenderBoundary() {
-    override fun render() {
+class ItemContext(val parent: RenderParent, val renderFunc: ItemContext.() -> Unit): RenderObject, ObserverListener() {
+    override fun update() {
         val oldX = x
         val oldY = y
-        renderFunc(this)
-        parent.renderItem(x, y, item, onClick)
+        render()
         if (oldX != x || oldY != y) {
             parent.resetSlot(oldX, oldY)
         }
+    }
+
+    override fun destroy() {
+        parent.resetSlot(x, y)
+    }
+
+    override fun render() {
+        renderFunc(this)
+        parent.renderItem(x, y, item, onClick)
     }
 
     init {

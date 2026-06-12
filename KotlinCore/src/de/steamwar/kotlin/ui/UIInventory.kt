@@ -23,7 +23,7 @@ import de.steamwar.kotlin.ui.context.WindowContext
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryType
 
-abstract class UIInventory(val player: Player): RenderBoundary() {
+abstract class UIInventory(val player: Player): ObserverListener() {
     var window: UIWindow? = null
 
     abstract fun view()
@@ -37,7 +37,7 @@ abstract class UIInventory(val player: Player): RenderBoundary() {
         window!!.open()
     }
 
-    override fun render() {
+    fun render() {
         window?.onClose()
         window = null
         open()
