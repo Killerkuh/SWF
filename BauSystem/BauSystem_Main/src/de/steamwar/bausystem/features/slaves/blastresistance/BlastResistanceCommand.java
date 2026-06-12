@@ -32,7 +32,6 @@ import de.steamwar.linkage.Linked;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Linked

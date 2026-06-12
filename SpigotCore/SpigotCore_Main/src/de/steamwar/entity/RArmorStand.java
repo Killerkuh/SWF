@@ -49,7 +49,7 @@ public class RArmorStand extends REntity implements RInteractableEntity<RArmorSt
         super.spawn(packetSink);
 
         if (size != null && size != Size.NORMAL) {
-            packetSink.accept(getDataWatcherPacket(sizeWatcher, size.value));
+            entityDataPacket().add(sizeWatcher, size.value).send(packetSink);
         }
     }
 

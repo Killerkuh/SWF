@@ -20,7 +20,6 @@
 package de.steamwar.techhider;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.Reflection;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.shorts.ShortArraySet;
@@ -364,24 +363,16 @@ public class TechHider {
         };
     }
 
-    private final Reflection.Field<Integer> moveEntityPacketEntityIdField = Reflection.getField(ClientboundMoveEntityPacket.class, int.class, 0);
-
     private Packet<?> processMoveEntityPacket(Player player, ClientboundMoveEntityPacket packet) {
-        int entityId = moveEntityPacketEntityIdField.get(packet);
-
-        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, entityId)) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, packet.entityId)) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private final Reflection.Field<Integer> rotateHeadPacketEntityIdField = Reflection.getField(ClientboundRotateHeadPacket.class, int.class, 0);
-
     private Packet<?> processRotateHeadPacket(Player player, ClientboundRotateHeadPacket packet) {
-        int entityId = rotateHeadPacketEntityIdField.get(packet);
-
-        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, entityId)) {
+        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, packet.entityId)) {
             return packet;
         } else {
             return null;
@@ -463,14 +454,10 @@ public class TechHider {
         }
     }
 
-    private final Reflection.Field<SectionPos> sectionPosField = Reflection.getField(ClientboundSectionBlocksUpdatePacket.class, SectionPos.class, 0);
-    private final Reflection.Field<short[]> oldPosField = Reflection.getField(ClientboundSectionBlocksUpdatePacket.class, short[].class, 0);
-    private final Reflection.Field<BlockState[]> oldStatesField = Reflection.getField(ClientboundSectionBlocksUpdatePacket.class, BlockState[].class, 0);
-
     private ClientboundSectionBlocksUpdatePacket processSectionUpdate(Player p, ClientboundSectionBlocksUpdatePacket packet) {
-        SectionPos sectionPos = sectionPosField.get(packet);
-        short[] oldPos = oldPosField.get(packet);
-        BlockState[] oldStates = oldStatesField.get(packet);
+        SectionPos sectionPos = packet.sectionPos;
+        short[] oldPos = packet.positions;
+        BlockState[] oldStates = packet.states;
 
         List<Short> filteredPos = new ArrayList<>(oldPos.length);
         List<BlockState> filteredStates = new ArrayList<>(oldStates.length);

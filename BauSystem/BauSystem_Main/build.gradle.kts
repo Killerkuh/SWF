@@ -19,6 +19,7 @@
 
 plugins {
     steamwar.java
+    widener
 }
 
 tasks.compileJava {
@@ -46,4 +47,8 @@ dependencies {
 
     implementation(libs.luaj)
     implementation(files("$projectDir/../libs/YAPION-SNAPSHOT.jar"))
+}
+
+widener {
+    fromCatalog(libs.nms)
 }
