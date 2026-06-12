@@ -19,64 +19,37 @@
 
 package de.steamwar.techhider;
 
-import com.google.common.primitives.Bytes;
-import de.steamwar.Reflection;
 import io.netty.buffer.ByteBuf;
 
-import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 public class ProtocolUtils {
     private ProtocolUtils() {
     }
 
-    @Deprecated
-    public static BiFunction<Object, UnaryOperator<Object>, Object> arrayCloneGenerator(Class<?> elementClass) {
-        return (array, worker) -> {
-            int length = Array.getLength(array);
-            Object result = Array.newInstance(elementClass, length);
-
-            for (int i = 0; i < length; i++) {
-                Array.set(result, i, worker.apply(Array.get(array, i)));
-            }
-
-            return result;
-        };
-    }
-
-    public static UnaryOperator<Object> shallowCloneGenerator(Class<?> clazz) {
-        BiConsumer<Object, Object> filler = shallowFill(clazz);
+    public static <T> UnaryOperator<T> shallowCloneGenerator(Class<T> clazz, Supplier<T> supplier) {
+        BiConsumer<T, T> filler = shallowFill(clazz);
 
         return source -> {
-            Object clone = Reflection.newInstance(clazz);
+            T clone = supplier.get();
             filler.accept(source, clone);
             return clone;
         };
     }
 
-    public static <T> UnaryOperator<T> shallowTypedCloneGenerator(Class<T> clazz) {
-        BiConsumer<Object, Object> filler = shallowFill(clazz);
-
-        return source -> {
-            Object clone = Reflection.newInstance(clazz);
-            filler.accept(source, clone);
-            return (T) clone;
-        };
-    }
-
-    private static BiConsumer<Object, Object> shallowFill(Class<?> clazz) {
+    private static <T> BiConsumer<T, T> shallowFill(Class<T> clazz) {
         if (clazz == null) {
             return (source, clone) -> {
             };
         }
 
-        BiConsumer<Object, Object> superFiller = shallowFill(clazz.getSuperclass());
+        BiConsumer superFiller = shallowFill(clazz.getSuperclass());
 
         Field[] fds = clazz.getDeclaredFields();
         List<Field> fields = new ArrayList<>();
@@ -104,25 +77,6 @@ public class ProtocolUtils {
         int chunk = c / 16;
         if (c < 0) chunk--;
         return chunk;
-    }
-
-    @Deprecated
-    public static int readVarInt(byte[] array, int startPos) {
-        int numRead = 0;
-        int result = 0;
-        byte read;
-        do {
-            read = array[startPos + numRead];
-            int value = (read & 0b01111111);
-            result |= (value << (7 * numRead));
-
-            numRead++;
-            if (numRead > 5) {
-                break;
-            }
-        } while ((read & 0b10000000) != 0);
-
-        return result;
     }
 
     public static int readVarInt(ByteBuf buf) {
@@ -165,55 +119,6 @@ public class ProtocolUtils {
     public static void writeVarIntArray(ByteBuf buf, int[] values) {
         for (int varInt : values) {
             writeVarInt(buf, varInt);
-        }
-    }
-
-    @Deprecated
-    public static int readVarIntLength(byte[] array, int startPos) {
-        int numRead = 0;
-        byte read;
-        do {
-            read = array[startPos + numRead];
-            numRead++;
-            if (numRead > 5) {
-                break;
-            }
-        } while ((read & 0b10000000) != 0);
-
-        return numRead;
-    }
-
-    @Deprecated
-    public static byte[] writeVarInt(int value) {
-        List<Byte> buffer = new ArrayList<>(5);
-        do {
-            byte temp = (byte) (value & 0b01111111);
-            // Note: >>> means that the sign bit is shifted with the rest of the number rather than being left alone
-            value >>>= 7;
-            if (value != 0) {
-                temp |= 0b10000000;
-            }
-            buffer.add(temp);
-        } while (value != 0);
-        return Bytes.toArray(buffer);
-    }
-
-    @Deprecated
-    public static class ChunkPos {
-        final int x;
-        final int z;
-
-        public ChunkPos(int x, int z) {
-            this.x = x;
-            this.z = z;
-        }
-
-        public final int x() {
-            return x;
-        }
-
-        public final int z() {
-            return z;
         }
     }
 }

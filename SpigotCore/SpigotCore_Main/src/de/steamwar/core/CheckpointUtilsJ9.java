@@ -20,7 +20,6 @@
 package de.steamwar.core;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.Reflection;
 import de.steamwar.sql.internal.Statement;
 import io.netty.channel.ChannelFuture;
 import net.minecraft.server.MinecraftServer;
@@ -96,9 +95,6 @@ class CheckpointUtilsJ9 {
         }
     }
 
-
-    private static final Reflection.Field<List> channelFutures = Reflection.getField(ServerConnectionListener.class, List.class, 0, ChannelFuture.class);
-
     private static void freezeInternal(Path path) throws Exception {
         Bukkit.getPluginManager().callEvent(new CRIUSleepEvent());
 
@@ -109,9 +105,9 @@ class CheckpointUtilsJ9 {
 
         // Close socket
         ServerConnectionListener serverConnection = MinecraftServer.getServer().getConnection();
-        List<?> channels = channelFutures.get(serverConnection);
-        for (Object future : channels) {
-            ((ChannelFuture) future).channel().close().syncUninterruptibly();
+        List<ChannelFuture> channels = serverConnection.channels;
+        for (ChannelFuture future : channels) {
+            future.channel().close().syncUninterruptibly();
         }
         channels.clear();
 
@@ -145,8 +141,8 @@ class CheckpointUtilsJ9 {
 
         // Reopen socket
         serverConnection.startTcpServerListener(InetAddress.getLoopbackAddress(), port);
-        for (Object future : channels) {
-            ((ChannelFuture) future).channel().config().setAutoRead(true);
+        for (ChannelFuture future : channels) {
+            future.channel().config().setAutoRead(true);
         }
 
         Bukkit.getPluginManager().callEvent(new CRIUWakeupEvent());
