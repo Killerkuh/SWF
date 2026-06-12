@@ -37,8 +37,9 @@ public class ItemUtils {
         return value != null && value.equals(tag);
     }
 
-    public void setItem(ItemStack itemStack, String tag) {
+    public ItemStack setItem(ItemStack itemStack, String tag) {
         setTag(itemStack, ITEM_KEY, tag);
+        return itemStack;
     }
 
     public String getTag(ItemStack itemStack, NamespacedKey key) {
