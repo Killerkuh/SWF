@@ -21,12 +21,8 @@ package de.steamwar.bausystem.features.cannonCore
 
 import de.steamwar.core.SWPlayer
 import de.steamwar.cursor.Cursor
-import de.steamwar.entity.REntity
-import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.entity.Player
-import org.bukkit.event.block.Action
-import java.util.Optional
 
 class EmptyCannonCoreWandDisplay : SWPlayer.Component {
     val coresDisplay: CannonCoresDisplay
@@ -43,5 +39,11 @@ class EmptyCannonCoreWandDisplay : SWPlayer.Component {
         ) { location, hitEntity, action ->
             print("Hello")
         }
+
+        SWPlayer.of(owner).setComponent(this)
+    }
+
+    override fun onUnmount(player: SWPlayer) {
+        player.removeComponent(cursor::class.java)
     }
 }

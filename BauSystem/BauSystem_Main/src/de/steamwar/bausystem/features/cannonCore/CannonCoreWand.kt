@@ -22,21 +22,19 @@ package de.steamwar.bausystem.features.cannonCore
 import de.steamwar.bausystem.utils.ItemUtils
 import de.steamwar.core.SWPlayer
 import de.steamwar.inventory.SWItem
-import de.steamwar.linkage.Linked
 import org.bukkit.Material
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerItemHeldEvent
 import org.bukkit.inventory.ItemStack
 
-@Linked
 object CannonCoreWand: Listener {
     val wandId = "CANNON_CORE_WAND"
     val wandMaterial = Material.BREEZE_ROD
 
 
     fun getWandItem(): ItemStack {
-        val title = "Cannon Core Wand"
+        val title = "§eCannon Core Wand"
         val lore = listOf(
             "§eRight Click §8- §7Create a new cannon core"
         )
@@ -60,9 +58,7 @@ object CannonCoreWand: Listener {
             swPlayer.removeComponent(EmptyCannonCoreWandDisplay::class.java)
         }
         else {
-            // TODO add handling for bound wand
-            val newCursor = EmptyCannonCoreWandDisplay(player)
-            swPlayer.setComponent(newCursor)
+            EmptyCannonCoreWandDisplay(player)
         }
     }
 }

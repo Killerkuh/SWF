@@ -40,7 +40,7 @@ class CannonCoreEntity: RBlockDisplay  {
     }
 
     override fun die() {
-        this.die()
+        super.die()
         hitbox.die()
     }
 }

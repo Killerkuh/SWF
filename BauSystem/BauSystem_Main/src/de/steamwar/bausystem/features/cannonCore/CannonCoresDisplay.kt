@@ -28,15 +28,18 @@ class CannonCoresDisplay: SWPlayer.Component {
     val unlisten: () -> Unit
 
     constructor(owner: Player) {
-        displayServer.addPlayer(owner)
         unlisten = CannonCore.activeCores.observe( { cores ->
             displayServer.entities.forEach { it.die() }
             cores.forEach { CannonCoreEntity(displayServer, it.location) { _, _ -> println("Handler clicked at ${it.location}") } }
         })
     }
 
+    override fun onMount(player: SWPlayer) {
+        displayServer.addPlayer(player.player)
+    }
+
     override fun onUnmount(player: SWPlayer?) {
-        super.onUnmount(player)
         unlisten()
+        displayServer.close()
     }
 }

@@ -24,7 +24,6 @@ import de.steamwar.command.SWCommand
 import de.steamwar.linkage.Linked
 import org.bukkit.entity.Player
 
-@Linked
 object CannonCoreCommand : SWCommand("cannoncore") {
 
     @Register
