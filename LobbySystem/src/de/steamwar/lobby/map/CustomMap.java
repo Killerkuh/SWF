@@ -90,7 +90,7 @@ public class CustomMap implements Listener {
                 }
             }, 200L, 1200L);
         } else {
-            AtomicReference<Long> lastModified = new AtomicReference<>();
+            AtomicReference<Long> lastModified = new AtomicReference<>(Long.MAX_VALUE);
             Bukkit.getScheduler().runTaskTimer(LobbySystem.getInstance(), () -> {
                 long modified = mapFileOrDirectory.lastModified();
                 if (modified > lastModified.get() || update) {
