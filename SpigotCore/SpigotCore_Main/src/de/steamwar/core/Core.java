@@ -5,8 +5,8 @@
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
- *   the Free Software Foundation, either version 3 of the License, or
- *   (at your option) any later version.
+ *   the Free Software Foundation, either versionStrings 3 of the License, or
+ *   (at your option) any later versionStrings.
  *
  *   This program is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -20,7 +20,6 @@
 package de.steamwar.core;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.Reflection;
 import de.steamwar.command.SWCommandUtils;
 import de.steamwar.command.SWTypeMapperCreator;
 import de.steamwar.command.TabCompletionCache;
@@ -49,9 +48,13 @@ public class Core extends JavaPlugin {
 
     public static final Message MESSAGE = new Message("SpigotCore", Core.class.getClassLoader());
 
+    @Getter
     @Deprecated
-    public static int getVersion() {
-        return Reflection.MAJOR_VERSION;
+    private static final int version;
+
+    static {
+        String[] versionStrings = Bukkit.getServer().getBukkitVersion().split("-")[0].split("\\.");
+        version = Integer.parseInt(versionStrings[1]);
     }
 
     @Getter

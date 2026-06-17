@@ -80,7 +80,7 @@ public class Subserver {
     static void shutdown() {
         while (!serverList.isEmpty()) {
             Subserver server = serverList.get(0);
-            server.stop();
+            server.sleep();
         }
     }
 
@@ -138,7 +138,7 @@ public class Subserver {
         writer.println(command);
     }
 
-    public void stop() {
+    public void sleep() {
         try {
             long pid = process.pid();
             if (checkpoint) {
@@ -152,9 +152,32 @@ public class Subserver {
 
         try {
             if (!process.waitFor(1, TimeUnit.MINUTES)) {
-                logger.log(Level.SEVERE, () -> serverName + " did not stop correctly, forcibly stopping!");
-                process.destroyForcibly();
+                forceStop();
             }
+        } catch (InterruptedException e) {
+            logger.log(Level.SEVERE, "Subserver stop interrupted!", e);
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    public void stop() {
+        try {
+            process.destroy();
+            if (!process.waitFor(1, TimeUnit.MINUTES)) {
+                forceStop();
+            } else if (thread.isAlive()) {
+                thread.join();
+            }
+        } catch (InterruptedException e) {
+            logger.log(Level.SEVERE, "Subserver stop interrupted!", e);
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    public void forceStop() {
+        try {
+            logger.log(Level.SEVERE, () -> serverName + " did not stop correctly, forcibly stopping!");
+            process.destroyForcibly();
 
             if (thread.isAlive()) thread.join();
         } catch (InterruptedException e) {
@@ -196,7 +219,7 @@ public class Subserver {
     protected void register() {
         if (Persistent.getInstance().getProxy().getServer(serverName).isPresent()) {
             SecurityException e = new SecurityException("Server already registered: " + serverName);
-            stop();
+            sleep();
             failureCallback.accept(e);
             throw e;
         }

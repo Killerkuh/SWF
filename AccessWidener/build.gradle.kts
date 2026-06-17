@@ -18,21 +18,28 @@
  */
 
 plugins {
-    id 'groovy-gradle-plugin'
-}
-
-sourceSets {
-    main {
-        groovy {
-            srcDirs("src/")
-        }
-    }
-}
-
-repositories {
-    mavenCentral()
+    `java-library`
+    alias(libs.plugins.shadow)
 }
 
 dependencies {
-    implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.21")
+    implementation("org.ow2.asm:asm:9.7")
+    implementation("org.ow2.asm:asm-commons:9.7")
+}
+
+tasks.shadowJar {
+    manifest {
+        attributes(
+            "Manifest-Version" to "1.0",
+            "Build-Jdk-Spec" to "21",
+            "Main-Class" to "de.steamwar.Main",
+            "Premain-Class" to "de.steamwar.Agent",
+            "Can-Retransform-Classes" to "true",
+            "Can-Redefine-Classes" to "true",
+        )
+    }
+}
+
+tasks.build {
+    dependsOn(tasks.shadowJar)
 }

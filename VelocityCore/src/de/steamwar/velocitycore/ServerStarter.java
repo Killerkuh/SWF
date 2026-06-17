@@ -201,8 +201,8 @@ public class ServerStarter {
 
     private void tempWorld(String template) {
         worldDir = TEMP_WORLD_PATH;
-        worldSetup = () -> copyWorld(node, template, worldDir + worldName);
-        worldCleanup = () -> SubserverSystem.deleteFolder(node, worldDir + worldName);
+        worldSetup = () -> copyWorld(node, template, new File(worldDir, worldName).getPath());
+        worldCleanup = () -> SubserverSystem.deleteFolder(node, new File(worldDir, worldName).getPath());
     }
 
     private void buildWithTemp(Player owner) {
@@ -213,7 +213,7 @@ public class ServerStarter {
             if (startingBau(owner)) return false;
 
             Bauserver subserver = Bauserver.get(owner.getUniqueId());
-            if (subserver != null && subserver.isStarted()) subserver.stop();
+            if (subserver != null && subserver.isStarted()) subserver.sleep();
 
             return !startingBau(owner);
         };
@@ -325,7 +325,7 @@ public class ServerStarter {
 
     private void regularStart(String serverName, int port) {
         postStart(constructor.construct(serverName, port, node.startServer(
-                version.getServerJar(), directory, worldDir, worldName, port, arguments.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toArray(String[]::new)
+                version, directory, worldDir, worldName, port, arguments.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toArray(String[]::new)
         ), worldCleanup, null));
     }
 

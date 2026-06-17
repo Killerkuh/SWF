@@ -61,9 +61,9 @@ public class RBlockDisplay extends RDisplay {
 
     private static final EntityDataAccessor<BlockState> blockWatcher = new EntityDataAccessor<>(23, EntityDataSerializers.BLOCK_STATE);
 
-    private void getBlock(boolean ignoreDefault, BiConsumer<Object, Object> packetSink) {
+    private void getBlock(boolean ignoreDefault, EntityDataPacketBuilder packetSink) {
         if (ignoreDefault || !block.getAsString(true).equals(DEFAULT_BLOCK.getAsString(true))) {
-            packetSink.accept(blockWatcher, ((CraftBlockData) block).getState());
+            packetSink.add(blockWatcher, ((CraftBlockData) block).getState());
         }
     }
 }

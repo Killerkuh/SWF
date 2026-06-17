@@ -118,7 +118,6 @@ dependencyResolutionManagement {
             library("nms", "de.steamwar:spigot:1.21.6")
 
             library("axiom", "de.steamwar:axiompaper:RELEASE")
-            library("worldedit", "com.sk89q.worldedit:worldedit-bukkit:7.3.16")
             library("fawe", "de.steamwar:fastasyncworldedit:1.21")
 
             library("velocity", "de.steamwar:velocity:RELEASE")
@@ -161,6 +160,10 @@ dependencyResolutionManagement {
         }
     }
 }
+
+include(
+    "AccessWidener"
+)
 
 include(
     "BauSystem",

@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -64,6 +64,10 @@ class DevServer extends DefaultTask {
     @Optional
     Boolean forceUpgrade = null
 
+    @Input
+    @Optional
+    String worldName = null
+
     DevServer() {
         super()
         doFirst {
@@ -83,13 +87,16 @@ class DevServer extends DefaultTask {
                 }
             }
 
-            worldName = properties.get("worldName")
+            if (template.startsWith("Bau")) {
+                if (properties.containsKey("worldName")) {
+                    worldName = properties.get("worldName")
+                } else {
+                    throw new GradleException("Please supply the 'worldName' in a 'steamwar.properties' files either in this project dir or any parent project!")
+                }
+            }
             host = properties.get("host")
             debugPort = new Random().nextInt(5001, 10000)
 
-            if (worldName == null) {
-                throw new GradleException("Please supply the 'worldName' in a 'steamwar.properties' files either in this project dir or any parent project!")
-            }
             if (host == null) {
                 throw new GradleException("Please supply the 'host' in a 'steamwar.properties' files either in this project dir or any parent project!")
             }
@@ -114,9 +121,6 @@ class DevServer extends DefaultTask {
 
     @Internal
     Boolean running = true
-
-    @Internal
-    String worldName = null
 
     class Finalizer extends DefaultTask {
 
@@ -245,8 +249,10 @@ class DevServer extends DefaultTask {
         for (Map.Entry<String, String> dParam : dParams.entrySet()) {
             devPy.append(" -D${dParam.key}=${dParam.value}")
         }
+        devPy.append(" -Dpaper.disablePluginRemapping=true")
         devPy.append(" $template")
         if (debug) devPy.append(" -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:$debugPort")
+        devPy.append(" -javaagent:/jars/AccessWidener.jar=start")
         if (jvmArgs != null) devPy.append(" $jvmArgs")
         println("Starting $template with command ${devPy.toString()}")
 

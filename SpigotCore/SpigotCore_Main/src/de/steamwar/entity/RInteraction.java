@@ -19,14 +19,13 @@
 
 package de.steamwar.entity;
 
-import de.steamwar.core.BountifulWrapper;
 import lombok.Getter;
 import lombok.Setter;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -61,18 +60,13 @@ public class RInteraction extends REntity implements RInteractableEntity<RIntera
     }
 
     @SafeVarargs
-    protected final void sendPacket(Consumer<Object> packetSink, BiConsumer<Boolean, BiConsumer<Object, Object>>... dataSinkSinks) {
-        List<Object> keyValueData = new ArrayList<>();
+    protected final void sendPacket(Consumer<Object> packetSink, BiConsumer<Boolean, EntityDataPacketBuilder>... dataSinkSinks) {
+        EntityDataPacketBuilder builder = entityDataPacket();
         boolean ignoreDefault = packetSink == updatePacketSink;
-        for (BiConsumer<Boolean, BiConsumer<Object, Object>> dataSinkSink : dataSinkSinks) {
-            dataSinkSink.accept(ignoreDefault, (dataWatcher, value) -> {
-                keyValueData.add(dataWatcher);
-                keyValueData.add(value);
-            });
+        for (BiConsumer<Boolean, EntityDataPacketBuilder> dataSinkSink : dataSinkSinks) {
+            dataSinkSink.accept(ignoreDefault, builder);
         }
-        if (!keyValueData.isEmpty()) {
-            packetSink.accept(getDataWatcherPacket(keyValueData.toArray()));
-        }
+        if (!builder.isEmpty()) builder.send(packetSink);
     }
 
     public void setInteractionWidth(float interactionWidth) {
@@ -80,11 +74,11 @@ public class RInteraction extends REntity implements RInteractableEntity<RIntera
         sendPacket(updatePacketSink, this::getInteractionWidthData);
     }
 
-    private static final Object interactionWidthWatcher = BountifulWrapper.impl.getDataWatcherObject(8, Float.class);
+    private static final EntityDataAccessor<Float> interactionWidthWatcher = new EntityDataAccessor<>(8, EntityDataSerializers.FLOAT);
 
-    private void getInteractionWidthData(boolean ignoreDefault, BiConsumer<Object, Object> dataSink) {
+    private void getInteractionWidthData(boolean ignoreDefault, EntityDataPacketBuilder dataSink) {
         if (ignoreDefault || interactionWidth != 1.0) {
-            dataSink.accept(interactionWidthWatcher, interactionWidth);
+            dataSink.add(interactionWidthWatcher, interactionWidth);
         }
     }
 
@@ -93,11 +87,11 @@ public class RInteraction extends REntity implements RInteractableEntity<RIntera
         sendPacket(updatePacketSink, this::getInteractionHeightData);
     }
 
-    private static final Object interactionHeightWatcher = BountifulWrapper.impl.getDataWatcherObject(9, Float.class);
+    private static final EntityDataAccessor<Float> interactionHeightWatcher = new EntityDataAccessor<>(9, EntityDataSerializers.FLOAT);
 
-    private void getInteractionHeightData(boolean ignoreDefault, BiConsumer<Object, Object> dataSink) {
+    private void getInteractionHeightData(boolean ignoreDefault, EntityDataPacketBuilder dataSink) {
         if (ignoreDefault || interactionHeight != 1.0) {
-            dataSink.accept(interactionHeightWatcher, interactionHeight);
+            dataSink.add(interactionHeightWatcher, interactionHeight);
         }
     }
 
@@ -106,11 +100,11 @@ public class RInteraction extends REntity implements RInteractableEntity<RIntera
         sendPacket(updatePacketSink, this::getResponsiveData);
     }
 
-    private static final Object responsiveWatcher = BountifulWrapper.impl.getDataWatcherObject(10, Boolean.class);
+    private static final EntityDataAccessor<Boolean> responsiveWatcher = new EntityDataAccessor<>(10, EntityDataSerializers.BOOLEAN);
 
-    private void getResponsiveData(boolean ignoreDefault, BiConsumer<Object, Object> dataSink) {
+    private void getResponsiveData(boolean ignoreDefault, EntityDataPacketBuilder dataSink) {
         if (ignoreDefault || !responsive) {
-            dataSink.accept(responsiveWatcher, responsive);
+            dataSink.add(responsiveWatcher, responsive);
         }
     }
 }

@@ -20,9 +20,12 @@
 package de.steamwar.misslewars.slowmo;
 
 import de.steamwar.misslewars.MissileWars;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.TickRateManager;
 import org.bukkit.Bukkit;
 
 public class SlowMoRunner {
+    private static TickRateManager tickRateManager = MinecraftServer.getServer().tickRateManager();
 
     private static long currentTime = 0;
     private static long current = 0;
@@ -40,14 +43,14 @@ public class SlowMoRunner {
             if (currentTime > 0) {
                 current += 1;
                 if (current % 5 == 0) {
-                    SlowMoUtils.unfreeze();
+                    tickRateManager.setFrozen(false);
                     current = 0;
                 } else {
-                    SlowMoUtils.freeze();
+                    tickRateManager.setFrozen(true);
                 }
                 currentTime--;
             } else {
-                SlowMoUtils.unfreeze();
+                tickRateManager.setFrozen(false);
             }
         }, 0, 1);
     }
