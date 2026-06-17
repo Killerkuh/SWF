@@ -37,7 +37,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.lang.reflect.Field;
 import java.util.Optional;
 
-@Linked
+// @Linked
 public class AdvancementsManager extends BasicListener {
 
     private static SelectAdvancementTabPacket selectAdvancementTabPacket;
