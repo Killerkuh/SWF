@@ -21,7 +21,6 @@ package de.steamwar.bausystem.features.cannonCore
 
 import de.steamwar.bausystem.SWUtils
 import de.steamwar.command.SWCommand
-import de.steamwar.linkage.Linked
 import org.bukkit.entity.Player
 
 object CannonCoreCommand : SWCommand("cannoncore") {

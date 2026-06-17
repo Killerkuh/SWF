@@ -26,10 +26,11 @@ import org.bukkit.entity.Player
 
 class EmptyCannonCoreWandDisplay : SWPlayer.Component {
     val coresDisplay: CannonCoresDisplay
-    val cursor: Cursor
+    var cursor: Cursor
 
     constructor(owner: Player) {
         coresDisplay = CannonCoresDisplay(owner)
+        SWPlayer.of(owner).setComponent(this)
 
         cursor = Cursor(
             coresDisplay.displayServer, owner, Material.GLASS, Material.COMMAND_BLOCK,
@@ -39,11 +40,18 @@ class EmptyCannonCoreWandDisplay : SWPlayer.Component {
         ) { location, hitEntity, action ->
             print("Hello")
         }
+    }
 
-        SWPlayer.of(owner).setComponent(this)
+    override fun onMount(player: SWPlayer) {
+        coresDisplay.onMount(player)
     }
 
     override fun onUnmount(player: SWPlayer) {
-        player.removeComponent(cursor::class.java)
+
+        player.getComponent(Cursor::class.java)
+            .filter { it === cursor }
+            .ifPresent { player.removeComponent(Cursor::class.java) }
+
+        coresDisplay.onUnmount(player)
     }
 }
