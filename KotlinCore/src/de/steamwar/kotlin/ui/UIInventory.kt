@@ -43,6 +43,8 @@ abstract class UIInventory(val player: Player): ObserverListener() {
         open()
     }
 
+    override fun update() = render()
+
     protected fun inventory(size: Int, title: String, init: WindowContext.() -> Unit) {
         window = UIWindow(size, title, player, init)
     }
