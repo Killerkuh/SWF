@@ -19,19 +19,11 @@
 
 plugins {
     `kotlin-dsl`
-    `groovy-gradle-plugin`
 }
 
 repositories {
     mavenCentral()
     gradlePluginPortal()
-}
-
-sourceSets {
-    main {
-        groovy.srcDirs("src/main/groovy")
-        kotlin.srcDirs("src/main/kotlin")
-    }
 }
 
 dependencies {

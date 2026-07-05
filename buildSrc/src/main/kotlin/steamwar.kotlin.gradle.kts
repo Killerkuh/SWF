@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -18,7 +18,14 @@
  */
 
 plugins {
-    id 'java-library'
+    `java-library`
+    id("org.jetbrains.kotlin.jvm")
+}
+
+val libs = the<VersionCatalogsExtension>().named("libs")
+
+kotlin {
+    jvmToolchain(21)
 }
 
 java {
@@ -27,7 +34,7 @@ java {
 }
 
 tasks.compileJava {
-    options.encoding "UTF-8"
+    options.encoding = "UTF-8"
 }
 
 sourceSets {
@@ -35,6 +42,10 @@ sourceSets {
         java {
             srcDirs("src/")
             exclude("**/*.kt")
+        }
+        kotlin {
+            srcDirs("src/")
+            exclude("**/*.java")
         }
         resources {
             srcDirs("src/")
@@ -46,6 +57,10 @@ sourceSets {
             srcDirs("testsrc/")
             exclude("**/*.kt")
         }
+        kotlin {
+            srcDirs("testsrc/")
+            exclude("**/*.java")
+        }
         resources {
             srcDirs("testsrc/")
             exclude("**/*.java", "**/*.kt")
@@ -54,8 +69,9 @@ sourceSets {
 }
 
 dependencies {
-    annotationProcessor libs.lombok
-    compileOnly libs.lombok
-    testCompileOnly libs.lombok
-    testAnnotationProcessor libs.lombok
+    val lombok = libs.findLibrary("lombok").get()
+    annotationProcessor(lombok)
+    compileOnly(lombok)
+    testCompileOnly(lombok)
+    testAnnotationProcessor(lombok)
 }
