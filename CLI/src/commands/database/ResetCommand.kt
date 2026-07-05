@@ -22,9 +22,11 @@ class ResetCommand : CliktCommand() {
 
             val schema = schemaFile.readText()
 
+            execute("SET FOREIGN_KEY_CHECKS=0;") { }
+
             val tables = execute("SHOW TABLES;") { it.getString(1) }
             for (table in tables) {
-                execute("DROP TABLE IF EXISTS $table;") { }
+                execute("DROP TABLE IF EXISTS `${table.replace("`", "``")}`;") { }
             }
 
             execute(schema) { }
@@ -33,6 +35,8 @@ class ResetCommand : CliktCommand() {
                 ?: throw CliktError("Reset seed file not found!")
 
             execute(seed.readText()) { }
+
+            execute("SET FOREIGN_KEY_CHECKS=1;") { }
 
             echo(TextColors.brightGreen(TextStyles.bold("Database reset!")))
         }
