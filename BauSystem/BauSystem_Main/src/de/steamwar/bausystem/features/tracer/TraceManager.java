@@ -376,17 +376,18 @@ public class TraceManager implements Listener {
         }
 
         if (isolateFlag.isEmpty() && playerTraceShowData.hasViewFlagOnly(IsolateFlag.class) && records.length != 0) {
-            playerTraceShowData = new PlayerTraceShowData(BundleFilter.DEFAULT);
-            showDataPerRegionPerPlayer.get(region).put(player, playerTraceShowData);
+            playerTraceShowData.removeViewFlag(IsolateFlag.class);
         }
 
         PlayerTraceShowData finalPlayerTraceShowData = playerTraceShowData;
         tracesByRegion.getOrDefault(region, Collections.emptyMap()).forEach((integer, trace) -> {
-            if (trace.getUuid() == ptrace.getUuid()) {
+            if (trace.getUuid() == ptrace.getUuid() || finalPlayerTraceShowData.hasNoViewFlags()) {
                 trace.render(player, finalPlayerTraceShowData);
                 followerMap.getOrDefault(player, Collections.emptySet()).forEach(follower -> {
                     trace.render(follower, finalPlayerTraceShowData);
                 });
+            } else {
+                trace.hide(player);
             }
         });
     }
