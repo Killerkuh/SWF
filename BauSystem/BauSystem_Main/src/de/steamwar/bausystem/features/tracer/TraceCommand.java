@@ -154,7 +154,7 @@ public class TraceCommand extends SWCommand {
     @Register(value = "isolate", description = "TRACE_COMMAND_HELP_ISOLATE")
     public void isolate(@Validator Player player, Trace trace, @ErrorMessage("TRACE_RECORD_ID_INVALID") TNTPoint... records) {
         if (records.length == 0) {
-            TraceManager.instance.isolate(player, trace, trace.getRecords().toArray(new TNTPoint[0]));
+            TraceManager.instance.isolate(player, trace, trace.getRecords().toArray(TNTPoint[]::new));
         } else {
             TraceManager.instance.isolate(player, trace, records);
         }
