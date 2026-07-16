@@ -930,7 +930,7 @@ public final class GameModeConfig<M, W> {
         public final boolean PersonalKits;
 
         /**
-         * Maximal blast resistance for the blocks
+         * Maximal blast resistance for the blocks in the kit
          *
          * @implSpec {@code 9.0} by default
          */
