@@ -55,7 +55,7 @@ public class ServerStarter {
     public static final String WORLDS_BASE_PATH = WORLDS_FOLDER + "/userworlds";
     public static final String BUILDER_BASE_PATH = WORLDS_FOLDER + "/builder";
 
-    private static final String WORLDS_STORAGE_BASE_PATH = "/mnt/storage/worlds/userworlds";
+    public static final String WORLDS_STORAGE_BASE_PATH = "/mnt/storage/worlds/userworlds";
 
     private File directory = null;
     private String worldDir = null;
