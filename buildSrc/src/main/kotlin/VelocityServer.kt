@@ -24,11 +24,11 @@ open class VelocityServer : DevServer() {
 
     @get:Input
     @get:Optional
-    var packetDecodeLogging: Boolean = false
+    var packetDecodeLogging: Boolean? = false
 
     init {
         doFirst {
-            if (packetDecodeLogging) dParams.put("velocity.packet-decode-logging", "true")
+            if (packetDecodeLogging == true) dParams.put("velocity.packet-decode-logging", "true")
         }
     }
 }
