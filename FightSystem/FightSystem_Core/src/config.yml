@@ -64,6 +64,8 @@ Arena:
   AllowMissiles: false # defaults to true if EnterStages are present otherwise 'false'
   # Denotes that there is no floor for this GameMode
   NoFloor: false # defaults to false if missing
+  windchargesCanCrossMiddle: false # defaults to false if missing
+  windchargesInteractWithBlocks: false # defaults to false if missing
 
 Schematic:
   # The size of the schematics

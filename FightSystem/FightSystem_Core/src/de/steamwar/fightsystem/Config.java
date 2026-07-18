@@ -64,6 +64,9 @@ public class Config {
     private static final int BlueToRedY;
     public static final int BlueToRedZ;
 
+    public static final boolean WindchargesCanCrossMiddle;
+    public static final boolean WindchargesInteractWithBlocks;
+
     //schematic parameter
     public static final boolean OnlyPublicSchematics;
 
@@ -102,6 +105,8 @@ public class Config {
         CheckSchemID = Integer.parseInt(System.getProperty("checkSchemID", "0"));
         PrepareSchemID = Integer.parseInt(System.getProperty("prepareSchemID", "0"));
         ReplayID = Integer.parseInt(System.getProperty("replay", "0"));
+        WindchargesCanCrossMiddle = Boolean.getBoolean(System.getProperty("windchargesCanCrossMiddle", "false"));
+        WindchargesInteractWithBlocks = Boolean.getBoolean(System.getProperty("windchargesInteractWithBlocks", "false"));
 
         String configFile = System.getProperty("config", "config.yml");
         if (!new File(FightSystem.getPlugin().getDataFolder(), configFile).exists()) {
