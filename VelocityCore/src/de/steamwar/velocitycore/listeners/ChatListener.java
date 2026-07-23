@@ -230,15 +230,17 @@ public class ChatListener extends BasicListener {
         if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.Mute)) return true;
 
         if (message.contains("LIXFEL")) {
-            specialAlert(sender, "Lixfel", "CHAT_LIXFEL_", 3, 6, 11, 12, 15);
+            specialAlert(sender, "Lixfel", "CHAT_LIXFEL_", true, 3, 6, 11, 12, 15);
         }
         if (message.contains("YOYONOW")) {
-            specialAlert(sender, "YoyoNow", "CHAT_YOYONOW_", 3, 6, 11, 12);
+            specialAlert(sender, "YoyoNow", "CHAT_YOYONOW_", true, 3, 6, 11, 12);
         }
         if (message.contains("CHAOSCAOT")) {
-            specialAlert(sender, "Chaoscaot", "CHAT_CHAOSCAOT_", 3, 6, 11, 12, 15, 17);
+            specialAlert(sender, "Chaoscaot", "CHAT_CHAOSCAOT_", true, 3, 6, 11, 12, 15, 17);
         }
-
+        if (message.contains("JAJAKINGS")||message.contains("jaja"))  {
+            specialAlert(sender, "JajaKings", "CHAT_JAJAKINGS_", false, 3, 7, 13, 16, 18);
+        }
         return false;
     }
 
@@ -290,8 +292,10 @@ public class ChatListener extends BasicListener {
         return false;
     }
 
-    private static void specialAlert(Chatter sender, String name, String baseMessage, int... delay) {
-        sender.system("CHAT_LIXFEL_ACTION_BAR");
+    private static void specialAlert(Chatter sender, String name, String baseMessage, boolean devs, int... delay) {
+        if (devs) {
+            sender.system("CHAT_LIXFEL_ACTION_BAR");
+        }
         for (int i = 0; i < delay.length; i++) {
             int finalI = i;
             VelocityCore.schedule(() -> sender.prefixless("CHAT_MSG", name, sender.user(), new Message(baseMessage + (finalI + 1)))).delay(delay[i], TimeUnit.SECONDS).schedule();
