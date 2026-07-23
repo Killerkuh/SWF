@@ -238,6 +238,9 @@ public class ChatListener extends BasicListener {
         if (message.contains("CHAOSCAOT")) {
             specialAlert(sender, "Chaoscaot", "CHAT_CHAOSCAOT_", 3, 6, 11, 12, 15, 17);
         }
+        if (message.contains("ITONA")) {
+            specialAlert(sender, "ItonaCA", "CHAT_ITONA_", 3, 6, 11, 12, 15);
+        }
 
         return false;
     }
