@@ -20,10 +20,12 @@
 package de.steamwar.fightsystem.winconditions;
 
 import de.steamwar.fightsystem.FightSystem;
-import de.steamwar.fightsystem.countdown.Countdown;
 import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.fight.FightTeam;
-import de.steamwar.fightsystem.states.StateDependentCountdown;
+import de.steamwar.fightsystem.states.FightState;
+import de.steamwar.gamecore.state.StateDependentCountdown;
+import de.steamwar.gamecore.countdown.Countdown;
+import de.steamwar.gamecore.wincondition.GameResult;
 import lombok.Getter;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -31,13 +33,12 @@ import org.bukkit.entity.LivingEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.ToDoubleFunction;
-import java.util.stream.Collectors;
 
-public abstract class Wincondition {
+public abstract class Wincondition implements de.steamwar.gamecore.wincondition.WinCondition<FightTeam> {
 
     @Getter
     protected static WinconditionBasePercent percentWincondition = null;
-    protected static StateDependentCountdown timeOverCountdown = null;
+    protected static StateDependentCountdown<FightState> timeOverCountdown = null;
     @Getter
     protected static final List<PrintableWincondition> printableWinconditions = new ArrayList<>();
 
@@ -45,6 +46,11 @@ public abstract class Wincondition {
 
     protected Wincondition(String windescription) {
         this.windescription = windescription;
+    }
+
+    @Override
+    public String id() {
+        return windescription;
     }
 
     public static Countdown getTimeOverCountdown() {
@@ -63,12 +69,12 @@ public abstract class Wincondition {
     }
 
     protected void comparisonWin(ToDoubleFunction<FightTeam> evaluate, String winMessage, String tieMessage) {
-        double max = Fight.teams().stream().mapToDouble(evaluate).max().orElseThrow(() -> new SecurityException("No teams present"));
-        List<FightTeam> teams = Fight.teams().stream().filter(team -> evaluate.applyAsDouble(team) == max).collect(Collectors.toList());
-        if (teams.size() > 1) {
-            win(null, tieMessage);
+        GameResult<FightTeam> result = de.steamwar.gamecore.wincondition.WinConditions.winnerByScore(Fight.teams(), evaluate);
+        if (result instanceof GameResult.Winner<FightTeam> winner) {
+            FightTeam team = winner.getWinner();
+            win(team, winMessage, team.getColoredName());
         } else {
-            win(teams.get(0), winMessage, teams.get(0).getColoredName());
+            win(null, tieMessage);
         }
     }
 }

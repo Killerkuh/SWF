@@ -27,6 +27,7 @@ kotlin {
 
 dependencies {
     compileOnly(libs.paperapi)
+    compileOnly(project(":GameCore", "default"))
     compileOnly(project(":SpigotCore", "default"))
     compileOnly(project(":KotlinCore", "default"))
 }

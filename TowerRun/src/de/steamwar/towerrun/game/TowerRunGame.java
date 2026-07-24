@@ -20,6 +20,7 @@
 package de.steamwar.towerrun.game;
 
 import de.steamwar.core.CraftbukkitWrapper;
+import de.steamwar.gamecore.wincondition.GameResult;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.towerrun.TowerRun;
 import de.steamwar.towerrun.config.Config;
@@ -116,6 +117,14 @@ public class TowerRunGame {
 
         if (Config.event()) {
             Config.EVENT_FIGHT.setErgebnis(3);
+        }
+    }
+
+    public static void complete(GameResult<TowerRunPlayer> result) {
+        if (result instanceof GameResult.Winner<TowerRunPlayer> winner) {
+            win(winner.getWinner());
+        } else {
+            tie();
         }
     }
 

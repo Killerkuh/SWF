@@ -30,6 +30,11 @@ dependencies {
     implementation(project(":FightSystem:FightSystem_Core"))
 }
 
+tasks.withType<FightServer>().configureEach {
+    dependsOn(":KotlinCore:shadowJar")
+    dependsOn(":GameCore:jar")
+}
+
 tasks.register<FightServer>("HalloweenWS") {
     group = "run"
     description = "Run a Halloween 1.21 Fight Replay Server"

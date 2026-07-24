@@ -19,7 +19,7 @@
 
 package de.steamwar.fightsystem.ai;
 
-import de.steamwar.fightsystem.ArenaMode;
+import de.steamwar.gamecore.ArenaMode;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.fight.FightTeam;
 import lombok.AllArgsConstructor;

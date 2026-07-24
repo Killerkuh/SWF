@@ -20,6 +20,7 @@
 package de.steamwar.tntleague.game
 
 import de.steamwar.message.SubMessage
+import de.steamwar.gamecore.team.GameTeam
 import de.steamwar.tntleague.colorByTeam
 import de.steamwar.tntleague.config.TNTLeagueWorldConfig
 import de.steamwar.tntleague.config.TeamConfig
@@ -36,7 +37,7 @@ import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 
-data class TNTLeagueTeam(val config: TeamConfig) {
+data class TNTLeagueTeam(val config: TeamConfig) : GameTeam<Player> {
 
     var leader: Player? = null
         set(player) {
@@ -82,11 +83,7 @@ data class TNTLeagueTeam(val config: TeamConfig) {
     var coins: Int = 0
 
     val opposite: TNTLeagueTeam
-        get() = when (this) {
-            TNTLeagueGame.redTeam -> TNTLeagueGame.blueTeam
-            TNTLeagueGame.blueTeam -> TNTLeagueGame.redTeam
-            else -> error("Invalid Team")
-        }
+        get() = TNTLeagueGame.opposite(this)
 
     val ergebnisInt: Int
         get() = when (this) {
@@ -94,6 +91,21 @@ data class TNTLeagueTeam(val config: TeamConfig) {
             TNTLeagueGame.blueTeam -> 3
             else -> error("Invalid Team")
         }
+
+    override fun teamId() =
+        name.message
+
+    override fun members(): Collection<Player> =
+        members
+
+    override fun leader(): Player? =
+        leader
+
+    override fun ready() =
+        isReady
+
+    override fun contains(member: Player) =
+        member in members
 
     fun join(player: Player): Boolean {
         members.add(player)

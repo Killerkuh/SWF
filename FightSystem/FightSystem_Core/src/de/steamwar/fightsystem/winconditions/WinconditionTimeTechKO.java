@@ -20,7 +20,10 @@
 package de.steamwar.fightsystem.winconditions;
 
 import de.steamwar.fightsystem.Config;
-import de.steamwar.fightsystem.countdown.Countdown;
+import de.steamwar.fightsystem.FightSystem;
+import de.steamwar.fightsystem.countdown.FightCountdownAdapter;
+import de.steamwar.gamecore.countdown.Countdown;
+import de.steamwar.gamecore.countdown.StandardCountdown;
 import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.states.FightState;
@@ -109,17 +112,17 @@ public class WinconditionTimeTechKO extends Wincondition implements Listener {
         });
     }
 
-    private class TechKOCountdown extends Countdown {
+    private class TechKOCountdown extends StandardCountdown {
         private final FightTeam team;
 
         public TechKOCountdown(FightTeam team, int countdownTime) {
-            super(countdownTime, new Message("TECHKO_COUNTDOWN", team.getColoredName()), SWSound.BLOCK_NOTE_PLING, false);
+            super(FightSystem.getPlugin(), countdownTime, FightCountdownAdapter.presentation(new Message("TECHKO_COUNTDOWN", team.getColoredName()), SWSound.BLOCK_NOTE_PLING, false));
             this.team = team;
             super.enable();
         }
 
         @Override
-        public void countdownFinished() {
+        protected void countdownFinished() {
             win(Fight.getOpposite(team), "WIN_TECHKO", team.getColoredName());
         }
     }

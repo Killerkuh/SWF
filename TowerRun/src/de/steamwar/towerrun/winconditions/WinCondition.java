@@ -19,6 +19,7 @@
 
 package de.steamwar.towerrun.winconditions;
 
+import de.steamwar.towerrun.game.TowerRunPlayer;
 import de.steamwar.towerrun.state.GameStateBukkitListener;
 import de.steamwar.towerrun.state.GameStates;
 import lombok.Getter;
@@ -27,7 +28,7 @@ import lombok.Setter;
 import java.util.EnumSet;
 
 @Getter
-public abstract class WinCondition extends GameStateBukkitListener {
+public abstract class WinCondition extends GameStateBukkitListener implements de.steamwar.gamecore.wincondition.WinCondition<TowerRunPlayer> {
 
     private final String name;
     @Setter
@@ -36,6 +37,16 @@ public abstract class WinCondition extends GameStateBukkitListener {
     protected WinCondition(String name) {
         super(EnumSet.of(GameStates.RUNNING));
         this.name = name;
+    }
+
+    @Override
+    public String id() {
+        return name;
+    }
+
+    @Override
+    public boolean active() {
+        return active;
     }
 
     @Override

@@ -22,7 +22,7 @@ package de.steamwar.tntleague
 import de.steamwar.message.Message
 import de.steamwar.tntleague.command.*
 import de.steamwar.tntleague.events.GlobalListener
-import de.steamwar.tntleague.events.LobbyListener
+import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.game.TNTLeagueTeam
 import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
@@ -38,8 +38,8 @@ class TNTLeague : JavaPlugin() {
     override fun onEnable() {
         message = Message("de.steamwar.tntleague.TNTLeague", classLoader)
 
-        server.pluginManager.registerEvents(LobbyListener, this)
         server.pluginManager.registerEvents(GlobalListener, this)
+        TNTLeagueGame.initialize()
 
         logger.info("TNTLeague enabled")
 

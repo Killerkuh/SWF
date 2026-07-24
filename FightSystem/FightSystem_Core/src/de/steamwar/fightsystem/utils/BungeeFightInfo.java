@@ -19,11 +19,12 @@
 
 package de.steamwar.fightsystem.utils;
 
-import de.steamwar.fightsystem.ArenaMode;
+import de.steamwar.gamecore.ArenaMode;
+import de.steamwar.gamecore.countdown.Countdown;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.states.FightState;
-import de.steamwar.fightsystem.states.StateDependentCountdown;
+import de.steamwar.gamecore.state.StateDependentCountdown;
 import de.steamwar.fightsystem.states.StateDependentTask;
 import de.steamwar.linkage.Linked;
 import de.steamwar.network.NetworkSender;
@@ -41,6 +42,7 @@ public class BungeeFightInfo {
     }
 
     private void send() {
+        Countdown mainCountdown = StateDependentCountdown.getMainCountdown(FightState.lifecycle);
         NetworkSender.send(new FightInfoPacket(
                 Config.world.getName(),
                 Config.GameModeConfig.Schematic.Type.toDB(),
@@ -48,7 +50,7 @@ public class BungeeFightInfo {
                 Fight.getBlueTeam().getColoredName(),
                 Fight.getRedTeam().getColoredName(),
                 FightState.getFightState().name(),
-                StateDependentCountdown.getMainCountdown() != null ? StateDependentCountdown.getMainCountdown().getTimeLeft() : 0,
+                mainCountdown != null ? mainCountdown.getTimeLeft() : 0,
                 Fight.getBlueTeam().getLeader() != null ? Fight.getBlueTeam().getLeader().getUser().getId() : 0,
                 Fight.getRedTeam().getLeader() != null ? Fight.getRedTeam().getLeader().getUser().getId() : 0,
                 Fight.getBlueTeam().getSchematic(),

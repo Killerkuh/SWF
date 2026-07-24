@@ -23,7 +23,7 @@ import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.countdown.TimeOverCountdown;
 import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.states.FightState;
-import de.steamwar.fightsystem.states.StateDependentCountdown;
+import de.steamwar.gamecore.state.StateDependentCountdown;
 
 import java.util.function.ToDoubleFunction;
 
@@ -32,7 +32,12 @@ public abstract class WinconditionComparisonTimeout extends Wincondition {
     public WinconditionComparisonTimeout(Winconditions wincondition, String windescription, String winMessage, ToDoubleFunction<FightTeam> evaluate) {
         super(windescription);
         if (Config.GameModeConfig.WinConditions.contains(wincondition)) {
-            timeOverCountdown = new StateDependentCountdown(wincondition, FightState.Running, new TimeOverCountdown(() -> comparisonWin(evaluate, winMessage, "WIN_TIME_OVER")));
+            timeOverCountdown = new StateDependentCountdown<>(
+                    FightState.lifecycle,
+                    true,
+                    FightState.Running,
+                    new TimeOverCountdown(() -> comparisonWin(evaluate, winMessage, "WIN_TIME_OVER"))
+            );
         }
     }
 }

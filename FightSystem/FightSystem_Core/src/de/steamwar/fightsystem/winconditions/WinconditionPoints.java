@@ -24,7 +24,7 @@ import de.steamwar.fightsystem.countdown.TimeOverCountdown;
 import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.fight.FightTeam;
 import de.steamwar.fightsystem.states.FightState;
-import de.steamwar.fightsystem.states.StateDependentCountdown;
+import de.steamwar.gamecore.state.StateDependentCountdown;
 import de.steamwar.fightsystem.states.StateDependentListener;
 import de.steamwar.fightsystem.utils.Message;
 import de.steamwar.linkage.Linked;
@@ -54,7 +54,12 @@ public class WinconditionPoints extends WinconditionBasePercent implements Liste
         new StateDependentListener(Winconditions.POINTS, FightState.Ingame, this);
 
         if (Config.GameModeConfig.WinConditions.contains(Winconditions.POINTS)) {
-            timeOverCountdown = new StateDependentCountdown(Winconditions.POINTS, FightState.Running, new TimeOverCountdown(this::timeOver));
+            timeOverCountdown = new StateDependentCountdown<>(
+                    FightState.lifecycle,
+                    true,
+                    FightState.Running,
+                    new TimeOverCountdown(this::timeOver)
+            );
         }
     }
 

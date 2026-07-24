@@ -22,6 +22,8 @@ package de.steamwar.fightsystem;
 import de.steamwar.data.GameModeConfigUtils;
 import de.steamwar.fightsystem.utils.Region;
 import de.steamwar.fightsystem.winconditions.Winconditions;
+import de.steamwar.gamecore.ArenaMode;
+import de.steamwar.gamecore.config.GameRuntimeProperties;
 import de.steamwar.sql.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -44,6 +46,7 @@ public class Config {
     }
 
     public static final World world = Bukkit.getWorlds().get(0);
+    public static final GameRuntimeProperties RuntimeProperties = GameRuntimeProperties.load();
 
     public static final GameModeConfig<Material, Winconditions> GameModeConfig;
 
@@ -99,11 +102,11 @@ public class Config {
     public static final int ReplayID;
 
     static {
-        CheckSchemID = Integer.parseInt(System.getProperty("checkSchemID", "0"));
-        PrepareSchemID = Integer.parseInt(System.getProperty("prepareSchemID", "0"));
-        ReplayID = Integer.parseInt(System.getProperty("replay", "0"));
+        CheckSchemID = RuntimeProperties.getCheckSchematicId();
+        PrepareSchemID = RuntimeProperties.getPrepareSchematicId();
+        ReplayID = RuntimeProperties.getReplayId();
 
-        String configFile = System.getProperty("config", "config.yml");
+        String configFile = RuntimeProperties.getConfigFile();
         if (!new File(FightSystem.getPlugin().getDataFolder(), configFile).exists()) {
             FightSystem.getPlugin().saveDefaultConfig();
             Bukkit.getLogger().log(Level.SEVERE, "Arenaconfig fehlt!");
@@ -209,7 +212,7 @@ public class Config {
 
         BlueInsetRegion = new Region(BluePasteRegion.getMinX() + GameModeConfig.Schematic.Inset.x, BluePasteRegion.getMinY() + GameModeConfig.Schematic.Inset.bottom, BluePasteRegion.getMinZ() + GameModeConfig.Schematic.Inset.z, BluePasteRegion.getMaxX() - GameModeConfig.Schematic.Inset.x, BluePasteRegion.getMaxY() - GameModeConfig.Schematic.Inset.top, BluePasteRegion.getMaxZ() - GameModeConfig.Schematic.Inset.z);
 
-        int eventKampfID = Integer.parseInt(System.getProperty("fightID", "0"));
+        int eventKampfID = RuntimeProperties.getFightId();
         if (eventKampfID >= 1) {
             EventKampf = EventFight.byId(eventKampfID);
             if (EventKampf == null) {
@@ -264,32 +267,9 @@ public class Config {
             SpectatePort = -ReplayID;
         }
 
-        String blueLeader = System.getProperty("blueLeader", null);
-        String redLeader = System.getProperty("redLeader", null);
-        if (blueLeader != null) {
-            BlueLeader = UUID.fromString(blueLeader);
-        } else {
-            BlueLeader = null;
-        }
-        if (redLeader != null) {
-            RedLeader = UUID.fromString(redLeader);
-        } else {
-            RedLeader = null;
-        }
-
-        if (CheckSchemID != 0) {
-            mode = ArenaMode.CHECK;
-        } else if (PrepareSchemID != 0) {
-            mode = ArenaMode.PREPARE;
-        } else if (eventKampfID >= 1) {
-            mode = ArenaMode.EVENT;
-        } else if (eventKampfID == -1) {
-            mode = ArenaMode.TEST;
-        } else if (ReplayID != 0) {
-            mode = ArenaMode.REPLAY;
-        } else {
-            mode = ArenaMode.NORMAL;
-        }
+        BlueLeader = RuntimeProperties.getBlueLeader();
+        RedLeader = RuntimeProperties.getRedLeader();
+        mode = ArenaMode.from(RuntimeProperties);
     }
 
     public static boolean test() {
@@ -297,7 +277,7 @@ public class Config {
     }
 
     public static boolean replayserver() {
-        return ReplayID < 0;
+        return RuntimeProperties.isReplayServer();
     }
 
     public static boolean blueNegZ() {

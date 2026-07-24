@@ -21,13 +21,14 @@ package de.steamwar.fightsystem.event;
 
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
-import de.steamwar.fightsystem.countdown.Countdown;
+import de.steamwar.fightsystem.countdown.FightCountdownAdapter;
 import de.steamwar.fightsystem.record.GlobalRecorder;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependent;
 import de.steamwar.fightsystem.utils.Message;
 import de.steamwar.fightsystem.utils.SWSound;
 import de.steamwar.fightsystem.winconditions.Winconditions;
+import de.steamwar.gamecore.countdown.StandardCountdown;
 import de.steamwar.linkage.Linked;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.EntityType;
@@ -139,14 +140,14 @@ public class HellsBells {
         }.register();
     }
 
-    private class HellsBellsCountdown extends Countdown {
+    private class HellsBellsCountdown extends StandardCountdown {
 
         public HellsBellsCountdown(int time) {
-            super(time, new Message("HELLS_BELLS_COUNTDOWN"), SWSound.BLOCK_NOTE_BASS, true);
+            super(FightSystem.getPlugin(), time, FightCountdownAdapter.presentation(new Message("HELLS_BELLS_COUNTDOWN"), SWSound.BLOCK_NOTE_BASS, true));
         }
 
         @Override
-        public void countdownFinished() {
+        protected void countdownFinished() {
             drop();
             startCountdown();
         }

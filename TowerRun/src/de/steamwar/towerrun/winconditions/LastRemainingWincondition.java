@@ -39,8 +39,8 @@ public class LastRemainingWincondition extends WinCondition {
         TowerRunGame.PLAYERS_ALIVE.remove(tPlayer);
         TowerRunGame.PLAYERS_ESCAPED.remove(tPlayer);
         tPlayer.player().setGameMode(GameMode.SPECTATOR);
-        if (TowerRunGame.PLAYERS_ALIVE.size() == 1 && TowerRunGame.PLAYERS_ESCAPED.isEmpty()) {
-            TowerRunGame.win(TowerRunGame.PLAYERS_ALIVE.get(0));
+        if (TowerRunGame.PLAYERS_ESCAPED.isEmpty() && TowerRunGame.PLAYERS_ALIVE.size() == 1) {
+            TowerRunGame.complete(de.steamwar.gamecore.wincondition.WinConditions.lastRemaining(TowerRunGame.PLAYERS_ALIVE));
         }
     }
 
@@ -50,8 +50,8 @@ public class LastRemainingWincondition extends WinCondition {
         if (TowerRunGame.isAlive(tPlayer)) {
             TowerRunGame.PLAYERS_ALIVE.remove(tPlayer);
             TowerRunGame.PLAYERS_ESCAPED.remove(tPlayer);
-            if (TowerRunGame.PLAYERS_ALIVE.size() == 1 && TowerRunGame.PLAYERS_ESCAPED.isEmpty()) {
-                TowerRunGame.win(TowerRunGame.PLAYERS_ALIVE.get(0));
+            if (TowerRunGame.PLAYERS_ESCAPED.isEmpty() && TowerRunGame.PLAYERS_ALIVE.size() == 1) {
+                TowerRunGame.complete(de.steamwar.gamecore.wincondition.WinConditions.lastRemaining(TowerRunGame.PLAYERS_ALIVE));
             }
         }
     }

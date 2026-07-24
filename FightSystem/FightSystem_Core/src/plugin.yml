@@ -7,6 +7,7 @@ main: de.steamwar.fightsystem.FightSystem
 softdepend:
   - SpigotCore
 depend:
+  - GameCore
   - WorldEdit
 api-version: "1.13"
 

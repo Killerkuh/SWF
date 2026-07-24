@@ -19,6 +19,8 @@
 
 package de.steamwar.misslewars;
 
+import de.steamwar.gamecore.ArenaMode;
+import de.steamwar.gamecore.config.GameRuntimeProperties;
 import de.steamwar.sql.Event;
 import de.steamwar.sql.EventFight;
 import de.steamwar.sql.Team;
@@ -35,6 +37,9 @@ import java.util.logging.Level;
 public class Config {
     private Config() {
     }
+
+    public static final GameRuntimeProperties RuntimeProperties = GameRuntimeProperties.load();
+    public static final ArenaMode mode = ArenaMode.from(RuntimeProperties);
 
     public static final int ArenaMinX;
     public static final int ArenaMaxX;
@@ -108,17 +113,13 @@ public class Config {
         BluePortalZ = blue.getInt("PortalZ");
         BlueSpawn = new Location(Bukkit.getWorlds().get(0), blue.getDouble("SpawnX"), blue.getDouble("SpawnY"), blue.getDouble("SpawnZ"), (float) blue.getDouble("SpawnYaw"), (float) blue.getDouble("SpawnPitch"));
 
-        String blueLeader = System.getProperty("blueLeader", null);
-        String redLeader = System.getProperty("redLeader", null);
-        if (blueLeader != null) BlueLeader = UUID.fromString(blueLeader);
-        else BlueLeader = null;
-        if (redLeader != null) RedLeader = UUID.fromString(redLeader);
-        else RedLeader = null;
+        BlueLeader = RuntimeProperties.getBlueLeader();
+        RedLeader = RuntimeProperties.getRedLeader();
 
         Barrier = config.getBoolean("Barrier", false);
         Space = config.getBoolean("Space", false);
 
-        EventKampfID = Integer.parseInt(System.getProperty("fightID", "0"));
+        EventKampfID = RuntimeProperties.getFightId();
         if (EventKampfID >= 1) {
             EventKampf = EventFight.byId(EventKampfID);
             if (EventKampf == null) {
@@ -163,7 +164,7 @@ public class Config {
     }
 
     public static boolean isEvent() {
-        return EventKampfID >= 1;
+        return mode == ArenaMode.EVENT;
     }
 
     public static boolean isChallenge() {
@@ -171,6 +172,6 @@ public class Config {
     }
 
     public static boolean test() {
-        return EventKampfID == -1;
+        return mode == ArenaMode.TEST;
     }
 }

@@ -21,28 +21,14 @@ package de.steamwar.towerrun.state;
 
 import java.util.EnumSet;
 
-public abstract class GameStateToggleListener extends GameStateListener {
-
-    private final EnumSet<GameStates> enabledStates;
+public abstract class GameStateToggleListener extends de.steamwar.gamecore.state.StateDependent<GameStates> {
 
     protected GameStateToggleListener(EnumSet<GameStates> enabledStates) {
-        super();
-        this.enabledStates = enabledStates;
-        if (enabledStates.contains(GameState.getCurrentState())) {
-            enable();
-        }
+        super(GameState.getLifecycle(), true, enabledStates);
+        register();
     }
 
     public abstract void enable();
 
     public abstract void disable();
-
-    @Override
-    public void onGameStateChange(GameStates oldState, GameStates newState) {
-        if (enabledStates.contains(newState) && !enabledStates.contains(oldState)) {
-            enable();
-        } else if (!enabledStates.contains(newState) && enabledStates.contains(oldState)) {
-            disable();
-        }
-    }
 }

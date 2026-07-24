@@ -5,6 +5,9 @@ load: POSTWORLD
 api-version: '1.21'
 dependencies:
   server:
+    GameCore:
+      required: true
+      load: BEFORE
     SpigotCore:
       required: true
       load: BEFORE

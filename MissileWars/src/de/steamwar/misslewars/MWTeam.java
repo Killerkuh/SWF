@@ -34,7 +34,7 @@ import org.bukkit.scoreboard.Team;
 
 import java.util.*;
 
-public class MWTeam {
+public class MWTeam implements de.steamwar.gamecore.team.GameTeam<Player> {
     public static final ItemStack bow = new ItemStack(Material.BOW);
 
     static {
@@ -226,8 +226,7 @@ public class MWTeam {
     }
 
     private MWTeam enemy() {
-        if (this == MissileWars.getRedTeam()) return MissileWars.getBlueTeam();
-        return MissileWars.getRedTeam();
+        return MissileWars.getOpposite(this);
     }
 
     public String getColorCode() {
@@ -244,6 +243,26 @@ public class MWTeam {
 
     public String getColoredName() {
         return color + teamName;
+    }
+
+    @Override
+    public String teamId() {
+        return teamName;
+    }
+
+    @Override
+    public Collection<Player> members() {
+        return Collections.unmodifiableList(players);
+    }
+
+    @Override
+    public Player leader() {
+        return players.peekFirst();
+    }
+
+    @Override
+    public boolean contains(Player member) {
+        return hasPlayer(member);
     }
 
     public static void removeInvitations(Player p) {

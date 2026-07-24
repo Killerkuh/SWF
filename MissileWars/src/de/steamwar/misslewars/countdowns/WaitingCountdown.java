@@ -25,14 +25,13 @@ import de.steamwar.misslewars.FightState;
 import de.steamwar.misslewars.MissileWars;
 import de.steamwar.misslewars.StateDependent;
 import org.bukkit.Bukkit;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.EnumSet;
 
 @Linked
 public class WaitingCountdown extends StateDependent {
 
-    private BukkitTask task;
+    private de.steamwar.gamecore.countdown.Countdown countdown;
 
     public WaitingCountdown() {
         super(EnumSet.of(FightState.WAITING));
@@ -40,15 +39,21 @@ public class WaitingCountdown extends StateDependent {
 
     @Override
     public void enable() {
-        task = Bukkit.getScheduler().runTaskLater(MissileWars.getPlugin(), () -> {
-            if (Bukkit.getOnlinePlayers().isEmpty()) {
-                Bukkit.shutdown();
+        countdown = new de.steamwar.gamecore.countdown.Countdown(
+                MissileWars.getPlugin(), 1, Config.WaitingTime, 1, false
+        ) {
+            @Override
+            protected void onFinished() {
+                if (Bukkit.getOnlinePlayers().isEmpty()) {
+                    Bukkit.shutdown();
+                }
             }
-        }, Config.WaitingTime);
+        };
+        countdown.enable();
     }
 
     @Override
     public void disable() {
-        if (task != null && !task.isCancelled()) task.cancel();
+        if (countdown != null) countdown.disable();
     }
 }

@@ -21,6 +21,7 @@ package de.steamwar.misslewars;
 
 import de.steamwar.linkage.AbstractLinker;
 import de.steamwar.linkage.SpigotLinker;
+import de.steamwar.gamecore.team.TeamRegistry;
 import de.steamwar.misslewars.items.CustomItem;
 import de.steamwar.misslewars.items.Missile;
 import de.steamwar.misslewars.slowmo.SlowMoRunner;
@@ -33,6 +34,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Set;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -40,7 +42,7 @@ public class MissileWars extends JavaPlugin {
     private static MissileWars plugin;
     private static MWTeam redTeam; //red has South side -> spawns missles towards north
     private static MWTeam blueTeam;
-    private static FightState fightState;
+    private static TeamRegistry<MWTeam, Player> teams;
 
     /**
      * create teams, ect
@@ -48,13 +50,14 @@ public class MissileWars extends JavaPlugin {
     @Override
     public void onLoad() {
         plugin = this;
-        fightState = FightState.WAITING;
+        FightState.lifecycle.reset(FightState.WAITING);
     }
 
     @Override
     public void onEnable() {
         redTeam = new MWTeam(Config.TeamRedColor, Config.RedSpawn, Config.TeamRedName, Config.RedPortalZ);
         blueTeam = new MWTeam(Config.TeamBlueColor, Config.BlueSpawn, Config.TeamBlueName, Config.BluePortalZ);
+        teams = new TeamRegistry<>(List.of(redTeam, blueTeam));
 
         SpigotLinker spigotLinker = new SpigotLinker(this, null) {
             @Override
@@ -73,8 +76,6 @@ public class MissileWars extends JavaPlugin {
         Missile.init();
         CustomItem.init();
 
-        StateDependent.setupState(fightState);
-
         Bukkit.getScheduler().runTaskTimer(this, new FightInfoPacketSender(), 20, 20);
 
         Bukkit.getWorlds().forEach(world -> {
@@ -87,9 +88,8 @@ public class MissileWars extends JavaPlugin {
     }
 
     public static void waiting() {
-        if (fightState == FightState.END) {
-            fightState = FightState.WAITING;
-            StateDependent.setupState(fightState);
+        if (FightState.lifecycle.getCurrentState() == FightState.END) {
+            StateDependent.setupState(FightState.WAITING);
 
             SlowMoRunner.resetSlowMoTime();
 
@@ -108,10 +108,9 @@ public class MissileWars extends JavaPlugin {
      * call to change fightstate from WAITING to INGAME
      */
     static void startRound() {
-        if (fightState != FightState.WAITING) // anti dual-call
+        if (FightState.lifecycle.getCurrentState() != FightState.WAITING) // anti dual-call
             return;
-        fightState = FightState.FIGHTING;
-        StateDependent.setupState(fightState);
+        StateDependent.setupState(FightState.FIGHTING);
     }
 
     /**
@@ -121,10 +120,9 @@ public class MissileWars extends JavaPlugin {
      * @param winner Gewinner (oder null)
      */
     public static void end(WinReasons reason, MWTeam winner) {
-        if (fightState == FightState.END) //verhindern dass es mehrfach gecallt wird
+        if (FightState.lifecycle.getCurrentState() == FightState.END) //verhindern dass es mehrfach gecallt wird
             return;
-        fightState = FightState.END;
-        StateDependent.setupState(fightState);
+        StateDependent.setupState(FightState.END);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_DEATH, 100f, 1f);
@@ -156,7 +154,7 @@ public class MissileWars extends JavaPlugin {
     }
 
     public static FightState getFightState() {
-        return fightState;
+        return FightState.lifecycle.getCurrentState();
     }
 
     public static MWTeam getRedTeam() {
@@ -168,9 +166,11 @@ public class MissileWars extends JavaPlugin {
     }
 
     public static MWTeam getTeam(Player p) {
-        if (blueTeam.hasPlayer(p)) return blueTeam;
-        if (redTeam.hasPlayer(p)) return redTeam;
-        return null;
+        return teams.findTeam(p);
+    }
+
+    public static MWTeam getOpposite(MWTeam team) {
+        return teams.opposite(team);
     }
 
     public static MWTeam getInvitation(Player p) {

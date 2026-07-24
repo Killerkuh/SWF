@@ -189,6 +189,8 @@ include(
     "FightSystem:FightSystem_Standalone"
 )
 
+include("GameCore")
+
 include("KotlinCore")
 
 include("LobbySystem")

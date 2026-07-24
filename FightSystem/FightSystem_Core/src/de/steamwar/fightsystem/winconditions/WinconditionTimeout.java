@@ -22,7 +22,7 @@ package de.steamwar.fightsystem.winconditions;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.countdown.TimeOverCountdown;
 import de.steamwar.fightsystem.states.FightState;
-import de.steamwar.fightsystem.states.StateDependentCountdown;
+import de.steamwar.gamecore.state.StateDependentCountdown;
 import de.steamwar.linkage.Linked;
 
 @Linked
@@ -31,7 +31,12 @@ public class WinconditionTimeout extends Wincondition {
     public WinconditionTimeout() {
         super("Timeout");
         if (Config.GameModeConfig.WinConditions.contains(Winconditions.TIMEOUT)) {
-            timeOverCountdown = new StateDependentCountdown(Winconditions.TIMEOUT, FightState.Running, new TimeOverCountdown(this::timeOver));
+            timeOverCountdown = new StateDependentCountdown<>(
+                    FightState.lifecycle,
+                    true,
+                    FightState.Running,
+                    new TimeOverCountdown(this::timeOver)
+            );
         }
     }
 

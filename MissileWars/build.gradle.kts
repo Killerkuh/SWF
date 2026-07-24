@@ -24,6 +24,7 @@ plugins {
 dependencies {
     compileOnly(libs.classindex)
     annotationProcessor(libs.classindex)
+    compileOnly(project(":GameCore", "default"))
     compileOnly(project(":SpigotCore", "default"))
 
     compileOnly(libs.paperapi)
@@ -36,6 +37,8 @@ tasks.register<FightServer>("MissileWars21") {
     group = "run"
     description = "Run a 1.21 Dev MissileWars"
     dependsOn(":SpigotCore:shadowJar")
+    dependsOn(":KotlinCore:shadowJar")
+    dependsOn(":GameCore:jar")
     dependsOn(":MissileWars:jar")
     template = "MissileWars"
     worldName = "Great_Wall"

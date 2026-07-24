@@ -19,6 +19,8 @@
 
 package de.steamwar.tntleague.config
 
+import de.steamwar.gamecore.ArenaMode
+import de.steamwar.gamecore.config.GameRuntimeProperties
 import de.steamwar.message.SubMessage
 import de.steamwar.sql.Event
 import de.steamwar.sql.EventFight
@@ -32,16 +34,19 @@ import org.bukkit.inventory.meta.Damageable
 import org.bukkit.inventory.meta.ItemMeta
 import java.util.*
 
+private val runtimeProperties = GameRuntimeProperties.load()
+
 data class TNTLeagueConfig(
     val startDelay: Int = 10,
     val gameTime: Int = 60 * 20,
 
     val prices: Map<Material, Price>,
 
-    val blueLeader: UUID? = System.getProperty("blueLeader")?.let { UUID.fromString(it) },
-    val redLeader: UUID? = System.getProperty("redLeader")?.let { UUID.fromString(it) },
+    val blueLeader: UUID? = runtimeProperties.blueLeader,
+    val redLeader: UUID? = runtimeProperties.redLeader,
 
-    val eventFightId: Int? = System.getProperty("fightID")?.toInt()
+    val eventFightId: Int? = runtimeProperties.fightId.takeIf { it != 0 },
+    val arenaMode: ArenaMode = ArenaMode.from(runtimeProperties),
 ) {
     lateinit var eventFight: EventFight
     lateinit var event: Event
@@ -92,9 +97,7 @@ data class TNTLeagueConfig(
             }
         }
 
-        fun isEvent() =
-            (config.eventFightId
-                ?: 0) > 0
+        fun isEvent() = config.arenaMode == ArenaMode.EVENT
     }
 
     data class Price(

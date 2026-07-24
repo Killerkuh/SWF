@@ -1,0 +1,7 @@
+name: GameCore
+version: '1.0.0'
+main: de.steamwar.gamecore.GameCore
+load: POSTWORLD
+api-version: '1.13'
+depend:
+  - KotlinCore

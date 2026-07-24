@@ -20,12 +20,12 @@
 package de.steamwar.fightsystem.fight;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import de.steamwar.fightsystem.ArenaMode;
+import de.steamwar.gamecore.ArenaMode;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.ai.AIManager;
 import de.steamwar.fightsystem.commands.GUI;
-import de.steamwar.fightsystem.countdown.Countdown;
+import de.steamwar.gamecore.countdown.Countdown;
 import de.steamwar.fightsystem.events.TeamLeaveEvent;
 import de.steamwar.fightsystem.events.TeamSpawnEvent;
 import de.steamwar.fightsystem.listener.FightScoreboard;
@@ -57,7 +57,7 @@ import java.util.*;
 import java.util.function.Consumer;
 
 
-public class FightTeam {
+public class FightTeam implements de.steamwar.gamecore.team.GameTeam<LivingEntity> {
 
     private static void setKitButton(HotbarKit kit, boolean leader) {
         if (Kit.getAvailableKits(leader).size() > 1 || Config.GameModeConfig.Kits.PersonalKits) {
@@ -404,6 +404,31 @@ public class FightTeam {
         return players.values();
     }
 
+    @Override
+    public String teamId() {
+        return name;
+    }
+
+    @Override
+    public Collection<LivingEntity> members() {
+        return players.values().stream().map(FightPlayer::getEntity).toList();
+    }
+
+    @Override
+    public LivingEntity leader() {
+        return leader == null ? null : leader.getEntity();
+    }
+
+    @Override
+    public boolean ready() {
+        return ready;
+    }
+
+    @Override
+    public boolean contains(LivingEntity member) {
+        return isPlayerInTeam(member);
+    }
+
     public void pasteSchem() {
         testPasteAction();
     }
@@ -455,7 +480,7 @@ public class FightTeam {
         if (ready) {
             broadcast("TEAM_READY");
             leader.ifPlayer(readyKit::loadToPlayer);
-            if (Fight.getOpposite(this).isReady() || ArenaMode.SoloLeader.contains(Config.mode)) {
+            if (Fight.allTeamsReady() || ArenaMode.SoloLeader.contains(Config.mode)) {
                 FightState.setFightState(FightState.PRE_RUNNING);
             }
         } else {
@@ -471,7 +496,9 @@ public class FightTeam {
             if (Fight.getOpposite(this).skip || Config.test()) {
                 skip = false;
                 Fight.getOpposite(this).skip = false;
-                Countdown.skip();
+                if (Countdown.skipActive()) {
+                    FightUI.addSubtitle("UI_SKIP");
+                }
             }
         } else {
             broadcast("SKIP_NOT_READY");

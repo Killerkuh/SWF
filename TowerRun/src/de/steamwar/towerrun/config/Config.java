@@ -19,6 +19,8 @@
 
 package de.steamwar.towerrun.config;
 
+import de.steamwar.gamecore.ArenaMode;
+import de.steamwar.gamecore.config.GameRuntimeProperties;
 import de.steamwar.sql.Event;
 import de.steamwar.sql.EventFight;
 import de.steamwar.towerrun.TowerRun;
@@ -35,6 +37,9 @@ import java.util.stream.Collectors;
 
 @UtilityClass
 public class Config {
+    public static final GameRuntimeProperties RUNTIME_PROPERTIES = GameRuntimeProperties.load();
+    public static final ArenaMode MODE = ArenaMode.from(RUNTIME_PROPERTIES);
+
     public static final int MIN_PLAYERS;
     public static final int LOBBY_TIMER;
     public static final Set<Material> DESTROYABLE_BLOCKS;
@@ -64,7 +69,7 @@ public class Config {
         GAME_ESCAPE_TIMER = config.getInt("gameEscapeTimer", 60);
         DESTROYABLE_BLOCKS = EnumSet.copyOf(config.getStringList("destroyable").stream().map(Material::valueOf).collect(Collectors.toSet()));
 
-        EVENT_KAMPF_ID = Integer.parseInt(System.getProperty("fightID", "0"));
+        EVENT_KAMPF_ID = RUNTIME_PROPERTIES.getFightId();
 
         if (event()) {
             EVENT_FIGHT = EventFight.byId(EVENT_KAMPF_ID);
@@ -89,10 +94,10 @@ public class Config {
     }
 
     public static boolean test() {
-        return EVENT_KAMPF_ID == -1;
+        return MODE == ArenaMode.TEST;
     }
 
     public static boolean event() {
-        return EVENT_KAMPF_ID > 0;
+        return MODE == ArenaMode.EVENT;
     }
 }

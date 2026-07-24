@@ -29,6 +29,7 @@ java {
 dependencies {
     compileOnly(libs.classindex)
     annotationProcessor(libs.classindex)
+    compileOnly(project(":GameCore", "default"))
     compileOnly(project(":SpigotCore", "default"))
 
     compileOnly(libs.netty)

@@ -19,9 +19,10 @@
 
 package de.steamwar.fightsystem.fight;
 
-import de.steamwar.fightsystem.ArenaMode;
+import de.steamwar.gamecore.ArenaMode;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.record.GlobalRecorder;
+import de.steamwar.gamecore.team.TeamRegistry;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Registry;
@@ -29,7 +30,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 
 import java.util.Collection;
-import java.util.HashSet;
+import java.util.List;
 
 public class Fight {
     private Fight() {
@@ -39,31 +40,14 @@ public class Fight {
     private static final FightTeam redTeam = new FightTeam(Config.TeamRedName, Config.TeamRedColor, Config.TeamRedSpawn, Config.RedPasteRegion, Config.RedExtendRegion, Config.RedRotate, false, Config.RedLeader);
     @Getter
     private static final FightTeam blueTeam = new FightTeam(Config.TeamBlueName, Config.TeamBlueColor, Config.TeamBlueSpawn, Config.BluePasteRegion, Config.BlueExtendRegion, Config.BlueRotate, true, Config.BlueLeader);
-    private static final Collection<FightTeam> teams = new HashSet<>();
-
-    static {
-        teams.add(redTeam);
-        teams.add(blueTeam);
-    }
+    private static final TeamRegistry<FightTeam, LivingEntity> teamRegistry = new TeamRegistry<>(List.of(redTeam, blueTeam));
 
     public static FightTeam getPlayerTeam(LivingEntity player) {
-        if (redTeam.isPlayerInTeam(player)) {
-            return redTeam;
-        }
-        if (blueTeam.isPlayerInTeam(player)) {
-            return blueTeam;
-        }
-        return null;
+        return teamRegistry.findTeam(player);
     }
 
     public static FightTeam getOpposite(FightTeam fightTeam) {
-        if (fightTeam == redTeam) {
-            return blueTeam;
-        } else if (fightTeam == blueTeam) {
-            return redTeam;
-        }
-
-        throw new IllegalArgumentException();
+        return teamRegistry.opposite(fightTeam);
     }
 
     public static FightPlayer getFightPlayer(LivingEntity player) {
@@ -81,7 +65,11 @@ public class Fight {
     }
 
     public static Collection<FightTeam> teams() {
-        return teams;
+        return teamRegistry.getTeams();
+    }
+
+    public static boolean allTeamsReady() {
+        return teamRegistry.allReady();
     }
 
     public static FightTeam getUnrotated() {
@@ -95,13 +83,7 @@ public class Fight {
     }
 
     public static FightTeam getTeamByName(String name) {
-        if (redTeam.getName().equalsIgnoreCase(name)) {
-            return redTeam;
-        }
-        if (blueTeam.getName().equalsIgnoreCase(name)) {
-            return blueTeam;
-        }
-        return null;
+        return teamRegistry.findById(name);
     }
 
     public static boolean publicOnly() {
