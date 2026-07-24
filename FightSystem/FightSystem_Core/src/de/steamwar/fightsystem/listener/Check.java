@@ -20,7 +20,7 @@
 package de.steamwar.fightsystem.listener;
 
 import de.steamwar.gamecore.ArenaMode;
-import de.steamwar.fightsystem.Config;
+import de.steamwar.gamecore.GameConfig;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentListener;
@@ -51,7 +51,7 @@ public class Check implements Listener {
 
         if (user.hasPerm(UserPerm.CHECK)) return;
 
-        SchematicNode schem = SchematicNode.getSchematicNode(Config.CheckSchemID);
+        SchematicNode schem = SchematicNode.getSchematicNode(GameConfig.CheckSchemID);
         if (user.getId() == schem.getOwner()) return;
 
         FightSystem.getMessage().send("CHECK_JOIN_DENIED", player);

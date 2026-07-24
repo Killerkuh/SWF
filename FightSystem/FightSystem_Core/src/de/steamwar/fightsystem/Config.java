@@ -22,8 +22,7 @@ package de.steamwar.fightsystem;
 import de.steamwar.data.GameModeConfigUtils;
 import de.steamwar.fightsystem.utils.Region;
 import de.steamwar.fightsystem.winconditions.Winconditions;
-import de.steamwar.gamecore.ArenaMode;
-import de.steamwar.gamecore.config.GameRuntimeProperties;
+import de.steamwar.gamecore.GameConfig;
 import de.steamwar.sql.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -37,7 +36,6 @@ import org.bukkit.util.Vector;
 import java.io.File;
 import java.util.Collections;
 import java.util.Set;
-import java.util.UUID;
 import java.util.logging.Level;
 
 public class Config {
@@ -46,7 +44,6 @@ public class Config {
     }
 
     public static final World world = Bukkit.getWorlds().get(0);
-    public static final GameRuntimeProperties RuntimeProperties = GameRuntimeProperties.load();
 
     public static final GameModeConfig<Material, Winconditions> GameModeConfig;
 
@@ -78,8 +75,6 @@ public class Config {
     public static final String TeamBlueName;
     public static final String TeamRedColor;
     public static final String TeamBlueColor;
-    public static final UUID BlueLeader;
-    public static final UUID RedLeader;
 
     //event parameter
     public static final EventFight EventKampf;
@@ -90,23 +85,12 @@ public class Config {
     public static final int MaximumTeamMembers;
     public static final boolean LiveReplay;
 
-    //check parameter
-    public static final int CheckSchemID;
-    public static final int PrepareSchemID;
-
-    public static final ArenaMode mode;
-
     //replay system parameter
     public static final String spectateIP = "127.0.0.1";
     public static final int SpectatePort;
-    public static final int ReplayID;
 
     static {
-        CheckSchemID = RuntimeProperties.getCheckSchematicId();
-        PrepareSchemID = RuntimeProperties.getPrepareSchematicId();
-        ReplayID = RuntimeProperties.getReplayId();
-
-        String configFile = RuntimeProperties.getConfigFile();
+        String configFile = GameConfig.ConfigFile;
         if (!new File(FightSystem.getPlugin().getDataFolder(), configFile).exists()) {
             FightSystem.getPlugin().saveDefaultConfig();
             Bukkit.getLogger().log(Level.SEVERE, "Arenaconfig fehlt!");
@@ -212,7 +196,7 @@ public class Config {
 
         BlueInsetRegion = new Region(BluePasteRegion.getMinX() + GameModeConfig.Schematic.Inset.x, BluePasteRegion.getMinY() + GameModeConfig.Schematic.Inset.bottom, BluePasteRegion.getMinZ() + GameModeConfig.Schematic.Inset.z, BluePasteRegion.getMaxX() - GameModeConfig.Schematic.Inset.x, BluePasteRegion.getMaxY() - GameModeConfig.Schematic.Inset.top, BluePasteRegion.getMaxZ() - GameModeConfig.Schematic.Inset.z);
 
-        int eventKampfID = RuntimeProperties.getFightId();
+        int eventKampfID = GameConfig.EventKampfID;
         if (eventKampfID >= 1) {
             EventKampf = EventFight.byId(eventKampfID);
             if (EventKampf == null) {
@@ -264,20 +248,8 @@ public class Config {
             Referees = Collections.emptySet();
             MaximumTeamMembers = Integer.MAX_VALUE;
             LiveReplay = false;
-            SpectatePort = -ReplayID;
+            SpectatePort = -GameConfig.ReplayID;
         }
-
-        BlueLeader = RuntimeProperties.getBlueLeader();
-        RedLeader = RuntimeProperties.getRedLeader();
-        mode = ArenaMode.from(RuntimeProperties);
-    }
-
-    public static boolean test() {
-        return ArenaMode.Test.contains(mode);
-    }
-
-    public static boolean replayserver() {
-        return RuntimeProperties.isReplayServer();
     }
 
     public static boolean blueNegZ() {

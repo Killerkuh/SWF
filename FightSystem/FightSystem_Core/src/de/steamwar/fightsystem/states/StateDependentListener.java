@@ -3,6 +3,7 @@ package de.steamwar.fightsystem.states;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.winconditions.Winconditions;
+import de.steamwar.gamecore.GameConfig;
 import org.bukkit.event.Listener;
 
 import java.util.Set;
@@ -18,6 +19,6 @@ public class StateDependentListener extends de.steamwar.gamecore.state.StateDepe
     }
 
     public StateDependentListener(Set<de.steamwar.gamecore.ArenaMode> modes, Set<FightState> states, Listener listener) {
-        super(FightState.lifecycle, modes, Config.mode, states, FightSystem.getPlugin(), listener);
+        super(FightState.lifecycle, modes, GameConfig.mode, states, FightSystem.getPlugin(), listener);
     }
 }

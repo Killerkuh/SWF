@@ -2,6 +2,7 @@ package de.steamwar.fightsystem.states;
 
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.winconditions.Winconditions;
+import de.steamwar.gamecore.GameConfig;
 
 import java.util.Set;
 
@@ -12,7 +13,7 @@ public abstract class StateDependent extends de.steamwar.gamecore.state.StateDep
     }
 
     protected StateDependent(Set<de.steamwar.gamecore.ArenaMode> modes, Set<FightState> states) {
-        super(FightState.lifecycle, modes, Config.mode, states);
+        super(FightState.lifecycle, modes, GameConfig.mode, states);
     }
 
     protected StateDependent(boolean enabled, Set<FightState> states) {

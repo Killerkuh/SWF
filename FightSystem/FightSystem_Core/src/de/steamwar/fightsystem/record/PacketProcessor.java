@@ -25,6 +25,7 @@ import de.steamwar.entity.REntity;
 import de.steamwar.entity.REntityServer;
 import de.steamwar.entity.RPlayer;
 import de.steamwar.gamecore.ArenaMode;
+import de.steamwar.gamecore.GameConfig;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.countdown.FightCountdownAdapter;
@@ -255,7 +256,7 @@ public class PacketProcessor implements Listener {
             addREntity(entityId, new RPlayer(entityServer, user.getUUID(), user.getUserName(), Config.SpecSpawn));
             team.addEntry(user.getUserName());
 
-            if (ArenaMode.Test.contains(Config.mode)) {
+            if (ArenaMode.Test.contains(GameConfig.mode)) {
                 entities.get(entityId).setGlowing(true);
             }
         });
@@ -633,7 +634,7 @@ public class PacketProcessor implements Listener {
         entities.clear();
 
         freezer.disable();
-        if (!Config.replayserver()) {
+        if (!GameConfig.replayserver()) {
             FightSystem.getMessage().broadcast("REPLAY_ENDS");
         }
         if (FightSystem.getLastWinner() != null) {

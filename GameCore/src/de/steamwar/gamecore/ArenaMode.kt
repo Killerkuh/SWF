@@ -11,7 +11,6 @@
 
 package de.steamwar.gamecore
 
-import de.steamwar.gamecore.config.GameRuntimeProperties
 import java.util.Collections
 import java.util.EnumSet
 
@@ -49,16 +48,6 @@ enum class ArenaMode {
         @JvmField val SoloLeader: Set<ArenaMode> = immutable(EnumSet.of(TEST, CHECK, PREPARE))
         @JvmField val NotOnBau: Set<ArenaMode> = complement(TEST, CHECK, PREPARE, REPLAY)
         @JvmField val SeriousFight: Set<ArenaMode> = complement(TEST, CHECK, REPLAY)
-
-        @JvmStatic
-        fun from(properties: GameRuntimeProperties): ArenaMode = when {
-            properties.checkSchematicId != 0 -> CHECK
-            properties.prepareSchematicId != 0 -> PREPARE
-            properties.fightId >= 1 -> EVENT
-            properties.fightId == -1 -> TEST
-            properties.replayId != 0 -> REPLAY
-            else -> NORMAL
-        }
 
         private fun complement(vararg modes: ArenaMode): Set<ArenaMode> =
             immutable(EnumSet.complementOf(EnumSet.copyOf(modes.toSet())))

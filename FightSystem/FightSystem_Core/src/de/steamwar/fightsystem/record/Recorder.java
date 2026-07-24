@@ -20,6 +20,7 @@
 package de.steamwar.fightsystem.record;
 
 import de.steamwar.gamecore.ArenaMode;
+import de.steamwar.gamecore.GameConfig;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.fight.FightPlayer;
@@ -51,7 +52,7 @@ public interface Recorder {
     default void enable() {
         GlobalRecorder.getInstance().add(this);
 
-        if (ArenaMode.Event.contains(Config.mode)) {
+        if (ArenaMode.Event.contains(GameConfig.mode)) {
             teamIds(Config.EventTeamBlueID, Config.EventTeamRedID);
         }
 

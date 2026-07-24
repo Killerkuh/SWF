@@ -21,6 +21,7 @@ package de.steamwar.fightsystem.fight;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import de.steamwar.gamecore.ArenaMode;
+import de.steamwar.gamecore.GameConfig;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.ai.AIManager;
@@ -79,14 +80,14 @@ public class FightTeam implements de.steamwar.gamecore.team.GameTeam<LivingEntit
     static {
         setKitButton(notReadyKit, true);
 
-        if (ArenaMode.VariableTeams.contains(Config.mode)) {
+        if (ArenaMode.VariableTeams.contains(GameConfig.mode)) {
             notReadyKit.setItem(2, "REQUESTS", new ItemBuilder(Material.PAPER).build(), GUI::chooseJoinRequests);
             if (!AIManager.availableAIs().isEmpty()) {
                 notReadyKit.setItem(6, "ADD_AI", new ItemBuilder(Material.REDSTONE).build(), GUI::addAI);
             }
         }
 
-        if (Config.test()) {
+        if (GameConfig.test()) {
             notReadyKit.setItem(5, "CHOOSE_SCHEMATIC", new ItemBuilder(Material.CAULDRON).enchant().build(), GUI::preSchemDialog);
         }
 
@@ -163,7 +164,7 @@ public class FightTeam implements de.steamwar.gamecore.team.GameTeam<LivingEntit
         }
 
         new OneShotStateDependent(ArenaMode.Restartable, FightState.PreLeaderSetup, () -> Bukkit.getScheduler().runTask(FightSystem.getPlugin(), this::reset));
-        new OneShotStateDependent(Config.replayserver(), FightState.PreLeaderSetup, () -> Bukkit.getScheduler().runTask(FightSystem.getPlugin(), this::reset));
+        new OneShotStateDependent(GameConfig.replayserver(), FightState.PreLeaderSetup, () -> Bukkit.getScheduler().runTask(FightSystem.getPlugin(), this::reset));
         new OneShotStateDependent(ArenaMode.All, FightState.PostSchemSetup, () -> {
             if (leader != null) leader.ifPlayer(notReadyKit::loadToPlayer);
         });
@@ -236,7 +237,7 @@ public class FightTeam implements de.steamwar.gamecore.team.GameTeam<LivingEntit
 
         playerSet.forEach(uuid -> addMember(Bukkit.getPlayer(uuid), SteamwarUser.get(uuid), true));
 
-        if (ArenaMode.VariableTeams.contains(Config.mode) && isLeaderless()) {
+        if (ArenaMode.VariableTeams.contains(GameConfig.mode) && isLeaderless()) {
             List<Player> onlinePlayers = new ArrayList<>(Bukkit.getOnlinePlayers());
             Collections.shuffle(onlinePlayers);
             for (Player player : onlinePlayers) {
@@ -338,7 +339,7 @@ public class FightTeam implements de.steamwar.gamecore.team.GameTeam<LivingEntit
                 FightSystem.getHullHider().updatePlayer(player);
                 FightSystem.getTechHider().reloadChunks(player, Config.ArenaRegion, Fight.getOpposite(this).getExtendRegion());
 
-                if (ArenaMode.VariableTeams.contains(Config.mode)) {
+                if (ArenaMode.VariableTeams.contains(GameConfig.mode)) {
                     HotbarKit.SPECTATOR_KIT.loadToPlayer(player);
                 }
             }
@@ -356,7 +357,7 @@ public class FightTeam implements de.steamwar.gamecore.team.GameTeam<LivingEntit
         this.leader = null;
         if (!players.isEmpty()) {
             setLeader(players.values().iterator().next(), false);
-        } else if (FightState.getFightState() != FightState.PRE_LEADER_SETUP && !ArenaMode.RankedEvent.contains(Config.mode)) {
+        } else if (FightState.getFightState() != FightState.PRE_LEADER_SETUP && !ArenaMode.RankedEvent.contains(GameConfig.mode)) {
             Bukkit.getScheduler().runTaskLater(FightSystem.getPlugin(), () -> FightState.setFightState(FightState.PRE_LEADER_SETUP), 1);
         }
     }
@@ -448,7 +449,7 @@ public class FightTeam implements de.steamwar.gamecore.team.GameTeam<LivingEntit
     }
 
     private void testPasteAction() {
-        if (Config.test()) {
+        if (GameConfig.test()) {
             this.schematic.enable();
         } else if (Fight.getOpposite(this).schematic.hasSchematic()) {
             FightState.setFightState(FightState.POST_SCHEM_SETUP);
@@ -480,7 +481,7 @@ public class FightTeam implements de.steamwar.gamecore.team.GameTeam<LivingEntit
         if (ready) {
             broadcast("TEAM_READY");
             leader.ifPlayer(readyKit::loadToPlayer);
-            if (Fight.allTeamsReady() || ArenaMode.SoloLeader.contains(Config.mode)) {
+            if (Fight.allTeamsReady() || ArenaMode.SoloLeader.contains(GameConfig.mode)) {
                 FightState.setFightState(FightState.PRE_RUNNING);
             }
         } else {
@@ -493,7 +494,7 @@ public class FightTeam implements de.steamwar.gamecore.team.GameTeam<LivingEntit
         this.skip = !skip;
         if (skip) {
             broadcast("SKIP_READY");
-            if (Fight.getOpposite(this).skip || Config.test()) {
+            if (Fight.getOpposite(this).skip || GameConfig.test()) {
                 skip = false;
                 Fight.getOpposite(this).skip = false;
                 if (Countdown.skipActive()) {

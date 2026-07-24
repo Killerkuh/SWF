@@ -20,6 +20,7 @@
 package de.steamwar.fightsystem.utils;
 
 import de.steamwar.gamecore.ArenaMode;
+import de.steamwar.gamecore.GameConfig;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.gamecore.countdown.Countdown;
@@ -125,7 +126,7 @@ public class FightStatistics {
                 savePlayerStats(fp, fightId);
             }
 
-            if (ArenaMode.Event.contains(Config.mode)) {
+            if (ArenaMode.Event.contains(GameConfig.mode)) {
                 Config.EventKampf.setFight(fightId);
             }
 

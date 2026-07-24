@@ -22,6 +22,7 @@ package de.steamwar.fightsystem.record;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependent;
+import de.steamwar.gamecore.GameConfig;
 import de.steamwar.linkage.Linked;
 import lombok.Getter;
 
@@ -36,7 +37,7 @@ public class FileRecorder extends StateDependent implements Recorder {
     private DataOutputStream outputStream;
 
     public FileRecorder() {
-        super(Config.ReplayID == 0, FightState.Recording);
+        super(GameConfig.ReplayID == 0, FightState.Recording);
         register();
     }
 

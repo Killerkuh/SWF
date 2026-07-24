@@ -19,7 +19,7 @@
 
 package de.steamwar.fightsystem.record;
 
-import de.steamwar.fightsystem.Config;
+import de.steamwar.gamecore.GameConfig;
 
 import java.io.File;
 import java.io.IOException;
@@ -33,7 +33,7 @@ public class FileSource extends PacketSource {
     }
 
     public static void startReplay() {
-        if (Config.replayserver()) {
+        if (GameConfig.replayserver()) {
             try {
                 new LiveServer();
             } catch (IOException e) {
@@ -42,9 +42,9 @@ public class FileSource extends PacketSource {
             return;
         }
 
-        if (Config.ReplayID > 0) {
+        if (GameConfig.ReplayID > 0) {
             try {
-                new FileSource(replayFile(Config.ReplayID));
+                new FileSource(replayFile(GameConfig.ReplayID));
             } catch (IOException e) {
                 throw new SecurityException("Could not start replay", e);
             }

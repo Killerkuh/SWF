@@ -21,6 +21,7 @@ package de.steamwar.fightsystem.listener;
 
 import com.sk89q.worldedit.WorldEditException;
 import de.steamwar.gamecore.ArenaMode;
+import de.steamwar.gamecore.GameConfig;
 import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.fight.Fight;
@@ -67,7 +68,7 @@ public class PrepareSchem implements Listener {
 
                 SchematicNode schem;
                 try {
-                    schem = SchematicNode.getSchematicNode(Config.PrepareSchemID);
+                    schem = SchematicNode.getSchematicNode(GameConfig.PrepareSchemID);
                 } catch (SecurityException e) {
                     FightSystem.getMessage().broadcast("PREPARE_SCHEM_DELETED");
                     Bukkit.shutdown();

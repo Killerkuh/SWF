@@ -23,6 +23,7 @@ import de.steamwar.fightsystem.Config;
 import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentListener;
 import de.steamwar.gamecore.ArenaMode;
+import de.steamwar.gamecore.GameConfig;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.PistonMoveReaction;
@@ -41,7 +42,7 @@ public class PistonListener implements Listener {
 
     public PistonListener(Set<ArenaMode> condition, Consumer<BlockPistonEvent> leftAreaHandler) {
         this.leftAreaHandler = leftAreaHandler;
-        if (!condition.contains(Config.mode)) return;
+        if (!condition.contains(GameConfig.mode)) return;
 
         //Wenn Entern aktiv ist, sollen Raketen etc. entern können
         new StateDependentListener(!Config.GameModeConfig.Arena.AllowMissiles, FightState.All, this);

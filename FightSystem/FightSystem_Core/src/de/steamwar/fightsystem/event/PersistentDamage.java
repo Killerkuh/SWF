@@ -21,7 +21,7 @@ package de.steamwar.fightsystem.event;
 
 import com.sk89q.worldedit.WorldEditException;
 import de.steamwar.gamecore.ArenaMode;
-import de.steamwar.fightsystem.Config;
+import de.steamwar.gamecore.GameConfig;
 import de.steamwar.fightsystem.FightSystem;
 import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.states.FightState;
@@ -37,7 +37,7 @@ import java.util.logging.Level;
 public class PersistentDamage {
 
     public PersistentDamage() {
-        if (!ArenaMode.SeriousFight.contains(Config.mode)) return;
+        if (!ArenaMode.SeriousFight.contains(GameConfig.mode)) return;
 
         new OneShotStateDependent(Winconditions.PERSISTENT_DAMAGE, FightState.Spectate, () -> Fight.teams().forEach(team -> {
             try {
