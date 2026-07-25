@@ -25,7 +25,6 @@ import de.steamwar.command.TypeMapper;
 import de.steamwar.command.TypeValidator;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
-import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.*;
@@ -35,7 +34,6 @@ import de.steamwar.velocitycore.SubserverSystem;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 
-import javax.security.auth.callback.CallbackHandler;
 import java.awt.*;
 import java.sql.Timestamp;
 import java.time.Instant;
