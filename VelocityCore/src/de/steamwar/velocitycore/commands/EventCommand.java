@@ -87,7 +87,7 @@ public class EventCommand extends SWCommand {
 
     @Register
     public void eventOverview(@Validator(value = "noEvent", invert = true) Chatter sender) {
-        sender.system("EVENT_USAGE");
+        sender.system("EVENT_TEAM_USAGE");
 
         Event currentEvent = Event.get();
         eventShowPage(sender, currentEvent, 1);
