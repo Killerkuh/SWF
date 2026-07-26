@@ -19,13 +19,28 @@
 
 package de.steamwar.kotlin.ui
 
-abstract class ObserverListener {
-    val observers = mutableSetOf<Observable<*>>()
+import de.steamwar.kotlin.ui.components.item
+import de.steamwar.kotlin.util.count
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.bukkit.Material
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 
-    abstract fun update()
+val Counter = MutableStateFlow(0)
 
-    open fun destroy() {
-        observers.forEach { it.removeListener(this) }
-        observers.clear()
+class TestInv(player: Player): UIInventory(player) {
+    override fun view() {
+        inventory(3, "") {
+            item {
+                val amount by Counter.map { it + 1 }.listen()
+                item = ItemStack.of(Material.STONE)
+                    .count(amount)
+                x = 0
+                y = 0
+                onClick {
+                    Counter.value += 1
+                }
+            }
+        }
     }
 }
