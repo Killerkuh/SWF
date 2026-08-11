@@ -85,7 +85,6 @@ public class CheckCommand extends SWCommand {
         if (user.perms().contains(UserPerm.CHECK)) return true;
         return GameModeConfig.getAll()
                 .stream()
-                .filter(GameModeConfig::isActive)
                 .anyMatch(gameMode -> gameMode.Checkers.contains(user.getId()));
     }
 
