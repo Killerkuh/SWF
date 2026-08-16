@@ -1,7 +1,6 @@
 package com.comphenix.tinyprotocol;
 
 import com.google.common.collect.MapMaker;
-import de.steamwar.Reflection;
 import de.steamwar.core.CRIUWakeupEvent;
 import de.steamwar.core.Core;
 import io.netty.channel.*;
@@ -180,22 +179,12 @@ public class TinyProtocol {
         networkManagers = serverConnection.getConnections();
         // We need to synchronize against this list
         createServerChannelHandler();
+        for (ChannelFuture item : serverConnection.channels) {
+            // Channel future that contains the server connection
+            Channel serverChannel = item.channel();
 
-        // Find the correct list, or implicitly throw an exception
-        boolean looking = true;
-        for (int i = 0; looking; i++) {
-            List<Object> list = Reflection.getField(serverConnection.getClass(), List.class, i).get(serverConnection);
-
-            for (Object item : list) {
-                if (!(item instanceof ChannelFuture)) break;
-
-                // Channel future that contains the server connection
-                Channel serverChannel = ((ChannelFuture) item).channel();
-
-                serverChannels.add(serverChannel);
-                serverChannel.pipeline().addFirst(serverChannelHandler);
-                looking = false;
-            }
+            serverChannels.add(serverChannel);
+            serverChannel.pipeline().addFirst(serverChannelHandler);
         }
     }
 

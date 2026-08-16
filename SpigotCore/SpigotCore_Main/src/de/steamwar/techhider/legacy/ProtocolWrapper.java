@@ -19,10 +19,8 @@
 
 package de.steamwar.techhider.legacy;
 
-import de.steamwar.Reflection;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.entity.Player;
 
@@ -33,24 +31,20 @@ import java.util.function.BiFunction;
 public class ProtocolWrapper {
     public static final ProtocolWrapper impl = new ProtocolWrapper();
 
-    private static final Reflection.Field<SectionPos> multiBlockChangeChunk = Reflection.getField(TechHider.multiBlockChangePacket, SectionPos.class, 0);
-    private static final Reflection.Field<short[]> multiBlockChangePos = Reflection.getField(TechHider.multiBlockChangePacket, short[].class, 0);
-    private static final Reflection.Field<BlockState[]> multiBlockChangeBlocks = Reflection.getField(TechHider.multiBlockChangePacket, BlockState[].class, 0);
-
-    public BiFunction<Player, Object, Object> multiBlockChangeGenerator(TechHider techHider) {
+    public BiFunction<Player, ClientboundSectionBlocksUpdatePacket, ClientboundSectionBlocksUpdatePacket> multiBlockChangeGenerator(TechHider techHider) {
         return (p, packet) -> {
             TechHider.LocationEvaluator locationEvaluator = techHider.getLocationEvaluator();
-            Object chunkCoords = multiBlockChangeChunk.get(packet);
-            int chunkX = TechHider.blockPositionX.get(chunkCoords);
-            int chunkY = TechHider.blockPositionY.get(chunkCoords);
-            int chunkZ = TechHider.blockPositionZ.get(chunkCoords);
+            SectionPos chunkCoords = packet.sectionPos;
+            int chunkX = chunkCoords.getX();
+            int chunkY = chunkCoords.getY();
+            int chunkZ = chunkCoords.getZ();
             if (locationEvaluator.skipChunkSection(p, chunkX, chunkY, chunkZ)) {
                 return packet;
             }
 
             packet = TechHider.multiBlockChangeCloner.apply(packet);
-            final short[] oldPos = multiBlockChangePos.get(packet);
-            final BlockState[] oldBlocks = multiBlockChangeBlocks.get(packet);
+            final short[] oldPos = packet.positions;
+            final BlockState[] oldBlocks = packet.states;
             ArrayList<Short> poss = new ArrayList<>(oldPos.length);
             ArrayList<BlockState> blocks = new ArrayList<>(oldPos.length);
             for (int i = 0; i < oldPos.length; i++) {
@@ -77,16 +71,9 @@ public class ProtocolWrapper {
                 newPos[i] = poss.get(i);
             }
 
-            multiBlockChangePos.set(packet, newPos);
-            multiBlockChangeBlocks.set(packet, blocks.toArray(new BlockState[0]));
+            packet.positions = newPos;
+            packet.states = blocks.toArray(BlockState[]::new);
             return packet;
         };
-    }
-
-    private static final Reflection.Field<BlockEntityType> tileEntityType = Reflection.getField(TechHider.tileEntityDataPacket, BlockEntityType.class, 0);
-    private static final BlockEntityType<?> signType = Reflection.getField(BlockEntityType.class, BlockEntityType.class, 0, SignBlockEntity.class).get(null);
-
-    public boolean unfilteredTileEntityDataAction(Object packet) {
-        return tileEntityType.get(packet) != signType;
     }
 }

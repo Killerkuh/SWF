@@ -19,6 +19,7 @@
 
 plugins {
     steamwar.java
+    widener
 }
 
 tasks.compileJava {
@@ -58,6 +59,8 @@ dependencies {
     compileOnly(libs.netty)
     compileOnly(libs.brigadier)
     compileOnly(libs.fastutil)
+}
 
-    implementation(libs.anvilgui)
+widener {
+    fromCatalog(libs.nms)
 }

@@ -55,7 +55,7 @@ public class ServerStarter {
     public static final String WORLDS_BASE_PATH = WORLDS_FOLDER + "/userworlds";
     public static final String BUILDER_BASE_PATH = WORLDS_FOLDER + "/builder";
 
-    private static final String WORLDS_STORAGE_BASE_PATH = "/mnt/storage/worlds/userworlds";
+    public static final String WORLDS_STORAGE_BASE_PATH = "/mnt/storage/worlds/userworlds";
 
     private File directory = null;
     private String worldDir = null;
@@ -106,7 +106,7 @@ public class ServerStarter {
     public ServerStarter event(EventFight eventFight) {
         arena(ArenaMode.getByInternal(eventFight.getSpielmodus()), eventFight.getMap());
         node = VelocityCore.local;
-        worldDir = EVENT_PATH;
+        worldDir = EVENT_PATH + "/" + serverToWorldName(Event.byId(eventFight.getEventID()).getEventName()) + "/" + eventFight.getStartTime().toLocalDateTime().format(DateTimeFormatter.ISO_LOCAL_DATE);
         worldCleanup = () -> {
         };
         arguments.put("fightID", String.valueOf(eventFight.getFightID()));
@@ -201,8 +201,11 @@ public class ServerStarter {
 
     private void tempWorld(String template) {
         worldDir = TEMP_WORLD_PATH;
-        worldSetup = () -> copyWorld(node, template, worldDir + worldName);
-        worldCleanup = () -> SubserverSystem.deleteFolder(node, worldDir + worldName);
+        worldSetup = () -> {
+            mkdirWorldDir(node, worldDir);
+            copyWorld(node, template, new File(worldDir, worldName).getPath());
+        };
+        worldCleanup = () -> SubserverSystem.deleteFolder(node, new File(worldDir, worldName).getPath());
     }
 
     private void buildWithTemp(Player owner) {
@@ -213,7 +216,7 @@ public class ServerStarter {
             if (startingBau(owner)) return false;
 
             Bauserver subserver = Bauserver.get(owner.getUniqueId());
-            if (subserver != null && subserver.isStarted()) subserver.stop();
+            if (subserver != null && subserver.isStarted()) subserver.sleep();
 
             return !startingBau(owner);
         };
@@ -325,7 +328,7 @@ public class ServerStarter {
 
     private void regularStart(String serverName, int port) {
         postStart(constructor.construct(serverName, port, node.startServer(
-                version.getServerJar(), directory, worldDir, worldName, port, arguments.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toArray(String[]::new)
+                version, directory, worldDir, worldName, port, arguments.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toArray(String[]::new)
         ), worldCleanup, null));
     }
 
@@ -351,7 +354,11 @@ public class ServerStarter {
     }
 
     public static String serverToWorldName(String serverName) {
-        return serverName.replace(' ', '_').replace("[", "").replace("]", "");
+        return serverName.replace(' ', '_').replace("[", "").replace("]", "").replace(".", "");
+    }
+
+    public static void mkdirWorldDir(Node node, String targetDir) {
+        node.execute("mkdir", "p", targetDir);
     }
 
     public static void copyWorld(Node node, String template, String target) {

@@ -18,13 +18,10 @@
  */
 
 plugins {
-    id 'java-library'
-    id "org.jetbrains.kotlin.jvm"
+    `java-library`
 }
 
-kotlin {
-    jvmToolchain(21)
-}
+val libs = the<VersionCatalogsExtension>().named("libs")
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
@@ -32,7 +29,7 @@ java {
 }
 
 tasks.compileJava {
-    options.encoding "UTF-8"
+    options.encoding = "UTF-8"
 }
 
 sourceSets {
@@ -40,10 +37,6 @@ sourceSets {
         java {
             srcDirs("src/")
             exclude("**/*.kt")
-        }
-        kotlin {
-            srcDirs("src/")
-            exclude("**/*.java")
         }
         resources {
             srcDirs("src/")
@@ -55,10 +48,6 @@ sourceSets {
             srcDirs("testsrc/")
             exclude("**/*.kt")
         }
-        kotlin {
-            srcDirs("testsrc/")
-            exclude("**/*.java")
-        }
         resources {
             srcDirs("testsrc/")
             exclude("**/*.java", "**/*.kt")
@@ -67,8 +56,9 @@ sourceSets {
 }
 
 dependencies {
-    annotationProcessor libs.lombok
-    compileOnly libs.lombok
-    testCompileOnly libs.lombok
-    testAnnotationProcessor libs.lombok
+    val lombok = libs.findLibrary("lombok").get()
+    annotationProcessor(lombok)
+    compileOnly(lombok)
+    testCompileOnly(lombok)
+    testAnnotationProcessor(lombok)
 }
