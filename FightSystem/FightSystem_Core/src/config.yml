@@ -107,8 +107,6 @@ Schematic:
   UnlimitedPrepare: false # defaults to false if missing
   # Maximal amount of blocks allowed in the schematic
   MaxBlocks: 0 # defaults to 0 (ignored) if missing
-  # Maximal amount of items per dispenser
-  MaxDispenserItems: 128 # defaults to 128 if missing
   # Maximal blast resistance for the design blocks
   MaxDesignBlastResistance: 100000000 # defaults to Double.MAX_VALUE if missing
   # List of limited material (combinations)
@@ -116,6 +114,25 @@ Schematic:
   Limited:
     - Materials: [ ]
       Amount: 0
+  # Item amount limits per inventory (container) type.
+  # An item is only allowed to be placed in an inventory at all if it appears here for that
+  # inventory's material (a small set of decorative items, e.g. flowers, is always allowed
+  # everywhere regardless of this list) - NOTHING is allowed in any inventory unless listed here.
+  # Each entry contains Inventories (list of inventory materials, or a group name - 'storage' for
+  # chests/barrels/shulker boxes of any color, 'all' for every scanned inventory material including
+  # dispensers, droppers, hoppers, furnaces, etc.), Items (list of item materials, each checked
+  # independently against Amount - not summed) and Amount (max stored amount of that item per
+  # single inventory of that type).
+  ItemsInInventory: # defaults to none (nothing allowed in any inventory) if missing
+    - Inventories: [ DISPENSER ]
+      Items: [ BUCKET ]
+      Amount: 1
+    - Inventories: [ DISPENSER ]
+      Items: [ ARROW, FIRE_CHARGE ]
+      Amount: 128
+    - Inventories: [ storage ]
+      Items: [ TNT ]
+      Amount: 1728
 
 # The name of the game mode presented to the players
 GameName: WarGear # defaults to WarGear if missing
