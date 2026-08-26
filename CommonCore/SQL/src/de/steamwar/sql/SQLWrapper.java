@@ -39,7 +39,7 @@ public interface SQLWrapper<M> {
 
     /**
      * Storage-type inventory materials (chests, barrels, shulker boxes of any color) - the
-     * {@code storage} group usable in {@code GameModeConfig}'s {@code ItemsInInventory}.
+     * {@code storage} group usable in {@code GameModeConfig}'s {@code Limited}.
      */
     default Set<M> getStorageMaterials() {
         return Collections.emptySet();
@@ -47,7 +47,7 @@ public interface SQLWrapper<M> {
 
     /**
      * Every inventory material - the {@code all} group usable in {@code GameModeConfig}'s
-     * {@code ItemsInInventory}. Expected to be a superset of {@link #getStorageMaterials()}.
+     * {@code Limited}. Expected to be a superset of {@link #getStorageMaterials()}.
      */
     default Set<M> getInventoryMaterials() {
         return Collections.emptySet();
