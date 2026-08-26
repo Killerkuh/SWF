@@ -47,7 +47,7 @@ public class Check implements Listener {
 
     private boolean checkPermission(SteamwarUser user, SchematicNode schematic) {
         GameModeConfig<Object, String> gameModeConfig = GameModeConfig.getAll().stream()
-                .filter(gmc -> gmc.Schematic.Type != null && gmc.Schematic.Type.equals(schematic.getSchemtype()))
+                .filter(gmc -> gmc.Schematic.Type != null && gmc.Schematic.Type.checkType().name().equals(schematic.getSchemtype().name()))
                 .findFirst()
                 .orElse(null);
         if (gameModeConfig == null) gameModeConfig = GameModeConfig.getDefaults();
@@ -63,7 +63,7 @@ public class Check implements Listener {
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
 
         SchematicNode schem = SchematicNode.getSchematicNode(Config.CheckSchemID);
-        System.out.println(player + " " + schem.getNodeOwner() + " " + schem.getName() + " " + checkPermission(user, schem));
+        System.out.println(player + " " + schem.getNodeOwner() + " " + " " + schem.getSchemtype() + " " + schem.getName());
         if (checkPermission(user, schem)) return;
         if (user.getId() == schem.getOwner()) return;
 
