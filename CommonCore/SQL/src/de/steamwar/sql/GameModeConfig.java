@@ -733,7 +733,7 @@ public final class GameModeConfig<M, W> {
             Set<M> blocks = new HashSet<>();
             for (YMLWrapper<M, ?> limitedLoader : loader.withAsList("Limited")) {
                 BlockRule<M> blockRule = new BlockRule<>(limitedLoader);
-                blocks.addAll(blockRule.Blocks);
+                blocks.addAll(blockRule.Materials);
                 limited.add(blockRule);
             }
             for (M material : (List<M>) SQLWrapper.impl.getMaterialWithGreaterBlastResistance(MaxBlastResistance)) {
@@ -752,21 +752,21 @@ public final class GameModeConfig<M, W> {
 
         public int getMaxCount(M material) {
             return Limited.stream()
-                    .filter(rule -> rule.Blocks.contains(material))
-                    .mapToInt(rule -> rule.MaxCount)
+                    .filter(rule -> rule.Materials.contains(material))
+                    .mapToInt(rule -> rule.Amount)
                     .max()
                     .orElse(Integer.MAX_VALUE);
         }
 
         public boolean isInventory(M material) {
             return Limited.stream()
-                    .filter(rule -> rule.Blocks.contains(material))
+                    .filter(rule -> rule.Materials.contains(material))
                     .anyMatch(rule -> rule.Content.loaded);
         }
 
         public Integer getItemAmount(M material, M item) {
             return Limited.stream()
-                    .filter(rule -> rule.Blocks.contains(material))
+                    .filter(rule -> rule.Materials.contains(material))
                     .filter(rule -> rule.Content.Items.contains(item))
                     .mapToInt(rule -> rule.Content.Amount)
                     .max()
@@ -779,14 +779,14 @@ public final class GameModeConfig<M, W> {
             /**
              * The block materials this rule applies to
              */
-            public final Set<M> Blocks;
+            public final Set<M> Materials;
 
             /**
              * Maximal amount of Blocks allowed in the schematic
              *
              * @implSpec {@code 0} by default
              */
-            public final int MaxCount;
+            public final int Amount;
 
             /**
              * The item content filter for Blocks
@@ -813,23 +813,18 @@ public final class GameModeConfig<M, W> {
             }
 
             private BlockRule(YMLWrapper<M, ?> loader) {
-                List<M> blocks = loader.getStringList("Blocks")
+                Set<M> blocks = loader.getStringList("Materials")
                         .stream()
                         .flatMap(value -> expandInventoryGroup(loader, value).stream())
-                        .collect(Collectors.toList());
-                if (blocks.isEmpty()) { // Legacy support
-                    blocks = loader.getMaterialList("Materials");
-                }
-                Blocks = Collections.unmodifiableSet(new HashSet<>(blocks));
-                MaxCount = loader.getInt("MaxCount", // Legacy support
-                        loader.getInt("Amount", 0)
-                );
+                        .collect(Collectors.toSet());
+                Materials = Collections.unmodifiableSet(blocks);
+                Amount = loader.getInt("Amount", 0);
                 Content = new Content<>(loader.with("Content"));
             }
 
-            private BlockRule(M block, int maxCount) {
-                Blocks = Collections.singleton(block);
-                MaxCount = maxCount;
+            private BlockRule(M block, int amount) {
+                Materials = Collections.singleton(block);
+                Amount = amount;
                 Content = new Content<>();
             }
 

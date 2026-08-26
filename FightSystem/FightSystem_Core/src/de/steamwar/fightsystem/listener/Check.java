@@ -51,7 +51,6 @@ public class Check implements Listener {
                 .findFirst()
                 .orElse(null);
         if (gameModeConfig == null) gameModeConfig = GameModeConfig.getDefaults();
-        System.out.println(gameModeConfig.GameName + " " + gameModeConfig.Checkers);
         if (user.hasPerm(UserPerm.ADMINISTRATION)) return true;
         if (gameModeConfig.Checkers.isEmpty() && user.hasPerm(UserPerm.CHECK)) return true;
         return gameModeConfig.Checkers.contains(user.getId());
@@ -63,7 +62,6 @@ public class Check implements Listener {
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
 
         SchematicNode schem = SchematicNode.getSchematicNode(Config.CheckSchemID);
-        System.out.println(player + " " + schem.getNodeOwner() + " " + " " + schem.getSchemtype() + " " + schem.getName());
         if (checkPermission(user, schem)) return;
         if (user.getId() == schem.getOwner()) return;
 

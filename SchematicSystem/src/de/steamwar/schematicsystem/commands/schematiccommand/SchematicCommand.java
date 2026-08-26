@@ -243,8 +243,8 @@ public class SchematicCommand extends SWCommand {
 
         if (!result.isLimitedBlocksOK()) {
             Set<Material> toReplace = type.Schematic.Limited.stream()
-                    .filter(rule -> rule.MaxCount == 0)
-                    .flatMap(rule -> rule.Blocks.stream())
+                    .filter(rule -> rule.Amount == 0)
+                    .flatMap(rule -> rule.Materials.stream())
                     .collect(Collectors.toSet());
             BlockState replaceType = Objects.requireNonNull(toReplace.contains(Material.END_STONE) ? BlockTypes.IRON_BLOCK : BlockTypes.END_STONE).getDefaultState();
             BlockVector3 min = clipboard.getMinimumPoint();
