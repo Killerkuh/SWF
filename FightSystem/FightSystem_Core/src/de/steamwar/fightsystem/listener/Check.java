@@ -62,6 +62,7 @@ public class Check implements Listener {
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
 
         SchematicNode schem = SchematicNode.getSchematicNode(Config.CheckSchemID);
+        System.out.println(player + " " + schem + " " + checkPermission(user, schem));
         if (checkPermission(user, schem)) return;
         if (user.getId() == schem.getOwner()) return;
 
