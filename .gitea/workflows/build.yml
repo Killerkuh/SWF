@@ -63,9 +63,6 @@ jobs:
           cp "SpigotCore/build/libs/SpigotCore-all.jar" "deploy/SpigotCore.jar"
           cp "Teamserver/build/libs/Teamserver.jar" "deploy/Builder.jar"
           cp "TowerRun/build/libs/TowerRun.jar" "deploy/TowerRun.jar"
-          cp "VelocityCore/Persistent/build/libs/Persistent.jar" "deploy/PersistentVelocityCore.jar"
-          cp "VelocityCore/Dependencies/build/libs/Dependencies-all.jar" "deploy/DependenciesVelocityCore.jar"
-          cp "VelocityCore/build/libs/VelocityCore-all.jar" "deploy/VelocityCore.jar"
           cp "WebsiteBackend/build/libs/WebsiteBackend-all.jar" "deploy/website-api.jar"
           cp "CLI/build/distributions/sw.zip" "deploy/sw.zip"
 
