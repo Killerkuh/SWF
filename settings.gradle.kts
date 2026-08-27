@@ -251,11 +251,5 @@ include("TowerRun")
 
 include("TutorialSystem")
 
-include(
-    "VelocityCore",
-    "VelocityCore:Dependencies",
-    "VelocityCore:Persistent"
-)
-
 include("TNTLeague")
 include("WebsiteBackend")
