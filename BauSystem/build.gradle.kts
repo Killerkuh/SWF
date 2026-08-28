@@ -48,6 +48,7 @@ tasks.register<DevServer>("DevBau21Dynamic") {
     dependsOn(":SpigotCore:shadowJar")
     dependsOn(":BauSystem:shadowJar")
     dependsOn(":SchematicSystem:shadowJar")
-    template = "Bau21-Dynamic"
+    dependsOn(":KotlinCore:shadowJar")
+    template = "BauDynamic21"
     jar = "/jars/paper-1.21.6.jar"
 }
