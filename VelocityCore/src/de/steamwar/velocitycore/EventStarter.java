@@ -86,7 +86,7 @@ public class EventStarter {
                     }
                 }).start();
 
-                command = "/event " + blue.getTeamKuerzel();
+                command = "/event team " + blue.getTeamKuerzel();
             } else {
                 command = "/" + spectatePorts.get(next.getSpectatePort());
             }
