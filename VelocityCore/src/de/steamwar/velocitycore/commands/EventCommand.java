@@ -90,7 +90,7 @@ public class EventCommand extends SWCommand {
         eventShowFightsPage(sender, currentEvent, 1);
     }
 
-    @Register(value = "showtable", description = "EVENT_SHOW_TABLE_USAGE")
+    // @Register(value = "showtable", description = "EVENT_SHOW_TABLE_USAGE")
     public void eventtable(Chatter sender, Event event) {
         if (!Instant.now().isBefore(event.getEnd().toInstant())) return;
 
