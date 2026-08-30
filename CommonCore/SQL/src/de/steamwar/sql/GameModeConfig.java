@@ -797,7 +797,7 @@ public final class GameModeConfig<M, W> {
 
             /**
              * Resolves one {@code Materials} entry to the concrete materials it denotes: {@code storage}
-             * for {@link SQLWrapper#getStorageMaterials()}, {@code all} for
+             * for {@link SQLWrapper#getStorageMaterials()}, {@code inventory} for
              * {@link SQLWrapper#getInventoryMaterials()}, or the material itself otherwise.
              */
             private Set<M> expandInventoryGroup(YMLWrapper<M, ?> loader, String name) {
