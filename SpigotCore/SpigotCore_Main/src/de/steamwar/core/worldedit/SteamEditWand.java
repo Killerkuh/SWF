@@ -134,7 +134,7 @@ public class SteamEditWand implements Listener {
 
     private Packet<?> leftClick(Player player, Packet<?> packet) {
         if (noWand(player)) return packet;
-        if (player.getOpenInventory().getType() != InventoryType.CRAFTING) return packet;
+        if (player.getOpenInventory().getType() != InventoryType.CREATIVE) return packet;
         double distance = WorldEditRendererCUIEditor.Type.CURSOR.getWidth(player).blocks;
         RayTraceResult result = player.rayTraceBlocks(distance, FluidCollisionMode.NEVER);
         if (result == null) return packet;
@@ -373,7 +373,7 @@ public class SteamEditWand implements Listener {
         if (noWand(player)) return packet;
         if (packet.getAction() != ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND) return packet;
         Bukkit.getScheduler().runTask(Core.getInstance(), () -> {
-            WorldEditRendererCUIEditor.open(player);
+            WorldEditRendererCUIEditor.open(player, true);
         });
         return null;
     }

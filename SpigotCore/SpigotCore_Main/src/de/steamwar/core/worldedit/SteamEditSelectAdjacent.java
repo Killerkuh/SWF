@@ -48,6 +48,7 @@ public class SteamEditSelectAdjacent {
     private LinkedHashSet<Location> frontier = new LinkedHashSet<>();
 
     public SteamEditSelectAdjacent(Location origin) {
+        // TODO: Fix the flood fill algorithm!
         min = origin.clone();
         max = origin.clone();
         frontier.add(origin);
