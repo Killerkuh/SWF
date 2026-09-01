@@ -68,6 +68,10 @@ Arena:
   WindchargesCanCrossMiddle: false # defaults to false if missing
   # Allows Wind Charge interaction with Blocks.
   WindchargesInteractWithBlocks: false # defaults to false if missing
+  # Allows Wind Charges to leave the extended region.
+  WindchargesCanLeaveRegion: true # defaults to true
+  # Limits the amount of Wind Charges in each extended region. -1 is no limit
+  WindchargeLimit: -1 # defaults to -1
 
 Schematic:
   # The size of the schematics
