@@ -31,6 +31,7 @@ import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.region.dynamic.spawn.SpawnRegion;
 import de.steamwar.bausystem.shared.Pair;
 import de.steamwar.bausystem.utils.PasteBuilder;
+import de.steamwar.sql.SchematicNode;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
@@ -46,15 +47,15 @@ public class PathArea extends Region.Area {
     private static final File PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/path");
     private static final File FALLBACK_SCHEM = new File(PATH_DIR, "Fallback.schem");
 
-    private static final VariantSelector CENTER_NORMAL = VariantSelector.Get(new File(PATH_DIR, "center/normal"));
+    private static final VariantSelector CENTER = VariantSelector.Folder(179927);
 
-    private static final VariantSelector SIDE_GLOBAL = VariantSelector.Get(new File(PATH_DIR, "side/global"));
-    private static final VariantSelector CORNER_INNER_GLOBAL = VariantSelector.Get(new File(PATH_DIR, "cinner/global"));
-    private static final VariantSelector CORNER_OUTER_GLOBAL = VariantSelector.Get(new File(PATH_DIR, "couter/global"));
+    private static final VariantSelector SIDE_VOID = VariantSelector.Folder(179930);
+    private static final VariantSelector CORNER_INNER_VOID = VariantSelector.Folder(179937);
+    private static final VariantSelector CORNER_OUTER_VOID = VariantSelector.Folder(179942);
 
-    private static final VariantSelector SIDE_WATER = VariantSelector.Get(new File(PATH_DIR, "side/water"));
-    private static final VariantSelector CORNER_INNER_WATER = VariantSelector.Get(new File(PATH_DIR, "cinner/water"));
-    private static final VariantSelector CORNER_OUTER_WATER = VariantSelector.Get(new File(PATH_DIR, "couter/water"));
+    private static final VariantSelector SIDE_WATER = VariantSelector.Folder(179931);
+    private static final VariantSelector CORNER_INNER_WATER = VariantSelector.Folder(179938);
+    private static final VariantSelector CORNER_OUTER_WATER = VariantSelector.Folder(179943);
 
     private static final VariantSelector SIDE_CLOSED = VariantSelector.Get(new File(PATH_DIR, "side/closed"));
     private static final VariantSelector CORNER_INNER_CLOSED = VariantSelector.Get(new File(PATH_DIR, "cinner/closed"));
@@ -67,23 +68,23 @@ public class PathArea extends Region.Area {
     private static final VariantSelector CORNER_OUTER_GARDEN = VariantSelector.Get(new File(PATH_DIR, "couter/garden"));
 
     private static final SelectorSide SELECTOR_SIDE = new SelectorSide()
-            .Case(Path, CENTER_NORMAL)
-            .Case(Global, SIDE_GLOBAL)
+            .Case(Path, CENTER)
+            .Case(Void, SIDE_VOID)
             .Case(Water, SIDE_WATER)
-            .Case(Closed, SIDE_CLOSED)
+            .Case(Plot, SIDE_CLOSED)
             .Case(Garden, SIDE_GARDEN_CONNECTED);
 
     private static final SelectorCorner SELECTOR_CORNER = new SelectorCorner()
             // Path to Path
-            .Case(Path, Path, Path, CENTER_NORMAL, RotationCorrection.UsingOrdinal)
+            .Case(Path, Path, Path, CENTER, RotationCorrection.UsingOrdinal)
             // Path to Global
-            .Case(Path, Global, Global, SIDE_GLOBAL, RotationCorrection.WithCorrection)
-            .Case(Global, Path, Path, SIDE_GLOBAL)
-            .Case(Global, Path, Global, SIDE_GLOBAL)
-            .Case(Path, Global, Path, SIDE_GLOBAL, RotationCorrection.WithCorrection)
-            .Case(Global, Global, Global, CORNER_OUTER_GLOBAL, RotationCorrection.UsingOrdinal)
-            .Case(Global, Global, Path, CORNER_OUTER_GLOBAL, RotationCorrection.UsingOrdinal)
-            .Case(Path, Path, Global, CORNER_INNER_GLOBAL, RotationCorrection.UsingOrdinal)
+            .Case(Path, Void, Void, SIDE_VOID, RotationCorrection.WithCorrection)
+            .Case(Void, Path, Path, SIDE_VOID)
+            .Case(Void, Path, Void, SIDE_VOID)
+            .Case(Path, Void, Path, SIDE_VOID, RotationCorrection.WithCorrection)
+            .Case(Void, Void, Void, CORNER_OUTER_VOID, RotationCorrection.UsingOrdinal)
+            .Case(Void, Void, Path, CORNER_OUTER_VOID, RotationCorrection.UsingOrdinal)
+            .Case(Path, Path, Void, CORNER_INNER_VOID, RotationCorrection.UsingOrdinal)
             // Path to Water
             .Case(Path, Water, Water, SIDE_WATER, RotationCorrection.WithCorrection)
             .Case(Water, Path, Path, SIDE_WATER)
@@ -93,13 +94,13 @@ public class PathArea extends Region.Area {
             .Case(Water, Water, Path, CORNER_OUTER_WATER, RotationCorrection.UsingOrdinal)
             .Case(Path, Path, Water, CORNER_INNER_WATER, RotationCorrection.UsingOrdinal)
             // Path to Closed
-            .Case(Path, Closed, Closed, SIDE_CLOSED, RotationCorrection.WithCorrection)
-            .Case(Closed, Path, Path, SIDE_CLOSED)
-            .Case(Closed, Path, Closed, SIDE_CLOSED)
-            .Case(Path, Closed, Path, SIDE_CLOSED, RotationCorrection.WithCorrection)
-            .Case(Closed, Closed, Closed, CORNER_OUTER_CLOSED, RotationCorrection.UsingOrdinal)
-            .Case(Closed, Closed, Path, CORNER_OUTER_CLOSED, RotationCorrection.UsingOrdinal)
-            .Case(Path, Path, Closed, CORNER_INNER_CLOSED, RotationCorrection.UsingOrdinal)
+            .Case(Path, Plot, Plot, SIDE_CLOSED, RotationCorrection.WithCorrection)
+            .Case(Plot, Path, Path, SIDE_CLOSED)
+            .Case(Plot, Path, Plot, SIDE_CLOSED)
+            .Case(Path, Plot, Path, SIDE_CLOSED, RotationCorrection.WithCorrection)
+            .Case(Plot, Plot, Plot, CORNER_OUTER_CLOSED, RotationCorrection.UsingOrdinal)
+            .Case(Plot, Plot, Path, CORNER_OUTER_CLOSED, RotationCorrection.UsingOrdinal)
+            .Case(Path, Path, Plot, CORNER_INNER_CLOSED, RotationCorrection.UsingOrdinal)
             // Path to Garden
             .Case(Path, Garden, Garden, SIDE_GARDEN, RotationCorrection.WithCorrection)
             .Case(Garden, Path, Path, SIDE_GARDEN)
@@ -159,27 +160,29 @@ public class PathArea extends Region.Area {
     }
 
     public void reset(PathSide side) {
-        File resetFile = null;
+        SchematicNode reset = null;
         VariantSelector selector = SELECTOR_SIDE.Select(tile, side);
-        if (selector != null) resetFile = selector.select().orElse(null);
-        if (selector == null || resetFile == null) {
+        if (selector != null) reset = selector.select().orElse(null);
+        if (selector == null || reset == null) {
             if (!BauSystem.DEV_SERVER) return;
-            resetFile = FALLBACK_SCHEM;
+            // reset = FALLBACK_SCHEM;
+            return;
         }
 
-        PasteUtils.paste(resetFile, minPoint.add(side.pasteOffsetX, 0, side.pasteOffsetZ), side.rotate);
+        PasteUtils.paste(reset, minPoint.add(side.pasteOffsetX, 0, side.pasteOffsetZ), side.rotate);
     }
 
     public void reset(PathCorner corner) {
-        File resetFile = null;
+        SchematicNode reset = null;
         Pair<VariantSelector, RotationCorrection> pair = SELECTOR_CORNER.Select(tile, corner);
         VariantSelector selector = pair.getKey();
         RotationCorrection rotationCorrection = pair.getValue();
-        if (selector != null) resetFile = selector.select().orElse(null);
-        if (selector == null || resetFile == null) {
+        if (selector != null) reset = selector.select().orElse(null);
+        if (selector == null || reset == null) {
             if (!BauSystem.DEV_SERVER) return;
-            resetFile = FALLBACK_SCHEM;
-            rotationCorrection = RotationCorrection.Unchanged;
+            // reset = FALLBACK_SCHEM;
+            // rotationCorrection = RotationCorrection.Unchanged;
+            return;
         }
 
         int rotate = corner.rotate;
@@ -194,22 +197,22 @@ public class PathArea extends Region.Area {
                 break;
         }
 
-        PasteUtils.paste(resetFile, minPoint.add(corner.pasteOffsetX, 0, corner.pasteOffsetZ), rotate);
+        PasteUtils.paste(reset, minPoint.add(corner.pasteOffsetX, 0, corner.pasteOffsetZ), rotate);
     }
 
     @Override
     public void place(PasteBuilder pasteBuilder, boolean extension) {
         if (region.isGarden()) {
-            File resetFile = GARDEN.select().orElse(null);
-            if (resetFile != null) {
-                PasteUtils.paste(resetFile, minPoint, 0);
+            SchematicNode reset = GARDEN.select().orElse(null);
+            if (reset != null) {
+                PasteUtils.paste(reset, minPoint, 0);
             }
             return;
         }
 
-        File resetFile = CENTER_NORMAL.select().orElse(null);
-        if (resetFile != null) {
-            PasteUtils.paste(resetFile, minPoint.add(7, 0, 7), 0);
+        SchematicNode reset = CENTER.select().orElse(null);
+        if (reset != null) {
+            PasteUtils.paste(reset, minPoint.add(7, 0, 7), 0);
         }
 
         for (PathSide side : PathSide.values()) {
@@ -227,7 +230,7 @@ public class PathArea extends Region.Area {
             optionalTile = optionalTile.flatMap(t -> t.add(optionalSide.tileOffsetX, optionalSide.tileOffsetZ));
         }
         if (optionalTile.isEmpty()) {
-            return Global;
+            return Void;
         }
         tile = optionalTile.get();
         Region region = DynamicRegionSystem.INSTANCE.get(tile);
@@ -238,7 +241,7 @@ public class PathArea extends Region.Area {
             if (optionalSide == null && side.opposite().equals(spawnRegion.getPathSide())) {
                 return spawnPathConnection;
             } else {
-                return Closed;
+                return Plot;
             }
         }
         return region.getType().getConnectionType();

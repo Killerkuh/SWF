@@ -28,6 +28,7 @@ import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.utils.PasteBuilder;
+import de.steamwar.sql.SchematicNode;
 import lombok.Getter;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
@@ -103,8 +104,8 @@ public class SpecialArea extends Region.Area {
 
     @Override
     public void place(PasteBuilder pasteBuilder, boolean extension) {
-        File resetFile = resetFiles.select().orElse(null);
-        if (resetFile != null) PasteUtils.paste(resetFile, minPoint, 0);
+        SchematicNode reset = resetFiles.select().orElse(null);
+        if (reset != null) PasteUtils.paste(reset, minPoint, 0);
         resetting = false;
     }
 }

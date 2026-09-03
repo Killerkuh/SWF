@@ -26,19 +26,19 @@ import lombok.RequiredArgsConstructor;
 @Getter
 public enum RegionType {
 
-    GLOBAL(ConnectionType.Global),
+    GLOBAL(ConnectionType.Void),
     /**
      * This should not be used by the DynamicRegionSystem
      */
-    NORMAL(ConnectionType.Closed),
+    NORMAL(ConnectionType.Plot),
 
-    SPAWN(ConnectionType.Closed),
+    SPAWN(ConnectionType.Plot),
     SPAWN_PATH(ConnectionType.Path),
-    SPAWN_EXTENSION(ConnectionType.Closed),
+    SPAWN_EXTENSION(ConnectionType.Plot),
     PATH(ConnectionType.Path),
 
-    DRY(ConnectionType.Closed),
-    DRY_SPECIAL(ConnectionType.Closed),
+    DRY(ConnectionType.Void),
+    DRY_SPECIAL(ConnectionType.Plot),
     WET(ConnectionType.Water),
     WET_SPECIAL(ConnectionType.Water),
     ;
@@ -66,10 +66,10 @@ public enum RegionType {
     }
 
     public enum ConnectionType {
-        Closed,
+        Plot,
         Path,
         Water,
-        Global,
+        Void,
         Garden,
     }
 }

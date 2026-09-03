@@ -25,6 +25,7 @@ import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.utils.PasteBuilder;
+import de.steamwar.sql.SchematicNode;
 import lombok.Getter;
 import lombok.NonNull;
 
@@ -66,7 +67,7 @@ public class AreaTile extends Region.Area {
 
     @Override
     public void place(PasteBuilder pasteBuilder, boolean extension) {
-        File resetFile = selector.select().orElse(null);
-        if (resetFile != null) PasteUtils.paste(resetFile, minPoint, 0);
+        SchematicNode reset = selector.select().orElse(null);
+        if (reset != null) PasteUtils.paste(reset, minPoint, 0);
     }
 }

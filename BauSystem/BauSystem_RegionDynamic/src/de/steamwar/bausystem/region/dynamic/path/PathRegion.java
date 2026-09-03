@@ -29,9 +29,7 @@ import lombok.NonNull;
 import org.bukkit.Material;
 
 import java.io.IOException;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RegionConstructorData(
         identifier = "path",

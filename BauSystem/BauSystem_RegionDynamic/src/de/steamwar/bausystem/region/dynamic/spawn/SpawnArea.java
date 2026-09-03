@@ -24,13 +24,17 @@ import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.DynamicRegion;
+import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import de.steamwar.bausystem.region.dynamic.Tile;
+import de.steamwar.bausystem.region.dynamic.VariantSelector;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.NonNull;
 
 import java.util.List;
 
 public class SpawnArea extends Region.Area {
+
+    private static final VariantSelector SPAWN_BIG = VariantSelector.Schematic(179980);
 
     private final Tile tile;
 
@@ -60,7 +64,7 @@ public class SpawnArea extends Region.Area {
                 .toList();
 
         if (regions.stream().map(DynamicRegion::getType).allMatch(RegionType::isSpawn)) {
-            // TODO: Implement big spawn!
+            PasteUtils.paste(SPAWN_BIG.select().orElseThrow(), Tile.TILE_NN.getMinPoint().setY(WORLD_MIN_Y), 0);
             return;
         }
 

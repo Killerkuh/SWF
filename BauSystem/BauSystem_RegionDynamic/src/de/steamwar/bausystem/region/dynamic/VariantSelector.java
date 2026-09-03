@@ -19,6 +19,7 @@
 
 package de.steamwar.bausystem.region.dynamic;
 
+import de.steamwar.sql.SchematicNode;
 import lombok.NonNull;
 
 import java.io.File;
@@ -34,7 +35,7 @@ public abstract class VariantSelector {
     private static final Random RANDOM = new Random();
     public static final VariantSelector EMPTY = new VariantSelector() {
         @Override
-        public Optional<File> select() {
+        public Optional<SchematicNode> select() {
             return Optional.empty();
         }
     };
@@ -42,14 +43,14 @@ public abstract class VariantSelector {
     private VariantSelector() {
     }
 
-    public abstract Optional<File> select();
+    public abstract Optional<SchematicNode> select();
 
     public final VariantSelector or(VariantSelector other) {
         if (this == EMPTY) return other;
         VariantSelector self = this;
         return new VariantSelector() {
             @Override
-            public Optional<File> select() {
+            public Optional<SchematicNode> select() {
                 return self.select().or(() -> other.select());
             }
         };
@@ -60,7 +61,7 @@ public abstract class VariantSelector {
         VariantSelector self = this;
         return new VariantSelector() {
             @Override
-            public Optional<File> select() {
+            public Optional<SchematicNode> select() {
                 LocalDate date = LocalDate.now();
                 if (date.getDayOfMonth() == day && date.getMonth() == month) {
                     return self.select();
@@ -78,8 +79,9 @@ public abstract class VariantSelector {
             final File file = files[0];
             return new VariantSelector() {
                 @Override
-                public Optional<File> select() {
-                    return Optional.of(file);
+                public Optional<SchematicNode> select() {
+                    return Optional.empty();
+                    // return Optional.of(file);
                 }
             };
         }
@@ -88,8 +90,41 @@ public abstract class VariantSelector {
         final int filesCount = files.length;
         return new VariantSelector() {
             @Override
-            public Optional<File> select() {
-                return Optional.of(files[RANDOM.nextInt(filesCount)]);
+            public Optional<SchematicNode> select() {
+                return Optional.empty();
+                // return Optional.of(files[RANDOM.nextInt(filesCount)]);
+            }
+        };
+    }
+
+    public static VariantSelector Folder(int folderId) {
+        SchematicNode[] schematics = SchematicNode.getSchematicNodeInNode(folderId).toArray(SchematicNode[]::new);
+        if (schematics.length == 0) return EMPTY;
+        if (schematics.length == 1) {
+            final SchematicNode node = schematics[0];
+            return new VariantSelector() {
+                @Override
+                public Optional<SchematicNode> select() {
+                    return Optional.of(node);
+                }
+            };
+        }
+
+        final int count = schematics.length;
+        return new VariantSelector() {
+            @Override
+            public Optional<SchematicNode> select() {
+                return Optional.of(schematics[RANDOM.nextInt(count)]);
+            }
+        };
+    }
+
+    public static VariantSelector Schematic(int schematicId) {
+        SchematicNode schematic = SchematicNode.getSchematicNode(schematicId);
+        return new VariantSelector() {
+            @Override
+            public Optional<SchematicNode> select() {
+                return Optional.of(schematic);
             }
         };
     }

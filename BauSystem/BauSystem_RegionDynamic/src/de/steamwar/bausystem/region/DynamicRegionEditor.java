@@ -99,7 +99,7 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
         moveInteractionEntities(Point.fromLocation(player.getLocation()));
 
         CArea area = new CArea(entityServer);
-        area.setPos1And2(new Location(null, -Tile.maxTile, 1, -Tile.maxTile), new Location(null, Tile.maxTile, 1, Tile.maxTile));
+        area.setPos1And2(new Location(null, -Tile.maxTile, 51, -Tile.maxTile), new Location(null, Tile.maxTile, 51, Tile.maxTile));
         area.setBlock(Material.BEDROCK.createBlockData());
 
         task = Bukkit.getScheduler().runTaskTimer(BauSystem.getInstance(), this::showHotbar, 0, 20);
@@ -141,7 +141,7 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
         List<RInteraction> interactionList = entityServer.getEntitiesByType(RInteraction.class);
         for (int x = -5; x <= 5; x++) {
             for (int z = -5; z <= 5; z++) {
-                interactionList.removeFirst().move(position.getX() + x + 0.5, 0, position.getZ() + z + 0.5, 0, 0, (byte) 0);
+                interactionList.removeFirst().move(position.getX() + x + 0.5, 50, position.getZ() + z + 0.5, 0, 0, (byte) 0);
             }
         }
     }
@@ -191,7 +191,7 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
         for (RInteraction interaction : entityServer.getEntitiesByType(RInteraction.class)) {
             float x = (float) (interaction.getX() - 0.5);
             float z = (float) (interaction.getZ() - 0.5);
-            if (intersection.test(x, (float) 0.95, z, x + 1, (float) 1.05, z + 1)) {
+            if (intersection.test(x, (float) 50.95, z, x + 1, (float) 51.05, z + 1)) {
                 int tileX = (int) x;
                 int tileZ = (int) z;
                 if (type.visualize(area, tileX, tileZ)) {
@@ -216,7 +216,7 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
         for (RInteraction interaction : entityServer.getEntitiesByType(RInteraction.class)) {
             float x = (float) (interaction.getX() - 0.5);
             float z = (float) (interaction.getZ() - 0.5);
-            if (intersection.test(x, (float) 0.95, z, x + 1, (float) 1.05, z + 1)) {
+            if (intersection.test(x, (float) 50.95, z, x + 1, (float) 51.05, z + 1)) {
                 int tileX = (int) x;
                 int tileZ = (int) z;
                 type.run(event.getPlayer(), tileX, tileZ);
@@ -318,8 +318,8 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
         }
 
         private boolean selectSpawn(CArea area) {
-            Location minLoc = new Location(null, -1, 1, -1);
-            Location maxLoc = new Location(null, 1, 1, 1);
+            Location minLoc = new Location(null, -1, 51, -1);
+            Location maxLoc = new Location(null, 1, 51, 1);
             area.setBlock(DELETE);
             area.setPos1And2(minLoc, maxLoc);
             valid = true;
@@ -333,8 +333,8 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
                 valid = false;
                 return false;
             }
-            Location minLoc = new Location(null, minTile.getTileX(), 1, minTile.getTileZ());
-            Location maxLoc = new Location(null, maxTile.getTileX(), 1, maxTile.getTileZ());
+            Location minLoc = new Location(null, minTile.getTileX(), 51, minTile.getTileZ());
+            Location maxLoc = new Location(null, maxTile.getTileX(), 51, maxTile.getTileZ());
             area.setBlock(DELETE);
             area.setPos1And2(minLoc, maxLoc);
             valid = true;
@@ -496,7 +496,7 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
                 area.setBlock(INVALID);
                 valid = false;
             }
-            area.setPos1And2(new Location(null, tileX, 1, tileZ), new Location(null, tileX + widthX, 1, tileZ + widthZ));
+            area.setPos1And2(new Location(null, tileX, 51, tileZ), new Location(null, tileX + widthX, 51, tileZ + widthZ));
             return true;
         }
 

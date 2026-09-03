@@ -29,10 +29,13 @@ import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.world.block.BlockTypes;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.utils.FlatteningWrapper;
+import de.steamwar.sql.SchematicData;
+import de.steamwar.sql.SchematicNode;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 
 import java.io.File;
+import java.io.IOException;
 
 @UtilityClass
 public class PasteUtils {
@@ -52,11 +55,23 @@ public class PasteUtils {
 
     public static EditSession paste(File file, Point minPoint, int rotate) {
         try (Clipboard clipboard = FlatteningWrapper.impl.loadSchematic(file)) {
-            BlockVector3 offset = clipboard.getRegion().getMinimumPoint().subtract(clipboard.getOrigin());
-            BlockVector3 to = minPoint.toBlockVector3().subtract(offset);
-            return clipboard.paste(BukkitAdapter.adapt(Bukkit.getWorlds().get(0)), to, false, true, new AffineTransform().rotateY(rotate));
+            return paste(clipboard, minPoint, rotate);
         } catch (SecurityException exception) {
             return null;
         }
+    }
+
+    public static EditSession paste(SchematicNode schematic, Point minPoint, int rotate) {
+        try (Clipboard clipboard = new SchematicData(schematic).load()) {
+            return paste(clipboard, minPoint, rotate);
+        } catch (SecurityException | IOException exception) {
+            return null;
+        }
+    }
+
+    private static EditSession paste(Clipboard clipboard, Point minPoint, int rotate) {
+        BlockVector3 offset = clipboard.getRegion().getMinimumPoint().subtract(clipboard.getOrigin());
+        BlockVector3 to = minPoint.toBlockVector3().subtract(offset);
+        return clipboard.paste(BukkitAdapter.adapt(Bukkit.getWorlds().get(0)), to, false, true, new AffineTransform().rotateY(rotate));
     }
 }

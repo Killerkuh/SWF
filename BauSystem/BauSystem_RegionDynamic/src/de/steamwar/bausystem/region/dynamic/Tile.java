@@ -115,6 +115,10 @@ public class Tile {
         return new Location(null, getMinX(tileX), 0, getMinZ(tileZ));
     }
 
+    public Point getMinPoint() {
+        return new Point(getMinX(tileX), 0, getMinZ(tileZ));
+    }
+
     public Location getMinLocation() {
         return getMinLocation(tileX, tileZ);
     }

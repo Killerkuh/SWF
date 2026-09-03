@@ -59,8 +59,8 @@ class SelectorCorner {
     }
 
     public Pair<VariantSelector, PathArea.RotationCorrection> Select(Tile tile, PathCorner corner) {
-        RegionType.ConnectionType left = PathArea.getConnectionType(tile, corner.side1, null, RegionType.ConnectionType.Closed);
-        RegionType.ConnectionType right = PathArea.getConnectionType(tile, corner.side2, null, RegionType.ConnectionType.Closed);
+        RegionType.ConnectionType left = PathArea.getConnectionType(tile, corner.side1, null, RegionType.ConnectionType.Plot);
+        RegionType.ConnectionType right = PathArea.getConnectionType(tile, corner.side2, null, RegionType.ConnectionType.Plot);
         RegionType.ConnectionType diagonal = PathArea.getConnectionType(tile, corner.side1, corner.side2);
         int index = getIndex(left, right, diagonal);
         return new Pair<>(selectors[index], rotationCorrections[index]);
