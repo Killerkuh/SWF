@@ -44,12 +44,12 @@ public class SpawnArea extends Region.Area {
 
     @Override
     public @NonNull Point getMinPoint(boolean extension) {
-        return Point.fromLocation(tile.getMinLocation());
+        return Point.fromLocation(tile.getMinLocation()).setY(WORLD_MIN_Y);
     }
 
     @Override
     public @NonNull Point getMaxPoint(boolean extension) {
-        return Point.fromLocation(tile.getMaxLocation());
+        return Point.fromLocation(tile.getMaxLocation()).setY(WORLD_MAX_Y);
     }
 
     @Override

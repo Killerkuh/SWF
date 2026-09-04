@@ -368,6 +368,10 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
                 checkSpawnRegionAndDelete(Tile.TILE_PN);
                 checkSpawnRegionAndDelete(Tile.TILE_PP);
             });
+            DynamicRegionSystem.INSTANCE.get(Tile.TILE_NZ).getArea().place(new PasteBuilder(), false);
+            DynamicRegionSystem.INSTANCE.get(Tile.TILE_PZ).getArea().place(new PasteBuilder(), false);
+            DynamicRegionSystem.INSTANCE.get(Tile.TILE_ZN).getArea().place(new PasteBuilder(), false);
+            DynamicRegionSystem.INSTANCE.get(Tile.TILE_ZP).getArea().place(new PasteBuilder(), false);
         }
 
         private void checkSpawnRegionAndDelete(Tile tile) {
@@ -428,14 +432,15 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
             constructSpawnRegion(Tile.TILE_NN);
             constructSpawnRegion(Tile.TILE_NP);
             constructSpawnRegion(Tile.TILE_PN);
-            constructSpawnRegion(Tile.TILE_PP);
+            DynamicRegion region = constructSpawnRegion(Tile.TILE_PP);
+            if (region != null) region.getArea().reset(new PasteBuilder(), false);
         }
 
-        private void constructSpawnRegion(Tile tile) {
+        private DynamicRegion constructSpawnRegion(Tile tile) {
             DynamicRegion region = DynamicRegionRepository.constructRegion(SpawnRegion.class, tile);
-            if (region == null) return;
-            region.getArea().place(new PasteBuilder(), false);
+            if (region == null) return null;
             region.updateNeighbours();
+            return region;
         }
     }
 
