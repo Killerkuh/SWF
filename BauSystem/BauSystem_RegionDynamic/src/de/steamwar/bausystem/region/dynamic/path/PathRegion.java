@@ -78,6 +78,7 @@ public class PathRegion extends DynamicRegion {
     public @org.jspecify.annotations.NonNull PathConnectResult shouldPathConnect(Tile source, PathSide side, boolean diagonal) {
         if (diagonal) {
             // Needed for inner corners of Small Spawn
+            if (!(source.equals(Tile.TILE_DNZ) || source.equals(Tile.TILE_DPZ) || source.equals(Tile.TILE_ZDN) || source.equals(Tile.TILE_ZDP))) return PathConnectResult.BY_TYPE;
             return PathConnectResult.of(!(tile.equals(Tile.TILE_NN) || tile.equals(Tile.TILE_NP) || tile.equals(Tile.TILE_PN) || tile.equals(Tile.TILE_PP)));
         }
         return PathConnectResult.BY_TYPE;
