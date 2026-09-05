@@ -31,11 +31,8 @@ import de.steamwar.sql.GameModeConfig;
 import lombok.NonNull;
 import org.bukkit.Material;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
-
-import static de.steamwar.bausystem.region.dynamic.special.SpecialArea.SPECIAL_PATH_DIR;
 
 @RegionConstructorData(
         identifier = "special_dry",
@@ -49,7 +46,7 @@ public class DryRegion extends DynamicRegion {
     protected static final int TILE_X = 1;
     protected static final int TILE_Z = 1;
 
-    private static final VariantSelector DRY = VariantSelector.Get(new File(SPECIAL_PATH_DIR, "dry"));
+    private static final VariantSelector DRY = VariantSelector.Folder(180028);
 
     private final SpecialArea area;
 
