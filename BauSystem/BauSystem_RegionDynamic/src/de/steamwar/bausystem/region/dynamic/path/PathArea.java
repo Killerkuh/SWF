@@ -241,7 +241,7 @@ public class PathArea extends Region.Area {
             if (optionalSide == null && side.opposite().equals(spawnRegion.getPathSide())) {
                 return spawnPathConnection;
             } else {
-                return Plot;
+                return Void;
             }
         }
         return region.getType().getConnectionType();

@@ -35,6 +35,11 @@ import java.util.List;
 public class SpawnArea extends Region.Area {
 
     private static final VariantSelector SPAWN_BIG = VariantSelector.Schematic(179980);
+    private static final VariantSelector SPAWN_LITTLE_ZZ = VariantSelector.Schematic(180022);
+    private static final VariantSelector SPAWN_LITTLE_NZ = VariantSelector.Schematic(180024);
+    private static final VariantSelector SPAWN_LITTLE_PZ = VariantSelector.Schematic(180025);
+    private static final VariantSelector SPAWN_LITTLE_ZN = VariantSelector.Schematic(180023);
+    private static final VariantSelector SPAWN_LITTLE_ZP = VariantSelector.Schematic(180021);
 
     private final Tile tile;
 
@@ -63,11 +68,12 @@ public class SpawnArea extends Region.Area {
                 .map(DynamicRegionSystem.Neighbour::region)
                 .toList();
 
-        if (regions.stream().map(DynamicRegion::getType).allMatch(RegionType::isSpawn)) {
+        if (regions.size() == 8) {
             PasteUtils.paste(SPAWN_BIG.select().orElseThrow(), Tile.TILE_NN.getMinPoint().setY(WORLD_MIN_Y), 0);
             return;
         }
 
+        DynamicRegionSystem.INSTANCE.get(Tile.ZERO).getArea().place(new PasteBuilder(), false);
         for (DynamicRegion region : regions) {
             if (region.getArea() instanceof SpawnArea spawnArea) {
                 spawnArea.place(new PasteBuilder(), false);
@@ -77,6 +83,16 @@ public class SpawnArea extends Region.Area {
 
     @Override
     public void place(PasteBuilder pasteBuilder, boolean extension) {
-
+        if (tile.equals(Tile.ZERO)) {
+            PasteUtils.paste(SPAWN_LITTLE_ZZ.select().orElseThrow(), getMinPoint(false), 0);
+        } else if (tile.equals(Tile.TILE_NZ)) {
+            PasteUtils.paste(SPAWN_LITTLE_NZ.select().orElseThrow(), getMinPoint(false), 0);
+        } else if (tile.equals(Tile.TILE_PZ)) {
+            PasteUtils.paste(SPAWN_LITTLE_PZ.select().orElseThrow(), getMinPoint(false), 0);
+        } else if (tile.equals(Tile.TILE_ZN)) {
+            PasteUtils.paste(SPAWN_LITTLE_ZN.select().orElseThrow(), getMinPoint(false), 0);
+        } else if (tile.equals(Tile.TILE_ZP)) {
+            PasteUtils.paste(SPAWN_LITTLE_ZP.select().orElseThrow(), getMinPoint(false), 0);
+        }
     }
 }
