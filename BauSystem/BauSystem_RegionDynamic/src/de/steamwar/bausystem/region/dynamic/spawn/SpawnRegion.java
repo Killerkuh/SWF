@@ -54,8 +54,6 @@ public class SpawnRegion extends DynamicRegion {
     @Getter
     private final Tile tile;
 
-    @Getter
-    private final PathSide pathSide;
     private final SpawnArea area;
 
     public SpawnRegion(Tile tile) {
@@ -71,17 +69,6 @@ public class SpawnRegion extends DynamicRegion {
     private SpawnRegion(UUID id, Tile tile) {
         super(id, null);
         this.tile = tile;
-        if (tile.equals(Tile.TILE_PZ)) {
-            pathSide = PathSide.East;
-        } else if (tile.equals(Tile.TILE_NZ)) {
-            pathSide = PathSide.West;
-        } else if (tile.equals(Tile.TILE_ZP)) {
-            pathSide = PathSide.South;
-        } else if (tile.equals(Tile.TILE_ZN)) {
-            pathSide = PathSide.North;
-        } else {
-            pathSide = null;
-        }
         area = new SpawnArea(tile);
         regionData = PathRegionData.INSTANCE;
     }
@@ -92,11 +79,21 @@ public class SpawnRegion extends DynamicRegion {
     }
 
     @Override
+    public @org.jspecify.annotations.NonNull PathConnectResult shouldPathConnect(Tile source, PathSide side, boolean diagonal) {
+        System.out.println(tile + " " + side + " " + diagonal);
+        if (diagonal) return PathConnectResult.BY_TYPE;
+        return switch (side) {
+            case North -> PathConnectResult.of(tile.equals(Tile.TILE_ZN), PathConnectResult.BY_TYPE);
+            case South -> PathConnectResult.of(tile.equals(Tile.TILE_ZP), PathConnectResult.BY_TYPE);
+            case East -> PathConnectResult.of(tile.equals(Tile.TILE_PZ), PathConnectResult.BY_TYPE);
+            case West -> PathConnectResult.of(tile.equals(Tile.TILE_NZ), PathConnectResult.BY_TYPE);
+        };
+    }
+
+    @Override
     public @NonNull RegionType getType() {
-        if (tile.equals(Tile.ZERO)) {
+        if (tile.getTileX() == 0 || tile.getTileZ() == 0) {
             return RegionType.SPAWN;
-        } else if (pathSide != null) {
-            return RegionType.SPAWN_PATH;
         } else {
             return RegionType.SPAWN_EXTENSION;
         }

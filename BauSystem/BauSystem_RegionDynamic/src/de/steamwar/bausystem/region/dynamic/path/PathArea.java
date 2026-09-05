@@ -25,6 +25,7 @@ import de.steamwar.bausystem.region.DynamicRegionSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionType;
+import de.steamwar.bausystem.region.dynamic.DynamicRegion;
 import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
@@ -224,30 +225,27 @@ public class PathArea extends Region.Area {
         }
     }
 
-    protected static RegionType.ConnectionType getConnectionType(Tile tile, PathSide side, PathSide optionalSide, RegionType.ConnectionType spawnPathConnection) {
-        Optional<Tile> optionalTile = tile.add(side.tileOffsetX, side.tileOffsetZ);
+    protected static RegionType.ConnectionType getConnectionType(Tile source, PathSide side, PathSide optionalSide) {
+        Optional<Tile> optionalTile = source.add(side.tileOffsetX, side.tileOffsetZ);
         if (optionalSide != null) {
             optionalTile = optionalTile.flatMap(t -> t.add(optionalSide.tileOffsetX, optionalSide.tileOffsetZ));
         }
         if (optionalTile.isEmpty()) {
             return Void;
         }
-        tile = optionalTile.get();
+        Tile tile = optionalTile.get();
         Region region = DynamicRegionSystem.INSTANCE.get(tile);
-        if (region instanceof PathRegion pathRegion) {
-            return pathRegion.isGarden() ? Garden : Path;
+        if (region instanceof PathRegion pathRegion && pathRegion.isGarden()) {
+            return Garden;
         }
-        if (region instanceof SpawnRegion spawnRegion) {
-            if (optionalSide == null && side.opposite().equals(spawnRegion.getPathSide())) {
-                return spawnPathConnection;
-            } else {
-                return Void;
-            }
+        if (!(region instanceof DynamicRegion dynamicRegion)) {
+            return region.getType().getConnectionType();
         }
-        return region.getType().getConnectionType();
-    }
-
-    protected static RegionType.ConnectionType getConnectionType(Tile tile, PathSide side, PathSide optionalSide) {
-        return getConnectionType(tile, side, optionalSide, Path);
+        DynamicRegion.PathConnectResult result = dynamicRegion.shouldPathConnect(source, side.opposite(), optionalSide != null);
+        return switch (result) {
+            case ALWAYS -> Path;
+            case NEVER -> Void;
+            default -> region.getType().getConnectionType();
+        };
     }
 }

@@ -21,7 +21,10 @@ package de.steamwar.bausystem.region.dynamic.path;
 
 import com.google.gson.JsonArray;
 import com.google.gson.stream.JsonWriter;
-import de.steamwar.bausystem.region.*;
+import de.steamwar.bausystem.region.DynamicRegionSystem;
+import de.steamwar.bausystem.region.RegionBackups;
+import de.steamwar.bausystem.region.RegionHistory;
+import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.sql.GameModeConfig;
 import lombok.Getter;
@@ -29,6 +32,7 @@ import lombok.NonNull;
 import org.bukkit.Material;
 
 import java.io.IOException;
+import java.util.Optional;
 import java.util.UUID;
 
 @RegionConstructorData(
@@ -70,6 +74,15 @@ public class PathRegion extends DynamicRegion {
         TileUtils.writeTile(writer, tile);
     }
 
+    @Override
+    public @org.jspecify.annotations.NonNull PathConnectResult shouldPathConnect(Tile source, PathSide side, boolean diagonal) {
+        if (diagonal) {
+            // Needed for inner corners of Small Spawn
+            return PathConnectResult.of(!(tile.equals(Tile.TILE_NN) || tile.equals(Tile.TILE_NP) || tile.equals(Tile.TILE_PN) || tile.equals(Tile.TILE_PP)));
+        }
+        return PathConnectResult.BY_TYPE;
+    }
+
     public void update(DynamicRegion updateFrom, NeighbourDirection direction) {
         for (PathSide side : direction.getSideUpdates()) {
             area.reset(side);
@@ -85,12 +98,14 @@ public class PathRegion extends DynamicRegion {
     public void calculateGardenState() {
         garden = false;
         for (PathSide pathSide : PathSide.values()) {
-            RegionType.ConnectionType connectionType = PathArea.getConnectionType(tile, pathSide, null, null);
-            if (connectionType != RegionType.ConnectionType.Path && connectionType != RegionType.ConnectionType.Garden) return;
+            Optional<Tile> optionalTile = tile.add(pathSide.tileOffsetX, pathSide.tileOffsetZ);
+            if (optionalTile.isEmpty()) return;
+            if (DynamicRegionSystem.INSTANCE.get(optionalTile.get()).getType() != RegionType.PATH) return;
         }
         for (PathCorner pathCorner : PathCorner.values()) {
-            RegionType.ConnectionType connectionType = PathArea.getConnectionType(tile, pathCorner.side1, pathCorner.side2, null);
-            if (connectionType != RegionType.ConnectionType.Path && connectionType != RegionType.ConnectionType.Garden) return;
+            Optional<Tile> optionalTile = tile.add(pathCorner.side1.tileOffsetX + pathCorner.side2.tileOffsetX, pathCorner.side1.tileOffsetZ + pathCorner.side2.tileOffsetZ);
+            if (optionalTile.isEmpty()) return;
+            if (DynamicRegionSystem.INSTANCE.get(optionalTile.get()).getType() != RegionType.PATH) return;
         }
         garden = true;
     }

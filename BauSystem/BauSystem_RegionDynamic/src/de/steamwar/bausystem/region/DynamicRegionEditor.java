@@ -354,7 +354,7 @@ public class DynamicRegionEditor implements SWPlayer.Component, Listener {
                 return;
             }
 
-            if (region.getType().isPath() || (force && region.getType().isSpecial())) {
+            if (region.getType() == RegionType.PATH || (force && region.getType().isSpecial())) {
                 region.delete();
             } else {
                 deleteRegion(player, tile, region);

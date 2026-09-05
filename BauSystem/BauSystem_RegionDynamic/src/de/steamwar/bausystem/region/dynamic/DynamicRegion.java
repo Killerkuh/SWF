@@ -26,6 +26,7 @@ import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.dynamic.path.PathRegion;
+import de.steamwar.bausystem.region.dynamic.path.PathSide;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import lombok.Getter;
 import lombok.NonNull;
@@ -115,6 +116,31 @@ public abstract class DynamicRegion implements Region {
     public void setRegionData(@NonNull RegionData regionData) {
         this.regionData = regionData;
         regionData.setStore(this);
+    }
+
+    @NonNull
+    public PathConnectResult shouldPathConnect(Tile source, PathSide side, boolean diagonal) {
+        return PathConnectResult.BY_TYPE;
+    }
+
+    public enum PathConnectResult {
+        ALWAYS,
+        NEVER,
+        BY_TYPE,
+        ;
+
+        public static PathConnectResult of(Boolean result) {
+            return of(result, NEVER);
+        }
+
+        public static PathConnectResult of(Boolean result, PathConnectResult falseResult) {
+            if (result == null) return BY_TYPE;
+            if (result) {
+                return ALWAYS;
+            } else {
+                return falseResult;
+            }
+        }
     }
 
     @Override

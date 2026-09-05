@@ -94,7 +94,7 @@ public class DynamicRegionSystem implements RegionSystem {
 
     @Override
     public @NonNull Location getWorldSpawn() {
-        return Bukkit.getWorlds().get(0).getSpawnLocation(); // TODO: Temporary
+        return Bukkit.getWorlds().get(0).getSpawnLocation().clone().add(0.5, 0, 0.5); // TODO: Temporary
     }
 
     @Override
