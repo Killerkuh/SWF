@@ -34,12 +34,12 @@ import java.util.List;
 
 public class SpawnArea extends Region.Area {
 
-    private static final VariantSelector SPAWN_BIG = VariantSelector.Schematic(179980);
-    private static final VariantSelector SPAWN_LITTLE_ZZ = VariantSelector.Schematic(180022);
-    private static final VariantSelector SPAWN_LITTLE_NZ = VariantSelector.Schematic(180024);
-    private static final VariantSelector SPAWN_LITTLE_PZ = VariantSelector.Schematic(180025);
-    private static final VariantSelector SPAWN_LITTLE_ZN = VariantSelector.Schematic(180023);
-    private static final VariantSelector SPAWN_LITTLE_ZP = VariantSelector.Schematic(180021);
+    private static final VariantSelector SPAWN_BIG = VariantSelector.Schematic("Spawn", "Big");
+    private static final VariantSelector SPAWN_LITTLE_ZZ = VariantSelector.Schematic("Spawn", "Little_ZZ");
+    private static final VariantSelector SPAWN_LITTLE_NZ = VariantSelector.Schematic("Spawn", "Little_NZ");
+    private static final VariantSelector SPAWN_LITTLE_PZ = VariantSelector.Schematic("Spawn", "Little_PZ");
+    private static final VariantSelector SPAWN_LITTLE_ZN = VariantSelector.Schematic("Spawn", "Little_ZN");
+    private static final VariantSelector SPAWN_LITTLE_ZP = VariantSelector.Schematic("Spawn", "Little_ZP");
 
     private final Tile tile;
 

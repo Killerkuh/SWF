@@ -25,12 +25,13 @@ import lombok.NonNull;
 import java.io.File;
 import java.time.LocalDate;
 import java.time.Month;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.Optional;
-import java.util.Random;
+import java.util.*;
 
 public abstract class VariantSelector {
+
+    public static final int BaseNodeId = 179925;
+
+    private static final SchematicNode BaseNode = Objects.requireNonNull(SchematicNode.byId(BaseNodeId));
 
     private static final Random RANDOM = new Random();
     public static final VariantSelector EMPTY = new VariantSelector() {
@@ -97,8 +98,9 @@ public abstract class VariantSelector {
         };
     }
 
-    public static VariantSelector Folder(int folderId) {
-        SchematicNode[] schematics = SchematicNode.getSchematicNodeInNode(folderId).toArray(SchematicNode[]::new);
+    public static VariantSelector Folder(String... path) {
+        SchematicNode folder = folder(path);
+        SchematicNode[] schematics = SchematicNode.getSchematicNodeInNode(folder.getId()).toArray(SchematicNode[]::new);
         if (schematics.length == 0) return EMPTY;
         if (schematics.length == 1) {
             final SchematicNode node = schematics[0];
@@ -119,13 +121,23 @@ public abstract class VariantSelector {
         };
     }
 
-    public static VariantSelector Schematic(int schematicId) {
-        SchematicNode schematic = SchematicNode.getSchematicNode(schematicId);
+    public static VariantSelector Schematic(String... path) {
+        SchematicNode schematic = folder(path);
         return new VariantSelector() {
             @Override
             public Optional<SchematicNode> select() {
                 return Optional.of(schematic);
             }
         };
+    }
+
+    private static SchematicNode folder(String[] path) {
+        SchematicNode current = BaseNode;
+        for (int i = 0; i < path.length; i++) {
+            SchematicNode node = SchematicNode.getSchematicNode(current.getId(), path[i]);
+            if (node == null) throw new NullPointerException("Path " + path[i] + " not found in " + current.getId());
+            current = node;
+        }
+        return current;
     }
 }

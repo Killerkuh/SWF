@@ -289,6 +289,12 @@ class SchematicNode(id: EntityID<Int>) : IntEntity(id) {
             }
 
         @JvmStatic
+        fun getSchematicNode(parent: Int, name: String) =
+            useDb {
+                find { (SchematicNodeTable.parent eq parent) and (SchematicNodeTable.name eq name) }.firstOrNull()
+            }
+
+        @JvmStatic
         fun getSchematicNode(owner: Int, name: String, parent: SchematicNode) =
             getSchematicNode(owner, name, parent.nodeId)
 

@@ -46,7 +46,7 @@ public class DryRegion extends DynamicRegion {
     protected static final int TILE_X = 1;
     protected static final int TILE_Z = 1;
 
-    private static final VariantSelector DRY = VariantSelector.Folder(180028);
+    private static final VariantSelector DRY = VariantSelector.Folder("Dry");
 
     private final SpecialArea area;
 

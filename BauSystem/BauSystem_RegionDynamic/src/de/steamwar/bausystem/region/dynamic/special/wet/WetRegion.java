@@ -45,7 +45,7 @@ public class WetRegion extends DynamicRegion {
     protected static final int TILE_X = 1;
     protected static final int TILE_Z = 1;
 
-    private static final VariantSelector WET = VariantSelector.Folder(180026);
+    private static final VariantSelector WET = VariantSelector.Folder("Wet");
 
     private final SpecialArea area;
 

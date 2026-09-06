@@ -48,21 +48,21 @@ public class PathArea extends Region.Area {
     private static final File PATH_DIR = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/path");
     private static final File FALLBACK_SCHEM = new File(PATH_DIR, "Fallback.schem");
 
-    private static final VariantSelector CENTER = VariantSelector.Folder(179927);
+    private static final VariantSelector CENTER = VariantSelector.Folder("Path", "Center");
 
-    private static final VariantSelector SIDE_VOID = VariantSelector.Folder(179930);
-    private static final VariantSelector CORNER_INNER_VOID = VariantSelector.Folder(179937);
-    private static final VariantSelector CORNER_OUTER_VOID = VariantSelector.Folder(179942);
+    private static final VariantSelector SIDE_VOID = VariantSelector.Folder("Path", "Edge", "Void");
+    private static final VariantSelector CORNER_INNER_VOID = VariantSelector.Folder("Path", "Corner", "Inner", "Void");
+    private static final VariantSelector CORNER_OUTER_VOID = VariantSelector.Folder("Path", "Corner", "Outer", "Void");
 
-    private static final VariantSelector SIDE_WATER = VariantSelector.Folder(179931);
-    private static final VariantSelector CORNER_INNER_WATER = VariantSelector.Folder(179938);
-    private static final VariantSelector CORNER_OUTER_WATER = VariantSelector.Folder(179943);
+    private static final VariantSelector SIDE_WATER = VariantSelector.Folder("Path", "Edge", "Water");
+    private static final VariantSelector CORNER_INNER_WATER = VariantSelector.Folder("Path", "Corner", "Inner", "Water");
+    private static final VariantSelector CORNER_OUTER_WATER = VariantSelector.Folder("Path", "Corner", "Outer", "Water");
 
     private static final VariantSelector SIDE_CLOSED = VariantSelector.Get(new File(PATH_DIR, "side/closed"));
     private static final VariantSelector CORNER_INNER_CLOSED = VariantSelector.Get(new File(PATH_DIR, "cinner/closed"));
     private static final VariantSelector CORNER_OUTER_CLOSED = VariantSelector.Get(new File(PATH_DIR, "couter/closed"));
 
-    private static final VariantSelector GARDEN = VariantSelector.Folder(180045);
+    private static final VariantSelector GARDEN = VariantSelector.Folder("Path", "Garden");
     private static final VariantSelector SIDE_GARDEN = VariantSelector.Get(new File(PATH_DIR, "side/garden"));
     private static final VariantSelector SIDE_GARDEN_CONNECTED = VariantSelector.Get(new File(PATH_DIR, "side/garden_connected"));
     private static final VariantSelector CORNER_INNER_GARDEN = VariantSelector.Get(new File(PATH_DIR, "cinner/garden"));
