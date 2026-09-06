@@ -29,7 +29,6 @@ import de.steamwar.bausystem.region.dynamic.DynamicRegion;
 import de.steamwar.bausystem.region.dynamic.PasteUtils;
 import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.bausystem.region.dynamic.VariantSelector;
-import de.steamwar.bausystem.region.dynamic.spawn.SpawnRegion;
 import de.steamwar.bausystem.shared.Pair;
 import de.steamwar.bausystem.utils.PasteBuilder;
 import de.steamwar.sql.SchematicNode;
@@ -67,6 +66,10 @@ public class PathArea extends Region.Area {
     private static final VariantSelector SIDE_GARDEN_CONNECTED = VariantSelector.Get(new File(PATH_DIR, "side/garden_connected"));
     private static final VariantSelector CORNER_INNER_GARDEN = VariantSelector.Get(new File(PATH_DIR, "cinner/garden"));
     private static final VariantSelector CORNER_OUTER_GARDEN = VariantSelector.Get(new File(PATH_DIR, "couter/garden"));
+
+    private static final VariantSelector TORII_CENTER = VariantSelector.Schematic("Path", "Torii", "Center");
+    private static final VariantSelector TORII_SIDE_VOID = VariantSelector.Schematic("Path", "Torii", "Edge_Void");
+    private static final VariantSelector TORII_SIDE_WATER = VariantSelector.Schematic("Path", "Torii", "Edge_Water");
 
     private static final SelectorSide SELECTOR_SIDE = new SelectorSide()
             .Case(Path, CENTER)
@@ -160,9 +163,16 @@ public class PathArea extends Region.Area {
         return true;
     }
 
-    public void reset(PathSide side) {
+    public void reset(PathSide side, boolean torii) {
         SchematicNode reset = null;
         VariantSelector selector = SELECTOR_SIDE.Select(tile, side);
+        if (torii) {
+            if (selector == SIDE_VOID) {
+                selector = TORII_SIDE_VOID;
+            } else if (selector == SIDE_WATER) {
+                selector = TORII_SIDE_WATER;
+            }
+        }
         if (selector != null) reset = selector.select().orElse(null);
         if (selector == null || reset == null) {
             if (!BauSystem.DEV_SERVER) return;
@@ -205,24 +215,61 @@ public class PathArea extends Region.Area {
     public void place(PasteBuilder pasteBuilder, boolean extension) {
         if (region.isGarden()) {
             SchematicNode reset = GARDEN.select().orElse(null);
-            if (reset != null) {
-                PasteUtils.paste(reset, minPoint, 0);
-            }
+            if (reset != null) PasteUtils.paste(reset, minPoint, 0);
             return;
         }
 
-        SchematicNode reset = CENTER.select().orElse(null);
+        SchematicNode reset = (region.getToriiSide() != null ? TORII_CENTER : CENTER).select().orElse(null);
         if (reset != null) {
-            PasteUtils.paste(reset, minPoint.add(7, 0, 7), 0);
+            PasteUtils.paste(reset, minPoint.add(7, 0, 7), region.getToriiSide() != null ? region.getToriiSide().rotate : 0);
         }
 
         for (PathSide side : PathSide.values()) {
-            reset(side);
+            reset(side, region.getToriiSide() != null);
         }
 
         for (PathCorner corner : PathCorner.values()) {
             reset(corner);
         }
+    }
+
+    protected PathSide getToriiSide() {
+        VariantSelector north = SELECTOR_SIDE.Select(tile, PathSide.North);
+        VariantSelector south = SELECTOR_SIDE.Select(tile, PathSide.South);
+        boolean zAxis = false;
+        if (isValidTorriVariantSelector(north) && isValidTorriVariantSelector(south)) {
+            zAxis = true;
+        }
+
+        VariantSelector east = SELECTOR_SIDE.Select(tile, PathSide.East);
+        VariantSelector west = SELECTOR_SIDE.Select(tile, PathSide.West);
+        boolean xAxis = false;
+        if (isValidTorriVariantSelector(east) && isValidTorriVariantSelector(west)) {
+            xAxis = true;
+        }
+
+        if (xAxis && zAxis) return null;
+
+        VariantSelector northEast = SELECTOR_CORNER.Select(tile, PathCorner.NorthEast).getKey();
+        if (!isValidTorriVariantSelector(northEast)) return null;
+        VariantSelector northWest = SELECTOR_CORNER.Select(tile, PathCorner.NorthWest).getKey();
+        if (!isValidTorriVariantSelector(northWest)) return null;
+        VariantSelector southEast = SELECTOR_CORNER.Select(tile, PathCorner.SouthEast).getKey();
+        if (!isValidTorriVariantSelector(southEast)) return null;
+        VariantSelector southWest = SELECTOR_CORNER.Select(tile, PathCorner.SouthWest).getKey();
+        if (!isValidTorriVariantSelector(southWest)) return null;
+
+        if (zAxis) {
+            return PathSide.North;
+        } else if (xAxis) {
+            return PathSide.West;
+        } else {
+            return null;
+        }
+    }
+
+    private boolean isValidTorriVariantSelector(VariantSelector selector) {
+        return selector == SIDE_VOID || selector == SIDE_WATER;
     }
 
     protected static RegionType.ConnectionType getConnectionType(Tile source, PathSide side, PathSide optionalSide) {

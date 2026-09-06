@@ -67,6 +67,7 @@ public class PathRegion extends DynamicRegion {
         area = new PathArea(tile, this);
         regionData = PathRegionData.INSTANCE;
         calculateGardenState();
+        calculateToriiState();
     }
 
     @Override
@@ -75,7 +76,7 @@ public class PathRegion extends DynamicRegion {
     }
 
     @Override
-    public @org.jspecify.annotations.NonNull PathConnectResult shouldPathConnect(Tile source, PathSide side, boolean diagonal) {
+    public @NonNull PathConnectResult shouldPathConnect(Tile source, PathSide side, boolean diagonal) {
         if (diagonal) {
             // Needed for inner corners of Small Spawn
             if (!(Math.abs(source.getTileX()) == 2 && source.getTileZ() == 0) && !(source.getTileX() == 0 && Math.abs(source.getTileZ()) == 2)) {
@@ -88,7 +89,7 @@ public class PathRegion extends DynamicRegion {
 
     public void update(DynamicRegion updateFrom, NeighbourDirection direction) {
         for (PathSide side : direction.getSideUpdates()) {
-            area.reset(side);
+            area.reset(side, toriiSide != null);
         }
         for (PathCorner corner : direction.getCornerUpdates()) {
             area.reset(corner);
@@ -111,6 +112,17 @@ public class PathRegion extends DynamicRegion {
             if (DynamicRegionSystem.INSTANCE.get(optionalTile.get()).getType() != RegionType.PATH) return;
         }
         garden = true;
+    }
+
+    @Getter
+    private PathSide toriiSide = null;
+
+    public void calculateToriiState() {
+        if ((Math.abs(tile.getTileX()) + Math.abs(tile.getTileZ())) % 2 == 0) {
+            toriiSide = null;
+            return;
+        }
+        toriiSide = area.getToriiSide();
     }
 
     @Override

@@ -146,6 +146,7 @@ public class DynamicRegionRepository {
         DynamicRegionSystem.INSTANCE.getRegionsByType(RegionType.PATH)
                 .forEach(region -> {
                     ((PathRegion) region).calculateGardenState();
+                    ((PathRegion) region).calculateToriiState();
                 });
     }
 

@@ -79,7 +79,7 @@ public class SpawnRegion extends DynamicRegion {
     }
 
     @Override
-    public @org.jspecify.annotations.NonNull PathConnectResult shouldPathConnect(Tile source, PathSide side, boolean diagonal) {
+    public @NonNull PathConnectResult shouldPathConnect(Tile source, PathSide side, boolean diagonal) {
         if (diagonal) return PathConnectResult.BY_TYPE;
         return switch (side) {
             case North -> PathConnectResult.of(tile.equals(Tile.TILE_ZN), PathConnectResult.BY_TYPE);

@@ -86,8 +86,12 @@ public abstract class DynamicRegion implements Region {
         Set<UUID> needsFullReset = new HashSet<>();
         list.forEach(data -> {
             boolean previousGardenState = data.region().isGarden();
+            PathSide previousToriState = data.region().getToriiSide();
             data.region().calculateGardenState();
+            data.region().calculateToriiState();
             if (data.region().isGarden() != previousGardenState) {
+                needsFullReset.add(data.region().getID());
+            } else if (data.region().getToriiSide() != previousToriState) {
                 needsFullReset.add(data.region().getID());
             }
         });
