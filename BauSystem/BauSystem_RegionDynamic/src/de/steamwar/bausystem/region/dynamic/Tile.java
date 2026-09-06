@@ -36,13 +36,9 @@ public class Tile {
     public static final Tile ZERO = new Tile(0, 0);
 
     public static final Tile TILE_PZ = new Tile(1, 0);
-    public static final Tile TILE_DPZ = new Tile(2, 0);
     public static final Tile TILE_NZ = new Tile(-1, 0);
-    public static final Tile TILE_DNZ = new Tile(-2, 0);
     public static final Tile TILE_ZP = new Tile(0, 1);
-    public static final Tile TILE_ZDP = new Tile(0, 2);
     public static final Tile TILE_ZN = new Tile(0, -1);
-    public static final Tile TILE_ZDN = new Tile(0, -2);
 
     public static final Tile TILE_PP = new Tile(1, 1);
     public static final Tile TILE_PN = new Tile(1, -1);
