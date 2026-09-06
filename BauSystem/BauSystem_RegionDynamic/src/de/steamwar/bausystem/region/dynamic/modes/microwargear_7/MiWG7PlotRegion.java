@@ -48,7 +48,7 @@ import java.util.UUID;
 public class MiWG7PlotRegion extends DynamicRegion {
 
     protected static final int TILE_X = 3;
-    protected static final int TILE_Z = 5;
+    protected static final int TILE_Z = 6;
 
     private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/microwargear_7/plot");
     private static final VariantSelector REGION = VariantSelector.Get(new File(DIRECTORY, "region"));

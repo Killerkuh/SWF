@@ -47,8 +47,8 @@ import java.util.UUID;
 )
 public class MWGPlotRegion extends DynamicRegion {
 
-    protected static final int TILE_X = 3;
-    protected static final int TILE_Z = 6;
+    protected static final int TILE_X = 5;
+    protected static final int TILE_Z = 8;
 
     private static final File DIRECTORY = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "sections/miniwargear/plot");
     private static final VariantSelector REGION = VariantSelector.Get(new File(DIRECTORY, "region"));
