@@ -76,7 +76,7 @@ public interface Region extends RegionDataStore {
 
     abstract class Area {
 
-        public static final int WORLD_MIN_Y = Bukkit.getWorlds().get(0).getMinHeight();
+        public static final int WORLD_MIN_Y = 0;
         public static final int WORLD_MAX_Y = Bukkit.getWorlds().get(0).getMaxHeight();
 
         public static final Area EMPTY = new Area() {
