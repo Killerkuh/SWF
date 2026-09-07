@@ -37,6 +37,12 @@ public class DynamicRegionCommand extends SWCommand {
     @Register({"dynamic"})
     public void visualizeRegions(Player player) {
         SWPlayer swPlayer = SWPlayer.of(player);
+        if (swPlayer.hasComponent(DynamicRegionEditor2.class)) {
+            swPlayer.removeComponent(DynamicRegionEditor2.class);
+        } else {
+            swPlayer.setComponent(new DynamicRegionEditor2());
+        }
+        if (true) return;
         if (swPlayer.hasComponent(DynamicRegionVisualizer.class)) {
             swPlayer.removeComponent(DynamicRegionVisualizer.class);
             swPlayer.removeComponent(DynamicRegionEditor.class);
