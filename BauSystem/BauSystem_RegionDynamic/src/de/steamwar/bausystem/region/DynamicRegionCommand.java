@@ -21,7 +21,6 @@ package de.steamwar.bausystem.region;
 
 import de.steamwar.bausystem.Permission;
 import de.steamwar.bausystem.features.region.RegionCommand;
-import de.steamwar.bausystem.region.dynamic.Tile;
 import de.steamwar.command.AbstractSWCommand;
 import de.steamwar.command.SWCommand;
 import de.steamwar.core.SWPlayer;
@@ -37,10 +36,14 @@ public class DynamicRegionCommand extends SWCommand {
     @Register({"dynamic"})
     public void visualizeRegions(Player player) {
         SWPlayer swPlayer = SWPlayer.of(player);
-        if (swPlayer.hasComponent(DynamicRegionEditor2.class)) {
+        if (swPlayer.hasComponent(DynamicRegionVisualizer2.class)) {
+            swPlayer.removeComponent(DynamicRegionVisualizer2.class);
             swPlayer.removeComponent(DynamicRegionEditor2.class);
         } else {
-            swPlayer.setComponent(new DynamicRegionEditor2());
+            swPlayer.setComponent(DynamicRegionVisualizer2.INSTANCE);
+            if (Permission.SUPERVISOR.hasPermission(player)) {
+                swPlayer.setComponent(new DynamicRegionEditor2());
+            }
         }
         if (true) return;
         if (swPlayer.hasComponent(DynamicRegionVisualizer.class)) {
