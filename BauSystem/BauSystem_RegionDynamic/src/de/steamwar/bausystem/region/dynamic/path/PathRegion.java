@@ -21,10 +21,7 @@ package de.steamwar.bausystem.region.dynamic.path;
 
 import com.google.gson.JsonArray;
 import com.google.gson.stream.JsonWriter;
-import de.steamwar.bausystem.region.DynamicRegionSystem;
-import de.steamwar.bausystem.region.RegionBackups;
-import de.steamwar.bausystem.region.RegionHistory;
-import de.steamwar.bausystem.region.RegionType;
+import de.steamwar.bausystem.region.*;
 import de.steamwar.bausystem.region.dynamic.*;
 import de.steamwar.sql.GameModeConfig;
 import lombok.Getter;
@@ -123,6 +120,25 @@ public class PathRegion extends DynamicRegion {
             return;
         }
         toriiSide = area.getToriiSide();
+
+        if (true) return;
+        // Push Torii State to adjacent Path if valid Torii region!
+        if (toriiSide != null) return;
+        for (Tile adjacent : tile.neighboursPlus().toList()) {
+            Region region = DynamicRegionSystem.INSTANCE.get(adjacent);
+            if (region instanceof PathRegion pathRegion) {
+                if (pathRegion.hasAdjacentToriiState()) continue;
+                pathRegion.toriiSide = pathRegion.area.getToriiSide();
+            }
+        }
+    }
+
+    private boolean hasAdjacentToriiState() {
+        for (Tile adjacent : tile.neighboursPlus().toList()) {
+            Region region = DynamicRegionSystem.INSTANCE.get(adjacent);
+            if (region instanceof PathRegion pathRegion && pathRegion.toriiSide != null) return true;
+        }
+        return false;
     }
 
     @Override
