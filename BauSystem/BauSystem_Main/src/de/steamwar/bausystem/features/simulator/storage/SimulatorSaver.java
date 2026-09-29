@@ -21,9 +21,6 @@ package de.steamwar.bausystem.features.simulator.storage;
 
 import de.steamwar.bausystem.features.simulator.data.Simulator;
 import lombok.experimental.UtilityClass;
-import yapion.hierarchy.output.FileOutput;
-import yapion.hierarchy.types.YAPIONArray;
-import yapion.hierarchy.types.YAPIONObject;
 
 import java.io.File;
 import java.io.IOException;
@@ -36,48 +33,42 @@ public class SimulatorSaver {
             directory.mkdirs();
         }
 
-        YAPIONObject simulatorObject = new YAPIONObject();
-        simulatorObject.add("material", simulator.getMaterial().name());
-        simulatorObject.add("autoTrace", simulator.isAutoTrace());
-        simulatorObject.add("autoTestblock", simulator.isAutoTestblock());
+        SimulatorConfig config = new SimulatorConfig();
+        config.setMaterial(simulator.getMaterial());
+        config.setAutoTrace(simulator.isAutoTrace());
+        config.setAutoTestblock(simulator.isAutoTestblock());
 
-        YAPIONArray groups = new YAPIONArray();
         simulator.getGroups().forEach(group -> {
-            YAPIONObject groupObject = new YAPIONObject();
-            groupObject.add("material", group.getMaterial().name());
-            groupObject.add("disabled", group.isDisabled());
+            SimulatorConfig.Group groupConfig = new SimulatorConfig.Group();
+            groupConfig.setMaterial(group.getMaterial());
+            groupConfig.setDisabled(group.isDisabled());
 
-            YAPIONArray elements = new YAPIONArray();
             group.getElements().forEach(element -> {
-                YAPIONObject elementObject = new YAPIONObject();
-                elementObject.add("type", element.getType());
-                elementObject.add("material", element.getMaterial().name());
-                elementObject.add("disabled", element.isDisabled());
-                elementObject.add("x", element.getPosition().getX());
-                elementObject.add("y", element.getPosition().getY());
-                elementObject.add("z", element.getPosition().getZ());
-                element.saveExtra(elementObject);
+                SimulatorConfig.Element elementConfig = new SimulatorConfig.Element();
+                elementConfig.setType(element.getType());
+                elementConfig.setMaterial(element.getMaterial());
+                elementConfig.setDisabled(element.isDisabled());
+                elementConfig.setX(element.getPosition().getX());
+                elementConfig.setY(element.getPosition().getY());
+                elementConfig.setZ(element.getPosition().getZ());
+                element.saveExtra(elementConfig);
 
-                YAPIONArray phases = new YAPIONArray();
                 element.getPhases().forEach(phase -> {
-                    YAPIONObject phaseObject = new YAPIONObject();
-                    phaseObject.add("tickOffset", phase.getTickOffset());
-                    phaseObject.add("lifetime", phase.getLifetime());
-                    phaseObject.add("order", phase.getOrder());
-                    phase.saveExtra(phaseObject);
-                    phases.add(phaseObject);
+                    SimulatorConfig.Phase phaseConfig = new SimulatorConfig.Phase();
+                    phaseConfig.setTickOffset(phase.getTickOffset());
+                    phaseConfig.setLifetime(phase.getLifetime());
+                    phaseConfig.setOrder(phase.getOrder());
+                    phase.saveExtra(phaseConfig);
+                    elementConfig.getPhases().add(phaseConfig);
                 });
-                elementObject.add("phases", phases);
-                elements.add(elementObject);
+                groupConfig.getElements().add(elementConfig);
             });
-            groupObject.add("elements", elements);
-            groups.add(groupObject);
+            config.getGroups().add(groupConfig);
         });
-        simulatorObject.add("groups", groups);
 
         File file = new File(directory, simulator.getName() + ".sim");
         try {
-            simulatorObject.toJSONLossy(new FileOutput(file)).close();
+            SimulatorConfig.STORE.save(file, config);
         } catch (IOException e) {
             // Ignore
         }
