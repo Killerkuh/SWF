@@ -88,7 +88,7 @@ public class SteamEditWand implements Listener {
     }
 
     @EventHandler
-    private void onPlayerInteract(PlayerInteractEvent event) {
+    public void onPlayerInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         if (!checkWand(player)) return;
         Block block = event.getClickedBlock();
@@ -163,7 +163,7 @@ public class SteamEditWand implements Listener {
     }
 
     @EventHandler
-    private void onPickBlock(PlayerPickBlockEvent event) {
+    public void onPickBlock(PlayerPickBlockEvent event) {
         Player player = event.getPlayer();
         if (!checkWand(player)) return;
         event.setCancelled(true);
@@ -270,7 +270,7 @@ public class SteamEditWand implements Listener {
     }
 
     @EventHandler
-    private void onSwapHands(PlayerSwapHandItemsEvent event) {
+    public void onSwapHands(PlayerSwapHandItemsEvent event) {
         Player player = event.getPlayer();
         if (!checkWand(player)) return;
         event.setCancelled(true);
