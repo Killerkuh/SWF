@@ -132,6 +132,10 @@ public class FightHullHider {
         return hullHider.isBlockHidden(player, x, y, z);
     }
 
+    public boolean isEntityHidden(Player player, int entityId) {
+        return hullHider.isEntityHidden(player, entityId);
+    }
+
     private void onTick() {
         Recording.iterateOverEntities(Objects::nonNull, hullHider::checkEntity);
         hullHider.sendUncoveredBlocks();
