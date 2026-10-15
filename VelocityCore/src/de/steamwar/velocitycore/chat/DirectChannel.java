@@ -60,6 +60,11 @@ public class DirectChannel extends ChatChannel {
     }
 
     @Override
+    protected boolean tagged() {
+        return false;
+    }
+
+    @Override
     public Stream<Chatter> readers() {
         return Stream.of(first, second)
                 .map(uuid -> VelocityCore.getProxy().getPlayer(uuid).orElse(null))

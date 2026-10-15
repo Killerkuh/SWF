@@ -47,6 +47,13 @@ public abstract class ChatChannel {
      */
     public abstract Message tag(Chatter receiver);
 
+    /**
+     * @return false if the message format already shows the channel, so no tag is put in front
+     */
+    protected boolean tagged() {
+        return true;
+    }
+
     public abstract Stream<Chatter> readers();
 
     /**
@@ -90,8 +97,8 @@ public abstract class ChatChannel {
             if (!receiver.chatShown()) continue;
 
             Message msg = format(receiver, sender, coloredMessage);
-            if (ChatManager.getDefault(receiver) != this) {
-                msg = new Message("CHAT_TAGGED", tag(receiver), msg);
+            if (tagged() && ChatManager.getDefault(receiver) != this) {
+                msg = new Message("CHAT_TAGGED", receiver.parseToPlain(tag(receiver)), msg);
             }
             receiver.send(false, null, null, msg);
 
