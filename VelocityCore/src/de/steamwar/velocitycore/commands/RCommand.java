@@ -33,7 +33,7 @@ public class RCommand extends SWCommand {
     }
 
     @Register(description = "R_USAGE")
-    public void genericCommand(PlayerChatter sender, @ErrorMessage(value = "R_USAGE", allowEAs = false) String... message) {
+    public void genericCommand(PlayerChatter sender, String... message) {
         MsgCommand.msg(sender, lastChats.get(sender.getPlayer()), message);
     }
 }

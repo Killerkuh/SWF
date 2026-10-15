@@ -24,6 +24,7 @@ import com.velocitypowered.api.proxy.server.RegisteredServer;
 import de.steamwar.linkage.Linked;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.network.packets.common.FightInfoPacket;
+import de.steamwar.velocitycore.chat.ChatManager;
 import de.steamwar.velocitycore.network.NetworkSender;
 import de.steamwar.velocitycore.network.ServerMetaInfo;
 import de.steamwar.velocitycore.tablist.TablistManager;
@@ -51,6 +52,7 @@ public class FightInfoHandler extends PacketHandler {
         FightInfoPacket lobbyPacket = packet.withServerName(server.getServerInfo().getName());
 
         TablistManager.newFightInfo(server, packet);
+        ChatManager.updateFightInfo(server, packet);
 
         lobbys.removeIf(s -> s.getPlayersConnected().isEmpty());
         lobbys.forEach(lobby -> NetworkSender.send(lobby, lobbyPacket));

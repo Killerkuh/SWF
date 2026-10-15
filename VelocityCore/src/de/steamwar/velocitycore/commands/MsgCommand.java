@@ -22,12 +22,10 @@ package de.steamwar.velocitycore.commands;
 import com.velocitypowered.api.proxy.Player;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
-import de.steamwar.messages.Chatter;
-import de.steamwar.messages.ChatterGroup;
 import de.steamwar.messages.PlayerChatter;
-import de.steamwar.sql.IgnoreSystem;
 import de.steamwar.velocitycore.VelocityCore;
-import de.steamwar.velocitycore.listeners.ChatListener;
+import de.steamwar.velocitycore.chat.ChatChannel;
+import de.steamwar.velocitycore.chat.ChatManager;
 
 import static de.steamwar.persistent.Storage.lastChats;
 
@@ -39,7 +37,7 @@ public class MsgCommand extends SWCommand {
     }
 
     @Register(description = "MSG_USAGE")
-    public void genericCommand(PlayerChatter sender, @ErrorMessage(value = "MSG_OFFLINE") Player target, @ErrorMessage(value = "MSG_USAGE", allowEAs = false) String... message) {
+    public void genericCommand(PlayerChatter sender, @ErrorMessage(value = "MSG_OFFLINE") Player target, String... message) {
         msg(sender, target, message);
     }
 
@@ -49,15 +47,12 @@ public class MsgCommand extends SWCommand {
             return;
         }
 
-        if (IgnoreSystem.isIgnored(target.getUniqueId(), sender.user().getUUID())) {
-            sender.system("MSG_IGNORED");
-            return;
+        ChatChannel channel = ChatManager.direct(sender.user().getUUID(), target.getUniqueId());
+        if (args.length == 0) {
+            ChatManager.switchTo(sender, channel);
+        } else {
+            channel.send(sender, String.join(" ", args));
         }
-
-        Chatter receiver = Chatter.of(target);
-        ChatListener.sendChat(sender, new ChatterGroup(sender, receiver), "CHAT_MSG", receiver, String.join(" ", args));
-        lastChats.put(sender.getPlayer(), target);
-        lastChats.put(target, sender.getPlayer());
     }
 
     public static void remove(Player player) {

@@ -22,9 +22,9 @@ package de.steamwar.velocitycore.commands;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
-import de.steamwar.messages.ChatterGroup;
-import de.steamwar.sql.SteamwarUser;
-import de.steamwar.velocitycore.listeners.ChatListener;
+import de.steamwar.messages.PlayerChatter;
+import de.steamwar.velocitycore.chat.ChatChannel;
+import de.steamwar.velocitycore.chat.ChatManager;
 
 @Linked
 public class TeamchatCommand extends SWCommand {
@@ -34,14 +34,20 @@ public class TeamchatCommand extends SWCommand {
     }
 
     @Register(description = "TC_USAGE")
-    public void genericCommand(Chatter sender, @ErrorMessage(value = "TC_USAGE", allowEAs = false) String... args) {
-        SteamwarUser user = sender.user();
-
-        if (user.getTeam() == 0) {
+    public void genericCommand(Chatter sender, String... args) {
+        int team = sender.user().getTeam();
+        if (team == 0) {
             sender.system("TC_NO_TEAM");
             return;
         }
 
-        ChatListener.sendChat(sender, new ChatterGroup(Chatter.allStream().filter(p -> p.user().getTeam() == user.getTeam()).filter(StreamingCommand::isNotStreaming)), "CHAT_TEAM", null, String.join(" ", args));
+        ChatChannel channel = ChatManager.team(team);
+        if (args.length > 0) {
+            channel.send(sender, String.join(" ", args));
+        } else if (sender instanceof PlayerChatter player) {
+            ChatManager.switchTo(player, channel);
+        } else {
+            sender.system("TC_USAGE");
+        }
     }
 }

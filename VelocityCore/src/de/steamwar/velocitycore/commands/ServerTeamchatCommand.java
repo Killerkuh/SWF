@@ -22,8 +22,9 @@ package de.steamwar.velocitycore.commands;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
+import de.steamwar.messages.PlayerChatter;
 import de.steamwar.sql.UserPerm;
-import de.steamwar.velocitycore.listeners.ChatListener;
+import de.steamwar.velocitycore.chat.ChatManager;
 
 @Linked
 public class ServerTeamchatCommand extends SWCommand {
@@ -33,7 +34,13 @@ public class ServerTeamchatCommand extends SWCommand {
     }
 
     @Register(description = "STC_USAGE")
-    public void genericCommand(Chatter sender, @ErrorMessage(value = "STC_USAGE", allowEAs = false) String... message) {
-        ChatListener.sendChat(sender, Chatter.serverteam(), "CHAT_SERVERTEAM", null, String.join(" ", message));
+    public void genericCommand(Chatter sender, String... message) {
+        if (message.length > 0) {
+            ChatManager.getServerTeam().send(sender, String.join(" ", message));
+        } else if (sender instanceof PlayerChatter player) {
+            ChatManager.switchTo(player, ChatManager.getServerTeam());
+        } else {
+            sender.system("STC_USAGE");
+        }
     }
 }
