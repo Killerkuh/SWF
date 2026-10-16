@@ -27,30 +27,18 @@ import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.event.player.TabCompleteEvent;
 import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import com.velocitypowered.api.proxy.Player;
-import com.velocitypowered.api.proxy.ServerConnection;
-import com.velocitypowered.api.proxy.server.ServerInfo;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
-import de.steamwar.messages.ChatterGroup;
-import de.steamwar.messages.Message;
-import de.steamwar.messages.PlayerChatter;
-import de.steamwar.network.packets.server.PingPacket;
-import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.*;
 import de.steamwar.velocitycore.ArenaMode;
 import de.steamwar.velocitycore.VelocityCore;
+import de.steamwar.velocitycore.chat.ChatManager;
 import de.steamwar.velocitycore.commands.PunishmentCommand;
-import de.steamwar.velocitycore.discord.DiscordBot;
-import de.steamwar.velocitycore.network.NetworkSender;
-import de.steamwar.velocitycore.util.SteamwarPrefix;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
 
 @Linked
 public class ChatListener extends BasicListener {
@@ -138,21 +126,7 @@ public class ChatListener extends BasicListener {
             return;
         }
 
-        Subserver subserver = Subserver.getSubserver(player);
-        String serverName = AuditLog.SERVER_NAME_VELOCITY;
-        if (Subserver.isArena(subserver) && subserver.getServer() == player.getCurrentServer().orElseThrow().getServerInfo()) {
-            serverName = subserver.getServer().getName();
-            localChat(Chatter.of(player), message);
-        } else if (message.startsWith("+")) {
-            serverName = player.getCurrentServer()
-                    .map(ServerConnection::getServerInfo)
-                    .map(ServerInfo::getName)
-                    .orElse(serverName);
-            localChat(Chatter.of(player), message.substring(1));
-        } else {
-            sendChat(Chatter.of(player), Chatter.globalChat(), "CHAT_GLOBAL", null, message);
-        }
-        AuditLog.createChat(serverName, null, user, message);
+        ChatManager.chat(Chatter.of(player), message);
     }
 
     private static boolean isMistypedCommand(Player player, String message) {
@@ -172,115 +146,6 @@ public class ChatListener extends BasicListener {
         return isCommand;
     }
 
-    public static void sendChat(Chatter sender, ChatterGroup receivers, String format, Chatter msgReceiver, String message) {
-        SteamwarUser user = sender.user();
-        final String coloredMessage = user.hasPerm(UserPerm.COLOR_CHAT) ? message.replace('&', '§') : message;
-        if (chatFilter(sender, coloredMessage)) return;
-
-        boolean useSwPrefix = useSwPrefix(user);
-
-        boolean noReceiver = true;
-        for (Chatter player : receivers.getChatters()) {
-            if (player.chatShown()) {
-                chatToReciever(player, msgReceiver, user, format, coloredMessage, useSwPrefix);
-                if (sender.user().getId() != player.user().getId()) noReceiver = false;
-            }
-
-        }
-
-        if (format.equals("CHAT_GLOBAL")) {
-            DiscordBot.withBot(bot -> chatToReciever(bot.getIngameChat(), msgReceiver, user, format, coloredMessage, useSwPrefix));
-        } else if (format.equals("CHAT_SERVERTEAM")) {
-            DiscordBot.withBot(bot -> chatToReciever(bot.getServerTeamChat(), msgReceiver, user, "CHAT_GLOBAL", coloredMessage, useSwPrefix));
-        } else if (noReceiver) {
-            sender.system("CHAT_NO_RECEIVER");
-        }
-    }
-
-    public static void localChat(PlayerChatter sender, String message) {
-        if (message.isEmpty()) {
-            sender.system("CHAT_BC_USAGE");
-            return;
-        }
-
-        if (ChatListener.filteredCommand(sender, message)) return;
-
-        if (!message.startsWith("/") && chatFilter(sender, message)) return;
-
-        sender.getPlayer().spoofChatInput(message);
-    }
-
-    private static boolean chatFilter(Chatter sender, String message) {
-        if (!sender.chatShown()) {
-            sender.system("CHAT_RECEIVE");
-            return true;
-        }
-
-        if (message.replace("§[a-f0-9klmno]", "").trim().isEmpty()) {
-            sender.system("CHAT_EMPTY");
-            return true;
-        }
-
-        SteamwarUser user = sender.user();
-        if (!user.hasPerm(UserPerm.TEAM) && (message.contains("http:") || message.contains("https:") || message.contains("www."))) {
-            sender.system("CHAT_NO_LINKS");
-            return true;
-        }
-
-        if (PunishmentCommand.isPunishedWithMessage(sender, Punishment.PunishmentType.Mute)) return true;
-
-        if (message.contains("LIXFEL")) {
-            specialAlert(sender, "Lixfel", "CHAT_LIXFEL_", 3, 6, 11, 12, 15);
-        }
-        if (message.contains("YOYONOW")) {
-            specialAlert(sender, "YoyoNow", "CHAT_YOYONOW_", 3, 6, 11, 12);
-        }
-        if (message.contains("CHAOSCAOT")) {
-            specialAlert(sender, "Chaoscaot", "CHAT_CHAOSCAOT_", 3, 6, 11, 12, 15, 17);
-        }
-
-        return false;
-    }
-
-    private static void chatToReciever(Chatter receiver, Chatter msgReceiver, SteamwarUser sender, String format, String message, boolean useSwPrefix) {
-        UserPerm.Prefix prefix = sender.prefix();
-
-        String teamPrefix = "";
-        if (sender.hasPerm(UserPerm.TEAM) && useSwPrefix) {
-            teamPrefix = "§eS§8W ";
-        } else if (sender.getTeam() != 0) {
-            Team team = Team.byId(sender.getTeam());
-            teamPrefix = "§" + team.getTeamColor() + team.getTeamKuerzel() + " ";
-        }
-
-        String chatColorCode = sender.hasPerm(UserPerm.TEAM) ? "§f" : "§7";
-        receiver.prefixless(format,
-                sender,
-                msgReceiver == null ? receiver : msgReceiver,
-                highlightMentions(message, chatColorCode, receiver),
-                teamPrefix,
-                "",
-                prefix == UserPerm.emptyPrefix ? "§f" : prefix.getColorCode(),
-                prefix.getChatPrefix().length() == 0 ? "§f" : prefix.getChatPrefix() + " ",
-                chatColorCode);
-    }
-
-    private static boolean useSwPrefix(SteamwarUser user) {
-        if (!user.hasPerm(UserPerm.TEAM)) {
-            return false;
-        }
-
-        UserPerm.Prefix prefix = user.prefix();
-
-        boolean hasTeamPrefix = user.getTeam() != 0;
-        boolean hasSwPrefix = prefix != UserPerm.emptyPrefix;
-
-        if (!hasSwPrefix) return false;
-        if (!hasTeamPrefix) return true;
-
-        return SteamwarPrefix.usesSWPrefix(user);
-    }
-
     private static boolean filteredCommand(Chatter sender, String message) {
         String command = message.split(" ", 2)[0];
         if (command.startsWith("/") && command.contains(":")) {
@@ -288,27 +153,6 @@ public class ChatListener extends BasicListener {
             return true;
         }
         return false;
-    }
-
-    private static void specialAlert(Chatter sender, String name, String baseMessage, int... delay) {
-        sender.system("CHAT_LIXFEL_ACTION_BAR");
-        for (int i = 0; i < delay.length; i++) {
-            int finalI = i;
-            VelocityCore.schedule(() -> sender.prefixless("CHAT_MSG", name, sender.user(), new Message(baseMessage + (finalI + 1)))).delay(delay[i], TimeUnit.SECONDS).schedule();
-        }
-    }
-
-    private static String highlightMentions(String message, String returnColor, Chatter player) {
-        if (!message.contains("@")) return message;
-
-        String mark = "@" + player.user().getUserName();
-        return Arrays.stream(message.split(" ")).map(cur -> {
-            if (cur.equalsIgnoreCase(mark) && player.getPlayer() != null) {
-                NetworkSender.send(player.getPlayer(), new PingPacket(player.user().getId()));
-                return "§e" + cur + returnColor;
-            }
-            return cur;
-        }).collect(Collectors.joining(" "));
     }
 
     @Subscribe

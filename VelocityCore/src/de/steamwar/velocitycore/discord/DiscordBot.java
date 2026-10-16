@@ -21,6 +21,7 @@ package de.steamwar.velocitycore.discord;
 
 import de.steamwar.command.SWCommand;
 import de.steamwar.messages.Chatter;
+import de.steamwar.velocitycore.chat.ChatManager;
 import de.steamwar.sql.Event;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.discord.channels.*;
@@ -181,9 +182,9 @@ public class DiscordBot {
         // There is a hard limit of 30 messages per minute to send as a webhook, thus with 8 webhooks we can send
         // 240 messages per minute. Which means 4 every second. I looked at the WGS fights and there were around
         // ~70 in a short burst and then rather long no new message.
-        ingameChat = new DiscordChatRoom(config.channel("ingame"), "CHAT_DISCORD_GLOBAL", Chatter::globalChat, 8);
+        ingameChat = new DiscordChatRoom(config.channel("ingame"), ChatManager.getGlobal(), 8);
         // 60 messages per minute should be enough for the server team!
-        serverTeamChat = new DiscordChatRoom(config.channel("serverteam"), "CHAT_DISCORD_SERVERTEAM", Chatter::serverteam, 2);
+        serverTeamChat = new DiscordChatRoom(config.channel("serverteam"), ChatManager.getServerTeam(), 2);
 
         VelocityCore.schedule(() -> {
             try {

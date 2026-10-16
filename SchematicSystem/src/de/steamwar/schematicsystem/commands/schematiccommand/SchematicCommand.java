@@ -48,6 +48,7 @@ import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommandHelp.*;
 import static de.steamwar.schematicsystem.commands.schematiccommand.SchematicCommandUtils.togglePublic;
@@ -171,8 +172,8 @@ public class SchematicCommand extends SWCommand {
 
         Map<BlockPos, Set<Material>> toBeCheckedInvs = new HashMap<>();
 
-        toBeCheckedInvs.putAll(result.getBlockScanResult().getForbiddenItems());
-        toBeCheckedInvs.putAll(result.getBlockScanResult().getForbiddenNbt());
+        Stream.of(result.getBlockScanResult().getForbiddenItems(), result.getBlockScanResult().getMixedItems(), result.getBlockScanResult().getForbiddenNbt())
+                .forEach(invs -> invs.forEach((pos, materials) -> toBeCheckedInvs.computeIfAbsent(pos, p -> new HashSet<>()).addAll(materials)));
 
         for (Map.Entry<BlockPos, Set<Material>> entry : toBeCheckedInvs.entrySet()) {
             BlockPos pos = entry.getKey();
@@ -197,16 +198,13 @@ public class SchematicCommand extends SWCommand {
             clipboard.setBlock(vector, block.toBaseBlock(builder.build()));
         }
 
-        for (Map.Entry<BlockPos, Map<Material, Integer>> posEntry : result.getBlockScanResult().getInventoryItemCounts().entrySet()) {
+        for (Map.Entry<BlockPos, Map<Material, Integer>> posEntry : result.getBlockScanResult().getTooManyItems().entrySet()) {
             BlockPos pos = posEntry.getKey();
-            Material inventory = result.getBlockScanResult().getInventoryBlockType().get(pos);
+            Map<Material, Integer> itemCounts = result.getBlockScanResult().getInventoryItemCounts().get(pos);
 
             for (Map.Entry<Material, Integer> itemEntry : posEntry.getValue().entrySet()) {
                 Material itemType = itemEntry.getKey();
-                Integer cap = type.Schematic.getItemAmount(inventory, itemType);
-                if (itemEntry.getValue() <= cap) {
-                    continue;
-                }
+                int cap = itemEntry.getValue();
 
                 BlockVector3 vector = BlockVector3.at(pos.getX(), pos.getY(), pos.getZ());
                 BaseBlock block = clipboard.getFullBlock(vector);
@@ -215,7 +213,7 @@ public class SchematicCommand extends SWCommand {
                 List<CompoundTag> items = new ArrayList<>(tag.getList("Items", CompoundTag.class));
                 Collections.reverse(items); // To let the first item be in the inventory
                 List<CompoundTag> list = new ArrayList<>();
-                int diff = itemEntry.getValue() - cap;
+                int diff = itemCounts.get(itemType) - cap;
                 for (CompoundTag item : items) {
                     if (item == null) {
                         continue;

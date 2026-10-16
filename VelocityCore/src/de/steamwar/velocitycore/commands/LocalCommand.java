@@ -22,7 +22,8 @@ package de.steamwar.velocitycore.commands;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.PlayerChatter;
-import de.steamwar.velocitycore.listeners.ChatListener;
+import de.steamwar.velocitycore.chat.ChatChannel;
+import de.steamwar.velocitycore.chat.ChatManager;
 
 @Linked
 public class LocalCommand extends SWCommand {
@@ -31,8 +32,11 @@ public class LocalCommand extends SWCommand {
         super("local", "bc", "bauchat");
     }
 
-    @Register
-    public void genericCommand(PlayerChatter player, String... message) {
-        ChatListener.localChat(player, String.join(" ", message));
+    @Register(description = "CHAT_BC_USAGE")
+    public void genericCommand(PlayerChatter sender, String... message) {
+        ChatChannel channel = ChatManager.currentLocal(sender.getPlayer());
+        if (channel == null) return;
+
+        ChatManager.sendOrSwitch(sender, channel, message, "CHAT_BC_USAGE");
     }
 }
