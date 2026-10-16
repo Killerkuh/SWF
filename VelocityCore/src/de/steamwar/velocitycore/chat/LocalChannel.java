@@ -58,7 +58,7 @@ public class LocalChannel extends ChatChannel {
     @Override
     public Message tag(Chatter receiver) {
         if (isArena()) {
-            return new Message("CHAT_CHANNEL_ARENA", server.getServerInfo().getName());
+            return new Message("CHAT_CHANNEL_ARENA");
         }
         return new Message("CHAT_CHANNEL_LOCAL");
     }
