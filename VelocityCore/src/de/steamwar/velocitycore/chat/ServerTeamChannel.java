@@ -49,6 +49,11 @@ public class ServerTeamChannel extends ChatChannel {
     }
 
     @Override
+    protected String suggestion(Chatter receiver) {
+        return "/stc ";
+    }
+
+    @Override
     public Stream<Chatter> readers() {
         return Arrays.stream(Chatter.serverteam().getChatters()).filter(chatter -> ChatManager.reads(chatter, persistId()));
     }

@@ -80,6 +80,14 @@ public class LocalChannel extends ChatChannel {
     }
 
     @Override
+    protected String suggestion(Chatter receiver) {
+        if (isArena() && !ChatManager.onServer(receiver, server)) {
+            return "/chat " + server.getServerInfo().getName() + " msg ";
+        }
+        return "/local ";
+    }
+
+    @Override
     public Stream<Chatter> readers() {
         Stream<Chatter> players = server.getPlayersConnected().stream().map(Chatter::of).filter(chatter -> ChatManager.reads(chatter, persistId())).map(Chatter.class::cast);
         if (isArena()) {

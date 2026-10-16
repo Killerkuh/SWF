@@ -71,6 +71,11 @@ public class DirectChannel extends ChatChannel {
     }
 
     @Override
+    protected String suggestion(Chatter receiver) {
+        return "/msg " + SteamwarUser.get(partner(receiver.user().getUUID())).getUserName() + " ";
+    }
+
+    @Override
     public Stream<Chatter> readers() {
         return Stream.of(first, second)
                 .map(uuid -> VelocityCore.getProxy().getPlayer(uuid).orElse(null))
@@ -95,7 +100,14 @@ public class DirectChannel extends ChatChannel {
 
     @Override
     protected Component format(Chatter receiver, Chatter sender, String message) {
-        return ChatFormat.player("CHAT_MSG", receiver, sender, Chatter.of(partner(sender.user().getUUID())), message);
+        SteamwarUser partner = SteamwarUser.get(partner(sender.user().getUUID()));
+        return Component.text()
+                .append(ChatFormat.withTeamHover(receiver, sender.user(), receiver.parse(new Message("CHAT_MSG_SENDER", sender.user()))))
+                .append(receiver.parse(new Message("CHAT_MSG_SEPARATOR")))
+                .append(ChatFormat.withTeamHover(receiver, partner, receiver.parse(new Message("CHAT_MSG_RECEIVER", partner))))
+                .append(Component.text(" "))
+                .append(receiver.parse(new Message("CHAT_MSG", ChatFormat.highlightMentions(message, "§7", receiver))))
+                .build();
     }
 
     @Override

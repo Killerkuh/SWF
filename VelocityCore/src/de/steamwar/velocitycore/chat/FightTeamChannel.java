@@ -84,6 +84,12 @@ public class FightTeamChannel extends ChatChannel {
     }
 
     @Override
+    protected String suggestion(Chatter receiver) {
+        // Messages starting with '+' go into the fight team chat while writing into the fight chat
+        return ChatManager.onServer(receiver, server) ? "+" : null;
+    }
+
+    @Override
     public Stream<Chatter> readers() {
         List<Integer> members = members();
         return Stream.concat(

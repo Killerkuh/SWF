@@ -55,6 +55,11 @@ public class TeamChannel extends ChatChannel {
     }
 
     @Override
+    protected String suggestion(Chatter receiver) {
+        return "/tc ";
+    }
+
+    @Override
     public Stream<Chatter> readers() {
         return Chatter.allPlayers()
                 .map(Chatter::of)

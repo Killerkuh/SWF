@@ -44,7 +44,6 @@ import de.steamwar.velocitycore.listeners.BasicListener;
 import de.steamwar.velocitycore.tablist.TablistManager;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.HoverEvent;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -368,10 +367,8 @@ public class ChatManager extends BasicListener {
      * Tells the player which channel they write into, showing the channel icon with its name on hover.
      */
     public static void notifyDefault(PlayerChatter player, ChatChannel channel) {
-        Message icon = channel.icon(player);
-        Component iconComponent = icon == null ? player.parse(channel.tag(player)) : player.parse(new Message("CHAT_ICON", "§a", icon));
         player.sendMessage(Component.text()
-                .append(iconComponent.hoverEvent(HoverEvent.showText(player.parse(channel.hover(player)))))
+                .append(channel.iconComponent(player, "§a"))
                 .append(Component.text(" "))
                 .append(player.parse(new Message("CHAT_CHANNEL_DEFAULT")))
                 .build());

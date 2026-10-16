@@ -25,6 +25,7 @@ import de.steamwar.sql.AuditLog;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 
 import java.util.LinkedHashMap;
@@ -62,6 +63,28 @@ public abstract class ChatChannel {
      */
     protected Message icon(Chatter receiver) {
         return null;
+    }
+
+    /**
+     * @return the text put into the chat input when clicking the channel icon to write a single message, null if there is none
+     */
+    protected String suggestion(Chatter receiver) {
+        return null;
+    }
+
+    /**
+     * @return the channel icon with its name on hover and its write command on click
+     */
+    Component iconComponent(Chatter receiver, String color) {
+        Message icon = icon(receiver);
+        Component component = icon == null ? receiver.parse(tag(receiver)) : receiver.parse(new Message("CHAT_ICON", color, icon));
+        component = component.hoverEvent(HoverEvent.showText(receiver.parse(hover(receiver))));
+
+        String suggestion = suggestion(receiver);
+        if (suggestion != null) {
+            component = component.clickEvent(ClickEvent.suggestCommand(suggestion));
+        }
+        return component;
     }
 
     public abstract Stream<Chatter> readers();
@@ -107,11 +130,9 @@ public abstract class ChatChannel {
             if (!receiver.chatShown()) continue;
 
             Component msg = format(receiver, sender, coloredMessage);
-            Message icon = icon(receiver);
-            if (icon != null) {
-                Component iconComponent = receiver.parse(new Message("CHAT_ICON", ChatManager.getDefault(receiver) == this ? "§e" : "§7", icon))
-                        .hoverEvent(HoverEvent.showText(receiver.parse(hover(receiver))));
-                msg = Component.text().append(iconComponent).append(Component.text(" ")).append(msg).build();
+            if (icon(receiver) != null) {
+                Component icon = iconComponent(receiver, ChatManager.getDefault(receiver) == this ? "§e" : "§7");
+                msg = Component.text().append(icon).append(Component.text(" ")).append(msg).build();
             }
             receiver.sendMessage(msg);
 
