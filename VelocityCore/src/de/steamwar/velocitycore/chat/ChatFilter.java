@@ -70,7 +70,7 @@ public class ChatFilter {
         sender.system("CHAT_LIXFEL_ACTION_BAR");
         for (int i = 0; i < delay.length; i++) {
             int finalI = i;
-            VelocityCore.schedule(() -> sender.prefixless("CHAT_MSG", name, sender.user(), new Message(baseMessage + (finalI + 1)))).delay(delay[i], TimeUnit.SECONDS).schedule();
+            VelocityCore.schedule(() -> sender.prefixless("CHAT_SPECIAL_ALERT", name, sender.user(), new Message(baseMessage + (finalI + 1)))).delay(delay[i], TimeUnit.SECONDS).schedule();
         }
     }
 }

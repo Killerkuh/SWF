@@ -30,6 +30,7 @@ import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
 import de.steamwar.velocitycore.network.NetworkSender;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
 
 import java.util.stream.Stream;
 
@@ -63,6 +64,17 @@ public class LocalChannel extends ChatChannel {
     }
 
     @Override
+    protected Message icon(Chatter receiver) {
+        if (!isArena()) return new Message("CHAT_ICON_LOCAL");
+
+        // Moderators reading an arena they are not on need to know which arena it is
+        if (receiver.getPlayer() != null && server.getPlayersConnected().contains(receiver.getPlayer())) {
+            return new Message("CHAT_ICON_FIGHT");
+        }
+        return new Message("CHAT_ICON_FIGHT_FOREIGN", server.getServerInfo().getName());
+    }
+
+    @Override
     public Stream<Chatter> readers() {
         Stream<Chatter> players = server.getPlayersConnected().stream().map(Chatter::of).filter(chatter -> ChatManager.reads(chatter, persistId())).map(Chatter.class::cast);
         if (isArena()) {
@@ -83,7 +95,7 @@ public class LocalChannel extends ChatChannel {
     }
 
     @Override
-    protected Message format(Chatter receiver, Chatter sender, String message) {
+    protected Component format(Chatter receiver, Chatter sender, String message) {
         if (!isArena()) {
             return ChatFormat.player("CHAT_LOCAL", receiver, sender, null, message);
         }
@@ -92,13 +104,13 @@ public class LocalChannel extends ChatChannel {
         FightInfoPacket info = ChatManager.getFightInfo(server);
         int id = sender.user().getId();
         if (info != null && info.getBluePlayers().contains(id)) {
-            return new Message("CHAT_FIGHT_PARTICIPANT", info.getBlueName(), sender.user(), highlighted);
+            return receiver.parse(new Message("CHAT_FIGHT_PARTICIPANT", info.getBlueName(), sender.user(), highlighted));
         } else if (info != null && info.getRedPlayers().contains(id)) {
-            return new Message("CHAT_FIGHT_PARTICIPANT", info.getRedName(), sender.user(), highlighted);
+            return receiver.parse(new Message("CHAT_FIGHT_PARTICIPANT", info.getRedName(), sender.user(), highlighted));
         } else if (ChatManager.isReferee(server, id)) {
-            return new Message("CHAT_FIGHT_REFEREE", sender.user(), highlighted);
+            return receiver.parse(new Message("CHAT_FIGHT_REFEREE", sender.user(), highlighted));
         }
-        return new Message("CHAT_FIGHT_SPECTATOR", sender.user(), highlighted);
+        return receiver.parse(new Message("CHAT_FIGHT_SPECTATOR", sender.user(), highlighted));
     }
 
     @Override

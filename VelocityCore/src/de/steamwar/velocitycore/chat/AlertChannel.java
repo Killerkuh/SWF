@@ -23,6 +23,7 @@ package de.steamwar.velocitycore.chat;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.sql.UserPerm;
+import net.kyori.adventure.text.Component;
 
 import java.util.Arrays;
 import java.util.stream.Stream;
@@ -54,8 +55,8 @@ public class AlertChannel extends ChatChannel {
     }
 
     @Override
-    protected Message format(Chatter receiver, Chatter sender, String message) {
-        return new Message("ALERT", message.replace('&', '§'));
+    protected Component format(Chatter receiver, Chatter sender, String message) {
+        return receiver.parse(true, new Message("ALERT", message.replace('&', '§')));
     }
 
     /**
@@ -65,6 +66,6 @@ public class AlertChannel extends ChatChannel {
     public void send(Chatter sender, String message, boolean mirror) {
         if (!canWrite(sender)) return;
 
-        readers().forEach(reader -> reader.send(true, null, null, format(reader, sender, message)));
+        readers().forEach(reader -> reader.sendMessage(format(reader, sender, message)));
     }
 }

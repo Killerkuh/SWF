@@ -26,6 +26,7 @@ import de.steamwar.sql.AuditLog;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.velocitycore.commands.StreamingCommand;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
 
 import java.util.stream.Stream;
 
@@ -49,6 +50,11 @@ public class TeamChannel extends ChatChannel {
     }
 
     @Override
+    protected Message icon(Chatter receiver) {
+        return new Message("CHAT_ICON_TEAM");
+    }
+
+    @Override
     public Stream<Chatter> readers() {
         return Chatter.allPlayers()
                 .map(Chatter::of)
@@ -68,7 +74,7 @@ public class TeamChannel extends ChatChannel {
     }
 
     @Override
-    protected Message format(Chatter receiver, Chatter sender, String message) {
+    protected Component format(Chatter receiver, Chatter sender, String message) {
         return ChatFormat.player("CHAT_TEAM", receiver, sender, null, message);
     }
 

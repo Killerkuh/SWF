@@ -24,6 +24,8 @@ import de.steamwar.messages.Message;
 import de.steamwar.sql.AuditLog;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.HoverEvent;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -43,15 +45,16 @@ public abstract class ChatChannel {
     }
 
     /**
-     * @return the channel name shown in front of messages of this channel if it is not the default channel of the receiver
+     * @return the channel name shown in channel related system messages
      */
     public abstract Message tag(Chatter receiver);
 
     /**
-     * @return false if the message format already shows the channel, so no tag is put in front
+     * @return the icon always shown in front of messages of this channel, null if the message format already shows the channel.
+     * The icon is highlighted if this is the default channel of the receiver.
      */
-    protected boolean tagged() {
-        return true;
+    protected Message icon(Chatter receiver) {
+        return null;
     }
 
     public abstract Stream<Chatter> readers();
@@ -61,7 +64,7 @@ public abstract class ChatChannel {
      */
     public abstract boolean canWrite(Chatter sender);
 
-    protected abstract Message format(Chatter receiver, Chatter sender, String message);
+    protected abstract Component format(Chatter receiver, Chatter sender, String message);
 
     /**
      * Called after a message was delivered to all readers.
@@ -96,11 +99,14 @@ public abstract class ChatChannel {
         for (Chatter receiver : receivers.values()) {
             if (!receiver.chatShown()) continue;
 
-            Message msg = format(receiver, sender, coloredMessage);
-            if (tagged() && ChatManager.getDefault(receiver) != this) {
-                msg = new Message("CHAT_TAGGED", receiver.parseToPlain(tag(receiver)), msg);
+            Component msg = format(receiver, sender, coloredMessage);
+            Message icon = icon(receiver);
+            if (icon != null) {
+                Component iconComponent = receiver.parse(new Message("CHAT_ICON", ChatManager.getDefault(receiver) == this ? "§e" : "§7", icon))
+                        .hoverEvent(HoverEvent.showText(receiver.parse(tag(receiver))));
+                msg = Component.text().append(iconComponent).append(Component.text(" ")).append(msg).build();
             }
-            receiver.send(false, null, null, msg);
+            receiver.sendMessage(msg);
 
             if (receiver.user().getId() != user.getId()) noReceiver = false;
         }

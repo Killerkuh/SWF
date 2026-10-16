@@ -27,6 +27,7 @@ import de.steamwar.network.packets.common.FightInfoPacket;
 import de.steamwar.sql.AuditLog;
 import de.steamwar.sql.SteamwarUser;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
 
 import java.util.Collections;
 import java.util.List;
@@ -73,6 +74,16 @@ public class FightTeamChannel extends ChatChannel {
     }
 
     @Override
+    protected Message icon(Chatter receiver) {
+        String teamName = teamName();
+        String color = teamName.length() >= 2 && teamName.charAt(0) == '§' ? teamName.substring(0, 2) : "§7";
+        if (receiver.getPlayer() != null && server.getPlayersConnected().contains(receiver.getPlayer())) {
+            return new Message("CHAT_ICON_FIGHT_TEAM", color);
+        }
+        return new Message("CHAT_ICON_FIGHT_TEAM_FOREIGN", color, server.getServerInfo().getName());
+    }
+
+    @Override
     public Stream<Chatter> readers() {
         List<Integer> members = members();
         return Stream.concat(
@@ -90,8 +101,8 @@ public class FightTeamChannel extends ChatChannel {
     }
 
     @Override
-    protected Message format(Chatter receiver, Chatter sender, String message) {
-        return new Message("CHAT_FIGHT_TEAM", teamName(), sender.user(), ChatFormat.highlightMentions(message, "§f", receiver));
+    protected Component format(Chatter receiver, Chatter sender, String message) {
+        return receiver.parse(new Message("CHAT_FIGHT_TEAM", teamName(), sender.user(), ChatFormat.highlightMentions(message, "§f", receiver)));
     }
 
     @Override

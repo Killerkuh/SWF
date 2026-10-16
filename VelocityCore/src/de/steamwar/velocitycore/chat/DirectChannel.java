@@ -27,6 +27,7 @@ import de.steamwar.sql.AuditLog;
 import de.steamwar.sql.IgnoreSystem;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.velocitycore.VelocityCore;
+import net.kyori.adventure.text.Component;
 
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -60,8 +61,8 @@ public class DirectChannel extends ChatChannel {
     }
 
     @Override
-    protected boolean tagged() {
-        return false;
+    protected Message icon(Chatter receiver) {
+        return new Message("CHAT_ICON_MSG");
     }
 
     @Override
@@ -88,7 +89,7 @@ public class DirectChannel extends ChatChannel {
     }
 
     @Override
-    protected Message format(Chatter receiver, Chatter sender, String message) {
+    protected Component format(Chatter receiver, Chatter sender, String message) {
         return ChatFormat.player("CHAT_MSG", receiver, sender, Chatter.of(partner(sender.user().getUUID())), message);
     }
 

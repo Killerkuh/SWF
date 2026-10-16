@@ -23,6 +23,7 @@ package de.steamwar.velocitycore.chat;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.velocitycore.discord.DiscordBot;
+import net.kyori.adventure.text.Component;
 
 import java.util.stream.Stream;
 
@@ -39,6 +40,11 @@ public class GlobalChannel extends ChatChannel {
     }
 
     @Override
+    protected Message icon(Chatter receiver) {
+        return new Message("CHAT_ICON_GLOBAL");
+    }
+
+    @Override
     public Stream<Chatter> readers() {
         return Stream.concat(Stream.of(Chatter.console()), Chatter.allPlayers().filter(ChatManager::readsGlobal).map(Chatter::of).filter(chatter -> ChatManager.reads(chatter, persistId())));
     }
@@ -49,14 +55,14 @@ public class GlobalChannel extends ChatChannel {
     }
 
     @Override
-    protected Message format(Chatter receiver, Chatter sender, String message) {
+    protected Component format(Chatter receiver, Chatter sender, String message) {
         return ChatFormat.player("CHAT_GLOBAL", receiver, sender, null, message);
     }
 
     @Override
     protected boolean delivered(Chatter sender, String message, boolean mirror) {
         if (mirror) {
-            DiscordBot.withBot(bot -> bot.getIngameChat().send(false, null, null, format(bot.getIngameChat(), sender, message)));
+            DiscordBot.withBot(bot -> bot.getIngameChat().sendMessage(format(bot.getIngameChat(), sender, message)));
         }
         return true;
     }

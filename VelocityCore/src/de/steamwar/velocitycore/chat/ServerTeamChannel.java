@@ -26,6 +26,7 @@ import de.steamwar.sql.AuditLog;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
 import de.steamwar.velocitycore.discord.DiscordBot;
+import net.kyori.adventure.text.Component;
 
 import java.util.Arrays;
 import java.util.stream.Stream;
@@ -43,6 +44,11 @@ public class ServerTeamChannel extends ChatChannel {
     }
 
     @Override
+    protected Message icon(Chatter receiver) {
+        return new Message("CHAT_ICON_SERVERTEAM");
+    }
+
+    @Override
     public Stream<Chatter> readers() {
         return Arrays.stream(Chatter.serverteam().getChatters()).filter(chatter -> ChatManager.reads(chatter, persistId()));
     }
@@ -57,14 +63,14 @@ public class ServerTeamChannel extends ChatChannel {
     }
 
     @Override
-    protected Message format(Chatter receiver, Chatter sender, String message) {
+    protected Component format(Chatter receiver, Chatter sender, String message) {
         return ChatFormat.player("CHAT_SERVERTEAM", receiver, sender, null, message);
     }
 
     @Override
     protected boolean delivered(Chatter sender, String message, boolean mirror) {
         if (mirror) {
-            DiscordBot.withBot(bot -> bot.getServerTeamChat().send(false, null, null, ChatFormat.player("CHAT_GLOBAL", bot.getServerTeamChat(), sender, null, message)));
+            DiscordBot.withBot(bot -> bot.getServerTeamChat().sendMessage(ChatFormat.player("CHAT_GLOBAL", bot.getServerTeamChat(), sender, null, message)));
         }
         return true;
     }

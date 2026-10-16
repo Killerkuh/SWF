@@ -28,6 +28,8 @@ import de.steamwar.sql.Team;
 import de.steamwar.sql.UserPerm;
 import de.steamwar.velocitycore.network.NetworkSender;
 import de.steamwar.velocitycore.util.SteamwarPrefix;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.HoverEvent;
 
 import java.util.Arrays;
 import java.util.stream.Collectors;
@@ -37,9 +39,10 @@ public class ChatFormat {
     private ChatFormat() {}
 
     /**
-     * Formats a message with the rank and team prefixes of the sender.
+     * Formats a message with the rank and team prefixes of the sender. The sender part ({@code <format>_SENDER})
+     * shows the team of the sender on hover.
      */
-    public static Message player(String format, Chatter receiver, Chatter sender, Chatter msgReceiver, String message) {
+    public static Component player(String format, Chatter receiver, Chatter sender, Chatter msgReceiver, String message) {
         SteamwarUser user = sender.user();
         UserPerm.Prefix prefix = user.prefix();
 
@@ -52,7 +55,7 @@ public class ChatFormat {
         }
 
         String chatColorCode = user.hasPerm(UserPerm.TEAM) ? "§f" : "§7";
-        return new Message(format,
+        Object[] params = {
                 user,
                 msgReceiver == null ? receiver : msgReceiver,
                 highlightMentions(message, chatColorCode, receiver),
@@ -60,7 +63,14 @@ public class ChatFormat {
                 "",
                 prefix == UserPerm.emptyPrefix ? "§f" : prefix.getColorCode(),
                 prefix.getChatPrefix().length() == 0 ? "§f" : prefix.getChatPrefix() + " ",
-                chatColorCode);
+                chatColorCode};
+
+        Component senderPart = receiver.parse(new Message(format + "_SENDER", params));
+        if (user.getTeam() != 0) {
+            Team team = Team.byId(user.getTeam());
+            senderPart = senderPart.hoverEvent(HoverEvent.showText(receiver.parse(new Message("CHAT_HOVER_TEAM", team.getTeamName(), "§" + team.getTeamColor(), team.getTeamKuerzel()))));
+        }
+        return Component.text().append(senderPart).append(receiver.parse(new Message(format, params))).build();
     }
 
     private static boolean useSwPrefix(SteamwarUser user) {
