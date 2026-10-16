@@ -61,6 +61,11 @@ public class ChatCommand extends SWCommand {
         }
     }
 
+    @Register(value = "arenas", description = "CHAT_ARENAS_USAGE")
+    public void arenas(@Validator("moderator") PlayerChatter sender, @StaticValue(value = {"leave", "join"}, allowISE = true) boolean join) {
+        ChatManager.setReadAllArenas(sender, join);
+    }
+
     @Register(description = "CHAT_MSG_USAGE")
     public void msg(@Validator("moderator") PlayerChatter sender, ChatChannel channel, @StaticValue("msg") String msg, @ErrorMessage(value = "CHAT_MSG_USAGE", allowEAs = false) String... message) {
         channel.send(sender, String.join(" ", message));

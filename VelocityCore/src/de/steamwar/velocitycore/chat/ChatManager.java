@@ -57,6 +57,7 @@ public class ChatManager extends BasicListener {
 
     private static final String CONFIG_KEY = "chat.channel";
     private static final String HIDDEN_KEY = "chat.hidden";
+    private static final String ARENAS_KEY = "chat.arenas";
     private static final long REFEREE_CACHE_MILLIS = 60_000;
 
     @Getter
@@ -76,6 +77,8 @@ public class ChatManager extends BasicListener {
     private static final Set<UUID> globalOnArena = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> announced = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Set<RegisteredServer>> spies = new ConcurrentHashMap<>();
+    private static final Map<UUID, Boolean> allArenas = new ConcurrentHashMap<>();
+    private static final Map<UUID, Set<RegisteredServer>> leftArenas = new ConcurrentHashMap<>();
     private static final Map<UUID, Set<String>> hidden = new ConcurrentHashMap<>();
 
     private static int refereeEvent = -1;
@@ -159,14 +162,39 @@ public class ChatManager extends BasicListener {
         return !currentServer(player).map(ChatManager::isArena).orElse(false) || globalOnArena.contains(player.getUniqueId());
     }
 
+    /**
+     * @return the moderators reading the fight chats of the server without being on it
+     */
     static Stream<Chatter> spies(RegisteredServer server) {
-        return spies.entrySet().stream()
-                .filter(entry -> entry.getValue().contains(server))
-                .map(entry -> VelocityCore.getProxy().getPlayer(entry.getKey()).orElse(null))
-                .filter(Objects::nonNull)
+        return Chatter.allPlayers()
                 .map(Chatter::of)
+                .filter(chatter -> !onServer(chatter, server))
                 .filter(chatter -> chatter.user().hasPerm(UserPerm.MODERATION))
+                .filter(chatter -> readsArena(chatter.user().getUUID(), server))
                 .map(Chatter.class::cast);
+    }
+
+    private static boolean readsArena(UUID uuid, RegisteredServer server) {
+        Set<RegisteredServer> joined = spies.get(uuid);
+        if (joined != null && joined.contains(server)) return true;
+
+        Set<RegisteredServer> left = leftArenas.get(uuid);
+        return readsAllArenas(uuid) && (left == null || !left.contains(server));
+    }
+
+    private static boolean readsAllArenas(UUID uuid) {
+        return allArenas.computeIfAbsent(uuid, u -> "true".equals(UserConfig.getConfig(u, ARENAS_KEY)));
+    }
+
+    /**
+     * Lets a moderator read the fight chats of every fight server automatically, saved across relogs.
+     */
+    public static void setReadAllArenas(PlayerChatter player, boolean read) {
+        UUID uuid = player.user().getUUID();
+        allArenas.put(uuid, read);
+        leftArenas.remove(uuid);
+        UserConfig.updatePlayerConfig(uuid, ARENAS_KEY, read ? "true" : null);
+        player.system(read ? "CHAT_ARENAS_JOINED" : "CHAT_ARENAS_LEFT");
     }
 
     /**
@@ -223,7 +251,10 @@ public class ChatManager extends BasicListener {
     public static void join(PlayerChatter player, ChatChannel channel) {
         UUID uuid = player.user().getUUID();
         if (isForeignArena(player, channel)) {
-            spies.computeIfAbsent(uuid, u -> ConcurrentHashMap.newKeySet()).add(((LocalChannel) channel).getServer());
+            RegisteredServer server = ((LocalChannel) channel).getServer();
+            spies.computeIfAbsent(uuid, u -> ConcurrentHashMap.newKeySet()).add(server);
+            Set<RegisteredServer> left = leftArenas.get(uuid);
+            if (left != null) left.remove(server);
             player.system("CHAT_CHANNEL_JOINED", channel.tag(player));
             return;
         }
@@ -237,8 +268,11 @@ public class ChatManager extends BasicListener {
     public static void leave(PlayerChatter player, ChatChannel channel) {
         UUID uuid = player.user().getUUID();
         if (isForeignArena(player, channel)) {
+            RegisteredServer server = ((LocalChannel) channel).getServer();
             Set<RegisteredServer> servers = spies.get(uuid);
-            if (servers != null) servers.remove(((LocalChannel) channel).getServer());
+            if (servers != null) servers.remove(server);
+            // Excludes the arena for this session while reading all arenas
+            leftArenas.computeIfAbsent(uuid, u -> ConcurrentHashMap.newKeySet()).add(server);
             player.system("CHAT_CHANNEL_LEFT", channel.tag(player));
             return;
         }
@@ -445,6 +479,8 @@ public class ChatManager extends BasicListener {
         globalOnArena.remove(uuid);
         announced.remove(uuid);
         spies.remove(uuid);
+        allArenas.remove(uuid);
+        leftArenas.remove(uuid);
         hidden.remove(uuid);
 
         directs.removeIf(channel -> channel.contains(uuid));
