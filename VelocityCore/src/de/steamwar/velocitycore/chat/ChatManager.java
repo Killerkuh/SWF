@@ -113,8 +113,11 @@ public class ChatManager extends BasicListener {
         return VelocityCore.getProxy().getServer(server.getServerInfo().getName()).orElse(null) != server;
     }
 
+    /**
+     * @return true for arenas and event spectate servers, which use a fight chat instead of the global chat
+     */
     public static boolean isArena(RegisteredServer server) {
-        return Subserver.isArena(Subserver.getSubserver(server.getServerInfo()));
+        return Subserver.isArena(Subserver.getSubserver(server.getServerInfo())) || EventStarter.isSpectateServer(server.getServerInfo().getName());
     }
 
     private static Optional<RegisteredServer> currentServer(Player player) {
@@ -371,14 +374,15 @@ public class ChatManager extends BasicListener {
         RegisteredServer server = currentServer(sender.getPlayer()).orElse(null);
         if (server == null) return current;
 
-        if (current instanceof LocalChannel) {
+        if (current instanceof LocalChannel local) {
             FightTeamChannel blue = fightTeam(server, true);
             if (blue.isMember(sender)) return blue;
 
             FightTeamChannel red = fightTeam(server, false);
             if (red.isMember(sender)) return red;
 
-            return global;
+            // Spectators on fight servers stay in the fight chat
+            return local.isArena() ? local : global;
         }
 
         return local(server);
