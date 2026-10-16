@@ -47,7 +47,7 @@ public class ChatCommand extends SWCommand {
 
     @Register(description = "CHAT_USAGE")
     public void current(PlayerChatter sender) {
-        sender.system("CHAT_CHANNEL_CURRENT", ChatManager.getDefault(sender).tag(sender));
+        ChatManager.notifyDefault(sender, ChatManager.getDefault(sender));
     }
 
     @Register

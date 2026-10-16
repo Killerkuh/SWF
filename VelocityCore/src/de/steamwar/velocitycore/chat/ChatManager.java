@@ -28,6 +28,7 @@ import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
+import de.steamwar.messages.Message;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.network.packets.common.FightInfoPacket;
 import de.steamwar.persistent.Subserver;
@@ -41,6 +42,8 @@ import de.steamwar.velocitycore.EventStarter;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.listeners.BasicListener;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.HoverEvent;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -313,7 +316,7 @@ public class ChatManager extends BasicListener {
         }
 
         defaults.put(uuid, channel);
-        player.system("CHAT_CHANNEL_SWITCHED", channel.tag(player));
+        notifyDefault(player, channel);
     }
 
     private static void setDefault(PlayerChatter player, ChatChannel channel) {
@@ -322,10 +325,23 @@ public class ChatManager extends BasicListener {
 
         ChatChannel previous = defaults.put(uuid, channel);
         if (announced.add(uuid)) {
-            player.system("CHAT_CHANNEL_CURRENT", channel.tag(player));
+            notifyDefault(player, channel);
         } else if (previous != channel && !player.parseToPlain(previous.tag(player)).equals(player.parseToPlain(channel.tag(player)))) {
-            player.system("CHAT_CHANNEL_SWITCHED", channel.tag(player));
+            notifyDefault(player, channel);
         }
+    }
+
+    /**
+     * Tells the player which channel they write into, showing the channel icon with its name on hover.
+     */
+    public static void notifyDefault(PlayerChatter player, ChatChannel channel) {
+        Message icon = channel.icon(player);
+        Component iconComponent = icon == null ? player.parse(channel.tag(player)) : player.parse(new Message("CHAT_ICON", "§a", icon));
+        player.sendMessage(Component.text()
+                .append(iconComponent.hoverEvent(HoverEvent.showText(player.parse(channel.tag(player)))))
+                .append(Component.text(" "))
+                .append(player.parse(new Message("CHAT_CHANNEL_DEFAULT")))
+                .build());
     }
 
     /**
