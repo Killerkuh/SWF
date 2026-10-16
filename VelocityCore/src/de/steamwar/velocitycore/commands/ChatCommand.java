@@ -23,6 +23,7 @@ package de.steamwar.velocitycore.commands;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
+import de.steamwar.command.TypeValidator;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.PlayerChatter;
@@ -60,14 +61,14 @@ public class ChatCommand extends SWCommand {
         }
     }
 
-    @Register
-    public void msg(PlayerChatter sender, ChatChannel channel, @StaticValue("msg") String msg, @ErrorMessage(value = "CHAT_USAGE", allowEAs = false) String... message) {
-        if (!sender.user().hasPerm(UserPerm.MODERATION)) {
-            sender.system("CHAT_NO_WRITE");
-            return;
-        }
-
+    @Register(description = "CHAT_MSG_USAGE")
+    public void msg(@Validator("moderator") PlayerChatter sender, ChatChannel channel, @StaticValue("msg") String msg, @ErrorMessage(value = "CHAT_MSG_USAGE", allowEAs = false) String... message) {
         channel.send(sender, String.join(" ", message));
+    }
+
+    @Validator(value = "moderator", local = true)
+    public TypeValidator<PlayerChatter> moderatorValidator() {
+        return (sender, value, messageSender) -> !messageSender.send(!value.user().hasPerm(UserPerm.MODERATION), "CHAT_NO_WRITE");
     }
 
     @ClassMapper(value = ChatChannel.class, local = true)
