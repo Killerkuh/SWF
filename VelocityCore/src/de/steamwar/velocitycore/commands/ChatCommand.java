@@ -20,17 +20,13 @@
 
 package de.steamwar.velocitycore.commands;
 
-import com.velocitypowered.api.proxy.ServerConnection;
-import com.velocitypowered.api.proxy.server.RegisteredServer;
 import de.steamwar.command.PreviousArguments;
 import de.steamwar.command.SWCommand;
 import de.steamwar.command.TypeMapper;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.PlayerChatter;
-import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.UserPerm;
-import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.chat.ChatChannel;
 import de.steamwar.velocitycore.chat.ChatManager;
 
@@ -81,7 +77,7 @@ public class ChatCommand extends SWCommand {
             public ChatChannel map(Chatter sender, PreviousArguments previousArguments, String s) {
                 return switch (s.toLowerCase()) {
                     case "global" -> ChatManager.getGlobal();
-                    case "local" -> sender.getPlayer() == null ? null : sender.getPlayer().getCurrentServer().map(ServerConnection::getServer).map(ChatManager::local).orElse(null);
+                    case "local" -> sender.getPlayer() == null ? null : ChatManager.currentLocal(sender.getPlayer());
                     case "team", "tc" -> sender.user().getTeam() != 0 ? ChatManager.team(sender.user().getTeam()) : null;
                     case "serverteam", "stc" -> sender.user().hasPerm(UserPerm.TEAM) ? ChatManager.getServerTeam() : null;
                     default -> arena(sender, s);
@@ -99,10 +95,7 @@ public class ChatCommand extends SWCommand {
                 if (sender.user().getTeam() != 0) channels.add("team");
                 if (sender.user().hasPerm(UserPerm.TEAM)) channels.add("serverteam");
                 if (sender.user().hasPerm(UserPerm.MODERATION)) {
-                    List<Subserver> subserverList = Subserver.getServerList();
-                    synchronized (subserverList) {
-                        subserverList.stream().filter(Subserver::isArena).map(subserver -> subserver.getServer().getName()).forEach(channels::add);
-                    }
+                    ChatManager.fightServers().map(server -> server.getServerInfo().getName()).forEach(channels::add);
                 }
                 return channels;
             }
@@ -110,14 +103,15 @@ public class ChatCommand extends SWCommand {
     }
 
     /**
-     * Moderators can address the fight chat of every arena by its server name.
+     * Moderators can address the fight chat of every fight server by its server name.
      */
     private static ChatChannel arena(Chatter sender, String name) {
         if (!sender.user().hasPerm(UserPerm.MODERATION)) return null;
 
-        Subserver subserver = Subserver.getSubserver(VelocityCore.getProxy().getServer(name).map(RegisteredServer::getServerInfo).orElse(null));
-        if (!Subserver.isArena(subserver)) return null;
-
-        return ChatManager.local(subserver.getRegisteredServer());
+        return ChatManager.fightServers()
+                .filter(server -> server.getServerInfo().getName().equalsIgnoreCase(name))
+                .findFirst()
+                .map(ChatManager::local)
+                .orElse(null);
     }
 }

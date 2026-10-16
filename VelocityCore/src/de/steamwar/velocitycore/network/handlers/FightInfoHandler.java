@@ -51,8 +51,8 @@ public class FightInfoHandler extends PacketHandler {
 
         FightInfoPacket lobbyPacket = packet.withServerName(server.getServerInfo().getName());
 
-        TablistManager.newFightInfo(server, packet);
-        ChatManager.updateFightInfo(server, packet);
+        FightInfoPacket previous = TablistManager.newFightInfo(server, packet);
+        ChatManager.updateFightInfo(server, previous, packet);
 
         lobbys.removeIf(s -> s.getPlayersConnected().isEmpty());
         lobbys.forEach(lobby -> NetworkSender.send(lobby, lobbyPacket));

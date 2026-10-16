@@ -22,8 +22,6 @@ package de.steamwar.velocitycore.commands;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
-import de.steamwar.messages.PlayerChatter;
-import de.steamwar.velocitycore.chat.ChatChannel;
 import de.steamwar.velocitycore.chat.ChatManager;
 
 @Linked
@@ -41,13 +39,6 @@ public class TeamchatCommand extends SWCommand {
             return;
         }
 
-        ChatChannel channel = ChatManager.team(team);
-        if (args.length > 0) {
-            channel.send(sender, String.join(" ", args));
-        } else if (sender instanceof PlayerChatter player) {
-            ChatManager.switchTo(player, channel);
-        } else {
-            sender.system("TC_USAGE");
-        }
+        ChatManager.sendOrSwitch(sender, ChatManager.team(team), args, "TC_USAGE");
     }
 }

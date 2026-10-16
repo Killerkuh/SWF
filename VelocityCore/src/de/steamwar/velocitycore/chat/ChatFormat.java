@@ -76,7 +76,7 @@ public class ChatFormat {
      *
      * @param coloredTeamName the fight team of the sender, null if the sender is not in a fight team
      */
-    public static Component fight(Chatter receiver, RegisteredServer server, Chatter sender, String coloredTeamName, String format, String message) {
+    public static Component fight(Chatter receiver, RegisteredServer server, Chatter sender, String coloredTeamName, String senderFormat, String format, String message) {
         TextComponent.Builder line = Component.text();
         String nameColor = "";
         if (coloredTeamName != null) {
@@ -89,7 +89,7 @@ public class ChatFormat {
             nameColor = coloredTeamName.length() >= 2 && coloredTeamName.charAt(0) == '§' ? coloredTeamName.substring(0, 2) : "";
         }
 
-        line.append(withTeamHover(receiver, sender.user(), receiver.parse(new Message(format + "_SENDER", nameColor, sender.user()))));
+        line.append(withTeamHover(receiver, sender.user(), receiver.parse(new Message(senderFormat, nameColor, sender.user()))));
         line.append(receiver.parse(new Message(format, message)));
         return line.build();
     }

@@ -41,6 +41,7 @@ import de.steamwar.sql.UserPerm;
 import de.steamwar.velocitycore.EventStarter;
 import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.listeners.BasicListener;
+import de.steamwar.velocitycore.tablist.TablistManager;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -68,7 +69,6 @@ public class ChatManager extends BasicListener {
 
     private static final Map<RegisteredServer, LocalChannel> locals = new ConcurrentHashMap<>();
     private static final Map<RegisteredServer, FightTeamChannel[]> fightTeams = new ConcurrentHashMap<>();
-    private static final Map<RegisteredServer, FightInfoPacket> fightInfos = new ConcurrentHashMap<>();
     private static final Map<Integer, TeamChannel> teams = new ConcurrentHashMap<>();
     private static final Set<DirectChannel> directs = ConcurrentHashMap.newKeySet();
 
@@ -118,6 +118,38 @@ public class ChatManager extends BasicListener {
      */
     public static boolean isArena(RegisteredServer server) {
         return Subserver.isArena(Subserver.getSubserver(server.getServerInfo())) || EventStarter.isSpectateServer(server.getServerInfo().getName());
+    }
+
+    /**
+     * @return all servers using a fight chat (arenas and event spectate servers)
+     */
+    public static Stream<RegisteredServer> fightServers() {
+        return VelocityCore.getProxy().getAllServers().stream().filter(ChatManager::isArena);
+    }
+
+    /**
+     * @return the local channel of the server the player is on, null while the player is on no server
+     */
+    public static LocalChannel currentLocal(Player player) {
+        return currentServer(player).map(ChatManager::local).orElse(null);
+    }
+
+    static boolean onServer(Chatter chatter, RegisteredServer server) {
+        Player player = chatter.getPlayer();
+        return player != null && server.getPlayersConnected().contains(player);
+    }
+
+    /**
+     * Sends the message into the channel or makes it the default channel of the player if there is no message.
+     */
+    public static void sendOrSwitch(Chatter sender, ChatChannel channel, String[] message, String usage) {
+        if (message.length > 0) {
+            channel.send(sender, String.join(" ", message));
+        } else if (sender instanceof PlayerChatter player) {
+            switchTo(player, channel);
+        } else {
+            sender.system(usage);
+        }
     }
 
     private static Optional<RegisteredServer> currentServer(Player player) {
@@ -186,7 +218,7 @@ public class ChatManager extends BasicListener {
      * @return true if the channel is the fight chat of an arena the player is not on, which moderators can read without joining the arena
      */
     private static boolean isForeignArena(PlayerChatter player, ChatChannel channel) {
-        return channel instanceof LocalChannel local && local.isArena() && !local.getServer().getPlayersConnected().contains(player.getPlayer());
+        return channel instanceof LocalChannel local && local.isArena() && !onServer(player, local.getServer());
     }
 
     public static void join(PlayerChatter player, ChatChannel channel) {
@@ -225,7 +257,7 @@ public class ChatManager extends BasicListener {
     }
 
     public static FightInfoPacket getFightInfo(RegisteredServer server) {
-        return fightInfos.get(server);
+        return TablistManager.getFightInfo(server);
     }
 
     /**
@@ -248,9 +280,7 @@ public class ChatManager extends BasicListener {
     /**
      * Updates the fight teams of an arena. Players who just joined a fight team write into the fight chat by default.
      */
-    public static void updateFightInfo(RegisteredServer server, FightInfoPacket packet) {
-        fightInfos.keySet().removeIf(s -> s.getPlayersConnected().isEmpty());
-        FightInfoPacket previous = fightInfos.put(server, packet);
+    public static void updateFightInfo(RegisteredServer server, FightInfoPacket previous, FightInfoPacket packet) {
 
         Set<Integer> joined = new HashSet<>(packet.getBluePlayers());
         joined.addAll(packet.getRedPlayers());

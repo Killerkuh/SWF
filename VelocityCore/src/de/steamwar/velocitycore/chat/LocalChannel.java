@@ -68,7 +68,7 @@ public class LocalChannel extends ChatChannel {
         if (!isArena()) return new Message("CHAT_ICON_LOCAL");
 
         // Moderators reading an arena they are not on need to know which arena it is
-        if (receiver.getPlayer() != null && server.getPlayersConnected().contains(receiver.getPlayer())) {
+        if (ChatManager.onServer(receiver, server)) {
             return new Message("CHAT_ICON_FIGHT");
         }
         return new Message("CHAT_ICON_FIGHT_FOREIGN", server.getServerInfo().getName());
@@ -85,9 +85,8 @@ public class LocalChannel extends ChatChannel {
 
     @Override
     public boolean canWrite(Chatter sender) {
-        boolean onServer = sender.getPlayer() != null && server.getPlayersConnected().contains(sender.getPlayer());
-        // Moderators can write into fight chats they are not on (/chatspy)
-        if (!onServer && !(isArena() && sender.user().hasPerm(UserPerm.MODERATION))) {
+        // Moderators can write into fight chats they are not on (/chat <arena> msg)
+        if (!ChatManager.onServer(sender, server) && !(isArena() && sender.user().hasPerm(UserPerm.MODERATION))) {
             sender.system("CHAT_NO_WRITE");
             return false;
         }
@@ -97,20 +96,20 @@ public class LocalChannel extends ChatChannel {
     @Override
     protected Component format(Chatter receiver, Chatter sender, String message) {
         if (!isArena()) {
-            return ChatFormat.player("CHAT_LOCAL", receiver, sender, null, message);
+            return ChatFormat.player("CHAT_GLOBAL", receiver, sender, null, message);
         }
 
         String highlighted = ChatFormat.highlightMentions(message, "§7", receiver);
         FightInfoPacket info = ChatManager.getFightInfo(server);
         int id = sender.user().getId();
         if (info != null && info.getBluePlayers().contains(id)) {
-            return ChatFormat.fight(receiver, server, sender, info.getBlueName(), "CHAT_FIGHT_PARTICIPANT", highlighted);
+            return ChatFormat.fight(receiver, server, sender, info.getBlueName(), "CHAT_FIGHT_PARTICIPANT_SENDER", "CHAT_FIGHT_PARTICIPANT", highlighted);
         } else if (info != null && info.getRedPlayers().contains(id)) {
-            return ChatFormat.fight(receiver, server, sender, info.getRedName(), "CHAT_FIGHT_PARTICIPANT", highlighted);
+            return ChatFormat.fight(receiver, server, sender, info.getRedName(), "CHAT_FIGHT_PARTICIPANT_SENDER", "CHAT_FIGHT_PARTICIPANT", highlighted);
         } else if (ChatManager.isReferee(server, id)) {
-            return ChatFormat.fight(receiver, server, sender, null, "CHAT_FIGHT_REFEREE", highlighted);
+            return ChatFormat.fight(receiver, server, sender, null, "CHAT_FIGHT_REFEREE_SENDER", "CHAT_FIGHT_REFEREE", highlighted);
         }
-        return ChatFormat.fight(receiver, server, sender, null, "CHAT_FIGHT_SPECTATOR", highlighted);
+        return ChatFormat.fight(receiver, server, sender, null, "CHAT_FIGHT_SPECTATOR_SENDER", "CHAT_FIGHT_SPECTATOR", highlighted);
     }
 
     @Override

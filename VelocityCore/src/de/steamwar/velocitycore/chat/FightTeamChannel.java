@@ -77,7 +77,7 @@ public class FightTeamChannel extends ChatChannel {
     protected Message icon(Chatter receiver) {
         String teamName = teamName();
         String color = teamName.length() >= 2 && teamName.charAt(0) == '§' ? teamName.substring(0, 2) : "§7";
-        if (receiver.getPlayer() != null && server.getPlayersConnected().contains(receiver.getPlayer())) {
+        if (ChatManager.onServer(receiver, server)) {
             return new Message("CHAT_ICON_FIGHT_TEAM", color);
         }
         return new Message("CHAT_ICON_FIGHT_TEAM_FOREIGN", color, server.getServerInfo().getName());
@@ -93,7 +93,7 @@ public class FightTeamChannel extends ChatChannel {
 
     @Override
     public boolean canWrite(Chatter sender) {
-        if (!isMember(sender) || sender.getPlayer() == null || !server.getPlayersConnected().contains(sender.getPlayer())) {
+        if (!isMember(sender) || !ChatManager.onServer(sender, server)) {
             sender.system("CHAT_FIGHT_NO_TEAM");
             return false;
         }
@@ -102,7 +102,7 @@ public class FightTeamChannel extends ChatChannel {
 
     @Override
     protected Component format(Chatter receiver, Chatter sender, String message) {
-        return ChatFormat.fight(receiver, server, sender, teamName(), "CHAT_FIGHT_TEAM", ChatFormat.highlightMentions(message, "§f", receiver));
+        return ChatFormat.fight(receiver, server, sender, teamName(), "CHAT_FIGHT_PARTICIPANT_SENDER", "CHAT_FIGHT_TEAM", ChatFormat.highlightMentions(message, "§f", receiver));
     }
 
     @Override
