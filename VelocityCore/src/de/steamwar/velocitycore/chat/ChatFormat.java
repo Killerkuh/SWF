@@ -20,6 +20,7 @@
 
 package de.steamwar.velocitycore.chat;
 
+import com.velocitypowered.api.proxy.server.RegisteredServer;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.Message;
 import de.steamwar.network.packets.server.PingPacket;
@@ -29,6 +30,7 @@ import de.steamwar.sql.UserPerm;
 import de.steamwar.velocitycore.network.NetworkSender;
 import de.steamwar.velocitycore.util.SteamwarPrefix;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.HoverEvent;
 
 import java.util.Arrays;
@@ -65,12 +67,47 @@ public class ChatFormat {
                 prefix.getChatPrefix().length() == 0 ? "§f" : prefix.getChatPrefix() + " ",
                 chatColorCode};
 
-        Component senderPart = receiver.parse(new Message(format + "_SENDER", params));
-        if (user.getTeam() != 0) {
-            Team team = Team.byId(user.getTeam());
-            senderPart = senderPart.hoverEvent(HoverEvent.showText(receiver.parse(new Message("CHAT_HOVER_TEAM", team.getTeamName(), "§" + team.getTeamColor(), team.getTeamKuerzel()))));
-        }
+        Component senderPart = withTeamHover(receiver, user, receiver.parse(new Message(format + "_SENDER", params)));
         return Component.text().append(senderPart).append(receiver.parse(new Message(format, params))).build();
+    }
+
+    /**
+     * Formats a fight chat message. The fight team name is only hoverable in event fights, where it is the actual team.
+     *
+     * @param coloredTeamName the fight team of the sender, null if the sender is not in a fight team
+     */
+    public static Component fight(Chatter receiver, RegisteredServer server, Chatter sender, String coloredTeamName, String format, String message) {
+        TextComponent.Builder line = Component.text();
+        String nameColor = "";
+        if (coloredTeamName != null) {
+            Component team = Chatter.SERIALIZER.deserialize(coloredTeamName);
+            Team eventTeam = ChatManager.eventTeam(server, coloredTeamName);
+            if (eventTeam != null) {
+                team = team.hoverEvent(HoverEvent.showText(teamHover(receiver, eventTeam)));
+            }
+            line.append(team).append(Component.text(" "));
+            nameColor = coloredTeamName.length() >= 2 && coloredTeamName.charAt(0) == '§' ? coloredTeamName.substring(0, 2) : "";
+        }
+
+        line.append(withTeamHover(receiver, sender.user(), receiver.parse(new Message(format + "_SENDER", nameColor, sender.user()))));
+        line.append(receiver.parse(new Message(format, message)));
+        return line.build();
+    }
+
+    /**
+     * Shows the team of the user when hovering the component, the SteamWar team for server team members using the SW prefix.
+     */
+    public static Component withTeamHover(Chatter receiver, SteamwarUser user, Component component) {
+        if (useSwPrefix(user)) {
+            return component.hoverEvent(HoverEvent.showText(receiver.parse(new Message("CHAT_HOVER_TEAM", "SteamWar", "§e", "S§8W"))));
+        }
+        if (user.getTeam() == 0) return component;
+
+        return component.hoverEvent(HoverEvent.showText(teamHover(receiver, Team.byId(user.getTeam()))));
+    }
+
+    private static Component teamHover(Chatter receiver, Team team) {
+        return receiver.parse(new Message("CHAT_HOVER_TEAM", team.getTeamName(), "§" + team.getTeamColor(), team.getTeamKuerzel()));
     }
 
     private static boolean useSwPrefix(SteamwarUser user) {

@@ -61,6 +61,11 @@ public class DirectChannel extends ChatChannel {
     }
 
     @Override
+    public boolean switchable() {
+        return false;
+    }
+
+    @Override
     protected Message icon(Chatter receiver) {
         return new Message("CHAT_ICON_MSG");
     }

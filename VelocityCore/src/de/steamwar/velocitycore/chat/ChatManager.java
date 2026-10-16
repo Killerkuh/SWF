@@ -33,6 +33,7 @@ import de.steamwar.network.packets.common.FightInfoPacket;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.Event;
 import de.steamwar.sql.Referee;
+import de.steamwar.sql.Team;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserConfig;
 import de.steamwar.sql.UserPerm;
@@ -222,6 +223,23 @@ public class ChatManager extends BasicListener {
     }
 
     /**
+     * @return the team of an event fight on the server whose colored name is shown, null if the server runs no event fight
+     */
+    static Team eventTeam(RegisteredServer server, String coloredTeamName) {
+        Subserver subserver = Subserver.getSubserver(server.getServerInfo());
+        if (subserver == null) return null;
+
+        String kuerzel = coloredTeamName.replaceAll("§.", "");
+        for (Map.Entry<Integer, Subserver> entry : new ArrayList<>(EventStarter.getEventServer().entrySet())) {
+            if (entry.getValue() != subserver) continue;
+
+            Team team = Team.byId(entry.getKey());
+            if (team != null && team.getTeamKuerzel().equals(kuerzel)) return team;
+        }
+        return null;
+    }
+
+    /**
      * Updates the fight teams of an arena. Players who just joined a fight team write into the fight chat by default.
      */
     public static void updateFightInfo(RegisteredServer server, FightInfoPacket packet) {
@@ -382,19 +400,6 @@ public class ChatManager extends BasicListener {
         spies.remove(uuid);
         hidden.remove(uuid);
 
-        Iterator<DirectChannel> it = directs.iterator();
-        while (it.hasNext()) {
-            DirectChannel channel = it.next();
-            if (!channel.contains(uuid)) continue;
-            it.remove();
-
-            Player partner = VelocityCore.getProxy().getPlayer(channel.partner(uuid)).orElse(null);
-            if (partner != null && defaults.get(partner.getUniqueId()) == channel) {
-                PlayerChatter chatter = Chatter.of(partner);
-                chatter.system("CHAT_CHANNEL_CLOSED", channel.tag(chatter));
-                defaults.put(partner.getUniqueId(), resolvePersisted(partner, currentServer(partner).orElse(null)));
-                chatter.system("CHAT_CHANNEL_SWITCHED", defaults.get(partner.getUniqueId()).tag(chatter));
-            }
-        }
+        directs.removeIf(channel -> channel.contains(uuid));
     }
 }

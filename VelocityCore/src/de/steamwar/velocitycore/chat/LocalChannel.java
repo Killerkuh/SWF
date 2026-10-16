@@ -104,13 +104,13 @@ public class LocalChannel extends ChatChannel {
         FightInfoPacket info = ChatManager.getFightInfo(server);
         int id = sender.user().getId();
         if (info != null && info.getBluePlayers().contains(id)) {
-            return receiver.parse(new Message("CHAT_FIGHT_PARTICIPANT", info.getBlueName(), sender.user(), highlighted));
+            return ChatFormat.fight(receiver, server, sender, info.getBlueName(), "CHAT_FIGHT_PARTICIPANT", highlighted);
         } else if (info != null && info.getRedPlayers().contains(id)) {
-            return receiver.parse(new Message("CHAT_FIGHT_PARTICIPANT", info.getRedName(), sender.user(), highlighted));
+            return ChatFormat.fight(receiver, server, sender, info.getRedName(), "CHAT_FIGHT_PARTICIPANT", highlighted);
         } else if (ChatManager.isReferee(server, id)) {
-            return receiver.parse(new Message("CHAT_FIGHT_REFEREE", sender.user(), highlighted));
+            return ChatFormat.fight(receiver, server, sender, null, "CHAT_FIGHT_REFEREE", highlighted);
         }
-        return receiver.parse(new Message("CHAT_FIGHT_SPECTATOR", sender.user(), highlighted));
+        return ChatFormat.fight(receiver, server, sender, null, "CHAT_FIGHT_SPECTATOR", highlighted);
     }
 
     @Override

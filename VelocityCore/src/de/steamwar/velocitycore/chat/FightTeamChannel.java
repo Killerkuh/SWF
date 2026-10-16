@@ -102,7 +102,7 @@ public class FightTeamChannel extends ChatChannel {
 
     @Override
     protected Component format(Chatter receiver, Chatter sender, String message) {
-        return receiver.parse(new Message("CHAT_FIGHT_TEAM", teamName(), sender.user(), ChatFormat.highlightMentions(message, "§f", receiver)));
+        return ChatFormat.fight(receiver, server, sender, teamName(), "CHAT_FIGHT_TEAM", ChatFormat.highlightMentions(message, "§f", receiver));
     }
 
     @Override

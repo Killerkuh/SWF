@@ -24,7 +24,6 @@ import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.velocitycore.VelocityCore;
-import de.steamwar.velocitycore.chat.ChatChannel;
 import de.steamwar.velocitycore.chat.ChatManager;
 
 import static de.steamwar.persistent.Storage.lastChats;
@@ -37,7 +36,7 @@ public class MsgCommand extends SWCommand {
     }
 
     @Register(description = "MSG_USAGE")
-    public void genericCommand(PlayerChatter sender, @ErrorMessage(value = "MSG_OFFLINE") Player target, String... message) {
+    public void genericCommand(PlayerChatter sender, @ErrorMessage(value = "MSG_OFFLINE") Player target, @ErrorMessage(value = "MSG_USAGE", allowEAs = false) String... message) {
         msg(sender, target, message);
     }
 
@@ -47,12 +46,7 @@ public class MsgCommand extends SWCommand {
             return;
         }
 
-        ChatChannel channel = ChatManager.direct(sender.user().getUUID(), target.getUniqueId());
-        if (args.length == 0) {
-            ChatManager.switchTo(sender, channel);
-        } else {
-            channel.send(sender, String.join(" ", args));
-        }
+        ChatManager.direct(sender.user().getUUID(), target.getUniqueId()).send(sender, String.join(" ", args));
     }
 
     public static void remove(Player player) {
