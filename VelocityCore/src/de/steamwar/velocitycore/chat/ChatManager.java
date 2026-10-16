@@ -75,6 +75,8 @@ public class ChatManager extends BasicListener {
     private static final Map<UUID, ChatChannel> defaults = new ConcurrentHashMap<>();
     private static final Map<UUID, String> persisted = new ConcurrentHashMap<>();
     private static final Set<UUID> globalOnArena = ConcurrentHashMap.newKeySet();
+    // Players who wrote into the global chat on their current fight server and read it until they leave the server
+    private static final Set<UUID> globalAfterWriting = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> announced = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Set<RegisteredServer>> spies = new ConcurrentHashMap<>();
     private static final Map<UUID, Boolean> allArenas = new ConcurrentHashMap<>();
@@ -159,7 +161,20 @@ public class ChatManager extends BasicListener {
     }
 
     static boolean readsGlobal(Player player) {
-        return !currentServer(player).map(ChatManager::isArena).orElse(false) || globalOnArena.contains(player.getUniqueId());
+        UUID uuid = player.getUniqueId();
+        return !currentServer(player).map(ChatManager::isArena).orElse(false) || globalOnArena.contains(uuid) || globalAfterWriting.contains(uuid);
+    }
+
+    /**
+     * Shows the global chat to a player who wrote into it on a fight server until they leave the server.
+     */
+    public static void readGlobalAfterWriting(PlayerChatter player) {
+        if (!currentServer(player.getPlayer()).map(ChatManager::isArena).orElse(false)) return;
+        if (!reads(player, global.persistId())) return;
+
+        if (globalAfterWriting.add(player.user().getUUID())) {
+            player.system("CHAT_GLOBAL_AFTER_WRITING", global.tag(player));
+        }
     }
 
     /**
@@ -280,6 +295,12 @@ public class ChatManager extends BasicListener {
         String id = channel.persistId();
         if (id.equals(getDefault(player).persistId())) {
             player.system("CHAT_CHANNEL_LEAVE_DEFAULT");
+            return;
+        }
+
+        // Leaving the global chat read after writing into it only ends that, it does not leave the global chat everywhere
+        if (channel == global && globalAfterWriting.remove(uuid)) {
+            player.system("CHAT_CHANNEL_LEFT", channel.tag(player));
             return;
         }
 
@@ -457,6 +478,7 @@ public class ChatManager extends BasicListener {
 
         UUID uuid = player.getUniqueId();
         globalOnArena.remove(uuid);
+        globalAfterWriting.remove(uuid);
 
         ChatChannel current = defaults.get(uuid);
         ChatChannel next;
@@ -477,6 +499,7 @@ public class ChatManager extends BasicListener {
         defaults.remove(uuid);
         persisted.remove(uuid);
         globalOnArena.remove(uuid);
+        globalAfterWriting.remove(uuid);
         announced.remove(uuid);
         spies.remove(uuid);
         allArenas.remove(uuid);

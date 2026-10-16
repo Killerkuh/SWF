@@ -23,6 +23,7 @@ package de.steamwar.velocitycore.commands;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
+import de.steamwar.messages.PlayerChatter;
 import de.steamwar.velocitycore.chat.ChatManager;
 
 @Linked
@@ -35,5 +36,8 @@ public class GlobalCommand extends SWCommand {
     @Register(description = "GLOBAL_USAGE")
     public void genericCommand(Chatter sender, String... message) {
         ChatManager.sendOrSwitch(sender, ChatManager.getGlobal(), message, "GLOBAL_USAGE");
+        if (message.length > 0 && sender instanceof PlayerChatter player) {
+            ChatManager.readGlobalAfterWriting(player);
+        }
     }
 }
