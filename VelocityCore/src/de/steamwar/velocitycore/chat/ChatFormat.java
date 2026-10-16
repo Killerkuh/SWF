@@ -31,12 +31,16 @@ import de.steamwar.velocitycore.network.NetworkSender;
 import de.steamwar.velocitycore.util.SteamwarPrefix;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.event.HoverEvent;
 
 import java.util.Arrays;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class ChatFormat {
+
+    private static final Pattern MENTION = Pattern.compile("@(\\w{1,16})");
 
     private ChatFormat() {}
 
@@ -124,6 +128,19 @@ public class ChatFormat {
         if (!hasTeamPrefix) return true;
 
         return SteamwarPrefix.usesSWPrefix(user);
+    }
+
+    /**
+     * Shows the team of every mentioned player ({@code @name}) on hover, like at the sender name.
+     */
+    public static Component withMentionHovers(Chatter receiver, Component component) {
+        return component.replaceText(TextReplacementConfig.builder()
+                .match(MENTION)
+                .replacement((match, builder) -> {
+                    SteamwarUser user = SteamwarUser.get(match.group(1));
+                    return user == null ? builder : withTeamHover(receiver, user, builder.build());
+                })
+                .build());
     }
 
     public static String highlightMentions(String message, String returnColor, Chatter player) {

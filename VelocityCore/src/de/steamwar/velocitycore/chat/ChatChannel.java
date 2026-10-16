@@ -129,7 +129,7 @@ public abstract class ChatChannel {
         for (Chatter receiver : receivers.values()) {
             if (!receiver.chatShown()) continue;
 
-            Component msg = format(receiver, sender, coloredMessage);
+            Component msg = ChatFormat.withMentionHovers(receiver, format(receiver, sender, coloredMessage));
             if (icon(receiver) != null) {
                 Component icon = iconComponent(receiver, ChatManager.getDefault(receiver) == this ? "§e" : "§7");
                 msg = Component.text().append(icon).append(Component.text(" ")).append(msg).build();
