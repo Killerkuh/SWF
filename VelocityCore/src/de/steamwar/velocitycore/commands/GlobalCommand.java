@@ -1,7 +1,7 @@
 /*
  *   This file is a part of the SteamWar software.
  *
- *   Copyright (C) 2025 SteamWar.de-Serverteam
+ *   Copyright (C) 2026 SteamWar.de-Serverteam
  *
  *   This program is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU Affero General Public License as published by
@@ -17,21 +17,23 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.core.events;
 
-import de.steamwar.core.Core;
+package de.steamwar.velocitycore.commands;
+
+import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
+import de.steamwar.messages.Chatter;
+import de.steamwar.velocitycore.chat.ChatManager;
 
 @Linked
-public class ChattingEvent implements Listener {
+public class GlobalCommand extends SWCommand {
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    private void onChat(AsyncPlayerChatEvent event) {
-        event.setCancelled(true);
-        Core.MESSAGE.broadcastPrefixless("LOCAL_CHAT", event.getPlayer().getDisplayName(), event.getMessage());
+    public GlobalCommand() {
+        super("global");
+    }
+
+    @Register(description = "GLOBAL_USAGE")
+    public void genericCommand(Chatter sender, String... message) {
+        ChatManager.sendOrSwitch(sender, ChatManager.getGlobal(), message, "GLOBAL_USAGE");
     }
 }

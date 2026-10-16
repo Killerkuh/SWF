@@ -22,7 +22,6 @@ package de.steamwar.tntleague.events
 import de.steamwar.tntleague.config.TNTLeagueWorldConfig
 import de.steamwar.tntleague.game.TNTLeagueGame
 import de.steamwar.tntleague.game.TNTLeagueTeam
-import de.steamwar.tntleague.message
 import de.steamwar.tntleague.plugin
 import org.bukkit.GameMode
 import org.bukkit.Material
@@ -89,21 +88,5 @@ object GlobalListener : Listener {
             is TNTLeagueTeam -> e.respawnLocation = team.config.worldConfig.spawnLocation
             null -> e.respawnLocation = TNTLeagueWorldConfig.lobby
         }
-    }
-
-
-    @EventHandler
-    fun handlePlayerChat(event: AsyncPlayerChatEvent) {
-        val player = event.player
-        val msg = event.message
-
-        val fightTeam = TNTLeagueGame.getTeam(player)
-        if (fightTeam != null) {
-            message.broadcastPrefixless("PARTICIPANT_CHAT", fightTeam.name, player.name, msg)
-        } else {
-            message.broadcastPrefixless("SPECTATOR_CHAT", player.name, msg)
-        }
-
-        event.isCancelled = true
     }
 }

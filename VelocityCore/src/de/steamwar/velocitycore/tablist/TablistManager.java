@@ -45,9 +45,17 @@ public class TablistManager extends BasicListener implements Disable {
 
     private static final Map<RegisteredServer, FightInfoPacket> fightInfos = new HashMap<>();
 
-    public static synchronized void newFightInfo(RegisteredServer info, FightInfoPacket packet) {
-        fightInfos.put(info, packet);
+    /**
+     * @return the previous fight info of the server, null if there was none
+     */
+    public static synchronized FightInfoPacket newFightInfo(RegisteredServer info, FightInfoPacket packet) {
+        FightInfoPacket previous = fightInfos.put(info, packet);
         fightInfos.keySet().removeIf(serverInfo -> serverInfo.getPlayersConnected().isEmpty());
+        return previous;
+    }
+
+    public static synchronized FightInfoPacket getFightInfo(RegisteredServer server) {
+        return fightInfos.get(server);
     }
 
     private final Map<Player, Tablist> tablists = new HashMap<>();

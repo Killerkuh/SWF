@@ -23,8 +23,6 @@ import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.proxy.Player;
-import com.velocitypowered.api.proxy.ServerConnection;
-import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
 import de.steamwar.velocitycore.VelocityCore;
@@ -59,13 +57,6 @@ public interface Chatter {
 
     static ChatterGroup broadcast() {
         return new ChatterGroup(allStream());
-    }
-
-    static ChatterGroup globalChat() {
-        return new ChatterGroup(Stream.concat(Stream.of(Chatter.console()), allPlayers().filter(player -> {
-            Subserver subserver = Subserver.getSubserver(player);
-            return !(Subserver.isArena(subserver) && subserver.getServer() == player.getCurrentServer().map(ServerConnection::getServerInfo).orElse(null));
-        }).map(Chatter::of)));
     }
 
     static ChatterGroup serverteam() {
