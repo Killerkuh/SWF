@@ -50,6 +50,13 @@ public abstract class ChatChannel {
     public abstract Message tag(Chatter receiver);
 
     /**
+     * @return the text shown when hovering the channel icon
+     */
+    public Message hover(Chatter receiver) {
+        return tag(receiver);
+    }
+
+    /**
      * @return the icon always shown in front of messages of this channel, null if the message format already shows the channel.
      * The icon is highlighted if this is the default channel of the receiver.
      */
@@ -103,7 +110,7 @@ public abstract class ChatChannel {
             Message icon = icon(receiver);
             if (icon != null) {
                 Component iconComponent = receiver.parse(new Message("CHAT_ICON", ChatManager.getDefault(receiver) == this ? "§e" : "§7", icon))
-                        .hoverEvent(HoverEvent.showText(receiver.parse(tag(receiver))));
+                        .hoverEvent(HoverEvent.showText(receiver.parse(hover(receiver))));
                 msg = Component.text().append(iconComponent).append(Component.text(" ")).append(msg).build();
             }
             receiver.sendMessage(msg);

@@ -371,7 +371,7 @@ public class ChatManager extends BasicListener {
         Message icon = channel.icon(player);
         Component iconComponent = icon == null ? player.parse(channel.tag(player)) : player.parse(new Message("CHAT_ICON", "§a", icon));
         player.sendMessage(Component.text()
-                .append(iconComponent.hoverEvent(HoverEvent.showText(player.parse(channel.tag(player)))))
+                .append(iconComponent.hoverEvent(HoverEvent.showText(player.parse(channel.hover(player)))))
                 .append(Component.text(" "))
                 .append(player.parse(new Message("CHAT_CHANNEL_DEFAULT")))
                 .build());

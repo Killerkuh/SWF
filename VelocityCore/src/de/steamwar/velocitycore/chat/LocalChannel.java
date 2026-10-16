@@ -64,6 +64,11 @@ public class LocalChannel extends ChatChannel {
     }
 
     @Override
+    public Message hover(Chatter receiver) {
+        return new Message("CHAT_HOVER_LOCAL", tag(receiver), server.getServerInfo().getName());
+    }
+
+    @Override
     protected Message icon(Chatter receiver) {
         if (!isArena()) return new Message("CHAT_ICON_LOCAL");
 
