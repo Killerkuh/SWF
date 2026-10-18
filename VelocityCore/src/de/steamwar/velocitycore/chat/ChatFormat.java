@@ -32,15 +32,20 @@ import de.steamwar.velocitycore.util.SteamwarPrefix;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.TextReplacementConfig;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 
 import java.util.Arrays;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class ChatFormat {
 
     private static final Pattern MENTION = Pattern.compile("@(\\w{1,16})");
+
+    // Formats that show the team prefix in front of the sender name
+    private static final Set<String> TEAM_PREFIX_FORMATS = Set.of("CHAT_GLOBAL");
 
     private ChatFormat() {}
 
@@ -52,12 +57,15 @@ public class ChatFormat {
         SteamwarUser user = sender.user();
         UserPerm.Prefix prefix = user.prefix();
 
-        String teamPrefix = "";
-        if (user.hasPerm(UserPerm.TEAM) && useSwPrefix(user)) {
-            teamPrefix = "§eS§8W ";
-        } else if (user.getTeam() != 0) {
-            Team team = Team.byId(user.getTeam());
-            teamPrefix = "§" + team.getTeamColor() + team.getTeamKuerzel() + " ";
+        // The team prefix is its own component, so that clicking it suggests /team info
+        Component teamPrefix = Component.empty();
+        if (TEAM_PREFIX_FORMATS.contains(format)) {
+            if (useSwPrefix(user)) {
+                teamPrefix = withTeamHover(receiver, user, Chatter.SERIALIZER.deserialize("§eS§8W")).append(Component.text(" "));
+            } else if (user.getTeam() != 0) {
+                Team team = Team.byId(user.getTeam());
+                teamPrefix = clickableTeam(receiver, team, Chatter.SERIALIZER.deserialize("§" + team.getTeamColor() + team.getTeamKuerzel())).append(Component.text(" "));
+            }
         }
 
         String chatColorCode = user.hasPerm(UserPerm.TEAM) ? "§f" : "§7";
@@ -65,14 +73,14 @@ public class ChatFormat {
                 user,
                 msgReceiver == null ? receiver : msgReceiver,
                 highlightMentions(message, chatColorCode, receiver),
-                teamPrefix,
+                "",
                 "",
                 prefix == UserPerm.emptyPrefix ? "§f" : prefix.getColorCode(),
                 prefix.getChatPrefix().length() == 0 ? "§f" : prefix.getChatPrefix() + " ",
                 chatColorCode};
 
         Component senderPart = withTeamHover(receiver, user, receiver.parse(new Message(format + "_SENDER", params)));
-        return Component.text().append(senderPart).append(receiver.parse(new Message(format, params))).build();
+        return Component.text().append(teamPrefix).append(senderPart).append(receiver.parse(new Message(format, params))).build();
     }
 
     /**
@@ -87,7 +95,7 @@ public class ChatFormat {
             Component team = Chatter.SERIALIZER.deserialize(coloredTeamName);
             Team eventTeam = ChatManager.eventTeam(server, coloredTeamName);
             if (eventTeam != null) {
-                team = team.hoverEvent(HoverEvent.showText(teamHover(receiver, eventTeam)));
+                team = clickableTeam(receiver, eventTeam, team);
             }
             line.append(team).append(Component.text(" "));
             nameColor = coloredTeamName.length() >= 2 && coloredTeamName.charAt(0) == '§' ? coloredTeamName.substring(0, 2) : "";
@@ -108,6 +116,15 @@ public class ChatFormat {
         if (user.getTeam() == 0) return component;
 
         return component.hoverEvent(HoverEvent.showText(teamHover(receiver, Team.byId(user.getTeam()))));
+    }
+
+    /**
+     * Shows the team on hover and suggests {@code /team info} for it on click.
+     */
+    private static Component clickableTeam(Chatter receiver, Team team, Component component) {
+        return component
+                .hoverEvent(HoverEvent.showText(receiver.parse(new Message("CHAT_HOVER_TEAM_CLICK", team.getTeamName(), "§" + team.getTeamColor(), team.getTeamKuerzel()))))
+                .clickEvent(ClickEvent.suggestCommand("/team info " + team.getTeamKuerzel()));
     }
 
     private static Component teamHover(Chatter receiver, Team team) {
