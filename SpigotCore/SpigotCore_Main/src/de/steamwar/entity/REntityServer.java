@@ -141,6 +141,22 @@ public class REntityServer implements Listener {
         }
     }
 
+    /**
+     * Re-sends list and spawn packets of an already added entity to all current viewers,
+     * e.g. when information that is part of the tab list entry changed after the entity was added.
+     */
+    void refreshEntity(REntity entity) {
+        if (!entityMap.containsKey(entity.entityId)) return;
+
+        for (Player player : players.getOrDefault(entityToId(entity), emptyPlayers)) {
+            Consumer<Object> sink = packet -> TinyProtocol.instance.sendPacket(player, packet);
+            if (!entity.isHidden()) entity.despawn(sink);
+            entity.delist(sink);
+            entity.list(sink);
+            if (!entity.isHidden()) entity.spawn(sink);
+        }
+    }
+
     void removeEntity(REntity entity) {
         entity.despawn(packet -> updateEntity(entity, packet));
         removeEntityFromChunk(entity);
