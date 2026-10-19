@@ -261,6 +261,7 @@ public class BauCommand extends SWCommand {
                 }
 
                 SubserverSystem.deleteFolder(VelocityCore.local, world);
+                SubserverSystem.deleteFolder(VelocityCore.local, ServerStarter.checkpointDir(version.getServerDirectory("Bau"), String.valueOf(sender.user().getId())).getPath());
                 sender.system("BAU_DELETE_DELETED");
             }).schedule();
 

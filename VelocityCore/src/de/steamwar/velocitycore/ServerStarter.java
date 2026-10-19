@@ -303,7 +303,7 @@ public class ServerStarter {
                 worldSetup.run();
                 arguments.put("logPath", worldName);
 
-                File checkpointDir = new File("/tmp/" + System.getProperty("user.name") + ".checkpoints/" + directory.getName() + "/" + worldName);
+                File checkpointDir = checkpointDir(directory, worldName);
                 if (checkpoint) {
                     arguments.put("checkpoint", checkpointDir.getPath());
                 }
@@ -324,6 +324,10 @@ public class ServerStarter {
                 }
             }
         }).schedule();
+    }
+
+    public static File checkpointDir(File serverDirectory, String worldName) {
+        return new File("/tmp/" + System.getProperty("user.name") + ".checkpoints/" + serverDirectory.getName() + "/" + worldName);
     }
 
     private void regularStart(String serverName, int port) {
