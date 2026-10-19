@@ -39,6 +39,7 @@ import org.bukkit.Location;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.craftbukkit.util.CraftNamespacedKey;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
@@ -56,6 +57,10 @@ public class REntity {
     private static final Random random = new Random();
 
     protected final REntityServer server;
+    /**
+     * Players this entity is currently spawned for, maintained by the {@link REntityServer}.
+     */
+    final Set<Player> viewers = new HashSet<>();
     private final EntityType entityType;
     @Getter
     protected final int entityId;
@@ -118,6 +123,16 @@ public class REntity {
         this.isGlowing = false;
 
         this.objectData = objectData;
+    }
+
+    /**
+     * Whether the given player should see this entity.
+     * Defaults to the view distance of the player.
+     *
+     * @param chunkDistance the larger of the chunk distances between the player and the entity on the x and z axis
+     */
+    protected boolean canView(Player player, int chunkDistance) {
+        return chunkDistance <= server.viewRadius(player);
     }
 
     public void hide(boolean hide) {
