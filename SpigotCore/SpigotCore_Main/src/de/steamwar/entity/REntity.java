@@ -89,7 +89,7 @@ public class REntity {
     private final int objectData;
     @Getter
     private String displayName;
-    protected final Map<Object, ItemStack> itemSlots;
+    protected final Map<org.bukkit.inventory.EquipmentSlot, ItemStack> itemSlots;
 
     public REntity(REntityServer server, EntityType entityType, Location location) {
         this(server, entityType, location, 0);
@@ -220,7 +220,7 @@ public class REntity {
                 .add(nameVisibleWatcher, displayName != null).build());
     }
 
-    public void setItem(Object slot, ItemStack stack) {
+    public void setItem(org.bukkit.inventory.EquipmentSlot slot, ItemStack stack) {
         itemSlots.put(slot, stack);
         server.updateEntity(this, getEquipmentPacket(slot, stack));
     }
@@ -368,8 +368,19 @@ public class REntity {
         return packet;
     }
 
-    protected Object getEquipmentPacket(Object slot, ItemStack stack) {
-        return new ClientboundSetEquipmentPacket(entityId, Collections.singletonList(Pair.of((EquipmentSlot) slot, CraftItemStack.asNMSCopy(stack))));
+    protected Object getEquipmentPacket(org.bukkit.inventory.EquipmentSlot slot, ItemStack stack) {
+        return new ClientboundSetEquipmentPacket(entityId, Collections.singletonList(Pair.of(toNmsSlot(slot), CraftItemStack.asNMSCopy(stack))));
+    }
+
+    private static EquipmentSlot toNmsSlot(org.bukkit.inventory.EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> EquipmentSlot.HEAD;
+            case CHEST -> EquipmentSlot.CHEST;
+            case LEGS -> EquipmentSlot.LEGS;
+            case FEET -> EquipmentSlot.FEET;
+            case OFF_HAND -> EquipmentSlot.OFFHAND;
+            default -> EquipmentSlot.MAINHAND;
+        };
     }
 
     private byte rotToByte(float rot) {

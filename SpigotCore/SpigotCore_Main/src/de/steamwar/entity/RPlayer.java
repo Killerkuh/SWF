@@ -98,7 +98,7 @@ public class RPlayer extends REntity implements RInteractableEntity<RPlayer> {
         packetSink.accept(getNamedSpawnPacket());
         entityDataPacket().add(skinPartsDataWatcher, (byte) 0x7F).send(packetSink);
 
-        for (Map.Entry<Object, ItemStack> entry : itemSlots.entrySet()) {
+        for (Map.Entry<org.bukkit.inventory.EquipmentSlot, ItemStack> entry : itemSlots.entrySet()) {
             packetSink.accept(getEquipmentPacket(entry.getKey(), entry.getValue()));
         }
 
