@@ -227,8 +227,7 @@ public class REntityServer implements Listener {
 
     private boolean inView(REntity entity, Player player, int entityChunkX, int entityChunkZ) {
         Location location = lastLocation.get(player);
-        int distance = Math.max(Math.abs(posToChunk(location.getX()) - entityChunkX), Math.abs(posToChunk(location.getZ()) - entityChunkZ));
-        return entity.canView(player, distance);
+        return entity.canView(player, posToChunk(location.getX()), posToChunk(location.getZ()), entityChunkX, entityChunkZ);
     }
 
     private void showTo(REntity entity, Player player) {

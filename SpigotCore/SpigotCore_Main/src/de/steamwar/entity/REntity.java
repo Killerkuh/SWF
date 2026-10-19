@@ -129,9 +129,21 @@ public class REntity {
      * Whether the given player should see this entity.
      * Defaults to the view distance of the player.
      *
-     * @param chunkDistance the larger of the chunk distances between the player and the entity on the x and z axis
+     * @param playerChunkX the chunk the player is in
+     * @param entityChunkX the chunk the entity is in, the entity itself might not be moved there yet
      */
-    protected boolean canView(Player player, int chunkDistance) {
+    protected boolean canView(Player player, int playerChunkX, int playerChunkZ, int entityChunkX, int entityChunkZ) {
+        return inViewDistance(player, chunkDistance(playerChunkX, playerChunkZ, entityChunkX, entityChunkZ));
+    }
+
+    /**
+     * @return the larger of the chunk distances on the x and z axis
+     */
+    protected static int chunkDistance(int chunkX1, int chunkZ1, int chunkX2, int chunkZ2) {
+        return Math.max(Math.abs(chunkX1 - chunkX2), Math.abs(chunkZ1 - chunkZ2));
+    }
+
+    protected boolean inViewDistance(Player player, int chunkDistance) {
         return chunkDistance <= server.viewRadius(player);
     }
 

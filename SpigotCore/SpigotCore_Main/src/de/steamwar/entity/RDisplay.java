@@ -143,8 +143,8 @@ public abstract class RDisplay extends REntity {
      * A view range of 1 equals 64 blocks. This is only a comparison, so huge values like {@link Float#MAX_VALUE} are cheap.
      */
     @Override
-    protected boolean canView(Player player, int chunkDistance) {
-        return chunkDistance <= Math.ceil(viewRange * 64.0 / 16.0);
+    protected boolean canView(Player player, int playerChunkX, int playerChunkZ, int entityChunkX, int entityChunkZ) {
+        return chunkDistance(playerChunkX, playerChunkZ, entityChunkX, entityChunkZ) <= Math.ceil(viewRange * 64.0 / 16.0);
     }
 
     private static final EntityDataAccessor<Float> viewRangeWatcher = new EntityDataAccessor<>(17, EntityDataSerializers.FLOAT);
