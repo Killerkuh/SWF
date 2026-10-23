@@ -124,6 +124,23 @@ class ValueEditors {
                 apply.test(next);
                 reopen.run();
             }, reopen)));
+            // Same position as typing a value on the number screen
+            inventory.setItem(13, new SWItem(Material.NAME_TAG, msg("PARTICLE_COLOR_HEX", player), List.of(msg("PARTICLE_COLOR_HEX_EXAMPLE", player)), false, clickType -> {
+                SWAnvilInv anvil = new SWAnvilInv(player, msg("PARTICLE_COLOR_HEX_TITLE", player), "#");
+                anvil.setItem(Material.NAME_TAG);
+                anvil.setCallback(input -> Bukkit.getScheduler().runTask(LobbySystem.getInstance(), () -> {
+                    Color color = parseHex(input);
+                    if (color == null) {
+                        LobbySystem.getMessage().send("PARTICLE_COLOR_HEX_INVALID", player);
+                    } else {
+                        List<Color> next = new ArrayList<>(colors);
+                        next.add(color);
+                        apply.test(next);
+                    }
+                    reopen.run();
+                }));
+                anvil.open();
+            }));
         }
         inventory.setItem(RESET, new SWItem(Material.WHITE_DYE, msg("PARTICLE_COLOR_RANDOM", player), clickType -> {
             apply.test(List.of());
@@ -132,6 +149,19 @@ class ValueEditors {
         BottomBar.fillUnused(inventory, SIZE, false);
         SlotEditor.fill(inventory, 0, SIZE);
         inventory.open();
+    }
+
+    // Accepts #RRGGBB and #RGB, with or without the #; null for anything else
+    Color parseHex(String input) {
+        String hex = input.trim();
+        if (hex.startsWith("#")) hex = hex.substring(1);
+        if (hex.length() == 3) {
+            hex = "" + hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2);
+        }
+        if (!hex.matches("[0-9a-fA-F]{6}")) {
+            return null;
+        }
+        return new Color(Integer.parseInt(hex, 16));
     }
 
     private Material dye(Color color) {
