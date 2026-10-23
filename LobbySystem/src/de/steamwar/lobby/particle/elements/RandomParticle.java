@@ -20,7 +20,6 @@
 package de.steamwar.lobby.particle.elements;
 
 import de.steamwar.lobby.particle.ParticleElement;
-import de.steamwar.lobby.particle.ParticleEnum;
 import de.steamwar.lobby.particle.ParticleTickData;
 import org.bukkit.entity.Player;
 
@@ -31,18 +30,18 @@ public class RandomParticle implements ParticleElement {
 
     // Weak keys drop players once they quit, so each player rolls again on their next session
     private final Map<Player, Integer> data = new WeakHashMap<>();
-    private final ParticleEnum[] particleEnums;
+    private final ParticleElement[] particleElements;
 
-    public RandomParticle(ParticleEnum... particleEnums) {
-        if (particleEnums.length == 0) {
-            throw new IllegalArgumentException("ParticleEnums must not be empty");
+    public RandomParticle(ParticleElement... particleElements) {
+        if (particleElements.length == 0) {
+            throw new IllegalArgumentException("ParticleElements must not be empty");
         }
-        this.particleEnums = particleEnums;
+        this.particleElements = particleElements;
     }
 
     @Override
     public void tick(ParticleTickData particleTickData) {
-        int currentNumber = data.computeIfAbsent(particleTickData.getPlayer(), player -> RANDOM.nextInt(particleEnums.length));
-        particleEnums[currentNumber].getParticle().getParticleElement().tick(particleTickData);
+        int currentNumber = data.computeIfAbsent(particleTickData.getPlayer(), player -> RANDOM.nextInt(particleElements.length));
+        particleElements[currentNumber].tick(particleTickData);
     }
 }

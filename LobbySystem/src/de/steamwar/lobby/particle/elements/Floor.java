@@ -29,11 +29,6 @@ public class Floor extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return "PARTICLE_ATTRIBUTE_FLOOR";
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         if (!particleTickData.getWorld().getBlockAt(particleTickData.getPlayer().getLocation().subtract(0, 0.5, 0)).getType().isAir()) {
             particleElement.tick(particleTickData);

@@ -49,11 +49,6 @@ public class TrippleCircle extends Circle {
     }
 
     @Override
-    public String attribute() {
-        return "PARTICLE_ATTRIBUTE_TRI_CIRCLE";
-    }
-
-    @Override
     public ParticleTickType tickType() {
         if (particleElement.tickType() == second.tickType() && particleElement.tickType() == third.tickType()) {
             return particleElement.tickType();

@@ -44,8 +44,15 @@ public class ParticleEntry {
         this.values = values;
     }
 
+    // A new entry with the design's default conditions and timing
     public ParticleEntry(ParticleDesign design) {
         this(design, new ParameterValues());
+        design.applyDefaults(values);
+    }
+
+    public <T> ParticleEntry with(Parameter<T> parameter, T value) {
+        values.set(parameter, value);
+        return this;
     }
 
     public List<Parameter<?>> getParameters() {
@@ -59,30 +66,13 @@ public class ParticleEntry {
     }
 
     public ParticleElement build() {
-        ParticleType type = values.get(PARTICLE);
-        float spreadX = values.get(SPREAD_X).floatValue();
-        float spreadY = values.get(SPREAD_Y).floatValue();
-        float spreadZ = values.get(SPREAD_Z).floatValue();
-        double speed = values.get(SPEED);
-        int count = values.get(COUNT);
-
         ParticleElement element;
-        if (type.isDust()) {
-            List<Color> colors = values.get(COLORS);
-            Gradient gradient = colors.isEmpty() ? null : new Gradient(colors.toArray(new Color[0]));
-            element = new DustParticle(type.getParticle(), spreadX, spreadY, spreadZ, speed, count, gradient);
+        if (design.usesEntryParticle()) {
+            element = design.build(values, withOffset(particle()));
         } else {
-            element = new SimpleParticle(type.getParticle(), spreadX, spreadY, spreadZ, speed, count);
+            element = withOffset(design.build(values, null));
         }
 
-        double offsetX = values.get(OFFSET_X);
-        double offsetY = values.get(OFFSET_Y);
-        double offsetZ = values.get(OFFSET_Z);
-        if (offsetX != 0 || offsetY != 0 || offsetZ != 0) {
-            element = new LocationMutator(element, offsetX, offsetY, offsetZ);
-        }
-
-        element = design.build(values, element);
         element = values.get(MOVEMENT).wrap(element);
         element = values.get(GLIDING).wrap(element);
         element = values.get(GROUND).wrap(element);
@@ -99,9 +89,36 @@ public class ParticleEntry {
         return element;
     }
 
-    // Particles spawned per tick, used for the slot budget
+    private ParticleElement particle() {
+        ParticleType type = values.get(PARTICLE);
+        float spreadX = values.get(SPREAD_X).floatValue();
+        float spreadY = values.get(SPREAD_Y).floatValue();
+        float spreadZ = values.get(SPREAD_Z).floatValue();
+        double speed = values.get(SPEED);
+        int count = values.get(COUNT);
+
+        if (type.isDust()) {
+            List<Color> colors = values.get(COLORS);
+            Gradient gradient = colors.isEmpty() ? null : new Gradient(colors.toArray(new Color[0]));
+            return new DustParticle(type.getParticle(), spreadX, spreadY, spreadZ, speed, count, gradient);
+        }
+        return new SimpleParticle(type.getParticle(), spreadX, spreadY, spreadZ, speed, count);
+    }
+
+    private ParticleElement withOffset(ParticleElement element) {
+        double offsetX = values.get(OFFSET_X);
+        double offsetY = values.get(OFFSET_Y);
+        double offsetZ = values.get(OFFSET_Z);
+        if (offsetX == 0 && offsetY == 0 && offsetZ == 0) {
+            return element;
+        }
+        return new LocationMutator(element, offsetX, offsetY, offsetZ);
+    }
+
+    // Particle positions spawned per tick, used for the slot budget
     public double cost() {
-        return (double) design.points(values) * values.get(COUNT) / values.get(INTERVAL);
+        double perTick = design.usesEntryParticle() ? (double) design.points(values) * values.get(COUNT) : design.points(values);
+        return perTick / values.get(INTERVAL);
     }
 
     public JsonObject toJson() {

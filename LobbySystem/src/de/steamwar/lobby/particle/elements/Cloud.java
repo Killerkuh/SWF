@@ -32,11 +32,6 @@ public class Cloud extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return "PARTICLE_ATTRIBUTE_CLOUD";
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         if (particleTickData.getWorld().getBlockAt(particleTickData.getPlayer().getLocation().subtract(0, 0.5, 0)).getType() == Material.AIR) {
             particleTickData.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 5, 2, false, false, false));

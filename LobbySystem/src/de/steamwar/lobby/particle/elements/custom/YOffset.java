@@ -41,11 +41,6 @@ public class YOffset extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return null;
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         double y;
         if (bounce) {

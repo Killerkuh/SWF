@@ -30,11 +30,6 @@ public class Always extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return "PARTICLE_ATTRIBUTE_TICK";
-    }
-
-    @Override
     public ParticleTickType tickType() {
         return ParticleTickType.ALWAYS;
     }

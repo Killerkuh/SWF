@@ -47,11 +47,6 @@ public class DoubleCircle extends Circle {
     }
 
     @Override
-    public String attribute() {
-        return "PARTICLE_ATTRIBUTE_BI_CIRCLE";
-    }
-
-    @Override
     public ParticleTickType tickType() {
         if (particleElement.tickType() == second.tickType()) {
             return particleElement.tickType();

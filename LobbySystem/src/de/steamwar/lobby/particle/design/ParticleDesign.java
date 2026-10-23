@@ -56,4 +56,13 @@ public abstract class ParticleDesign {
     public int points(ParameterValues values) {
         return 1;
     }
+
+    // False for designs with a fixed look that ignore the entry's particle type, count, spread, speed and colours
+    public boolean usesEntryParticle() {
+        return true;
+    }
+
+    // Sets the conditions and timing a new entry of this design starts with
+    public void applyDefaults(ParameterValues values) {
+    }
 }

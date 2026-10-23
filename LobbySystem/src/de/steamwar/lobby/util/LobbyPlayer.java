@@ -20,11 +20,11 @@
 package de.steamwar.lobby.util;
 
 import de.steamwar.lobby.particle.CompiledSet;
-import de.steamwar.lobby.particle.ParticleEnum;
-import de.steamwar.lobby.particle.ParticleInventory;
 import de.steamwar.lobby.particle.UnlockContext;
+import de.steamwar.lobby.particle.slot.ParticlePreset;
 import de.steamwar.lobby.particle.slot.ParticleSlot;
 import de.steamwar.lobby.particle.slot.ParticleSlots;
+import de.steamwar.lobby.particle.slot.Presets;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserConfig;
 import org.bukkit.entity.Player;
@@ -37,14 +37,16 @@ public class LobbyPlayer {
 
     private static final String ACTIVE_KEY = "lobby-particle-active";
     private static final String ACTIVE_SLOT_PREFIX = "slot:";
+    private static final String ACTIVE_PRESET_PREFIX = "preset:";
 
     private static Map<UUID, LobbyPlayer> cache = new HashMap<>();
 
     private final UUID uuid;
-    private ParticleEnum particle;
     private final ParticleSlot[] slots = new ParticleSlot[ParticleSlots.COUNT];
     private final boolean[] loadedSlots = new boolean[ParticleSlots.COUNT];
+    // At most one of activeSlot and activePreset is set
     private int activeSlot = -1;
+    private ParticlePreset activePreset;
     private CompiledSet compiledSet;
     private int userId;
 
@@ -54,11 +56,6 @@ public class LobbyPlayer {
         this.uuid = uuid;
         userId = SteamwarUser.get(uuid).getId();
         cache.put(uuid, this);
-        particle = null;
-        String saved = UserConfig.getConfig(userId, "lobby-particle");
-        if (saved != null) {
-            particle = ParticleInventory.convertFromString(saved);
-        }
         String active = UserConfig.getConfig(userId, ACTIVE_KEY);
         if (active != null && active.startsWith(ACTIVE_SLOT_PREFIX)) {
             try {
@@ -67,8 +64,10 @@ public class LobbyPlayer {
                     activeSlot = index;
                 }
             } catch (NumberFormatException e) {
-                // Ignore unreadable selection, the player simply has no slot selected
+                // Ignore unreadable selection, the player simply has no particle selected
             }
+        } else if (active != null && active.startsWith(ACTIVE_PRESET_PREFIX)) {
+            activePreset = Presets.byId(active.substring(ACTIVE_PRESET_PREFIX.length()));
         }
         recompile();
     }
@@ -79,22 +78,6 @@ public class LobbyPlayer {
 
     public void setFly(boolean fly) {
         this.fly = fly;
-    }
-
-    public ParticleEnum getParticle() {
-        return particle;
-    }
-
-    public void setParticle(ParticleEnum particle) {
-        if (particle == null) {
-            UserConfig.removePlayerConfig(userId, "lobby-particle");
-        } else {
-            String saved = ParticleInventory.convertToString(particle);
-            UserConfig.updatePlayerConfig(userId, "lobby-particle", saved);
-        }
-        setActiveSlot(-1);
-        this.particle = particle;
-        recompile();
     }
 
     public ParticleSlot getSlot(int index) {
@@ -119,44 +102,65 @@ public class LobbyPlayer {
         return activeSlot;
     }
 
+    public ParticlePreset getActivePreset() {
+        return activePreset;
+    }
+
     // Returns false when the slot is empty or locked for this player
     public boolean selectSlot(int index) {
         if (getSlot(index) == null || !ParticleSlots.requirement(index).test(unlockContext())) {
             return false;
         }
-        if (particle != null) {
-            UserConfig.removePlayerConfig(userId, "lobby-particle");
-            particle = null;
-        }
-        setActiveSlot(index);
+        activeSlot = index;
+        activePreset = null;
+        saveSelection();
         recompile();
         return true;
+    }
+
+    // Returns false when the preset is locked for this player
+    public boolean selectPreset(ParticlePreset preset) {
+        if (!preset.getRequirement().test(unlockContext())) {
+            return false;
+        }
+        activeSlot = -1;
+        activePreset = preset;
+        saveSelection();
+        recompile();
+        return true;
+    }
+
+    public void deselect() {
+        activeSlot = -1;
+        activePreset = null;
+        saveSelection();
+        recompile();
     }
 
     public CompiledSet getCompiledSet() {
         return compiledSet;
     }
 
-    // A locked active slot shows nothing but stays selected, so it comes back once the rank does
+    // A locked selection shows nothing but stays selected, so it comes back once the rank does
     public void recompile() {
+        UnlockContext context = unlockContext();
         if (activeSlot >= 0) {
             ParticleSlot slot = getSlot(activeSlot);
-            UnlockContext context = unlockContext();
             compiledSet = slot != null && ParticleSlots.requirement(activeSlot).test(context) ? CompiledSet.of(slot, context) : null;
+        } else if (activePreset != null) {
+            compiledSet = activePreset.getRequirement().test(context) ? CompiledSet.of(activePreset, context) : null;
         } else {
-            compiledSet = particle == null ? null : CompiledSet.of(particle.getParticle().getParticleElement());
+            compiledSet = null;
         }
     }
 
-    private void setActiveSlot(int index) {
-        if (index == activeSlot) {
-            return;
-        }
-        activeSlot = index;
-        if (index < 0) {
-            UserConfig.removePlayerConfig(userId, ACTIVE_KEY);
+    private void saveSelection() {
+        if (activeSlot >= 0) {
+            UserConfig.updatePlayerConfig(userId, ACTIVE_KEY, ACTIVE_SLOT_PREFIX + (activeSlot + 1));
+        } else if (activePreset != null) {
+            UserConfig.updatePlayerConfig(userId, ACTIVE_KEY, ACTIVE_PRESET_PREFIX + activePreset.getId());
         } else {
-            UserConfig.updatePlayerConfig(userId, ACTIVE_KEY, ACTIVE_SLOT_PREFIX + (index + 1));
+            UserConfig.removePlayerConfig(userId, ACTIVE_KEY);
         }
     }
 

@@ -76,7 +76,7 @@ public class ParticleListener implements Listener {
         if (!PlayerSpawn.PARTICLE.equals(event.getItem())) return;
         event.setCancelled(true);
 
-        ParticleInventory.openInventory(player, true);
+        ParticleInventory.openInventory(player);
     }
 
     @EventHandler

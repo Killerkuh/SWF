@@ -48,11 +48,6 @@ public class Circle extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return "PARTICLE_ATTRIBUTE_CIRCLE";
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         Location location = particleTickData.getLocation();
 

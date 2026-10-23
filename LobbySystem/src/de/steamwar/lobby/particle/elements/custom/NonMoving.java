@@ -30,11 +30,6 @@ public class NonMoving extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return "PARTICLE_ATTRIBUTE_NON_MOVING";
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         if (particleTickData.isMoving()) {
             return;

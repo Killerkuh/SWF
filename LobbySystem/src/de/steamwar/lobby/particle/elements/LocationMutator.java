@@ -39,11 +39,6 @@ public class LocationMutator extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return null;
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         ParticleTickData nParticleTickData = particleTickData.withLocation(mutator.apply(particleTickData.getLocation()));
         particleElement.tick(nParticleTickData);

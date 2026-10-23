@@ -29,11 +29,6 @@ public class Sneaking extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return "PARTICLE_ATTRIBUTE_SNEAKING";
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         if (!particleTickData.getPlayer().isSneaking()) {
             return;

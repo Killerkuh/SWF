@@ -35,14 +35,15 @@ import java.util.Map;
 @UtilityClass
 public class Designs {
 
-    private final Map<String, ParticleDesign> DESIGNS = new LinkedHashMap<>();
+    // Built on first use, so the design classes never depend on each other's initialisation order
+    private Map<String, ParticleDesign> registry;
 
-    public final ParticleDesign SIMPLE = register(new ParticleDesign("simple", Material.BLAZE_POWDER, "PARTICLE_DESIGN_SIMPLE") {
+    public final ParticleDesign SIMPLE = new ParticleDesign("simple", Material.BLAZE_POWDER, "PARTICLE_DESIGN_SIMPLE") {
         @Override
         public ParticleElement build(ParameterValues values, ParticleElement particle) {
             return particle;
         }
-    });
+    };
 
     public final DoubleParameter CIRCLE_RADIUS = new DoubleParameter("radius", "PARTICLE_PARAM_RADIUS", 1, 0.2, 3, 0.1);
     public final DoubleParameter CIRCLE_SPEED = new DoubleParameter("circleSpeed", "PARTICLE_PARAM_CIRCLE_SPEED", 1, -20, 20, 0.5);
@@ -52,7 +53,7 @@ public class Designs {
     public final BooleanParameter CIRCLE_BOUNCE = new BooleanParameter("bounce", "PARTICLE_PARAM_BOUNCE", true);
     public final BooleanParameter CIRCLE_INVERTED = new BooleanParameter("inverted", "PARTICLE_PARAM_INVERTED", false);
 
-    public final ParticleDesign CIRCLE = register(new ParticleDesign("circle", Material.MAGMA_CREAM, "PARTICLE_DESIGN_CIRCLE",
+    public final ParticleDesign CIRCLE = new ParticleDesign("circle", Material.MAGMA_CREAM, "PARTICLE_DESIGN_CIRCLE",
             CIRCLE_RADIUS, CIRCLE_SPEED, CIRCLE_PHASE, CIRCLE_RISE, CIRCLE_RISE_SPEED, CIRCLE_BOUNCE, CIRCLE_INVERTED) {
         @Override
         public ParticleElement build(ParameterValues values, ParticleElement particle) {
@@ -62,7 +63,7 @@ public class Designs {
             }
             return new Circle(particle, values.get(CIRCLE_RADIUS), values.get(CIRCLE_SPEED), values.get(CIRCLE_PHASE));
         }
-    });
+    };
 
     public final ChoiceParameter<WingDesign> WING_IMAGE = new ChoiceParameter<>("image", "PARTICLE_PARAM_WING_IMAGE", WingDesign.SIMPLE, List.of(
             new ChoiceParameter.Choice<>("simple", WingDesign.SIMPLE, false),
@@ -82,7 +83,7 @@ public class Designs {
     ));
     public final DoubleParameter WING_SIZE = new DoubleParameter("size", "PARTICLE_PARAM_WING_SIZE", 0.15, 0.05, 0.3, 0.01);
 
-    public final ParticleDesign WING = register(new ParticleDesign("wing", Material.ELYTRA, "PARTICLE_DESIGN_WING", WING_IMAGE, WING_SIZE) {
+    public final ParticleDesign WING = new ParticleDesign("wing", Material.ELYTRA, "PARTICLE_DESIGN_WING", WING_IMAGE, WING_SIZE) {
         @Override
         public ParticleElement build(ParameterValues values, ParticleElement particle) {
             return new Wing(particle, values.get(WING_SIZE), values.get(WING_IMAGE));
@@ -92,27 +93,37 @@ public class Designs {
         public int points(ParameterValues values) {
             return values.get(WING_IMAGE).getVectors().length;
         }
-    });
+    };
 
-    public final ParticleDesign CLOUD = register(new ParticleDesign("cloud", Material.WHITE_WOOL, "PARTICLE_DESIGN_CLOUD") {
+    public final ParticleDesign CLOUD = new ParticleDesign("cloud", Material.WHITE_WOOL, "PARTICLE_DESIGN_CLOUD") {
         @Override
         public ParticleElement build(ParameterValues values, ParticleElement particle) {
             return new Cloud(particle);
         }
-    });
+    };
 
-    private ParticleDesign register(ParticleDesign design) {
-        if (DESIGNS.put(design.getId(), design) != null) {
+    private Map<String, ParticleDesign> registry() {
+        if (registry == null) {
+            Map<String, ParticleDesign> designs = new LinkedHashMap<>();
+            List.of(SIMPLE, CIRCLE, WING, CLOUD).forEach(design -> register(designs, design));
+            RewardDesigns.all().forEach(design -> register(designs, design));
+            InternalDesigns.all().forEach(design -> register(designs, design));
+            registry = designs;
+        }
+        return registry;
+    }
+
+    private void register(Map<String, ParticleDesign> designs, ParticleDesign design) {
+        if (designs.put(design.getId(), design) != null) {
             throw new IllegalStateException("Duplicate particle design " + design.getId());
         }
-        return design;
     }
 
     public ParticleDesign byId(String id) {
-        return DESIGNS.get(id);
+        return registry().get(id);
     }
 
     public List<ParticleDesign> all() {
-        return List.copyOf(DESIGNS.values());
+        return List.copyOf(registry().values());
     }
 }

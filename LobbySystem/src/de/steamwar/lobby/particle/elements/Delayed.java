@@ -41,11 +41,6 @@ public class Delayed extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return null;
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         int currentNumber = data.getOrDefault(particleTickData.getPlayer(), 0) % interval;
         data.put(particleTickData.getPlayer(), currentNumber + 1);

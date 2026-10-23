@@ -37,11 +37,6 @@ public class Wing extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return "PARTICLE_ATTRIBUTE_WING";
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         for (Vector dVector : wingDesign.getVectors()) {
             Vector vector = new Vector(dVector.getX() * size, 0.6 + dVector.getY() * size - (particleTickData.getPlayer().isSneaking() ? 0.5 : 0), 0.5);

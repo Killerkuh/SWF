@@ -48,11 +48,6 @@ public class PulseShimmer extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return null;
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         double time = ((particleTickData.getDeg() * speed) % 360) / 360.0;
         double x = x(time);

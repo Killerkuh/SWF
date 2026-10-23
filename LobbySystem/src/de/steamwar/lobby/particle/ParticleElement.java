@@ -59,9 +59,6 @@ public interface ParticleElement {
         }
     }
 
-    default void aggregateAttributes(ParticleData particleData) {
-    }
-
     default ParticleTickType tickType() {
         return ParticleTickType.MOVE;
     }

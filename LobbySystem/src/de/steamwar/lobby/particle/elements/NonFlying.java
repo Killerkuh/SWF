@@ -29,11 +29,6 @@ public class NonFlying extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return "PARTICLE_ATTRIBUTE_NON_FLYING";
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         if (particleTickData.getPlayer().isGliding()) {
             return;

@@ -29,11 +29,6 @@ public class OnlyOthers extends DelegatingParticleElement {
     }
 
     @Override
-    public String attribute() {
-        return null;
-    }
-
-    @Override
     public void tick(ParticleTickData particleTickData) {
         particleElement.tick(particleTickData.onlyOthers());
     }
