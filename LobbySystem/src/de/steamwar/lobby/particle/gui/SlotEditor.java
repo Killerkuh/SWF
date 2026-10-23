@@ -43,13 +43,14 @@ import static de.steamwar.lobby.particle.gui.ParticleGuiText.*;
 @UtilityClass
 public class SlotEditor {
 
-    private final int BACK = 45;
-    private final int USE = 46;
-    private final int ADD_ENTRY = 47;
-    private final int RENAME = 48;
-    private final int ICON = 49;
-    private final int COST = 50;
-    private final int DELETE = 53;
+    private final int SIZE = 54;
+    private final int BACK = BottomBar.position(SIZE, BottomBar.BACK);
+    private final int USE = BottomBar.position(SIZE, BottomBar.USE);
+    private final int ADD_ENTRY = BottomBar.position(SIZE, BottomBar.ADD);
+    private final int RENAME = BottomBar.position(SIZE, BottomBar.RENAME);
+    private final int ICON = BottomBar.position(SIZE, BottomBar.ICON);
+    private final int COST = BottomBar.position(SIZE, BottomBar.COST);
+    private final int DELETE = BottomBar.position(SIZE, BottomBar.DELETE);
 
     public void open(Player player, int index) {
         LobbyPlayer lobbyPlayer = LobbyPlayer.getLobbyPlayer(player);
@@ -62,7 +63,7 @@ public class SlotEditor {
         UnlockContext context = new UnlockContext(user);
         boolean editable = ParticleSlots.requirement(index).test(context);
 
-        SWInventory inventory = new SWInventory(player, 54, slotTitle(slot, user, player));
+        SWInventory inventory = new SWInventory(player, SIZE, slotTitle(slot, user, player));
         List<ParticleEntry> entries = slot.getEntries();
         for (int i = 0; i < entries.size(); i++) {
             ParticleEntry entry = entries.get(i);
@@ -80,9 +81,10 @@ public class SlotEditor {
         inventory.setItem(BACK, new SWItem(Material.ARROW, msg("PARTICLE_BACK", player), clickType -> ParticleMenu.open(player)));
         if (!editable) {
             List<String> lore = new ArrayList<>(requirement(ParticleSlots.requirement(index), player));
-            inventory.setItem(ICON, new SWItem(Material.BARRIER, msg("PARTICLE_LOCKED", player), lore, false, clickType -> {
+            inventory.setItem(USE, new SWItem(Material.IRON_BARS, msg("PARTICLE_LOCKED", player), lore, false, clickType -> {
             }));
-            fill(inventory, 45, 54);
+            inventory.setItem(COST, costItem(player, user, slot));
+            BottomBar.fillUnused(inventory, SIZE, false);
             inventory.open();
             return;
         }
@@ -138,7 +140,7 @@ public class SlotEditor {
             lobbyPlayer.setSlot(index, null);
             ParticleMenu.open(player);
         }));
-        fill(inventory, 45, 54);
+        BottomBar.fillUnused(inventory, SIZE, false);
         inventory.open();
     }
 

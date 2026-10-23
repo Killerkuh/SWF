@@ -39,7 +39,8 @@ import static de.steamwar.lobby.particle.gui.ParticleGuiText.*;
 @UtilityClass
 class Pickers {
 
-    private final int BACK = 49;
+    private final int SIZE = 54;
+    private final int BACK = BottomBar.position(SIZE, BottomBar.BACK);
 
     // Basic designs first, then rewards; locked rewards are shown with their requirement but cannot be picked.
     // The current design, if any, glows.
@@ -104,6 +105,7 @@ class Pickers {
             if (value != null) onPick.accept(value);
         });
         inventory.setItem(BACK, new SWItem(Material.ARROW, msg("PARTICLE_BACK", player), clickType -> onBack.run()));
+        BottomBar.fillUnused(inventory, SIZE, true);
         inventory.open();
     }
 }
