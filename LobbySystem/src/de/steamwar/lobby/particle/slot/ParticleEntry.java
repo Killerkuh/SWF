@@ -23,13 +23,19 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import de.steamwar.lobby.particle.Gradient;
 import de.steamwar.lobby.particle.ParticleElement;
+import de.steamwar.lobby.particle.ParticleTickData;
 import de.steamwar.lobby.particle.design.*;
 import de.steamwar.lobby.particle.elements.*;
 import lombok.Getter;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.inventory.ItemStack;
 
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import static de.steamwar.lobby.particle.design.EntryParameters.*;
 
@@ -97,12 +103,40 @@ public class ParticleEntry {
         double speed = values.get(SPEED);
         int count = values.get(COUNT);
 
+        List<Color> colors = values.get(COLORS);
+        Gradient gradient = colors.isEmpty() ? null : new Gradient(colors.toArray(new Color[0]));
+        Material block = values.get(BLOCK);
+        Function<ParticleTickData, Object> data = switch (type.getData()) {
+            // Dust keeps its own element below, so presets look exactly as before
+            case NONE, DUST -> null;
+            case COLOR -> tick -> DataParticle.color(gradient, tick);
+            case COLOR_TRANSITION -> tick -> new Particle.DustTransition(
+                    colors.isEmpty() ? DataParticle.color(null, tick) : bukkitColor(colors.get(0)),
+                    colors.size() < 2 ? DataParticle.color(null, tick) : bukkitColor(colors.get(1)),
+                    1);
+            case BLOCK -> {
+                BlockData blockData = block.createBlockData();
+                yield tick -> blockData;
+            }
+            case ITEM -> {
+                ItemStack item = new ItemStack(block);
+                yield tick -> item;
+            }
+            case ZERO_INT -> tick -> 0;
+            case ZERO_FLOAT -> tick -> 0f;
+        };
+
         if (type.isDust()) {
-            List<Color> colors = values.get(COLORS);
-            Gradient gradient = colors.isEmpty() ? null : new Gradient(colors.toArray(new Color[0]));
             return new DustParticle(type.getParticle(), spreadX, spreadY, spreadZ, speed, count, gradient);
         }
+        if (data != null) {
+            return new DataParticle(type.getParticle(), spreadX, spreadY, spreadZ, speed, count, data);
+        }
         return new SimpleParticle(type.getParticle(), spreadX, spreadY, spreadZ, speed, count);
+    }
+
+    private static org.bukkit.Color bukkitColor(Color color) {
+        return org.bukkit.Color.fromRGB(color.getRed(), color.getGreen(), color.getBlue());
     }
 
     private ParticleElement withOffset(ParticleElement element) {
