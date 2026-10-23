@@ -36,9 +36,9 @@ public class ParticleSlots {
     public final int MAX_ENTRIES = 10;
     private final String KEY_PREFIX = "lobby-particle-slot-";
 
-    // Particle positions per tick a slot may spawn
+    // Particles per tick a slot may spawn. A default entry costs 5; the largest preset costs 38.
     public double maxCost(SteamwarUser user) {
-        return user.hasPerm(UserPerm.TEAM) ? 80 : 40;
+        return user.hasPerm(UserPerm.TEAM) ? 60 : 30;
     }
 
     // Slots 1-3 for everyone, 4-5 for team members, 6-7 for the server team
