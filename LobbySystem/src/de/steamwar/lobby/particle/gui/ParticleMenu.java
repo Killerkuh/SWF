@@ -34,7 +34,6 @@ import de.steamwar.sql.SteamwarUser;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -96,28 +95,22 @@ public class ParticleMenu {
 
         List<String> lore = new ArrayList<>(ParticleGuiText.slotSummary(slot, player));
         lore.add("");
-        boolean active = lobbyPlayer.getActiveSlot() == index;
+        String name = slotName(slot, context.getUser(), player);
         if (!unlocked) {
             lore.add(msg("PARTICLE_LOCKED", player));
             lore.addAll(ParticleGuiText.requirement(requirement, player));
             lore.add(msg("PARTICLE_SLOT_VIEW", player));
-            return new SWItem(slot.getDisplayIcon(), "§f" + slot.getName(), lore, false, clickType -> SlotEditor.view(player, index));
+            return new SWItem(slot.getDisplayIcon(), name, lore, false, clickType -> SlotEditor.open(player, index));
         }
+        boolean active = lobbyPlayer.getActiveSlot() == index;
         if (active) {
             lore.add(msg("PARTICLE_SLOT_ACTIVE", player));
         }
-        lore.add(msg("PARTICLE_SLOT_SELECT", player));
-        lore.add(msg("PARTICLE_SLOT_EDIT", player));
-        return new SWItem(slot.getDisplayIcon(), "§f" + slot.getName(), lore, active, clickType -> {
-            if (clickType == ClickType.RIGHT || clickType == ClickType.SHIFT_RIGHT) {
-                SlotEditor.open(player, index);
-            } else if (lobbyPlayer.selectSlot(index)) {
-                selected(player);
-            }
-        });
+        lore.add(msg("PARTICLE_SLOT_OPEN", player));
+        return new SWItem(slot.getDisplayIcon(), name, lore, active, clickType -> SlotEditor.open(player, index));
     }
 
-    private void selected(Player player) {
+    void selected(Player player) {
         player.closeInventory();
         if (ParticleListener.disabled(player)) {
             LobbySystem.getMessage().send("PARTICLE_DEACTIVATED", player);

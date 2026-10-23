@@ -33,18 +33,18 @@ import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static de.steamwar.lobby.particle.gui.ParticleGuiText.*;
 
-// Lists a slot's entries; opened read-only for slots the player has lost access to
+// Lists a slot's entries; slots the player has lost access to are shown read-only
 @UtilityClass
 public class SlotEditor {
 
     private final int BACK = 45;
+    private final int USE = 46;
     private final int ADD_ENTRY = 47;
     private final int RENAME = 48;
     private final int ICON = 49;
@@ -52,14 +52,6 @@ public class SlotEditor {
     private final int DELETE = 53;
 
     public void open(Player player, int index) {
-        open(player, index, false);
-    }
-
-    public void view(Player player, int index) {
-        open(player, index, true);
-    }
-
-    private void open(Player player, int index, boolean readOnly) {
         LobbyPlayer lobbyPlayer = LobbyPlayer.getLobbyPlayer(player);
         ParticleSlot slot = lobbyPlayer.getSlot(index);
         if (slot == null) {
@@ -68,11 +60,9 @@ public class SlotEditor {
         }
         SteamwarUser user = SteamwarUser.get(player.getUniqueId());
         UnlockContext context = new UnlockContext(user);
-        // Locked slots can only ever be viewed, whatever the caller asked for
-        boolean locked = !ParticleSlots.requirement(index).test(context);
-        boolean editable = !readOnly && !locked;
+        boolean editable = ParticleSlots.requirement(index).test(context);
 
-        SWInventory inventory = new SWInventory(player, 54, msg(editable ? "PARTICLE_SLOT_EDITOR" : "PARTICLE_SLOT_VIEWER", player, slot.getName()));
+        SWInventory inventory = new SWInventory(player, 54, slotTitle(slot, user, player));
         List<ParticleEntry> entries = slot.getEntries();
         for (int i = 0; i < entries.size(); i++) {
             ParticleEntry entry = entries.get(i);
@@ -80,32 +70,10 @@ public class SlotEditor {
             if (editable) {
                 lore.add("");
                 lore.add(msg("PARTICLE_ENTRY_EDIT", player));
-                lore.add(msg("PARTICLE_ENTRY_DUPLICATE", player));
-                lore.add(msg("PARTICLE_ENTRY_DELETE", player));
             }
             int entryIndex = i;
-            inventory.setItem(i, new SWItem(icon(entry), designName(entry.getDesign(), player), lore, false, clickType -> {
-                if (!editable) return;
-                if (clickType == ClickType.SHIFT_RIGHT) {
-                    entries.remove(entryIndex);
-                    save(player, index, slot);
-                } else if (clickType == ClickType.RIGHT) {
-                    if (entries.size() >= ParticleSlots.MAX_ENTRIES) {
-                        LobbySystem.getMessage().send("PARTICLE_SLOT_MAX_ENTRIES", player);
-                        return;
-                    }
-                    entries.add(entryIndex + 1, new ParticleEntry(entry.getDesign(), entry.getValues().copy()));
-                    if (!fits(user, slot)) {
-                        entries.remove(entryIndex + 1);
-                        LobbySystem.getMessage().send("PARTICLE_SLOT_OVER_BUDGET", player);
-                        return;
-                    }
-                    save(player, index, slot);
-                } else {
-                    EntryEditor.open(player, index, entryIndex);
-                    return;
-                }
-                open(player, index);
+            inventory.setItem(i, new SWItem(entry.getDesign().getIcon(), designName(entry.getDesign(), player), lore, false, clickType -> {
+                if (editable) EntryEditor.open(player, index, entryIndex);
             }));
         }
 
@@ -114,16 +82,26 @@ public class SlotEditor {
             List<String> lore = new ArrayList<>(requirement(ParticleSlots.requirement(index), player));
             inventory.setItem(ICON, new SWItem(Material.BARRIER, msg("PARTICLE_LOCKED", player), lore, false, clickType -> {
             }));
+            fill(inventory, 45, 54);
             inventory.open();
             return;
         }
 
+        boolean active = lobbyPlayer.getActiveSlot() == index;
+        inventory.setItem(USE, new SWItem(active ? Material.LIME_DYE : Material.GRAY_DYE, msg(active ? "PARTICLE_SLOT_STOP_USING" : "PARTICLE_SLOT_USE", player), List.of(), active, clickType -> {
+            if (active) {
+                lobbyPlayer.deselect();
+                open(player, index);
+            } else if (lobbyPlayer.selectSlot(index)) {
+                ParticleMenu.selected(player);
+            }
+        }));
         inventory.setItem(ADD_ENTRY, new SWItem(Material.NETHER_STAR, msg("PARTICLE_SLOT_ADD_ENTRY", player), clickType -> {
             if (entries.size() >= ParticleSlots.MAX_ENTRIES) {
                 LobbySystem.getMessage().send("PARTICLE_SLOT_MAX_ENTRIES", player);
                 return;
             }
-            Pickers.design(player, design -> {
+            Pickers.design(player, null, design -> {
                 entries.add(new ParticleEntry(design));
                 if (!fits(user, slot)) {
                     entries.remove(entries.size() - 1);
@@ -152,7 +130,7 @@ public class SlotEditor {
             open(player, index);
         }, () -> open(player, index))));
         inventory.setItem(COST, costItem(player, user, slot));
-        inventory.setItem(DELETE, new SWItem(Material.LAVA_BUCKET, msg("PARTICLE_SLOT_DELETE", player), List.of(msg("PARTICLE_SLOT_DELETE_CONFIRM", player)), false, clickType -> {
+        inventory.setItem(DELETE, new SWItem(Material.LAVA_BUCKET, msg("PARTICLE_SLOT_DELETE", player), List.of(msg("PARTICLE_SHIFT_TO_DELETE", player)), false, clickType -> {
             if (!clickType.isShiftClick()) return;
             if (lobbyPlayer.getActiveSlot() == index) {
                 lobbyPlayer.deselect();
@@ -160,6 +138,7 @@ public class SlotEditor {
             lobbyPlayer.setSlot(index, null);
             ParticleMenu.open(player);
         }));
+        fill(inventory, 45, 54);
         inventory.open();
     }
 
@@ -176,7 +155,13 @@ public class SlotEditor {
         LobbyPlayer.getLobbyPlayer(player).setSlot(index, slot);
     }
 
-    Material icon(ParticleEntry entry) {
-        return entry.getDesign().getIcon();
+    // Puts filler panes on the empty positions in the given range
+    void fill(SWInventory inventory, int from, int to) {
+        for (int position = from; position < to; position++) {
+            if (!inventory.hasItem(position)) {
+                inventory.setItem(position, new SWItem(Material.BLACK_STAINED_GLASS_PANE, " ", clickType -> {
+                }));
+            }
+        }
     }
 }

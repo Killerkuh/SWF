@@ -25,6 +25,8 @@ import de.steamwar.lobby.particle.UnlockContext;
 import de.steamwar.lobby.particle.design.*;
 import de.steamwar.lobby.particle.slot.ParticleEntry;
 import de.steamwar.lobby.particle.slot.ParticleSlot;
+import de.steamwar.lobby.particle.slot.ParticleSlots;
+import de.steamwar.sql.SteamwarUser;
 import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Player;
 
@@ -134,6 +136,15 @@ class ParticleGuiText {
         if (value != none) {
             lore.add("§8- " + choiceName(parameter, value, player));
         }
+    }
+
+    // The slot's name followed by how many of its allowed particles per tick it uses
+    String slotName(ParticleSlot slot, SteamwarUser user, Player player) {
+        return msg("PARTICLE_SLOT_NAME", player, slot.getName(), number(slot.cost()), number(ParticleSlots.maxCost(user)));
+    }
+
+    String slotTitle(ParticleSlot slot, SteamwarUser user, Player player) {
+        return msg("PARTICLE_SLOT_TITLE", player, slot.getName(), number(slot.cost()), number(ParticleSlots.maxCost(user)));
     }
 
     List<String> slotSummary(ParticleSlot slot, Player player) {
