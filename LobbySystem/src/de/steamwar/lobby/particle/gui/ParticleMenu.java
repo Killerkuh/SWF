@@ -102,12 +102,28 @@ public class ParticleMenu {
             lore.add(msg("PARTICLE_SLOT_VIEW", player));
             return new SWItem(slot.getDisplayIcon(), name, lore, false, clickType -> SlotEditor.open(player, index));
         }
+        if (slot.getEntries().isEmpty()) {
+            lore.add(msg("PARTICLE_SLOT_OPEN", player));
+            return new SWItem(slot.getDisplayIcon(), name, lore, false, clickType -> SlotEditor.open(player, index));
+        }
+
+        // A slot with entries is switched on and off with a click; shift click edits it
         boolean active = lobbyPlayer.getActiveSlot() == index;
         if (active) {
             lore.add(msg("PARTICLE_SLOT_ACTIVE", player));
         }
-        lore.add(msg("PARTICLE_SLOT_OPEN", player));
-        return new SWItem(slot.getDisplayIcon(), name, lore, active, clickType -> SlotEditor.open(player, index));
+        lore.add(msg(active ? "PARTICLE_SLOT_CLICK_STOP" : "PARTICLE_SLOT_CLICK_USE", player));
+        lore.add(msg("PARTICLE_SLOT_SHIFT_EDIT", player));
+        return new SWItem(slot.getDisplayIcon(), name, lore, active, clickType -> {
+            if (clickType.isShiftClick()) {
+                SlotEditor.open(player, index);
+            } else if (active) {
+                lobbyPlayer.deselect();
+                open(player);
+            } else if (lobbyPlayer.selectSlot(index)) {
+                selected(player);
+            }
+        });
     }
 
     void selected(Player player) {
