@@ -45,7 +45,7 @@ public class SlotEditor {
 
     private final int SIZE = 54;
     private final int BACK = BottomBar.position(SIZE, BottomBar.BACK);
-    private final int USE = BottomBar.position(SIZE, BottomBar.USE);
+    private final int STATUS = BottomBar.position(SIZE, BottomBar.STATUS);
     private final int ADD_ENTRY = BottomBar.position(SIZE, BottomBar.ADD);
     private final int RENAME = BottomBar.position(SIZE, BottomBar.RENAME);
     private final int ICON = BottomBar.position(SIZE, BottomBar.ICON);
@@ -81,7 +81,7 @@ public class SlotEditor {
         inventory.setItem(BACK, new SWItem(Material.ARROW, msg("PARTICLE_BACK", player), clickType -> ParticleMenu.open(player)));
         if (!editable) {
             List<String> lore = new ArrayList<>(requirement(ParticleSlots.requirement(index), player));
-            inventory.setItem(USE, new SWItem(Material.IRON_BARS, msg("PARTICLE_LOCKED", player), lore, false, clickType -> {
+            inventory.setItem(STATUS, new SWItem(Material.BARRIER, msg("PARTICLE_LOCKED", player), lore, false, clickType -> {
             }));
             inventory.setItem(COST, costItem(player, user, slot));
             BottomBar.fillUnused(inventory, SIZE, false);
@@ -89,15 +89,6 @@ public class SlotEditor {
             return;
         }
 
-        boolean active = lobbyPlayer.getActiveSlot() == index;
-        inventory.setItem(USE, new SWItem(active ? Material.LIME_DYE : Material.GRAY_DYE, msg(active ? "PARTICLE_SLOT_STOP_USING" : "PARTICLE_SLOT_USE", player), List.of(), active, clickType -> {
-            if (active) {
-                lobbyPlayer.deselect();
-                open(player, index);
-            } else if (lobbyPlayer.selectSlot(index)) {
-                ParticleMenu.selected(player);
-            }
-        }));
         inventory.setItem(ADD_ENTRY, new SWItem(Material.NETHER_STAR, msg("PARTICLE_SLOT_ADD_ENTRY", player), clickType -> {
             if (entries.size() >= ParticleSlots.MAX_ENTRIES) {
                 LobbySystem.getMessage().send("PARTICLE_SLOT_MAX_ENTRIES", player);

@@ -31,7 +31,8 @@ class BottomBar {
     // Taken by the page arrows of list menus
     final int PREVIOUS_PAGE = 0;
     final int BACK = 1;
-    final int USE = 2;
+    // Shows why a locked slot cannot be edited
+    final int STATUS = 2;
     final int ADD = 3;
     final int RENAME = 4;
     final int ICON = 5;
@@ -45,13 +46,13 @@ class BottomBar {
         return inventorySize - 9 + column;
     }
 
-    // Marks the columns this menu does not use, so the buttons it does use stay recognisable by position.
+    // Fills the columns this menu does not use, so the buttons it does use stay recognisable by position.
     // List menus keep the outer columns free for the page arrows they add when opened.
     void fillUnused(SWInventory inventory, int inventorySize, boolean listMenu) {
         for (int column = listMenu ? 1 : 0; column < (listMenu ? 8 : 9); column++) {
             int position = position(inventorySize, column);
             if (!inventory.hasItem(position)) {
-                inventory.setItem(position, new SWItem(Material.BARRIER, "§8-", clickType -> {
+                inventory.setItem(position, new SWItem(Material.GRAY_STAINED_GLASS_PANE, " ", clickType -> {
                 }));
             }
         }
