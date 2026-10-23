@@ -71,7 +71,7 @@ public class DustParticle implements ParticleElement {
         } else {
             dustOptions = randomParticleDust();
         }
-        display(location, particleTickData.getPlayer(), particleTickData.isOnlySelf(), particleTickData.isOnlyOthers(), player -> {
+        display(particleTickData, player -> {
             player.spawnParticle(particle, location, count, vx, vy, vz, speed, dustOptions);
         });
     }

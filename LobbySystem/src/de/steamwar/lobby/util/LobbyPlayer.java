@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby.util;
 
+import de.steamwar.lobby.particle.CompiledSet;
 import de.steamwar.lobby.particle.ParticleEnum;
 import de.steamwar.lobby.particle.ParticleInventory;
 import de.steamwar.sql.SteamwarUser;
@@ -34,6 +35,7 @@ public class LobbyPlayer {
     private static Map<UUID, LobbyPlayer> cache = new HashMap<>();
 
     private ParticleEnum particle;
+    private CompiledSet compiledSet;
     private int userId;
 
     private boolean fly;
@@ -46,6 +48,7 @@ public class LobbyPlayer {
         if (saved != null) {
             particle = ParticleInventory.convertFromString(saved);
         }
+        compile();
     }
 
     public boolean isFlying() {
@@ -68,6 +71,15 @@ public class LobbyPlayer {
             UserConfig.updatePlayerConfig(userId, "lobby-particle", saved);
         }
         this.particle = particle;
+        compile();
+    }
+
+    public CompiledSet getCompiledSet() {
+        return compiledSet;
+    }
+
+    private void compile() {
+        compiledSet = particle == null ? null : CompiledSet.of(particle.getParticle().getParticleElement());
     }
 
     public static LobbyPlayer getLobbyPlayer(UUID uuid) {

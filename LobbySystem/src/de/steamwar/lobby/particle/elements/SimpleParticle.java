@@ -74,7 +74,7 @@ public class SimpleParticle implements ParticleElement {
     @Override
     public void tick(ParticleTickData particleTickData) {
         Location location = particleTickData.getLocation().add(0.0, 0.2, 0.0);
-        display(location, particleTickData.getPlayer(), particleTickData.isOnlySelf(), particleTickData.isOnlyOthers(), player -> {
+        display(particleTickData, player -> {
             if (customVelocity) {
                 player.spawnParticle(particle, location, count, vx, vy, vz, time);
             } else {

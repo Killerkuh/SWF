@@ -27,6 +27,7 @@ import de.steamwar.lobby.util.LobbyPlayer;
 import de.steamwar.sql.SteamwarUser;
 import de.steamwar.sql.UserPerm;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -36,7 +37,9 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Linked
@@ -58,14 +61,9 @@ public class ParticleListener implements Listener {
             Bukkit.getOnlinePlayers().forEach(player -> {
                 if (disabled(player)) return;
                 if (JumpAndRun.isPlayerInJumpAndRun(player)) return;
-                LobbyPlayer lobbyPlayer = LobbyPlayer.getLobbyPlayer(player.getUniqueId());
-                ParticleEnum particle = lobbyPlayer.getParticle();
-                if (particle == null) return;
-                ParticleData particleData = particle.getParticle();
-                ParticleElement particleElement = particleData.getParticleElement();
-                if (particleElement.tickType() == ParticleTickType.ALWAYS) {
-                    particleElement.tick(new ParticleTickData(player.getWorld(), player, deg, movingPlayers.containsKey(player)));
-                }
+                CompiledSet compiledSet = LobbyPlayer.getLobbyPlayer(player.getUniqueId()).getCompiledSet();
+                if (compiledSet == null || !compiledSet.hasAlways()) return;
+                compiledSet.tickAlways(new ParticleTickData(player.getWorld(), player, deg, movingPlayers.containsKey(player), viewers(player)));
             });
         }, 0, 1);
     }
@@ -85,14 +83,11 @@ public class ParticleListener implements Listener {
         Player player = event.getPlayer();
         if (disabled(player)) return;
         if (JumpAndRun.isPlayerInJumpAndRun(player)) return;
-        LobbyPlayer lobbyPlayer = LobbyPlayer.getLobbyPlayer(player.getUniqueId());
-        ParticleEnum particle = lobbyPlayer.getParticle();
-        if (particle == null) return;
+        CompiledSet compiledSet = LobbyPlayer.getLobbyPlayer(player.getUniqueId()).getCompiledSet();
+        if (compiledSet == null) return;
 
-        ParticleData particleData = particle.getParticle();
-        ParticleElement particleElement = particleData.getParticleElement();
-        if (particleElement.tickType() == ParticleTickType.MOVE) {
-            particleElement.tick(new ParticleTickData(player.getWorld(), player, deg, true));
+        if (compiledSet.hasMove()) {
+            compiledSet.tickMove(new ParticleTickData(player.getWorld(), player, deg, true, viewers(player)));
         }
         if (event.getFrom().getX() != event.getTo().getX() || event.getFrom().getY() != event.getTo().getY() || event.getFrom().getZ() != event.getTo().getZ()) {
             movingPlayers.put(player, 5);
@@ -109,6 +104,18 @@ public class ParticleListener implements Listener {
         if (PlayerSpawn.PARTICLE.equals(event.getPlayer().getInventory().getItemInMainHand())) {
             event.setCancelled(true);
         }
+    }
+
+    private static List<Player> viewers(Player root) {
+        Location location = root.getLocation();
+        List<Player> viewers = new ArrayList<>();
+        for (Player player : root.getWorld().getPlayers()) {
+            int viewDistance = player.getClientViewDistance() * 16;
+            if (location.distanceSquared(player.getLocation()) <= viewDistance * viewDistance) {
+                viewers.add(player);
+            }
+        }
+        return viewers;
     }
 
     public static boolean disabled(Player player) {
