@@ -52,7 +52,7 @@ class BottomBar {
         for (int column = listMenu ? 1 : 0; column < (listMenu ? 8 : 9); column++) {
             int position = position(inventorySize, column);
             if (!inventory.hasItem(position)) {
-                inventory.setItem(position, new SWItem(Material.GRAY_STAINED_GLASS_PANE, " ", clickType -> {
+                inventory.setItem(position, new SWItem(Material.BLACK_STAINED_GLASS_PANE, " ", clickType -> {
                 }));
             }
         }
