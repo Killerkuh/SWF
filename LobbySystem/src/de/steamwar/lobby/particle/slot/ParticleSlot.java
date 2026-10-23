@@ -56,6 +56,10 @@ public class ParticleSlot implements ParticleSet {
         return entries.get(0).getValues().get(EntryParameters.PARTICLE).getIcon();
     }
 
+    public double cost() {
+        return entries.stream().mapToDouble(ParticleEntry::cost).sum();
+    }
+
     public void setName(String name) {
         this.name = name.length() > MAX_NAME_LENGTH ? name.substring(0, MAX_NAME_LENGTH) : name;
     }
