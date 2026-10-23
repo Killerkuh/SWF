@@ -34,6 +34,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
@@ -92,6 +93,12 @@ public class ParticleListener implements Listener {
         if (event.getFrom().getX() != event.getTo().getX() || event.getFrom().getY() != event.getTo().getY() || event.getFrom().getZ() != event.getTo().getZ()) {
             movingPlayers.put(player, 5);
         }
+    }
+
+    // Ranks may have changed since the last session, which can lock or unlock the active slot
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        LobbyPlayer.getLobbyPlayer(event.getPlayer()).recompile();
     }
 
     @EventHandler(ignoreCancelled = true)

@@ -41,6 +41,10 @@ public interface ParticleRequirement {
 
     boolean test(SteamwarUser user, Set<Integer> eventTeilname, String eggHuntConfig);
 
+    default boolean test(UnlockContext context) {
+        return test(context.getUser(), context.getEvents(), context.getEggHuntConfig());
+    }
+
     ParticleRequirement SERVER_TEAM = new ParticleRequirement() {
         @Override
         public String getRequirementName(Player player) {
@@ -50,6 +54,11 @@ public interface ParticleRequirement {
         @Override
         public boolean test(SteamwarUser user, Set<Integer> eventTeilname, String eggHuntConfig) {
             return user.hasPerm(UserPerm.TEAM);
+        }
+
+        @Override
+        public boolean test(UnlockContext context) {
+            return context.getUser().hasPerm(UserPerm.TEAM);
         }
     };
 
@@ -62,6 +71,29 @@ public interface ParticleRequirement {
         @Override
         public boolean test(SteamwarUser user, Set<Integer> eventTeilname, String eggHuntConfig) {
             return true;
+        }
+
+        @Override
+        public boolean test(UnlockContext context) {
+            return true;
+        }
+    };
+
+    // Unlike HAS_TEAM this does not also pass for the server team
+    ParticleRequirement TEAM_MEMBER = new ParticleRequirement() {
+        @Override
+        public String getRequirementName(Player player) {
+            return LobbySystem.getMessage().parse("PARTICLE_UNLOCKED_BY_TEAM", player);
+        }
+
+        @Override
+        public boolean test(SteamwarUser user, Set<Integer> eventTeilname, String eggHuntConfig) {
+            return user.getTeam() != 0;
+        }
+
+        @Override
+        public boolean test(UnlockContext context) {
+            return context.getUser().getTeam() != 0;
         }
     };
     ParticleRequirement HAS_TEAM = new ParticleRequirement() {

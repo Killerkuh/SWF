@@ -19,6 +19,9 @@
 
 package de.steamwar.lobby.particle;
 
+import de.steamwar.lobby.particle.slot.ParticleEntry;
+import de.steamwar.lobby.particle.slot.ParticleSet;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,6 +34,17 @@ public class CompiledSet {
         CompiledSet compiledSet = new CompiledSet();
         for (ParticleElement particleElement : particleElements) {
             compiledSet.add(particleElement);
+        }
+        return compiledSet;
+    }
+
+    // Entries whose design is not unlocked are skipped, not removed
+    public static CompiledSet of(ParticleSet particleSet, UnlockContext context) {
+        CompiledSet compiledSet = new CompiledSet();
+        for (ParticleEntry entry : particleSet.getEntries()) {
+            if (entry.getDesign().getRequirement().test(context)) {
+                compiledSet.add(entry.build());
+            }
         }
         return compiledSet;
     }
