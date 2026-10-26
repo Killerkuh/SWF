@@ -33,6 +33,8 @@ public class Wing extends DelegatingParticleElement {
         NONE,
         FLAP_SLOW,
         FLAP_FAST,
+        // One wing beat after each jump and none otherwise; only for a reward
+        JUMP_BEAT,
     }
 
     // Wings stand slightly open when idle and open further the faster the player moves
@@ -40,6 +42,7 @@ public class Wing extends DelegatingParticleElement {
     private static final double MOVING_OPEN_DEGREES = 15;
     private static final double FULL_OPEN_SPEED = 0.6;
     private static final double FLAP_DEGREES = 25;
+    private static final int JUMP_BEAT_TICKS = 10;
 
     private double size;
     private WingDesign wingDesign;
@@ -68,6 +71,9 @@ public class Wing extends DelegatingParticleElement {
 
     @Override
     public void tick(ParticleTickData particleTickData) {
+        if (motion == Motion.JUMP_BEAT && BodyMotion.ticksSinceJump(particleTickData.getPlayer()) > JUMP_BEAT_TICKS) {
+            return;
+        }
         double ticks = particleTickData.getDeg() * 10;
         double open = Math.toRadians(openDegrees(particleTickData, ticks));
         double cos = Math.cos(open), sin = Math.sin(open);
@@ -105,6 +111,7 @@ public class Wing extends DelegatingParticleElement {
         return switch (motion) {
             case FLAP_SLOW -> open + FLAP_DEGREES * Math.sin(2 * Math.PI * ticks / 20);
             case FLAP_FAST -> open + FLAP_DEGREES * Math.sin(2 * Math.PI * ticks / 10);
+            case JUMP_BEAT -> open + FLAP_DEGREES * Math.sin(Math.PI * BodyMotion.ticksSinceJump(particleTickData.getPlayer()) / JUMP_BEAT_TICKS);
             default -> open;
         };
     }

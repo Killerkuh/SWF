@@ -163,6 +163,18 @@ public class ParticleEntry {
         return new LocationMutator(element, offsetX, offsetY, offsetZ);
     }
 
+    // The design's touch with the entry's placement and visibility, or null; touches ignore conditions and timing
+    public ParticleElement buildTouch() {
+        ParticleElement touch = design.touch();
+        if (touch == null) {
+            return null;
+        }
+        if (values.get(PLACEMENT) == Placement.BODY) {
+            touch = new BodyRelative(touch);
+        }
+        return new Always(values.get(VISIBILITY).wrap(touch));
+    }
+
     // Shown only when both the design and, for designs that use it, the particle type are unlocked
     public boolean isUnlocked(UnlockContext context) {
         if (!design.getRequirement().test(context)) {

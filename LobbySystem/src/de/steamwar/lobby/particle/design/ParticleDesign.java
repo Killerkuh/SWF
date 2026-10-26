@@ -72,6 +72,12 @@ public abstract class ParticleDesign {
         return false;
     }
 
+    // An extra the builder cannot make, shown next to the design's look and checked every tick so it never misses
+    // a jump or landing; null for designs without one
+    public ParticleElement touch() {
+        return null;
+    }
+
     // Called after a design setting changed, to adjust others that depend on it
     public void adjust(Parameter<?> changed, ParameterValues values) {
     }
