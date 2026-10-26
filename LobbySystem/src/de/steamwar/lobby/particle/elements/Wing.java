@@ -42,7 +42,7 @@ public class Wing extends DelegatingParticleElement {
     private static final double MOVING_OPEN_DEGREES = 15;
     private static final double FULL_OPEN_SPEED = 0.6;
     private static final double FLAP_DEGREES = 25;
-    private static final int JUMP_BEAT_TICKS = 10;
+    public static final int JUMP_BEAT_TICKS = 10;
 
     private double size;
     private WingDesign wingDesign;

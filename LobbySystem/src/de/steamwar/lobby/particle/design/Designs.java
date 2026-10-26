@@ -140,8 +140,8 @@ public class Designs {
 
         @Override
         public void adjust(Parameter<?> changed, ParameterValues values) {
-            if (changed != WING_MOTION && changed != EntryParameters.TOUCH) return;
-            boolean moving = values.get(WING_MOTION) != Wing.Motion.NONE || values.get(EntryParameters.TOUCH) == Touches.JUMP_WINGS;
+            if (changed != WING_MOTION) return;
+            boolean moving = values.get(WING_MOTION) != Wing.Motion.NONE;
             int interval = values.get(EntryParameters.INTERVAL);
             if (moving && interval > MOVING_WING_INTERVAL) {
                 values.set(EntryParameters.INTERVAL, MOVING_WING_INTERVAL);

@@ -27,6 +27,7 @@ import de.steamwar.lobby.particle.ParticleTickData;
 import de.steamwar.lobby.particle.UnlockContext;
 import de.steamwar.lobby.particle.design.*;
 import de.steamwar.lobby.particle.elements.*;
+import de.steamwar.lobby.particle.elements.touch.AfterJump;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -98,7 +99,11 @@ public class ParticleEntry {
         element = values.get(VISIBILITY).wrap(element);
 
         int interval = values.get(INTERVAL);
-        if (interval > 1) {
+        if (interval > 1 && design.absorbsTouch(values.get(TOUCH))) {
+            // The jump beat needs every tick to look smooth; outside of it the usual interval applies, and the
+            // extra redraws are not counted towards the budget
+            element = new AfterJump(element, new Delayed(element, interval), Wing.JUMP_BEAT_TICKS);
+        } else if (interval > 1) {
             element = new Delayed(element, interval);
         }
         if (values.get(TICK_MODE) == TickMode.ALWAYS) {
