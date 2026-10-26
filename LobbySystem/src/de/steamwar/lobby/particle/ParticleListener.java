@@ -60,6 +60,7 @@ public class ParticleListener implements Listener {
             movingPlayers.entrySet().removeIf(entry -> entry.getValue() <= 0);
             deg += 0.1;
             if (deg > 360) deg = 0;
+            Bukkit.getOnlinePlayers().forEach(BodyYaw::tick);
             Bukkit.getOnlinePlayers().forEach(player -> {
                 if (disabled(player)) return;
                 if (JumpAndRun.isPlayerInJumpAndRun(player)) return;

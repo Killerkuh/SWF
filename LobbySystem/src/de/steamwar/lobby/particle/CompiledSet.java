@@ -38,11 +38,11 @@ public class CompiledSet {
         return compiledSet;
     }
 
-    // Entries whose design is not unlocked are skipped, not removed
+    // Entries whose design or particle type is not unlocked are skipped, not removed
     public static CompiledSet of(ParticleSet particleSet, UnlockContext context) {
         CompiledSet compiledSet = new CompiledSet();
         for (ParticleEntry entry : particleSet.getEntries()) {
-            if (entry.getDesign().getRequirement().test(context)) {
+            if (entry.isUnlocked(context)) {
                 compiledSet.add(entry.build());
             }
         }

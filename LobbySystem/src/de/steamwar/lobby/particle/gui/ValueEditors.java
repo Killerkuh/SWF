@@ -168,13 +168,25 @@ class ValueEditors {
         return new Color(Integer.parseInt(hex, 16));
     }
 
+    // The dye whose colour is closest to the given one, so typed hex colours get a matching icon
     private Material dye(Color color) {
+        DyeColor closest = DyeColor.WHITE;
+        double best = Double.MAX_VALUE;
         for (DyeColor dye : DyeColor.values()) {
-            if ((dye.getColor().asRGB() & 0xFFFFFF) == (color.getRGB() & 0xFFFFFF)) {
-                return Material.valueOf(dye.name() + "_DYE");
+            double distance = distance(color, new Color(dye.getColor().asRGB()));
+            if (distance < best) {
+                best = distance;
+                closest = dye;
             }
         }
-        return Material.WHITE_DYE;
+        return Material.valueOf(closest.name() + "_DYE");
+    }
+
+    // Colour distance weighted by how sensitive the eye is to red, green and blue ("redmean")
+    private double distance(Color a, Color b) {
+        double redMean = (a.getRed() + b.getRed()) / 2.0;
+        int dr = a.getRed() - b.getRed(), dg = a.getGreen() - b.getGreen(), db = a.getBlue() - b.getBlue();
+        return (2 + redMean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - redMean) / 256) * db * db;
     }
 
     private String strip(String text) {

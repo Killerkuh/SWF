@@ -20,6 +20,7 @@
 package de.steamwar.lobby.particle.elements;
 
 import de.steamwar.lobby.particle.BodyFrame;
+import de.steamwar.lobby.particle.BodyYaw;
 import de.steamwar.lobby.particle.ParticleElement;
 import de.steamwar.lobby.particle.ParticleTickData;
 import de.steamwar.lobby.particle.WingDesign;
@@ -68,7 +69,7 @@ public class Wing extends DelegatingParticleElement {
         for (Vector dVector : wingDesign.getVectors()) {
             if (hidden()) continue;
             Vector vector = new Vector(dVector.getX() * size, 0.6 + dVector.getY() * size - (particleTickData.getPlayer().isSneaking() ? 0.5 : 0), 0.5);
-            vector.rotateAroundY(Math.toRadians(particleTickData.getPlayer().getLocation().getYaw() * -1));
+            vector.rotateAroundY(Math.toRadians(BodyYaw.of(particleTickData.getPlayer()) * -1));
             vector.setX(-vector.getX());
             vector.setZ(-vector.getZ());
             Location location = particleTickData.getPlayer().getLocation().clone().add(vector);

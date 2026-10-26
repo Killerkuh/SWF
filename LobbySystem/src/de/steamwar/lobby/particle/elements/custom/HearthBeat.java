@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby.particle.elements.custom;
 
+import de.steamwar.lobby.particle.BodyYaw;
 import de.steamwar.lobby.particle.ParticleElement;
 import de.steamwar.lobby.particle.ParticleTickData;
 import de.steamwar.lobby.particle.elements.DelegatingParticleElement;
@@ -48,7 +49,7 @@ public class HearthBeat extends DelegatingParticleElement {
         double x = (time - 0.5) * 2;
 
         Vector vector = new Vector(x, 1.1 + y - (particleTickData.getPlayer().isSneaking() ? 0.5 : 0), 0.7);
-        vector.rotateAroundY(Math.toRadians(particleTickData.getPlayer().getLocation().getYaw() * -1));
+        vector.rotateAroundY(Math.toRadians(BodyYaw.of(particleTickData.getPlayer()) * -1));
         vector.setX(-vector.getX());
         vector.setZ(-vector.getZ());
         Location location = particleTickData.getPlayer().getLocation().clone().add(vector);

@@ -118,7 +118,7 @@ public class Presets {
 
     private ParticleEntry wing(ParticleType type, double size, WingDesign image, int interval) {
         return particle(Designs.WING, type, 0, 0, 1)
-                .with(Designs.WING_IMAGE, image)
+                .with(Designs.WING_SHAPE, Designs.wingShape(image))
                 .with(Designs.WING_SIZE, size)
                 .with(TICK_MODE, TickMode.ALWAYS)
                 .with(INTERVAL, interval)

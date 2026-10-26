@@ -127,7 +127,7 @@ class ParticleGuiText {
         addCondition(lore, SNEAK, values.get(SNEAK), Sneak.ANY, player);
         addCondition(lore, VISIBILITY, values.get(VISIBILITY), Visibility.EVERYONE, player);
         lore.add(msg("PARTICLE_ENTRY_COST", player, number(entry.cost())));
-        if (!entry.getDesign().getRequirement().test(context)) {
+        if (!entry.isUnlocked(context)) {
             lore.add(msg("PARTICLE_ENTRY_LOCKED", player));
         }
         return lore;

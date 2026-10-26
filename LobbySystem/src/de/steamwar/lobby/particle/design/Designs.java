@@ -66,22 +66,29 @@ public class Designs {
         }
     };
 
-    public final ChoiceParameter<WingDesign> WING_IMAGE = new ChoiceParameter<>("image", "PARTICLE_PARAM_WING_IMAGE", WingDesign.SIMPLE, List.of(
-            new ChoiceParameter.Choice<>("simple", WingDesign.SIMPLE, false),
-            new ChoiceParameter.Choice<>("complex", WingDesign.COMPLEX, false),
-            new ChoiceParameter.Choice<>("sword", WingDesign.SWORD, false),
-            new ChoiceParameter.Choice<>("sw", WingDesign.SW, true),
-            new ChoiceParameter.Choice<>("wgs", WingDesign.WGS, true),
-            new ChoiceParameter.Choice<>("sword_crossed", WingDesign.SWORD_CROSSED, true),
-            new ChoiceParameter.Choice<>("mwgl", WingDesign.MWGL, true),
-            new ChoiceParameter.Choice<>("eclipse", WingDesign.ECLIPSE, true),
-            new ChoiceParameter.Choice<>("pl", WingDesign.PL, true),
-            new ChoiceParameter.Choice<>("plompa_easter", WingDesign.PlompaEasterWings, true),
-            new ChoiceParameter.Choice<>("ely_e", WingDesign.ELY_E, true),
-            new ChoiceParameter.Choice<>("ely_l", WingDesign.ELY_L, true),
-            new ChoiceParameter.Choice<>("ely_y", WingDesign.ELY_Y, true),
-            new ChoiceParameter.Choice<>("ev", WingDesign.EV, true)
-    ));
+    // Images keep their old ids, so saved wings still load; preset and tournament images stay out of the builder
+    private final List<ChoiceParameter.Choice<WingShape>> WING_SHAPES = List.of(
+            new ChoiceParameter.Choice<>("simple", WingShape.image(WingDesign.SIMPLE), false),
+            new ChoiceParameter.Choice<>("complex", WingShape.image(WingDesign.COMPLEX), false),
+            new ChoiceParameter.Choice<>("sword", WingShape.image(WingDesign.SWORD), false),
+            new ChoiceParameter.Choice<>("bat", WingShape.drawn(DrawnWings.BAT), false),
+            new ChoiceParameter.Choice<>("butterfly", WingShape.drawn(DrawnWings.BUTTERFLY), false),
+            new ChoiceParameter.Choice<>("fairy", WingShape.drawn(DrawnWings.FAIRY), false),
+            new ChoiceParameter.Choice<>("sw", WingShape.image(WingDesign.SW), true),
+            new ChoiceParameter.Choice<>("wgs", WingShape.image(WingDesign.WGS), true),
+            new ChoiceParameter.Choice<>("sword_crossed", WingShape.image(WingDesign.SWORD_CROSSED), true),
+            new ChoiceParameter.Choice<>("mwgl", WingShape.image(WingDesign.MWGL), true),
+            new ChoiceParameter.Choice<>("eclipse", WingShape.image(WingDesign.ECLIPSE), true),
+            new ChoiceParameter.Choice<>("pl", WingShape.image(WingDesign.PL), true),
+            new ChoiceParameter.Choice<>("plompa_easter", WingShape.image(WingDesign.PlompaEasterWings), true),
+            new ChoiceParameter.Choice<>("ely_e", WingShape.image(WingDesign.ELY_E), true),
+            new ChoiceParameter.Choice<>("ely_l", WingShape.image(WingDesign.ELY_L), true),
+            new ChoiceParameter.Choice<>("ely_y", WingShape.image(WingDesign.ELY_Y), true),
+            new ChoiceParameter.Choice<>("ev", WingShape.image(WingDesign.EV), true)
+    );
+    public final ChoiceParameter<WingShape> WING_SHAPE = new ChoiceParameter<>("image", "PARTICLE_PARAM_WING_IMAGE", WING_SHAPES.get(0).value(), WING_SHAPES);
+    // Points per wing of drawn shapes; it replaces the amount, as every point spawns one particle
+    public final IntParameter WING_DETAIL = new IntParameter("detail", "PARTICLE_PARAM_WING_DETAIL", 20, 6, 60);
     public final DoubleParameter WING_SIZE = new DoubleParameter("size", "PARTICLE_PARAM_WING_SIZE", 0.15, 0.05, 0.3, 0.01);
 
     public enum WingColoring {
@@ -95,18 +102,31 @@ public class Designs {
     // Percent of the points shown each tick; fewer makes the wing twinkle and costs less
     public final IntParameter WING_SPARKLE = new IntParameter("sparkle", "PARTICLE_PARAM_WING_SPARKLE", 100, 10, 100);
 
-    public final ParticleDesign WING = new ParticleDesign("wing", Material.ELYTRA, "PARTICLE_DESIGN_WING", WING_IMAGE, WING_SIZE, WING_COLORING, WING_SPARKLE) {
+    public final ParticleDesign WING = new ParticleDesign("wing", Material.ELYTRA, "PARTICLE_DESIGN_WING", WING_SHAPE, WING_DETAIL, WING_SIZE, WING_COLORING, WING_SPARKLE) {
         @Override
         public ParticleElement build(ParameterValues values, ParticleElement particle) {
-            return wing(values, particle, values.get(WING_IMAGE));
+            WingShape shape = values.get(WING_SHAPE);
+            return new Wing(particle, values.get(WING_SIZE), shape.design(values.get(WING_DETAIL)),
+                    values.get(WING_COLORING) == WingColoring.ALONG_WING, values.get(WING_SPARKLE));
         }
 
         @Override
         public int points(ParameterValues values) {
-            return shown(values, values.get(WING_IMAGE).getVectors().length);
+            int points = values.get(WING_SHAPE).points(values.get(WING_DETAIL));
+            return (int) Math.ceil(points * values.get(WING_SPARKLE) / 100.0);
         }
 
-        // Wings spawn a particle on every pixel of the image, so they start sparse, and sit on the back even while gliding
+        @Override
+        public boolean showsSetting(Parameter<?> parameter, ParameterValues values) {
+            return parameter != WING_DETAIL || values.get(WING_SHAPE).isDrawn();
+        }
+
+        @Override
+        public boolean replacesAmount(ParameterValues values) {
+            return values.get(WING_SHAPE).isDrawn();
+        }
+
+        // Image wings spawn a particle on every pixel, so they start sparse, and sit on the back even while gliding
         @Override
         public void applyDefaults(ParameterValues values) {
             values.set(EntryParameters.COUNT, 1)
@@ -117,27 +137,10 @@ public class Designs {
         }
     };
 
-    public final ChoiceParameter<DrawnWings> DRAWN_SHAPE = ChoiceParameter.ofEnum("shape", "PARTICLE_PARAM_DRAWN_SHAPE", DrawnWings.BAT);
-    public final IntParameter WING_DETAIL = new IntParameter("detail", "PARTICLE_PARAM_WING_DETAIL", 20, 6, 60);
-
-    // Wings drawn from lines, with a chosen number of points per wing; sparse ones stay cheap enough to show often
-    public final ParticleDesign DRAWN_WING = new ParticleDesign("drawn_wing", Material.FEATHER, "PARTICLE_DESIGN_DRAWN_WING",
-            DRAWN_SHAPE, WING_DETAIL, WING_SIZE, WING_COLORING, WING_SPARKLE) {
-        @Override
-        public ParticleElement build(ParameterValues values, ParticleElement particle) {
-            return wing(values, particle, values.get(DRAWN_SHAPE).withDetail(values.get(WING_DETAIL)));
-        }
-
-        @Override
-        public int points(ParameterValues values) {
-            return shown(values, 2 * values.get(WING_DETAIL));
-        }
-
-        @Override
-        public void applyDefaults(ParameterValues values) {
-            WING.applyDefaults(values);
-        }
-    };
+    // The wing shape that shows the given image, for presets
+    public WingShape wingShape(WingDesign image) {
+        return WING_SHAPE.getChoices().stream().map(ChoiceParameter.Choice::value).filter(shape -> shape.shows(image)).findFirst().orElseThrow();
+    }
 
     public final ParticleDesign CLOUD = new ParticleDesign("cloud", Material.WHITE_WOOL, "PARTICLE_DESIGN_CLOUD") {
         @Override
@@ -146,19 +149,10 @@ public class Designs {
         }
     };
 
-    private ParticleElement wing(ParameterValues values, ParticleElement particle, WingDesign shape) {
-        return new Wing(particle, values.get(WING_SIZE), shape, values.get(WING_COLORING) == WingColoring.ALONG_WING, values.get(WING_SPARKLE));
-    }
-
-    // Points shown per tick on average with the sparkle setting
-    private int shown(ParameterValues values, int points) {
-        return (int) Math.ceil(points * values.get(WING_SPARKLE) / 100.0);
-    }
-
     private Map<String, ParticleDesign> registry() {
         if (registry == null) {
             Map<String, ParticleDesign> designs = new LinkedHashMap<>();
-            List.of(SIMPLE, CIRCLE, WING, DRAWN_WING, CLOUD).forEach(design -> register(designs, design));
+            List.of(SIMPLE, CIRCLE, WING, CLOUD).forEach(design -> register(designs, design));
             RewardDesigns.all().forEach(design -> register(designs, design));
             InternalDesigns.all().forEach(design -> register(designs, design));
             registry = designs;

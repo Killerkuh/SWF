@@ -24,6 +24,7 @@ import com.google.gson.JsonObject;
 import de.steamwar.lobby.particle.Gradient;
 import de.steamwar.lobby.particle.ParticleElement;
 import de.steamwar.lobby.particle.ParticleTickData;
+import de.steamwar.lobby.particle.UnlockContext;
 import de.steamwar.lobby.particle.design.*;
 import de.steamwar.lobby.particle.elements.*;
 import lombok.Getter;
@@ -106,7 +107,7 @@ public class ParticleEntry {
         float spreadY = values.get(SPREAD_Y).floatValue();
         float spreadZ = values.get(SPREAD_Z).floatValue();
         double speed = values.get(SPEED);
-        int count = values.get(COUNT);
+        int count = amount();
 
         List<Color> colors = values.get(COLORS);
         Gradient gradient = colors.isEmpty() ? null : new Gradient(colors.toArray(new Color[0]));
@@ -162,9 +163,22 @@ public class ParticleEntry {
         return new LocationMutator(element, offsetX, offsetY, offsetZ);
     }
 
+    // Shown only when both the design and, for designs that use it, the particle type are unlocked
+    public boolean isUnlocked(UnlockContext context) {
+        if (!design.getRequirement().test(context)) {
+            return false;
+        }
+        return !design.usesEntryParticle() || values.get(PARTICLE).getRequirement().test(context);
+    }
+
+    // Particles each point spawns; designs that set their own point count replace the amount with 1
+    private int amount() {
+        return design.replacesAmount(values) ? 1 : values.get(COUNT);
+    }
+
     // Particle positions spawned per tick, used for the slot budget
     public double cost() {
-        double perTick = design.usesEntryParticle() ? (double) design.points(values) * values.get(COUNT) : design.points(values);
+        double perTick = design.usesEntryParticle() ? (double) design.points(values) * amount() : design.points(values);
         return perTick / values.get(INTERVAL);
     }
 

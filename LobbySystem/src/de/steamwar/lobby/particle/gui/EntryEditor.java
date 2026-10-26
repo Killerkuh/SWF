@@ -22,8 +22,8 @@ package de.steamwar.lobby.particle.gui;
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.lobby.LobbySystem;
+import de.steamwar.lobby.particle.ParticleRequirement;
 import de.steamwar.lobby.particle.UnlockContext;
-import de.steamwar.lobby.particle.WingDesign;
 import de.steamwar.lobby.particle.design.*;
 import de.steamwar.lobby.particle.slot.ParticleEntry;
 import de.steamwar.lobby.particle.slot.ParticleSlot;
@@ -85,9 +85,8 @@ class EntryEditor {
             Map.entry(Designs.CIRCLE_PHASE, Material.TARGET),
             Map.entry(Designs.CIRCLE_RISE, Material.LADDER),
             Map.entry(Designs.CIRCLE_RISE_SPEED, Material.RABBIT_FOOT),
-            Map.entry(Designs.WING_IMAGE, Material.PHANTOM_MEMBRANE),
+            Map.entry(Designs.WING_SHAPE, Material.PHANTOM_MEMBRANE),
             Map.entry(Designs.WING_SIZE, Material.SCAFFOLDING),
-            Map.entry(Designs.DRAWN_SHAPE, Material.FEATHER),
             Map.entry(Designs.WING_DETAIL, Material.AMETHYST_SHARD),
             Map.entry(Designs.WING_COLORING, Material.CYAN_DYE),
             Map.entry(Designs.WING_SPARKLE, Material.AMETHYST_CLUSTER)
@@ -134,12 +133,13 @@ class EntryEditor {
                     inventory.setItem(ROW_DESIGN * 9 + FIRST_SETTING + 3 + i, parameterItem(context, trail.get(i)));
                 }
             }
-            row(inventory, context, ROW_PARTICLE, List.of(COUNT, SPEED, SPREAD_X, SPREAD_Y, SPREAD_Z));
+            List<Parameter<?>> particleRow = design.replacesAmount(entry.getValues()) ? List.of(SPEED, SPREAD_X, SPREAD_Y, SPREAD_Z) : List.of(COUNT, SPEED, SPREAD_X, SPREAD_Y, SPREAD_Z);
+            row(inventory, context, ROW_PARTICLE, particleRow);
         } else {
             inventory.setItem(ROW_PARTICLE * 9 + FIRST_SETTING, new SWItem(Material.STRUCTURE_VOID, msg("PARTICLE_FIXED_LOOK", player), clickType -> {
             }));
         }
-        row(inventory, context, ROW_SHAPE, design.getParameters());
+        row(inventory, context, ROW_SHAPE, design.getParameters().stream().filter(parameter -> design.showsSetting(parameter, entry.getValues())).toList());
         row(inventory, context, ROW_TIMING, List.of(TICK_MODE, INTERVAL, PLACEMENT, OFFSET_X, OFFSET_Y, OFFSET_Z));
         row(inventory, context, ROW_CONDITIONS, List.of(MOVEMENT, GLIDING, GROUND, SNEAK, VISIBILITY));
 
@@ -240,7 +240,8 @@ class EntryEditor {
     }
 
     private <E> void pick(Context context, ChoiceParameter<E> parameter, E current) {
-        Pickers.choice(context.player(), parameter, current, EntryEditor::choiceIcon, picked -> {
+        Pickers.choice(context.player(), parameter, current, EntryEditor::choiceIcon,
+                value -> value instanceof ParticleType type ? type.getRequirement() : ParticleRequirement.NO_REQUIRMENT, picked -> {
             apply(context, parameter, picked);
             context.reopen();
         }, context::reopen);
@@ -248,7 +249,7 @@ class EntryEditor {
 
     private Material choiceIcon(Object value) {
         if (value instanceof ParticleType type) return type.getIcon();
-        if (value instanceof WingDesign) return Material.PHANTOM_MEMBRANE;
+        if (value instanceof WingShape) return Material.PHANTOM_MEMBRANE;
         if (value instanceof Material material) return material;
         return Material.LEVER;
     }

@@ -62,6 +62,16 @@ public abstract class ParticleDesign {
         return true;
     }
 
+    // Whether the entry editor shows this design setting; some only matter for some values of others
+    public boolean showsSetting(Parameter<?> parameter, ParameterValues values) {
+        return true;
+    }
+
+    // True when the design decides how many particles each point spawns, so the amount setting is hidden and counts as 1
+    public boolean replacesAmount(ParameterValues values) {
+        return false;
+    }
+
     // Sets the conditions and timing a new entry of this design starts with
     public void applyDefaults(ParameterValues values) {
     }

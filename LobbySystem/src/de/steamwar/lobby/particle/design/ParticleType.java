@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby.particle.design;
 
+import de.steamwar.lobby.particle.ParticleRequirement;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.bukkit.Material;
@@ -177,6 +178,14 @@ public enum ParticleType {
 
     public boolean usesColors() {
         return data == Data.DUST || data == Data.COLOR || data == Data.COLOR_TRANSITION || data == Data.TRAIL;
+    }
+
+    // Leaves drift down slowly and pile up around a player, so only the server team may build with them
+    public ParticleRequirement getRequirement() {
+        return switch (this) {
+            case CHERRY_LEAVES, PALE_OAK_LEAVES, TINTED_LEAVES -> ParticleRequirement.SERVER_TEAM;
+            default -> ParticleRequirement.NO_REQUIRMENT;
+        };
     }
 
     public boolean isTrail() {

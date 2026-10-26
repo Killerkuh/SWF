@@ -22,6 +22,7 @@ package de.steamwar.lobby.particle.gui;
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.inventory.SWListInv;
+import de.steamwar.lobby.particle.ParticleRequirement;
 import de.steamwar.lobby.particle.UnlockContext;
 import de.steamwar.lobby.particle.design.*;
 import de.steamwar.sql.SteamwarUser;
@@ -62,13 +63,18 @@ class Pickers {
         open(player, msg("PARTICLE_DESIGN_PICKER", player), list, onPick, onBack);
     }
 
-    // Lists every option; the current one glows
-    <E> void choice(Player player, ChoiceParameter<E> parameter, E current, Function<E, Material> icon, Consumer<E> onPick, Runnable onBack) {
+    // Lists every option; the current one glows, locked ones show their requirement and cannot be picked
+    <E> void choice(Player player, ChoiceParameter<E> parameter, E current, Function<E, Material> icon, Function<E, ParticleRequirement> requirement,
+                    Consumer<E> onPick, Runnable onBack) {
+        UnlockContext context = new UnlockContext(SteamwarUser.get(player.getUniqueId()));
         List<SWListInv.SWListEntry<E>> list = new ArrayList<>();
         for (E value : parameter.getBuildableValues()) {
-            List<String> lore = List.of(msg(value == current ? "PARTICLE_VALUE_SELECTED" : "PARTICLE_SELECT", player));
+            boolean unlocked = requirement.apply(value).test(context);
+            List<String> lore = new ArrayList<>(requirement(requirement.apply(value), player));
+            if (!lore.isEmpty()) lore.add("");
+            lore.add(msg(value == current ? "PARTICLE_VALUE_SELECTED" : unlocked ? "PARTICLE_SELECT" : "PARTICLE_LOCKED", player));
             list.add(new SWListInv.SWListEntry<>(new SWItem(icon.apply(value), choiceName(parameter, value, player), lore, value == current, clickType -> {
-            }), value));
+            }), unlocked ? value : null));
         }
         open(player, msg("PARTICLE_CHOICE_PICKER", player, name(parameter.getNameKey(), player)), list, onPick, onBack);
     }

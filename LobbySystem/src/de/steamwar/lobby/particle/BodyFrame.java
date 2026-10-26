@@ -26,7 +26,7 @@ import org.bukkit.entity.Pose;
 import org.bukkit.util.Vector;
 
 // The player's body as a coordinate system: origin at the feet, up towards the head, forward out of the chest.
-// Standing it turns with the body; gliding or swimming the body lies along the look direction.
+// Standing it turns with the body (as BodyYaw tracks it); gliding or swimming the body lies along the look direction.
 @Getter
 public class BodyFrame {
 
@@ -63,7 +63,7 @@ public class BodyFrame {
             Vector up = location.getDirection().normalize();
             Vector right = up.clone().crossProduct(WORLD_UP);
             if (right.lengthSquared() < 1e-6) {
-                right = horizontal(player.getBodyYaw()).crossProduct(WORLD_UP);
+                right = horizontal(BodyYaw.of(player)).crossProduct(WORLD_UP);
             }
             right.normalize();
             Vector forward = up.clone().crossProduct(right).normalize();
@@ -72,7 +72,7 @@ public class BodyFrame {
             return new BodyFrame(origin, right, up, forward);
         }
 
-        Vector forward = horizontal(player.getBodyYaw());
+        Vector forward = horizontal(BodyYaw.of(player));
         Vector right = forward.clone().crossProduct(WORLD_UP).normalize();
         return new BodyFrame(location, right, WORLD_UP.clone(), forward);
     }
