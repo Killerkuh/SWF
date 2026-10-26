@@ -39,6 +39,7 @@ import org.bukkit.Location;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.craftbukkit.util.CraftNamespacedKey;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
@@ -56,6 +57,10 @@ public class REntity {
     private static final Random random = new Random();
 
     protected final REntityServer server;
+    /**
+     * Players this entity is currently spawned for, maintained by the {@link REntityServer}.
+     */
+    final Set<Player> viewers = new HashSet<>();
     private final EntityType entityType;
     @Getter
     protected final int entityId;
@@ -89,7 +94,7 @@ public class REntity {
     private final int objectData;
     @Getter
     private String displayName;
-    protected final Map<Object, ItemStack> itemSlots;
+    protected final Map<org.bukkit.inventory.EquipmentSlot, ItemStack> itemSlots;
 
     public REntity(REntityServer server, EntityType entityType, Location location) {
         this(server, entityType, location, 0);
@@ -118,6 +123,28 @@ public class REntity {
         this.isGlowing = false;
 
         this.objectData = objectData;
+    }
+
+    /**
+     * Whether the given player should see this entity.
+     * Defaults to the view distance of the player.
+     *
+     * @param playerChunkX the chunk the player is in
+     * @param entityChunkX the chunk the entity is in, the entity itself might not be moved there yet
+     */
+    protected boolean canView(Player player, int playerChunkX, int playerChunkZ, int entityChunkX, int entityChunkZ) {
+        return inViewDistance(player, chunkDistance(playerChunkX, playerChunkZ, entityChunkX, entityChunkZ));
+    }
+
+    /**
+     * @return the larger of the chunk distances on the x and z axis
+     */
+    protected static int chunkDistance(int chunkX1, int chunkZ1, int chunkX2, int chunkZ2) {
+        return Math.max(Math.abs(chunkX1 - chunkX2), Math.abs(chunkZ1 - chunkZ2));
+    }
+
+    protected boolean inViewDistance(Player player, int chunkDistance) {
+        return chunkDistance <= server.viewRadius(player);
     }
 
     public void hide(boolean hide) {
@@ -180,7 +207,7 @@ public class REntity {
     }
 
     public void setVelocity(double dX, double dY, double dZ) {
-        server.updateEntity(this, new ClientboundSetEntityMotionPacket(entityId, new Vec3(calcVelocity(dX), calcVelocity(dY), calcVelocity(dZ))));
+        server.updateEntity(this, new ClientboundSetEntityMotionPacket(entityId, new Vec3(dX, dY, dZ)));
     }
 
     public void showDamage() {
@@ -220,7 +247,7 @@ public class REntity {
                 .add(nameVisibleWatcher, displayName != null).build());
     }
 
-    public void setItem(Object slot, ItemStack stack) {
+    public void setItem(org.bukkit.inventory.EquipmentSlot slot, ItemStack stack) {
         itemSlots.put(slot, stack);
         server.updateEntity(this, getEquipmentPacket(slot, stack));
     }
@@ -340,24 +367,22 @@ public class REntity {
     }
 
     private Object getTeleportPacket() {
-        PositionMoveRotation rot = new PositionMoveRotation(new Vec3(x, y, z), Vec3.ZERO, pitch, yaw);
-        return new ClientboundTeleportEntityPacket(entityId, rot, Collections.emptySet(), false);
+        PositionMoveRotation rot = new PositionMoveRotation(new Vec3(x, y, z), Vec3.ZERO, yaw * 360F / 256F, pitch * 360F / 256F);
+        return new ClientboundEntityPositionSyncPacket(entityId, rot, false);
     }
 
     private Object getMoveLookPacket(double diffX, double diffY, double diffZ, boolean rotEq) {
         short x = (short) (diffX * 4096);
         short y = (short) (diffY * 4096);
         short z = (short) (diffZ * 4096);
-        byte yaw = (byte) (this.yaw * 256 / 360);
-        byte pitch = (byte) (this.pitch * 256 / 360);
 
         if (diffX == 0 && diffY == 0 && diffZ == 0) {
             if (rotEq) return null;
-            return new ClientboundMoveEntityPacket.Rot(entityId, pitch, yaw, false);
+            return new ClientboundMoveEntityPacket.Rot(entityId, yaw, pitch, false);
         } else if (rotEq) {
             return new ClientboundMoveEntityPacket.Pos(entityId, x, y, z, false);
         } else {
-            return new ClientboundMoveEntityPacket.PosRot(entityId, x, y, z, pitch, yaw, false);
+            return new ClientboundMoveEntityPacket.PosRot(entityId, x, y, z, yaw, pitch, false);
         }
     }
 
@@ -368,16 +393,23 @@ public class REntity {
         return packet;
     }
 
-    protected Object getEquipmentPacket(Object slot, ItemStack stack) {
-        return new ClientboundSetEquipmentPacket(entityId, Collections.singletonList(Pair.of((EquipmentSlot) slot, CraftItemStack.asNMSCopy(stack))));
+    protected Object getEquipmentPacket(org.bukkit.inventory.EquipmentSlot slot, ItemStack stack) {
+        return new ClientboundSetEquipmentPacket(entityId, Collections.singletonList(Pair.of(toNmsSlot(slot), CraftItemStack.asNMSCopy(stack))));
+    }
+
+    private static EquipmentSlot toNmsSlot(org.bukkit.inventory.EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> EquipmentSlot.HEAD;
+            case CHEST -> EquipmentSlot.CHEST;
+            case LEGS -> EquipmentSlot.LEGS;
+            case FEET -> EquipmentSlot.FEET;
+            case OFF_HAND -> EquipmentSlot.OFFHAND;
+            default -> EquipmentSlot.MAINHAND;
+        };
     }
 
     private byte rotToByte(float rot) {
         return (byte) ((int) (rot * 256.0F / 360.0F));
-    }
-
-    private int calcVelocity(double value) {
-        return (int) (Math.max(-3.9, Math.min(value, 3.9)) * 8000);
     }
 
     private static Optional<Component> formatDisplayName(String displayName) {

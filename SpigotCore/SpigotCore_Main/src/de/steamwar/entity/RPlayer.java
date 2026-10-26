@@ -76,10 +76,20 @@ public class RPlayer extends REntity implements RInteractableEntity<RPlayer> {
     }
 
     private GameProfile saved;
+    private boolean awaitingSkin = false;
 
     @Override
     void list(Consumer<Object> packetSink) {
         saved = getGameProfile();
+        if (saved.getProperties().isEmpty() && !awaitingSkin) {
+            // The skin is requested asynchronously, so it is usually not available yet when the entity is created.
+            // Without a refresh, players that already see this entity would keep the default skin.
+            awaitingSkin = true;
+            CoreNetworkHandler.onSkinReceived(actualUUID, () -> {
+                awaitingSkin = false;
+                server.refreshEntity(this);
+            });
+        }
         packetSink.accept(ProtocolWrapper.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.ADD, saved, GameMode.CREATIVE));
     }
 
@@ -88,7 +98,7 @@ public class RPlayer extends REntity implements RInteractableEntity<RPlayer> {
         packetSink.accept(getNamedSpawnPacket());
         entityDataPacket().add(skinPartsDataWatcher, (byte) 0x7F).send(packetSink);
 
-        for (Map.Entry<Object, ItemStack> entry : itemSlots.entrySet()) {
+        for (Map.Entry<org.bukkit.inventory.EquipmentSlot, ItemStack> entry : itemSlots.entrySet()) {
             packetSink.accept(getEquipmentPacket(entry.getKey(), entry.getValue()));
         }
 

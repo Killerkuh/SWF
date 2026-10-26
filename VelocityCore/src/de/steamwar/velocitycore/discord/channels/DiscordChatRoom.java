@@ -20,22 +20,17 @@
 package de.steamwar.velocitycore.discord.channels;
 
 import de.steamwar.messages.Chatter;
-import de.steamwar.messages.ChatterGroup;
 import de.steamwar.sql.Punishment;
 import de.steamwar.sql.SteamwarUser;
-import de.steamwar.velocitycore.listeners.ChatListener;
+import de.steamwar.velocitycore.chat.ChatChannel;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
-
-import java.util.function.Supplier;
 
 public class DiscordChatRoom extends DiscordChannel {
 
-    private final String format;
-    private final Supplier<ChatterGroup> target;
+    private final ChatChannel target;
 
-    public DiscordChatRoom(String channel, String format, Supplier<ChatterGroup> target, int maxNumberOfWebhooks) {
+    public DiscordChatRoom(String channel, ChatChannel target, int maxNumberOfWebhooks) {
         super(channel, maxNumberOfWebhooks);
-        this.format = format;
         this.target = target;
     }
 
@@ -47,6 +42,6 @@ public class DiscordChatRoom extends DiscordChannel {
             return;
         }
 
-        ChatListener.sendChat(Chatter.of(user.getUUID(), true), target.get(), format, null, event.getMessage().getContentDisplay().replace('§', '&').replace('\n', ' '));
+        target.send(Chatter.of(user.getUUID(), true), event.getMessage().getContentDisplay().replace('§', '&').replace('\n', ' '), false);
     }
 }
