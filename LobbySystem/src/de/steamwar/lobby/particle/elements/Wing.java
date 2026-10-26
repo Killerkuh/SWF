@@ -30,11 +30,25 @@ public class Wing extends DelegatingParticleElement {
 
     private double size;
     private WingDesign wingDesign;
+    // Colour each point by its distance from the spine instead of by time
+    private boolean colorAlongWing;
+    // Share of the points shown each tick, in percent; below 100 the wing twinkles
+    private int density = 100;
+    private double widest;
 
     public Wing(ParticleElement particleElement, double size, WingDesign wingDesign) {
         super(particleElement);
         this.size = size;
         this.wingDesign = wingDesign;
+    }
+
+    public Wing(ParticleElement particleElement, double size, WingDesign wingDesign, boolean colorAlongWing, int density) {
+        this(particleElement, size, wingDesign);
+        this.colorAlongWing = colorAlongWing;
+        this.density = density;
+        for (Vector vector : wingDesign.getVectors()) {
+            widest = Math.max(widest, Math.abs(vector.getX()));
+        }
     }
 
     @Override
@@ -45,19 +59,33 @@ public class Wing extends DelegatingParticleElement {
             double sneak = particleTickData.getPlayer().isSneaking() ? 0.5 : 0;
             Location base = particleTickData.getLocation();
             for (Vector dVector : wingDesign.getVectors()) {
+                if (hidden()) continue;
                 Vector local = frame.local(dVector.getX() * size, 0.6 + dVector.getY() * size - sneak, -0.5);
-                particleElement.tick(particleTickData.withLocation(base.clone().add(local)));
+                particleElement.tick(shaded(particleTickData, dVector).withLocation(base.clone().add(local)));
             }
             return;
         }
         for (Vector dVector : wingDesign.getVectors()) {
+            if (hidden()) continue;
             Vector vector = new Vector(dVector.getX() * size, 0.6 + dVector.getY() * size - (particleTickData.getPlayer().isSneaking() ? 0.5 : 0), 0.5);
             vector.rotateAroundY(Math.toRadians(particleTickData.getPlayer().getLocation().getYaw() * -1));
             vector.setX(-vector.getX());
             vector.setZ(-vector.getZ());
             Location location = particleTickData.getPlayer().getLocation().clone().add(vector);
-            ParticleTickData current = particleTickData.withLocation(location);
+            ParticleTickData current = shaded(particleTickData, dVector).withLocation(location);
             particleElement.tick(current);
         }
+    }
+
+    // Full wings never draw a random number, so presets keep their exact look
+    private boolean hidden() {
+        return density < 100 && RANDOM.nextInt(100) >= density;
+    }
+
+    private ParticleTickData shaded(ParticleTickData particleTickData, Vector point) {
+        if (!colorAlongWing || widest == 0) {
+            return particleTickData;
+        }
+        return particleTickData.withShade(Math.abs(point.getX()) / widest);
     }
 }

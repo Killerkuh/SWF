@@ -30,18 +30,6 @@ import java.util.Map;
 // Coordinates use the same units as the wing images: x is sideways from the spine, y upwards, about 11 by 13.
 public enum DrawnWings {
 
-    // A curved upper edge, a row of covert feathers and long flight feathers ending in a scalloped edge
-    ANGEL {
-        @Override
-        List<List<Vector>> rightWing() {
-            List<List<Vector>> lines = new ArrayList<>();
-            lines.add(curve(p(0.5, 7), p(3, 10), p(6, 11.8), p(9, 12.4), p(10.8, 11.2), p(11, 8.5)));
-            lines.add(curve(p(1, 6.6), p(4, 8.3), p(7, 9.3), p(10, 9.8)));
-            lines.add(lineThrough(p(0.5, 5.5), p(2.2, 3.8), p(3.4, 4.6), p(4.2, 2.8), p(5.4, 3.9), p(6.3, 2.6), p(7.5, 4),
-                    p(8.3, 3.4), p(9.4, 5.2), p(10, 5), p(10.7, 6.6), p(11, 7.5), p(11, 8.5)));
-            return lines;
-        }
-    },
     // An arm bone along the top, fingers spreading from the wrist and skin hanging between them
     BAT {
         @Override
@@ -80,19 +68,6 @@ public enum DrawnWings {
         @Override
         List<List<Vector>> rightWing() {
             return List.of(ellipse(5.2, 9.3, 5, 1.9, 35), ellipse(3.8, 4.6, 3.6, 1.5, -30));
-        }
-    },
-    // An upswept lower edge with flame tongues rising from it, each bending out and curling back at the tip
-    PHOENIX {
-        @Override
-        List<List<Vector>> rightWing() {
-            List<List<Vector>> lines = new ArrayList<>();
-            lines.add(curve(p(0.5, 5), p(4, 5.2), p(8, 7), p(11, 10), p(12, 13)));
-            double[][] tongues = {{1.5, 5.2, 2.5, 10}, {4, 5.4, 5.5, 11.5}, {6.5, 6.2, 8.2, 12.8}, {9, 8, 10.5, 14}};
-            for (double[] tongue : tongues) {
-                lines.add(curve(p(tongue[0], tongue[1]), p(tongue[0] + 1.2, tongue[1] + 1.8), p(tongue[2] - 0.8, tongue[3] - 1.5), p(tongue[2], tongue[3])));
-            }
-            return lines;
         }
     },
     ;
@@ -170,11 +145,6 @@ public enum DrawnWings {
         }
         result.add(points[points.length - 1].clone());
         return result;
-    }
-
-    // Straight segments between the points, for sharp corners like feather tips
-    private static List<Vector> lineThrough(Vector... points) {
-        return new ArrayList<>(List.of(points));
     }
 
     private static List<Vector> ellipse(double centerX, double centerY, double radiusX, double radiusY, double tiltDegrees) {

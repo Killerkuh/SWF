@@ -84,15 +84,26 @@ public class Designs {
     ));
     public final DoubleParameter WING_SIZE = new DoubleParameter("size", "PARTICLE_PARAM_WING_SIZE", 0.15, 0.05, 0.3, 0.01);
 
-    public final ParticleDesign WING = new ParticleDesign("wing", Material.ELYTRA, "PARTICLE_DESIGN_WING", WING_IMAGE, WING_SIZE) {
+    public enum WingColoring {
+        // The whole wing changes colour through the entry's colours over time
+        OVER_TIME,
+        // The colours run from the spine to the wing tips
+        ALONG_WING,
+    }
+
+    public final ChoiceParameter<WingColoring> WING_COLORING = ChoiceParameter.ofEnum("coloring", "PARTICLE_PARAM_WING_COLORING", WingColoring.OVER_TIME);
+    // Percent of the points shown each tick; fewer makes the wing twinkle and costs less
+    public final IntParameter WING_SPARKLE = new IntParameter("sparkle", "PARTICLE_PARAM_WING_SPARKLE", 100, 10, 100);
+
+    public final ParticleDesign WING = new ParticleDesign("wing", Material.ELYTRA, "PARTICLE_DESIGN_WING", WING_IMAGE, WING_SIZE, WING_COLORING, WING_SPARKLE) {
         @Override
         public ParticleElement build(ParameterValues values, ParticleElement particle) {
-            return new Wing(particle, values.get(WING_SIZE), values.get(WING_IMAGE));
+            return wing(values, particle, values.get(WING_IMAGE));
         }
 
         @Override
         public int points(ParameterValues values) {
-            return values.get(WING_IMAGE).getVectors().length;
+            return shown(values, values.get(WING_IMAGE).getVectors().length);
         }
 
         // Wings spawn a particle on every pixel of the image, so they start sparse, and sit on the back even while gliding
@@ -106,19 +117,20 @@ public class Designs {
         }
     };
 
-    public final ChoiceParameter<DrawnWings> DRAWN_SHAPE = ChoiceParameter.ofEnum("shape", "PARTICLE_PARAM_DRAWN_SHAPE", DrawnWings.ANGEL);
+    public final ChoiceParameter<DrawnWings> DRAWN_SHAPE = ChoiceParameter.ofEnum("shape", "PARTICLE_PARAM_DRAWN_SHAPE", DrawnWings.BAT);
     public final IntParameter WING_DETAIL = new IntParameter("detail", "PARTICLE_PARAM_WING_DETAIL", 20, 6, 60);
 
     // Wings drawn from lines, with a chosen number of points per wing; sparse ones stay cheap enough to show often
-    public final ParticleDesign DRAWN_WING = new ParticleDesign("drawn_wing", Material.FEATHER, "PARTICLE_DESIGN_DRAWN_WING", DRAWN_SHAPE, WING_DETAIL, WING_SIZE) {
+    public final ParticleDesign DRAWN_WING = new ParticleDesign("drawn_wing", Material.FEATHER, "PARTICLE_DESIGN_DRAWN_WING",
+            DRAWN_SHAPE, WING_DETAIL, WING_SIZE, WING_COLORING, WING_SPARKLE) {
         @Override
         public ParticleElement build(ParameterValues values, ParticleElement particle) {
-            return new Wing(particle, values.get(WING_SIZE), values.get(DRAWN_SHAPE).withDetail(values.get(WING_DETAIL)));
+            return wing(values, particle, values.get(DRAWN_SHAPE).withDetail(values.get(WING_DETAIL)));
         }
 
         @Override
         public int points(ParameterValues values) {
-            return 2 * values.get(WING_DETAIL);
+            return shown(values, 2 * values.get(WING_DETAIL));
         }
 
         @Override
@@ -133,6 +145,15 @@ public class Designs {
             return new Cloud(particle);
         }
     };
+
+    private ParticleElement wing(ParameterValues values, ParticleElement particle, WingDesign shape) {
+        return new Wing(particle, values.get(WING_SIZE), shape, values.get(WING_COLORING) == WingColoring.ALONG_WING, values.get(WING_SPARKLE));
+    }
+
+    // Points shown per tick on average with the sparkle setting
+    private int shown(ParameterValues values, int points) {
+        return (int) Math.ceil(points * values.get(WING_SPARKLE) / 100.0);
+    }
 
     private Map<String, ParticleDesign> registry() {
         if (registry == null) {

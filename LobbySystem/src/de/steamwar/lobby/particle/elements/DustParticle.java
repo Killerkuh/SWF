@@ -65,8 +65,7 @@ public class DustParticle implements ParticleElement {
         Location location = particleTickData.getLocation().add(0.0, 0.2, 0.0);
         Particle.DustOptions dustOptions;
         if (gradient != null) {
-            double result = (particleTickData.getDeg() * 10) % 360;
-            Color color = gradient.getColor(result, 360);
+            Color color = gradient.getColor(particleTickData.gradientPosition(), 360);
             dustOptions = withColor(color.getRed(), color.getGreen(), color.getBlue());
         } else {
             dustOptions = randomParticleDust();

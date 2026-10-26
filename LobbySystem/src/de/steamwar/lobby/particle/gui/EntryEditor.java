@@ -88,7 +88,9 @@ class EntryEditor {
             Map.entry(Designs.WING_IMAGE, Material.PHANTOM_MEMBRANE),
             Map.entry(Designs.WING_SIZE, Material.SCAFFOLDING),
             Map.entry(Designs.DRAWN_SHAPE, Material.FEATHER),
-            Map.entry(Designs.WING_DETAIL, Material.AMETHYST_SHARD)
+            Map.entry(Designs.WING_DETAIL, Material.AMETHYST_SHARD),
+            Map.entry(Designs.WING_COLORING, Material.CYAN_DYE),
+            Map.entry(Designs.WING_SPARKLE, Material.AMETHYST_CLUSTER)
     );
 
     private record Context(Player player, SteamwarUser user, int index, int entryIndex, ParticleSlot slot, ParticleEntry entry) {

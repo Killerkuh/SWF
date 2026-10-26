@@ -54,7 +54,7 @@ public class DataParticle implements ParticleElement {
         if (gradient == null) {
             return Color.fromRGB(RANDOM.nextInt(256), RANDOM.nextInt(256), RANDOM.nextInt(256));
         }
-        java.awt.Color color = gradient.getColor((particleTickData.getDeg() * 10) % 360, 360);
+        java.awt.Color color = gradient.getColor(particleTickData.gradientPosition(), 360);
         return Color.fromRGB(color.getRed(), color.getGreen(), color.getBlue());
     }
 
