@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby.particle.elements;
 
+import de.steamwar.lobby.particle.BodyFrame;
 import de.steamwar.lobby.particle.ParticleElement;
 import de.steamwar.lobby.particle.ParticleTickData;
 import de.steamwar.lobby.particle.ParticleTickType;
@@ -57,6 +58,13 @@ public class DoubleCircle extends Circle {
     @Override
     public void tick(ParticleTickData particleTickData) {
         Location location = particleTickData.getLocation();
+        BodyFrame frame = particleTickData.getFrame();
+        if (frame != null) {
+            double angle = (particleTickData.getDeg() * speed) % 360;
+            particleElement.tick(particleTickData.withLocation(location.clone().add(frame.ring(distance, angle))));
+            second.tick(particleTickData.withLocation(location.clone().add(frame.ring(distance, angle + Math.PI))));
+            return;
+        }
 
         Vector vector = new Vector(distance, 0, 0);
         vector.rotateAroundY((particleTickData.getDeg() * speed) % 360);

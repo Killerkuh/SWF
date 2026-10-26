@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby.particle.elements;
 
+import de.steamwar.lobby.particle.BodyFrame;
 import de.steamwar.lobby.particle.ParticleElement;
 import de.steamwar.lobby.particle.ParticleTickData;
 import org.bukkit.Location;
@@ -50,6 +51,11 @@ public class Circle extends DelegatingParticleElement {
     @Override
     public void tick(ParticleTickData particleTickData) {
         Location location = particleTickData.getLocation();
+        BodyFrame frame = particleTickData.getFrame();
+        if (frame != null) {
+            particleElement.tick(particleTickData.withLocation(location.clone().add(frame.ring(distance, (particleTickData.getDeg() * speed) % 360 + phase))));
+            return;
+        }
 
         Vector vector = new Vector(distance, 0, 0);
         vector.rotateAroundY((particleTickData.getDeg() * speed) % 360 + phase);

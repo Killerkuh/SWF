@@ -122,7 +122,8 @@ public class Presets {
                 .with(Designs.WING_SIZE, size)
                 .with(TICK_MODE, TickMode.ALWAYS)
                 .with(INTERVAL, interval)
-                .with(GLIDING, Gliding.NOT_GLIDING);
+                .with(GLIDING, Gliding.NOT_GLIDING)
+                .with(PLACEMENT, Placement.WORLD);
     }
 
     private ParticleEntry dustWing(Color color, WingDesign image) {

@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby.particle.elements;
 
+import de.steamwar.lobby.particle.BodyFrame;
 import de.steamwar.lobby.particle.ParticleElement;
 import de.steamwar.lobby.particle.ParticleTickData;
 import de.steamwar.lobby.particle.WingDesign;
@@ -38,6 +39,17 @@ public class Wing extends DelegatingParticleElement {
 
     @Override
     public void tick(ParticleTickData particleTickData) {
+        BodyFrame frame = particleTickData.getFrame();
+        if (frame != null) {
+            // Half a block behind the back, so the wings stay on the back even while gliding
+            double sneak = particleTickData.getPlayer().isSneaking() ? 0.5 : 0;
+            Location base = particleTickData.getLocation();
+            for (Vector dVector : wingDesign.getVectors()) {
+                Vector local = frame.local(dVector.getX() * size, 0.6 + dVector.getY() * size - sneak, -0.5);
+                particleElement.tick(particleTickData.withLocation(base.clone().add(local)));
+            }
+            return;
+        }
         for (Vector dVector : wingDesign.getVectors()) {
             Vector vector = new Vector(dVector.getX() * size, 0.6 + dVector.getY() * size - (particleTickData.getPlayer().isSneaking() ? 0.5 : 0), 0.5);
             vector.rotateAroundY(Math.toRadians(particleTickData.getPlayer().getLocation().getYaw() * -1));

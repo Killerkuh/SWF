@@ -67,6 +67,7 @@ class EntryEditor {
             Map.entry(OFFSET_Z, Material.SPECTRAL_ARROW),
             Map.entry(INTERVAL, Material.CLOCK),
             Map.entry(TICK_MODE, Material.REPEATER),
+            Map.entry(PLACEMENT, Material.PLAYER_HEAD),
             Map.entry(MOVEMENT, Material.LEATHER_BOOTS),
             Map.entry(GLIDING, Material.ELYTRA),
             Map.entry(GROUND, Material.GRASS_BLOCK),
@@ -122,7 +123,7 @@ class EntryEditor {
             }));
         }
         row(inventory, context, ROW_SHAPE, design.getParameters());
-        row(inventory, context, ROW_TIMING, List.of(TICK_MODE, INTERVAL, OFFSET_X, OFFSET_Y, OFFSET_Z));
+        row(inventory, context, ROW_TIMING, List.of(TICK_MODE, INTERVAL, PLACEMENT, OFFSET_X, OFFSET_Y, OFFSET_Z));
         row(inventory, context, ROW_CONDITIONS, List.of(MOVEMENT, GLIDING, GROUND, SNEAK, VISIBILITY));
 
         inventory.setItem(BACK, new SWItem(Material.ARROW, msg("PARTICLE_BACK", player), clickType -> SlotEditor.open(player, index)));

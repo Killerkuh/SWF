@@ -41,10 +41,19 @@ public class ParticleTickData {
     private final List<Player> viewers;
     private boolean onlySelf = false;
     private boolean onlyOthers = false;
+    // Set for entries placed relative to the body, null for world placement
+    private BodyFrame frame;
 
     public ParticleTickData withLocation(Location location) {
         ParticleTickData particleTickData = copy();
         particleTickData.location = location;
+        return particleTickData;
+    }
+
+    public ParticleTickData withFrame(BodyFrame frame) {
+        ParticleTickData particleTickData = copy();
+        particleTickData.frame = frame;
+        particleTickData.location = frame.getOrigin().clone();
         return particleTickData;
     }
 
@@ -68,6 +77,6 @@ public class ParticleTickData {
     }
 
     public ParticleTickData copy() {
-        return new ParticleTickData(world, player, location, deg, isMoving, viewers, onlySelf, onlyOthers);
+        return new ParticleTickData(world, player, location, deg, isMoving, viewers, onlySelf, onlyOthers, frame);
     }
 }

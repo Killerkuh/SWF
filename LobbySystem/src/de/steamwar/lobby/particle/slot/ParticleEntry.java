@@ -79,6 +79,9 @@ public class ParticleEntry {
             element = withOffset(design.build(values, null));
         }
 
+        if (values.get(PLACEMENT) == Placement.BODY) {
+            element = new BodyRelative(element);
+        }
         element = values.get(MOVEMENT).wrap(element);
         element = values.get(GLIDING).wrap(element);
         element = values.get(GROUND).wrap(element);

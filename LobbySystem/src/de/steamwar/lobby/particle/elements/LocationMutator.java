@@ -19,15 +19,19 @@
 
 package de.steamwar.lobby.particle.elements;
 
+import de.steamwar.lobby.particle.BodyFrame;
 import de.steamwar.lobby.particle.ParticleElement;
 import de.steamwar.lobby.particle.ParticleTickData;
 import org.bukkit.Location;
+import org.bukkit.util.Vector;
 
 import java.util.function.UnaryOperator;
 
 public class LocationMutator extends DelegatingParticleElement {
 
     private UnaryOperator<Location> mutator;
+    // Set for plain offsets, which turn into right/up/forward when placed relative to the body
+    private Vector offset;
 
     public LocationMutator(ParticleElement particleElement, UnaryOperator<Location> mutator) {
         super(particleElement);
@@ -36,10 +40,17 @@ public class LocationMutator extends DelegatingParticleElement {
 
     public LocationMutator(ParticleElement particleElement, double vx, double vy, double vz) {
         this(particleElement, location -> location.add(vx, vy, vz));
+        this.offset = new Vector(vx, vy, vz);
     }
 
     @Override
     public void tick(ParticleTickData particleTickData) {
+        BodyFrame frame = particleTickData.getFrame();
+        if (frame != null && offset != null) {
+            Location location = particleTickData.getLocation().clone().add(frame.local(offset.getX(), offset.getY(), offset.getZ()));
+            particleElement.tick(particleTickData.withLocation(location));
+            return;
+        }
         ParticleTickData nParticleTickData = particleTickData.withLocation(mutator.apply(particleTickData.getLocation()));
         particleElement.tick(nParticleTickData);
     }

@@ -94,14 +94,14 @@ public class Designs {
             return values.get(WING_IMAGE).getVectors().length;
         }
 
-        // Wings spawn a particle on every pixel of the image, so they start sparse
+        // Wings spawn a particle on every pixel of the image, so they start sparse, and sit on the back even while gliding
         @Override
         public void applyDefaults(ParameterValues values) {
             values.set(EntryParameters.COUNT, 1)
                     .set(EntryParameters.SPEED, 0.0)
                     .set(EntryParameters.TICK_MODE, EntryParameters.TickMode.ALWAYS)
                     .set(EntryParameters.INTERVAL, 20)
-                    .set(EntryParameters.GLIDING, EntryParameters.Gliding.NOT_GLIDING);
+                    .set(EntryParameters.PLACEMENT, EntryParameters.Placement.BODY);
         }
     };
 

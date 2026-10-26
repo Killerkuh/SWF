@@ -19,9 +19,11 @@
 
 package de.steamwar.lobby.particle.elements.custom;
 
+import de.steamwar.lobby.particle.BodyFrame;
 import de.steamwar.lobby.particle.ParticleElement;
 import de.steamwar.lobby.particle.ParticleTickData;
 import de.steamwar.lobby.particle.elements.DelegatingParticleElement;
+import org.bukkit.Location;
 
 public class YOffset extends DelegatingParticleElement {
 
@@ -66,7 +68,9 @@ public class YOffset extends DelegatingParticleElement {
                 y = minY + (maxY - minY) * value;
             }
         }
-        ParticleTickData current = particleTickData.withLocation(particleTickData.getLocation().clone().add(0, y, 0));
+        BodyFrame frame = particleTickData.getFrame();
+        Location location = particleTickData.getLocation().clone();
+        ParticleTickData current = particleTickData.withLocation(frame == null ? location.add(0, y, 0) : location.add(frame.getUp().clone().multiply(y)));
         particleElement.tick(current);
     }
 }
