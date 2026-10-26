@@ -27,15 +27,17 @@ import de.steamwar.lobby.particle.ParticleTickData;
 import de.steamwar.lobby.particle.design.*;
 import de.steamwar.lobby.particle.elements.*;
 import lombok.Getter;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 import static de.steamwar.lobby.particle.design.EntryParameters.*;
 
@@ -109,24 +111,32 @@ public class ParticleEntry {
         List<Color> colors = values.get(COLORS);
         Gradient gradient = colors.isEmpty() ? null : new Gradient(colors.toArray(new Color[0]));
         Material block = values.get(BLOCK);
-        Function<ParticleTickData, Object> data = switch (type.getData()) {
+        BiFunction<ParticleTickData, Location, Object> data = switch (type.getData()) {
             // Dust keeps its own element below, so presets look exactly as before
             case NONE, DUST -> null;
-            case COLOR -> tick -> DataParticle.color(gradient, tick);
-            case COLOR_TRANSITION -> tick -> new Particle.DustTransition(
+            case COLOR -> (tick, location) -> DataParticle.color(gradient, tick);
+            case COLOR_TRANSITION -> (tick, location) -> new Particle.DustTransition(
                     colors.isEmpty() ? DataParticle.color(null, tick) : bukkitColor(colors.get(0)),
                     colors.size() < 2 ? DataParticle.color(null, tick) : bukkitColor(colors.get(1)),
                     1);
             case BLOCK -> {
                 BlockData blockData = block.createBlockData();
-                yield tick -> blockData;
+                yield (tick, location) -> blockData;
             }
             case ITEM -> {
                 ItemStack item = new ItemStack(block);
-                yield tick -> item;
+                yield (tick, location) -> item;
             }
-            case ZERO_INT -> tick -> 0;
-            case ZERO_FLOAT -> tick -> 0f;
+            case TRAIL -> {
+                int duration = values.get(TRAIL_DURATION);
+                Vector target = new Vector(values.get(TRAIL_TARGET_X), values.get(TRAIL_TARGET_Y), values.get(TRAIL_TARGET_Z));
+                // The target follows the body like offsets do when the entry is placed relative to it
+                yield (tick, location) -> new Particle.Trail(
+                        location.clone().add(tick.getFrame() == null ? target : tick.getFrame().local(target.getX(), target.getY(), target.getZ())),
+                        DataParticle.color(gradient, tick), duration);
+            }
+            case ZERO_INT -> (tick, location) -> 0;
+            case ZERO_FLOAT -> (tick, location) -> 0f;
         };
 
         if (type.isDust()) {

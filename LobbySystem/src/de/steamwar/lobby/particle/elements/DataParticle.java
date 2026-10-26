@@ -26,9 +26,9 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
-// A particle that needs extra data, computed per tick so colours can follow a gradient
+// A particle that needs extra data, computed per tick from the tick and spawn location so colours can follow a gradient
 public class DataParticle implements ParticleElement {
 
     private final Particle particle;
@@ -37,9 +37,9 @@ public class DataParticle implements ParticleElement {
     private final float vz;
     private final double speed;
     private final int count;
-    private final Function<ParticleTickData, Object> data;
+    private final BiFunction<ParticleTickData, Location, Object> data;
 
-    public DataParticle(Particle particle, float vx, float vy, float vz, double speed, int count, Function<ParticleTickData, Object> data) {
+    public DataParticle(Particle particle, float vx, float vy, float vz, double speed, int count, BiFunction<ParticleTickData, Location, Object> data) {
         this.particle = particle;
         this.vx = vx;
         this.vy = vy;
@@ -61,7 +61,7 @@ public class DataParticle implements ParticleElement {
     @Override
     public void tick(ParticleTickData particleTickData) {
         Location location = particleTickData.getLocation().add(0.0, 0.2, 0.0);
-        Object value = data.apply(particleTickData);
+        Object value = data.apply(particleTickData, location);
         display(particleTickData, player -> player.spawnParticle(particle, location, count, vx, vy, vz, speed, value));
     }
 }

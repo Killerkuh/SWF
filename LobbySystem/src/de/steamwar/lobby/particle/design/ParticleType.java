@@ -25,7 +25,7 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 
 // Left out: ELDER_GUARDIAN, FLASH and the explosion/gust emitters cover other players' screens,
-// BUBBLE, BUBBLE_COLUMN_UP and CURRENT_DOWN only show under water, VIBRATION and TRAIL need a target
+// BUBBLE, BUBBLE_COLUMN_UP and CURRENT_DOWN only show under water, VIBRATION needs a block or entity to fly to
 @AllArgsConstructor
 @Getter
 public enum ParticleType {
@@ -40,6 +40,7 @@ public enum ParticleType {
     DUST_PILLAR(Material.MUD, Particle.DUST_PILLAR, Data.BLOCK, true),
     FALLING_DUST(Material.SAND, Particle.FALLING_DUST, Data.BLOCK, true),
     ITEM(Material.ITEM_FRAME, Particle.ITEM, Data.ITEM, true),
+    TRAIL(Material.LEAD, Particle.TRAIL, Data.TRAIL, true),
 
     FLAME(Material.FLINT_AND_STEEL, Particle.FLAME, Data.NONE, true),
     SMALL_FLAME(Material.TORCH, Particle.SMALL_FLAME, Data.NONE, true),
@@ -153,6 +154,8 @@ public enum ParticleType {
         BLOCK,
         // An item of the entry's block
         ITEM,
+        // Flies to the entry's trail target in its colour, taking the trail duration
+        TRAIL,
         ZERO_INT,
         ZERO_FLOAT,
     }
@@ -171,7 +174,11 @@ public enum ParticleType {
     }
 
     public boolean usesColors() {
-        return data == Data.DUST || data == Data.COLOR || data == Data.COLOR_TRANSITION;
+        return data == Data.DUST || data == Data.COLOR || data == Data.COLOR_TRANSITION || data == Data.TRAIL;
+    }
+
+    public boolean isTrail() {
+        return data == Data.TRAIL;
     }
 
     public boolean usesBlock() {
