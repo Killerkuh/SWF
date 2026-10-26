@@ -96,8 +96,9 @@ public class SlotEditor {
                 return;
             }
             Pickers.design(player, null, design -> {
+                double previousCost = slot.cost();
                 entries.add(new ParticleEntry(design));
-                if (!fits(user, slot)) {
+                if (!allows(user, slot, previousCost)) {
                     entries.remove(entries.size() - 1);
                     LobbySystem.getMessage().send("PARTICLE_SLOT_OVER_BUDGET", player);
                     open(player, index);
@@ -142,8 +143,15 @@ public class SlotEditor {
         });
     }
 
-    boolean fits(SteamwarUser user, ParticleSlot slot) {
-        return slot.cost() <= ParticleSlots.maxCost(user);
+    // The slot's particles per tick, with the share of the entry being edited
+    SWItem costItem(Player player, SteamwarUser user, ParticleSlot slot, ParticleEntry entry) {
+        return costItem(player, user, slot).setLore(msg("PARTICLE_ENTRY_COST_SHARE", player, number(entry.cost())));
+    }
+
+    // A change is fine within the budget, and also when it does not add particles to a slot already over it
+    boolean allows(SteamwarUser user, ParticleSlot slot, double previousCost) {
+        double cost = slot.cost();
+        return cost <= ParticleSlots.maxCost(user) || cost <= previousCost;
     }
 
     void save(Player player, int index, ParticleSlot slot) {

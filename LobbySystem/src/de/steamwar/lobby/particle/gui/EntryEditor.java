@@ -37,6 +37,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static de.steamwar.lobby.particle.design.EntryParameters.*;
 import static de.steamwar.lobby.particle.gui.ParticleGuiText.*;
@@ -139,7 +140,7 @@ class EntryEditor {
         row(inventory, context, ROW_CONDITIONS, List.of(MOVEMENT, GLIDING, GROUND, SNEAK, VISIBILITY));
 
         inventory.setItem(BACK, new SWItem(Material.ARROW, msg("PARTICLE_BACK", player), clickType -> SlotEditor.open(player, index)));
-        inventory.setItem(COST, SlotEditor.costItem(player, user, slot));
+        inventory.setItem(COST, SlotEditor.costItem(player, user, slot, entry));
         inventory.setItem(DELETE, new SWItem(Material.LAVA_BUCKET, msg("PARTICLE_ENTRY_DELETE", player), List.of(msg("PARTICLE_SHIFT_TO_DELETE", player)), false, clickType -> {
             if (!clickType.isShiftClick()) return;
             slot.getEntries().remove(entryIndex);
@@ -251,8 +252,12 @@ class EntryEditor {
     // Saves the change, or reverts it and tells the player when the slot would go over its budget
     private <T> boolean apply(Context context, Parameter<T> parameter, T value) {
         T previous = context.entry().getValues().get(parameter);
+        if (Objects.equals(previous, parameter.validate(value))) {
+            return true;
+        }
+        double previousCost = context.slot().cost();
         context.entry().getValues().set(parameter, value);
-        if (!SlotEditor.fits(context.user(), context.slot())) {
+        if (!SlotEditor.allows(context.user(), context.slot(), previousCost)) {
             context.entry().getValues().set(parameter, previous);
             LobbySystem.getMessage().send("PARTICLE_SLOT_OVER_BUDGET", context.player());
             return false;
@@ -272,8 +277,9 @@ class EntryEditor {
             design.applyDefaults(next.getValues());
         }
         List<ParticleEntry> entries = context.slot().getEntries();
+        double previousCost = context.slot().cost();
         entries.set(context.entryIndex(), next);
-        if (!SlotEditor.fits(context.user(), context.slot())) {
+        if (!SlotEditor.allows(context.user(), context.slot(), previousCost)) {
             entries.set(context.entryIndex(), previous);
             LobbySystem.getMessage().send("PARTICLE_SLOT_OVER_BUDGET", context.player());
         } else {

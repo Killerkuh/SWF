@@ -91,6 +91,8 @@ class ValueEditors {
         double next = Math.max(min, Math.min(max, unclamped));
         String limit = next == max && unclamped >= max ? "PARTICLE_NUMBER_AT_MAX" : next == min && unclamped <= min ? "PARTICLE_NUMBER_AT_MIN" : "PARTICLE_NUMBER_RESULT";
         return new SWItem(material, label, List.of(msg(limit, player, number(next))), false, clickType -> {
+            // Stepping past the minimum or maximum changes nothing, so it does nothing
+            if (next == value) return;
             apply.test(next);
             reopen.run();
         });
