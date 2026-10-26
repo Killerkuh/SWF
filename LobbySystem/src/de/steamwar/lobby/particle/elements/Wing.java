@@ -51,6 +51,8 @@ public class Wing extends DelegatingParticleElement {
     // Share of the points shown each tick, in percent; below 100 the wing twinkles
     private int density = 100;
     private Motion motion = Motion.NONE;
+    // An extra beat after each jump on top of the motion
+    private boolean beatOnJump;
     private double widest;
 
     public Wing(ParticleElement particleElement, double size, WingDesign wingDesign) {
@@ -67,6 +69,11 @@ public class Wing extends DelegatingParticleElement {
         for (Vector vector : wingDesign.getVectors()) {
             widest = Math.max(widest, Math.abs(vector.getX()));
         }
+    }
+
+    public Wing(ParticleElement particleElement, double size, WingDesign wingDesign, boolean colorAlongWing, int density, Motion motion, boolean beatOnJump) {
+        this(particleElement, size, wingDesign, colorAlongWing, density, motion);
+        this.beatOnJump = beatOnJump;
     }
 
     @Override
@@ -108,12 +115,21 @@ public class Wing extends DelegatingParticleElement {
     private double openDegrees(ParticleTickData particleTickData, double ticks) {
         double speed = Math.min(1, BodyMotion.speed(particleTickData.getPlayer()) / FULL_OPEN_SPEED);
         double open = IDLE_OPEN_DEGREES + (MOVING_OPEN_DEGREES - IDLE_OPEN_DEGREES) * speed;
+        if (beatOnJump) {
+            open += jumpBeat(particleTickData);
+        }
         return switch (motion) {
             case FLAP_SLOW -> open + FLAP_DEGREES * Math.sin(2 * Math.PI * ticks / 20);
             case FLAP_FAST -> open + FLAP_DEGREES * Math.sin(2 * Math.PI * ticks / 10);
-            case JUMP_BEAT -> open + FLAP_DEGREES * Math.sin(Math.PI * BodyMotion.ticksSinceJump(particleTickData.getPlayer()) / JUMP_BEAT_TICKS);
+            case JUMP_BEAT -> open + jumpBeat(particleTickData);
             default -> open;
         };
+    }
+
+    // One swing back and forth during the ticks after a jump
+    private double jumpBeat(ParticleTickData particleTickData) {
+        long sinceJump = BodyMotion.ticksSinceJump(particleTickData.getPlayer());
+        return sinceJump > JUMP_BEAT_TICKS ? 0 : FLAP_DEGREES * Math.sin(Math.PI * sinceJump / JUMP_BEAT_TICKS);
     }
 
     // Full wings never draw a random number, so presets keep their exact look

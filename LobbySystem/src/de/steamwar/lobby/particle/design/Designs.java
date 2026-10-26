@@ -112,7 +112,14 @@ public class Designs {
         public ParticleElement build(ParameterValues values, ParticleElement particle) {
             WingShape shape = values.get(WING_SHAPE);
             return new Wing(particle, values.get(WING_SIZE), shape.design(values.get(WING_DETAIL)),
-                    values.get(WING_COLORING) == WingColoring.ALONG_WING, values.get(WING_SPARKLE), values.get(WING_MOTION));
+                    values.get(WING_COLORING) == WingColoring.ALONG_WING, values.get(WING_SPARKLE), values.get(WING_MOTION),
+                    values.get(EntryParameters.TOUCH) == Touches.JUMP_WINGS);
+        }
+
+        // The wing beat touch makes these wings beat instead of drawing wings of its own
+        @Override
+        public boolean absorbsTouch(Touch touch) {
+            return touch == Touches.JUMP_WINGS;
         }
 
         @Override
@@ -133,11 +140,12 @@ public class Designs {
 
         @Override
         public void adjust(Parameter<?> changed, ParameterValues values) {
-            if (changed != WING_MOTION) return;
+            if (changed != WING_MOTION && changed != EntryParameters.TOUCH) return;
+            boolean moving = values.get(WING_MOTION) != Wing.Motion.NONE || values.get(EntryParameters.TOUCH) == Touches.JUMP_WINGS;
             int interval = values.get(EntryParameters.INTERVAL);
-            if (values.get(WING_MOTION) != Wing.Motion.NONE && interval > MOVING_WING_INTERVAL) {
+            if (moving && interval > MOVING_WING_INTERVAL) {
                 values.set(EntryParameters.INTERVAL, MOVING_WING_INTERVAL);
-            } else if (values.get(WING_MOTION) == Wing.Motion.NONE && interval == MOVING_WING_INTERVAL) {
+            } else if (!moving && interval == MOVING_WING_INTERVAL) {
                 values.set(EntryParameters.INTERVAL, STILL_WING_INTERVAL);
             }
         }

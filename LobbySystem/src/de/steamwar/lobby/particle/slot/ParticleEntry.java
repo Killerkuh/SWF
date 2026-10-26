@@ -171,6 +171,9 @@ public class ParticleEntry {
 
     // The entry's touch with its placement and visibility, or null; touches ignore conditions and timing
     public ParticleElement buildTouch() {
+        if (design.absorbsTouch(values.get(TOUCH))) {
+            return null;
+        }
         ParticleElement touch = values.get(TOUCH).element().get();
         if (touch == null) {
             return null;
@@ -206,7 +209,8 @@ public class ParticleEntry {
     // Particle positions spawned per tick, used for the slot budget
     public double cost() {
         double perTick = design.usesEntryParticle() ? (double) design.points(values) * amount() : design.points(values);
-        return perTick / values.get(INTERVAL) + values.get(TOUCH).points();
+        int touchPoints = design.absorbsTouch(values.get(TOUCH)) ? 0 : values.get(TOUCH).points();
+        return perTick / values.get(INTERVAL) + touchPoints;
     }
 
     public JsonObject toJson() {

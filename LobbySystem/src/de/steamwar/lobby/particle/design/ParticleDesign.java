@@ -73,7 +73,12 @@ public abstract class ParticleDesign {
     }
 
 
-    // Called after a design setting changed, to adjust others that depend on it
+    // Whether the design shows the touch itself instead of the touch drawing its own particles
+    public boolean absorbsTouch(Touch touch) {
+        return false;
+    }
+
+    // Called after a setting changed, to adjust others that depend on it
     public void adjust(Parameter<?> changed, ParameterValues values) {
     }
 
