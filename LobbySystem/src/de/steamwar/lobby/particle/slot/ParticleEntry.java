@@ -175,12 +175,18 @@ public class ParticleEntry {
         return new Always(values.get(VISIBILITY).wrap(touch));
     }
 
-    // Shown only when both the design and, for designs that use it, the particle type are unlocked
+    // Shown only when the design, its chosen options and, for designs that use it, the particle type are unlocked
+    @SuppressWarnings("unchecked")
     public boolean isUnlocked(UnlockContext context) {
         if (!design.getRequirement().test(context)) {
             return false;
         }
-        return !design.usesEntryParticle() || values.get(PARTICLE).getRequirement().test(context);
+        for (Parameter<?> parameter : design.getParameters()) {
+            if (parameter instanceof ChoiceParameter<?> choice && !((ChoiceParameter<Object>) choice).requirement(values.get(choice)).test(context)) {
+                return false;
+            }
+        }
+        return !design.usesEntryParticle() || PARTICLE.requirement(values.get(PARTICLE)).test(context);
     }
 
     // Particles each point spawns; designs that set their own point count replace the amount with 1

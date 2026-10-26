@@ -53,7 +53,7 @@ public enum ParticleType {
     SMOKE(Material.COBWEB, Particle.SMOKE, Data.NONE, true),
     LARGE_SMOKE(Material.GRAY_WOOL, Particle.LARGE_SMOKE, Data.NONE, false),
     WHITE_SMOKE(Material.LIGHT_GRAY_DYE, Particle.WHITE_SMOKE, Data.NONE, true),
-    CAMPFIRE_COSY_SMOKE(Material.CAMPFIRE, Particle.CAMPFIRE_COSY_SMOKE, Data.NONE, false),
+    CAMPFIRE_COSY_SMOKE(Material.CAMPFIRE, Particle.CAMPFIRE_COSY_SMOKE, Data.NONE, true),
     CAMPFIRE_SIGNAL_SMOKE(Material.HAY_BLOCK, Particle.CAMPFIRE_SIGNAL_SMOKE, Data.NONE, false),
     ASH(Material.BASALT, Particle.ASH, Data.NONE, true),
     WHITE_ASH(Material.BONE_MEAL, Particle.WHITE_ASH, Data.NONE, true),
@@ -180,10 +180,12 @@ public enum ParticleType {
         return data == Data.DUST || data == Data.COLOR || data == Data.COLOR_TRANSITION || data == Data.TRAIL;
     }
 
-    // Leaves drift down slowly and pile up around a player, so only the server team may build with them
+    // Leaves drift down slowly and pile up around a player, so only the server team may build with them. Cosy smoke is
+    // earned by taking part in Hells Bells.
     public ParticleRequirement getRequirement() {
         return switch (this) {
             case CHERRY_LEAVES, PALE_OAK_LEAVES, TINTED_LEAVES -> ParticleRequirement.SERVER_TEAM;
+            case CAMPFIRE_COSY_SMOKE -> RewardDesigns.EVENT_PARTICIPATION_HELLS_BELLS.getRequirement();
             default -> ParticleRequirement.NO_REQUIRMENT;
         };
     }

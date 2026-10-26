@@ -22,7 +22,6 @@ package de.steamwar.lobby.particle.gui;
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.lobby.LobbySystem;
-import de.steamwar.lobby.particle.ParticleRequirement;
 import de.steamwar.lobby.particle.UnlockContext;
 import de.steamwar.lobby.particle.design.*;
 import de.steamwar.lobby.particle.slot.ParticleEntry;
@@ -233,16 +232,19 @@ class EntryEditor {
         return lines;
     }
 
-    // Left click moves forward, right click backward
+    // Left click moves forward, right click backward, skipping locked options
     private <E> void cycle(Context context, ChoiceParameter<E> parameter, E current, int direction) {
-        List<E> values = parameter.getBuildableValues();
+        UnlockContext unlock = new UnlockContext(SteamwarUser.get(context.player().getUniqueId()));
+        List<E> values = parameter.getBuildableValues().stream()
+                .filter(value -> value == current || parameter.requirement(value).test(unlock))
+                .toList();
         apply(context, parameter, values.get(Math.floorMod(values.indexOf(current) + direction, values.size())));
         context.reopen();
     }
 
     private <E> void pick(Context context, ChoiceParameter<E> parameter, E current) {
         Pickers.choice(context.player(), parameter, current, EntryEditor::choiceIcon,
-                value -> value instanceof ParticleType type ? type.getRequirement() : ParticleRequirement.NO_REQUIRMENT, picked -> {
+                parameter::requirement, picked -> {
             apply(context, parameter, picked);
             context.reopen();
         }, context::reopen);

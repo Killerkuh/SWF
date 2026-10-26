@@ -21,17 +21,25 @@ package de.steamwar.lobby.particle.design;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
+import de.steamwar.lobby.particle.ParticleRequirement;
 import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 @Getter
 public class ChoiceParameter<E> extends Parameter<E> {
 
-    // Internal choices are usable by presets but never offered in the builder or accepted from storage
-    public record Choice<E>(String id, E value, boolean internal) {
+    // Internal choices are usable by presets but never offered in the builder or accepted from storage. Locked choices
+    // are offered with their requirement; the requirement is looked up lazily as it may live in a reward design.
+    public record Choice<E>(String id, E value, boolean internal, Supplier<ParticleRequirement> requirement) {
+
+        public Choice(String id, E value, boolean internal) {
+            this(id, value, internal, () -> ParticleRequirement.NO_REQUIRMENT);
+        }
     }
 
     private final List<Choice<E>> choices;
@@ -41,12 +49,16 @@ public class ChoiceParameter<E> extends Parameter<E> {
         this.choices = choices;
     }
 
-    public static <E extends Enum<E>> ChoiceParameter<E> ofEnum(String key, String nameKey, E defaultValue, Predicate<E> internal) {
+    public static <E extends Enum<E>> ChoiceParameter<E> ofEnum(String key, String nameKey, E defaultValue, Predicate<E> internal, Function<E, ParticleRequirement> requirement) {
         List<Choice<E>> choices = new ArrayList<>();
         for (E value : defaultValue.getDeclaringClass().getEnumConstants()) {
-            choices.add(new Choice<>(value.name(), value, internal.test(value)));
+            choices.add(new Choice<>(value.name(), value, internal.test(value), () -> requirement.apply(value)));
         }
         return new ChoiceParameter<>(key, nameKey, defaultValue, choices);
+    }
+
+    public static <E extends Enum<E>> ChoiceParameter<E> ofEnum(String key, String nameKey, E defaultValue, Predicate<E> internal) {
+        return ofEnum(key, nameKey, defaultValue, internal, value -> ParticleRequirement.NO_REQUIRMENT);
     }
 
     public static <E extends Enum<E>> ChoiceParameter<E> ofEnum(String key, String nameKey, E defaultValue) {
@@ -55,6 +67,10 @@ public class ChoiceParameter<E> extends Parameter<E> {
 
     public List<E> getBuildableValues() {
         return choices.stream().filter(choice -> !choice.internal()).map(Choice::value).toList();
+    }
+
+    public ParticleRequirement requirement(E value) {
+        return choiceOf(value).requirement().get();
     }
 
     @Override
