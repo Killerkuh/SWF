@@ -108,7 +108,7 @@ public class WaterRemover implements Listener {
         //checks for water and removes it, if present
         boolean result = true;
         Material type = b.getType();
-        if (type == Material.WATER || type == Material.LAVA) {
+        if (type == Material.WATER || type == Material.LAVA || type == Material.BUBBLE_COLUMN) {
             b.setType(Material.AIR);
         } else {
             BlockData data = b.getBlockData();
