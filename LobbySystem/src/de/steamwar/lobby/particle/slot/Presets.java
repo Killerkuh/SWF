@@ -112,7 +112,7 @@ public class Presets {
                 .with(SPREAD_X, spread)
                 .with(SPREAD_Y, spread)
                 .with(SPREAD_Z, spread)
-                .with(SPEED, speed)
+                .withUnchecked(SPEED, speed)
                 .with(COUNT, count);
     }
 

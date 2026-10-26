@@ -186,6 +186,7 @@ class EntryEditor {
         if (parameter == PARTICLE) icon = ((ParticleType) value).getIcon();
         if (parameter == COLORS) icon = Material.RED_DYE;
         if (parameter == BLOCK) icon = (Material) value;
+        if (value instanceof WingShape shape) icon = shape.getIcon();
 
         return new SWItem(icon, name(parameter.getNameKey(), player), lore, false, clickType -> {
             if (parameter instanceof BooleanParameter toggle) {
@@ -252,7 +253,7 @@ class EntryEditor {
 
     private Material choiceIcon(Object value) {
         if (value instanceof ParticleType type) return type.getIcon();
-        if (value instanceof WingShape) return Material.PHANTOM_MEMBRANE;
+        if (value instanceof WingShape shape) return shape.getIcon();
         if (value instanceof Material material) return material;
         return Material.LEVER;
     }

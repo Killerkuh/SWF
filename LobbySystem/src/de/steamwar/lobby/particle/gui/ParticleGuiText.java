@@ -82,7 +82,7 @@ class ParticleGuiText {
     }
 
     String number(double value) {
-        return value == Math.rint(value) ? String.valueOf((long) value) : String.format(Locale.ROOT, "%.2f", value).replaceAll("0+$", "");
+        return value == Math.rint(value) ? String.valueOf((long) value) : String.format(Locale.ROOT, "%.3f", value).replaceAll("0+$", "");
     }
 
     @SuppressWarnings("unchecked")

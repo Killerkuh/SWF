@@ -64,6 +64,12 @@ public class ParticleEntry {
         return this;
     }
 
+    // For presets that go beyond what the builder allows
+    public <T> ParticleEntry withUnchecked(Parameter<T> parameter, T value) {
+        values.setUnchecked(parameter, value);
+        return this;
+    }
+
     public List<Parameter<?>> getParameters() {
         return parametersOf(design);
     }

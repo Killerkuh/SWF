@@ -40,6 +40,12 @@ public class ParameterValues {
         return this;
     }
 
+    // Skips the builder's limits; only for presets, which are never stored
+    public <T> ParameterValues setUnchecked(Parameter<T> parameter, T value) {
+        values.put(parameter.getKey(), value);
+        return this;
+    }
+
     // Puts back values saved with copy()
     public void restore(ParameterValues saved) {
         values.clear();

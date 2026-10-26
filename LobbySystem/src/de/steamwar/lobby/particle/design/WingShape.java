@@ -21,24 +21,34 @@ package de.steamwar.lobby.particle.design;
 
 import de.steamwar.lobby.particle.DrawnWings;
 import de.steamwar.lobby.particle.WingDesign;
+import lombok.Getter;
+import org.bukkit.Material;
 
 // A wing shape of the wings design: either a fixed image or a shape drawn with a chosen number of points
 public class WingShape {
 
     private final WingDesign image;
     private final DrawnWings drawn;
+    @Getter
+    private final Material icon;
 
-    private WingShape(WingDesign image, DrawnWings drawn) {
+    private WingShape(WingDesign image, DrawnWings drawn, Material icon) {
         this.image = image;
         this.drawn = drawn;
+        this.icon = icon;
     }
 
+    public static WingShape image(WingDesign image, Material icon) {
+        return new WingShape(image, null, icon);
+    }
+
+    // Shapes only presets use, never shown in the builder
     public static WingShape image(WingDesign image) {
-        return new WingShape(image, null);
+        return image(image, Material.PHANTOM_MEMBRANE);
     }
 
-    public static WingShape drawn(DrawnWings drawn) {
-        return new WingShape(null, drawn);
+    public static WingShape drawn(DrawnWings drawn, Material icon) {
+        return new WingShape(null, drawn, icon);
     }
 
     public boolean isDrawn() {
