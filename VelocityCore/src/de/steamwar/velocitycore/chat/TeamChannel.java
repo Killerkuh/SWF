@@ -50,6 +50,11 @@ public class TeamChannel extends ChatChannel {
     }
 
     @Override
+    protected String iconColor() {
+        return "§e";
+    }
+
+    @Override
     protected Message icon(Chatter receiver) {
         return new Message("CHAT_ICON_TEAM");
     }

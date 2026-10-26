@@ -66,6 +66,13 @@ public abstract class ChatChannel {
     }
 
     /**
+     * @return the color of the channel icon if it is not the default channel of the receiver
+     */
+    protected String iconColor() {
+        return "§7";
+    }
+
+    /**
      * @return the text put into the chat input when clicking the channel icon to write a single message, null if there is none
      */
     protected String suggestion(Chatter receiver) {
@@ -131,7 +138,8 @@ public abstract class ChatChannel {
 
             Component msg = ChatFormat.withMentionHovers(receiver, format(receiver, sender, coloredMessage));
             if (icon(receiver) != null) {
-                Component icon = iconComponent(receiver, ChatManager.getDefault(receiver) == this ? "§e" : "§7");
+                // The default channel of the receiver is marked by a green icon
+                Component icon = iconComponent(receiver, ChatManager.getDefault(receiver) == this ? "§a" : iconColor());
                 msg = Component.text().append(icon).append(Component.text(" ")).append(msg).build();
             }
             receiver.sendMessage(msg);
