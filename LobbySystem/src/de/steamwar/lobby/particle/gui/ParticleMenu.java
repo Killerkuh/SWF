@@ -87,7 +87,7 @@ public class ParticleMenu {
                 });
             }
             List<String> lore = List.of(msg("PARTICLE_SLOT_CREATE", player));
-            return new SWItem(Material.GRAY_STAINED_GLASS_PANE, msg("PARTICLE_SLOT_EMPTY", player), lore, false, clickType -> {
+            return new SWItem(Material.FIREWORK_STAR, msg("PARTICLE_SLOT_EMPTY", player), lore, false, clickType -> {
                 lobbyPlayer.setSlot(index, new ParticleSlot(ParticleSlots.defaultName(index)));
                 SlotEditor.open(player, index);
             });
