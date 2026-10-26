@@ -20,6 +20,7 @@
 package de.steamwar.lobby.particle.design;
 
 import de.steamwar.lobby.particle.ParticleElement;
+import de.steamwar.lobby.particle.ParticleRequirement;
 import de.steamwar.lobby.particle.DrawnWings;
 import de.steamwar.lobby.particle.WingDesign;
 import de.steamwar.lobby.particle.elements.Circle;
@@ -102,7 +103,8 @@ public class Designs {
     public final ChoiceParameter<WingColoring> WING_COLORING = ChoiceParameter.ofEnum("coloring", "PARTICLE_PARAM_WING_COLORING", WingColoring.OVER_TIME);
     // Percent of the points shown each tick; fewer makes the wing twinkle and costs less
     public final IntParameter WING_SPARKLE = new IntParameter("sparkle", "PARTICLE_PARAM_WING_SPARKLE", 100, 10, 100);
-    public final ChoiceParameter<Wing.Motion> WING_MOTION = ChoiceParameter.ofEnum("motion", "PARTICLE_PARAM_WING_MOTION", Wing.Motion.NONE, motion -> motion == Wing.Motion.JUMP_BEAT);
+    public final ChoiceParameter<Wing.Motion> WING_MOTION = ChoiceParameter.ofEnum("motion", "PARTICLE_PARAM_WING_MOTION", Wing.Motion.NONE, motion -> false,
+            motion -> motion == Wing.Motion.BEAT_ON_JUMP ? Unlocks.WARGEAR_SEASON_2022.get() : ParticleRequirement.NO_REQUIRMENT);
     // Moving wings need to be redrawn often to look smooth; still ones are fine once a second
     private final int MOVING_WING_INTERVAL = 2;
     private final int STILL_WING_INTERVAL = 20;
@@ -112,14 +114,12 @@ public class Designs {
         public ParticleElement build(ParameterValues values, ParticleElement particle) {
             WingShape shape = values.get(WING_SHAPE);
             return new Wing(particle, values.get(WING_SIZE), shape.design(values.get(WING_DETAIL)),
-                    values.get(WING_COLORING) == WingColoring.ALONG_WING, values.get(WING_SPARKLE), values.get(WING_MOTION),
-                    values.get(EntryParameters.TOUCH) == Touches.JUMP_WINGS);
+                    values.get(WING_COLORING) == WingColoring.ALONG_WING, values.get(WING_SPARKLE), values.get(WING_MOTION));
         }
 
-        // The wing beat touch makes these wings beat instead of drawing wings of its own
         @Override
-        public boolean absorbsTouch(Touch touch) {
-            return touch == Touches.JUMP_WINGS;
+        public boolean redrawsAfterJump(ParameterValues values) {
+            return values.get(WING_MOTION) == Wing.Motion.BEAT_ON_JUMP;
         }
 
         @Override
@@ -141,7 +141,8 @@ public class Designs {
         @Override
         public void adjust(Parameter<?> changed, ParameterValues values) {
             if (changed != WING_MOTION) return;
-            boolean moving = values.get(WING_MOTION) != Wing.Motion.NONE;
+            // A beat on jumping is redrawn every tick only while it beats
+            boolean moving = values.get(WING_MOTION) == Wing.Motion.FLAP_SLOW || values.get(WING_MOTION) == Wing.Motion.FLAP_FAST;
             int interval = values.get(EntryParameters.INTERVAL);
             if (moving && interval > MOVING_WING_INTERVAL) {
                 values.set(EntryParameters.INTERVAL, MOVING_WING_INTERVAL);

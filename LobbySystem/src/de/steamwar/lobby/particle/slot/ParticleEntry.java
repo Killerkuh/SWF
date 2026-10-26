@@ -99,9 +99,7 @@ public class ParticleEntry {
         element = values.get(VISIBILITY).wrap(element);
 
         int interval = values.get(INTERVAL);
-        if (interval > 1 && design.absorbsTouch(values.get(TOUCH))) {
-            // The jump beat needs every tick to look smooth; outside of it the usual interval applies, and the
-            // extra redraws are not counted towards the budget
+        if (interval > 1 && design.redrawsAfterJump(values)) {
             element = new AfterJump(element, new Delayed(element, interval), Wing.JUMP_BEAT_TICKS);
         } else if (interval > 1) {
             element = new Delayed(element, interval);
@@ -174,28 +172,10 @@ public class ParticleEntry {
         return new LocationMutator(element, offsetX, offsetY, offsetZ);
     }
 
-    // The entry's touch with its placement and visibility, or null; touches ignore conditions and timing
-    public ParticleElement buildTouch() {
-        if (design.absorbsTouch(values.get(TOUCH))) {
-            return null;
-        }
-        ParticleElement touch = values.get(TOUCH).element().get();
-        if (touch == null) {
-            return null;
-        }
-        if (values.get(PLACEMENT) == Placement.BODY) {
-            touch = new BodyRelative(touch);
-        }
-        return new Always(values.get(VISIBILITY).wrap(touch));
-    }
-
-    // Shown only when the design, its chosen options, the touch and, for designs that use it, the particle type are unlocked
+    // Shown only when the design, its chosen options and, for designs that use it, the particle type are unlocked
     @SuppressWarnings("unchecked")
     public boolean isUnlocked(UnlockContext context) {
         if (!design.getRequirement().test(context)) {
-            return false;
-        }
-        if (!TOUCH.requirement(values.get(TOUCH)).test(context)) {
             return false;
         }
         for (Parameter<?> parameter : design.getParameters()) {
@@ -214,8 +194,7 @@ public class ParticleEntry {
     // Particle positions spawned per tick, used for the slot budget
     public double cost() {
         double perTick = design.usesEntryParticle() ? (double) design.points(values) * amount() : design.points(values);
-        int touchPoints = design.absorbsTouch(values.get(TOUCH)) ? 0 : values.get(TOUCH).points();
-        return perTick / values.get(INTERVAL) + touchPoints;
+        return perTick / values.get(INTERVAL);
     }
 
     public JsonObject toJson() {

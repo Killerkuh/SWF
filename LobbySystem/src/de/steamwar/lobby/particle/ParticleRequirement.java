@@ -244,6 +244,24 @@ public interface ParticleRequirement {
         }.or(SERVER_TEAM);
     }
 
+    // Met by meeting any of the requirements; the lore lists them one per line
+    static ParticleRequirement anyOf(ParticleRequirement... requirements) {
+        return new ParticleRequirement() {
+            @Override
+            public String getRequirementName(Player player) {
+                return java.util.Arrays.stream(requirements).map(requirement -> requirement.getRequirementName(player)).filter(Objects::nonNull).collect(Collectors.joining("\n"));
+            }
+
+            @Override
+            public boolean matches(UnlockContext context) {
+                for (ParticleRequirement requirement : requirements) {
+                    if (requirement.test(context)) return true;
+                }
+                return false;
+            }
+        };
+    }
+
     // The alternative is checked first, as it is usually the cheap server team check
     default ParticleRequirement or(ParticleRequirement particleRequirement) {
         return new ParticleRequirement() {

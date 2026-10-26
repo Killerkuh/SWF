@@ -72,9 +72,9 @@ public abstract class ParticleDesign {
         return false;
     }
 
-
-    // Whether the design shows the touch itself instead of the touch drawing its own particles
-    public boolean absorbsTouch(Touch touch) {
+    // Whether the design must be drawn every tick for a moment after a jump, whatever its interval; these extra
+    // redraws do not count towards the budget
+    public boolean redrawsAfterJump(ParameterValues values) {
         return false;
     }
 

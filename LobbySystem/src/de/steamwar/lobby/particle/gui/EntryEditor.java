@@ -119,21 +119,20 @@ class EntryEditor {
 
         inventory.setItem(ROW_DESIGN * 9 + FIRST_SETTING, new SWItem(design.getIcon(), designName(design, player), List.of(msg("PARTICLE_VALUE_CLICK", player)), false,
                 clickType -> Pickers.design(player, design, picked -> changeDesign(context, picked), context::reopen)));
-        inventory.setItem(ROW_DESIGN * 9 + FIRST_SETTING + 1, parameterItem(context, TOUCH));
         if (design.usesEntryParticle()) {
-            inventory.setItem(ROW_DESIGN * 9 + FIRST_SETTING + 2, parameterItem(context, PARTICLE));
+            inventory.setItem(ROW_DESIGN * 9 + FIRST_SETTING + 1, parameterItem(context, PARTICLE));
             ParticleType type = entry.getValues().get(PARTICLE);
             if (type.usesColors()) {
-                inventory.setItem(ROW_DESIGN * 9 + FIRST_SETTING + 3, parameterItem(context, COLORS));
+                inventory.setItem(ROW_DESIGN * 9 + FIRST_SETTING + 2, parameterItem(context, COLORS));
             } else if (type.usesBlock()) {
-                inventory.setItem(ROW_DESIGN * 9 + FIRST_SETTING + 3, parameterItem(context, BLOCK));
+                inventory.setItem(ROW_DESIGN * 9 + FIRST_SETTING + 2, parameterItem(context, BLOCK));
             }
             // The trail target follows the particle; its duration goes to the end of the particle row
             List<Parameter<?>> particleRow = new ArrayList<>(design.replacesAmount(entry.getValues()) ? List.of(SPEED, SPREAD_X, SPREAD_Y, SPREAD_Z) : List.of(COUNT, SPEED, SPREAD_X, SPREAD_Y, SPREAD_Z));
             if (type.isTrail()) {
                 List<Parameter<?>> target = List.of(TRAIL_TARGET_X, TRAIL_TARGET_Y, TRAIL_TARGET_Z);
                 for (int i = 0; i < target.size(); i++) {
-                    inventory.setItem(ROW_DESIGN * 9 + FIRST_SETTING + 4 + i, parameterItem(context, target.get(i)));
+                    inventory.setItem(ROW_DESIGN * 9 + FIRST_SETTING + 3 + i, parameterItem(context, target.get(i)));
                 }
                 particleRow.add(TRAIL_DURATION);
             }
@@ -190,7 +189,6 @@ class EntryEditor {
         if (parameter == COLORS) icon = Material.RED_DYE;
         if (parameter == BLOCK) icon = (Material) value;
         if (value instanceof WingShape shape) icon = shape.getIcon();
-        if (value instanceof Touch touch) icon = touch.icon();
 
         return new SWItem(icon, name(parameter.getNameKey(), player), lore, false, clickType -> {
             if (parameter instanceof BooleanParameter toggle) {
@@ -258,7 +256,6 @@ class EntryEditor {
     private Material choiceIcon(Object value) {
         if (value instanceof ParticleType type) return type.getIcon();
         if (value instanceof WingShape shape) return shape.getIcon();
-        if (value instanceof Touch touch) return touch.icon();
         if (value instanceof Material material) return material;
         return Material.LEVER;
     }

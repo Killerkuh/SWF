@@ -30,21 +30,21 @@ import java.util.Deque;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-// Leaves a print every half step on the ground and keeps showing it for a while after the player walked on
+// Leaves a print every given distance on the ground and keeps showing it for a while after the player walked on
 public class Footprints extends DelegatingParticleElement {
-
-    private static final double STEP = 0.6;
 
     private record Print(Location location, int age) {
     }
 
     private final int lifetime;
+    private final double step;
     // Weak keys drop players once they quit
     private final Map<Player, Deque<Print>> prints = new WeakHashMap<>();
 
-    public Footprints(ParticleElement particleElement, int lifetime) {
+    public Footprints(ParticleElement particleElement, int lifetime, double step) {
         super(particleElement);
         this.lifetime = lifetime;
+        this.step = step;
     }
 
     @Override
@@ -54,7 +54,7 @@ public class Footprints extends DelegatingParticleElement {
         Deque<Print> playerPrints = prints.computeIfAbsent(player, key -> new ArrayDeque<>());
         Location feet = player.getLocation();
         Print last = playerPrints.peekLast();
-        if (player.isOnGround() && (last == null || last.location().getWorld() != feet.getWorld() || last.location().distanceSquared(feet) > STEP * STEP)) {
+        if (player.isOnGround() && (last == null || last.location().getWorld() != feet.getWorld() || last.location().distanceSquared(feet) > step * step)) {
             playerPrints.addLast(new Print(feet, 0));
         }
 

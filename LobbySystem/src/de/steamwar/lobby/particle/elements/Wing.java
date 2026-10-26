@@ -33,8 +33,8 @@ public class Wing extends DelegatingParticleElement {
         NONE,
         FLAP_SLOW,
         FLAP_FAST,
-        // One wing beat after each jump and none otherwise; only for a reward
-        JUMP_BEAT,
+        // One wing beat after each jump; unlocked by a reward
+        BEAT_ON_JUMP,
     }
 
     // Wings stand slightly open when idle and open further the faster the player moves
@@ -51,8 +51,6 @@ public class Wing extends DelegatingParticleElement {
     // Share of the points shown each tick, in percent; below 100 the wing twinkles
     private int density = 100;
     private Motion motion = Motion.NONE;
-    // An extra beat after each jump on top of the motion
-    private boolean beatOnJump;
     private double widest;
 
     public Wing(ParticleElement particleElement, double size, WingDesign wingDesign) {
@@ -71,16 +69,8 @@ public class Wing extends DelegatingParticleElement {
         }
     }
 
-    public Wing(ParticleElement particleElement, double size, WingDesign wingDesign, boolean colorAlongWing, int density, Motion motion, boolean beatOnJump) {
-        this(particleElement, size, wingDesign, colorAlongWing, density, motion);
-        this.beatOnJump = beatOnJump;
-    }
-
     @Override
     public void tick(ParticleTickData particleTickData) {
-        if (motion == Motion.JUMP_BEAT && BodyMotion.ticksSinceJump(particleTickData.getPlayer()) > JUMP_BEAT_TICKS) {
-            return;
-        }
         double ticks = particleTickData.getDeg() * 10;
         double open = Math.toRadians(openDegrees(particleTickData, ticks));
         double cos = Math.cos(open), sin = Math.sin(open);
@@ -115,13 +105,10 @@ public class Wing extends DelegatingParticleElement {
     private double openDegrees(ParticleTickData particleTickData, double ticks) {
         double speed = Math.min(1, BodyMotion.speed(particleTickData.getPlayer()) / FULL_OPEN_SPEED);
         double open = IDLE_OPEN_DEGREES + (MOVING_OPEN_DEGREES - IDLE_OPEN_DEGREES) * speed;
-        if (beatOnJump) {
-            open += jumpBeat(particleTickData);
-        }
         return switch (motion) {
             case FLAP_SLOW -> open + FLAP_DEGREES * Math.sin(2 * Math.PI * ticks / 20);
             case FLAP_FAST -> open + FLAP_DEGREES * Math.sin(2 * Math.PI * ticks / 10);
-            case JUMP_BEAT -> open + jumpBeat(particleTickData);
+            case BEAT_ON_JUMP -> open + jumpBeat(particleTickData);
             default -> open;
         };
     }

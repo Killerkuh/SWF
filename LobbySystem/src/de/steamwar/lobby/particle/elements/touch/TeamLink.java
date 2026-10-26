@@ -34,18 +34,19 @@ import java.util.WeakHashMap;
 // A line of particles between nearby players who show the same reward. Each pair is drawn by only one of them.
 public class TeamLink extends DelegatingParticleElement {
 
-    private static final double RANGE = 8;
-    private static final double SPACING = 0.5;
+    public static final double RANGE = 8;
     private static final double CHEST = 1.2;
 
     // Per reward, who showed it in which tick
     private static final Map<String, Map<Player, Long>> SHOWING = new HashMap<>();
 
     private final String reward;
+    private final double spacing;
 
-    public TeamLink(String reward, ParticleElement particleElement) {
+    public TeamLink(String reward, ParticleElement particleElement, double spacing) {
         super(particleElement);
         this.reward = reward;
+        this.spacing = spacing;
     }
 
     @Override
@@ -64,7 +65,7 @@ public class TeamLink extends DelegatingParticleElement {
             if (to.getWorld() != from.getWorld() || to.distanceSquared(from) > RANGE * RANGE) continue;
 
             Vector step = to.toVector().subtract(from.toVector());
-            int points = (int) Math.ceil(step.length() / SPACING);
+            int points = (int) Math.ceil(step.length() / spacing);
             step.multiply(1.0 / points);
             for (int i = 1; i < points; i++) {
                 particleElement.tick(particleTickData.withLocation(from.clone().add(step.clone().multiply(i))));

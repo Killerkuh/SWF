@@ -107,7 +107,7 @@ class ParticleGuiText {
         String name = requirement.getRequirementName(player);
         if (name != null) {
             lore.add(msg("PARTICLE_UNLOCKED_BY", player));
-            lore.add(name);
+            lore.addAll(List.of(name.split("\n")));
         }
         return lore;
     }
@@ -119,9 +119,6 @@ class ParticleGuiText {
         lore.add(msg("PARTICLE_ENTRY_DESIGN", player, designName(entry.getDesign(), player)));
         if (entry.getDesign().usesEntryParticle()) {
             lore.add(msg("PARTICLE_ENTRY_PARTICLE", player, particleName(values.get(PARTICLE), player)));
-        }
-        if (values.get(TOUCH) != Touches.NONE) {
-            lore.add(msg("PARTICLE_ENTRY_TOUCH", player, choiceName(TOUCH, values.get(TOUCH), player)));
         }
         lore.add("§8- " + choiceName(TICK_MODE, values.get(TICK_MODE), player));
         addCondition(lore, MOVEMENT, values.get(MOVEMENT), Movement.ANY, player);

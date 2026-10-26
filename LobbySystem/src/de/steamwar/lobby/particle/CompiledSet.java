@@ -44,10 +44,6 @@ public class CompiledSet {
         for (ParticleEntry entry : particleSet.getEntries()) {
             if (entry.isUnlocked(context)) {
                 compiledSet.add(entry.build());
-                ParticleElement touch = entry.buildTouch();
-                if (touch != null) {
-                    compiledSet.add(touch);
-                }
             }
         }
         return compiledSet;
