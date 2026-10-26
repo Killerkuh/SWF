@@ -32,8 +32,6 @@ public class FixedDesign extends ParticleDesign {
     private final int points;
     private final Consumer<ParameterValues> defaults;
     private final Supplier<ParticleElement> shape;
-    private Supplier<ParticleElement> touch;
-    private int touchPoints;
 
     public FixedDesign(String id, Material icon, String nameKey, ParticleRequirement requirement, int points, Consumer<ParameterValues> defaults, Supplier<ParticleElement> shape) {
         super(id, icon, nameKey, DesignVisibility.REWARD, requirement);
@@ -47,21 +45,9 @@ public class FixedDesign extends ParticleDesign {
         return shape.get();
     }
 
-    // Adds the reward's unique touch; its points count towards the slot budget
-    public FixedDesign withTouch(int touchPoints, Supplier<ParticleElement> touch) {
-        this.touchPoints = touchPoints;
-        this.touch = touch;
-        return this;
-    }
-
-    @Override
-    public ParticleElement touch() {
-        return touch == null ? null : touch.get();
-    }
-
     @Override
     public int points(ParameterValues values) {
-        return points + touchPoints;
+        return points;
     }
 
     @Override

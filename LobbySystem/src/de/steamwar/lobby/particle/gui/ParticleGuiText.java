@@ -120,6 +120,9 @@ class ParticleGuiText {
         if (entry.getDesign().usesEntryParticle()) {
             lore.add(msg("PARTICLE_ENTRY_PARTICLE", player, particleName(values.get(PARTICLE), player)));
         }
+        if (values.get(TOUCH) != Touches.NONE) {
+            lore.add(msg("PARTICLE_ENTRY_TOUCH", player, choiceName(TOUCH, values.get(TOUCH), player)));
+        }
         lore.add("§8- " + choiceName(TICK_MODE, values.get(TICK_MODE), player));
         addCondition(lore, MOVEMENT, values.get(MOVEMENT), Movement.ANY, player);
         addCondition(lore, GLIDING, values.get(GLIDING), Gliding.ANY, player);

@@ -185,7 +185,7 @@ public enum ParticleType {
     public ParticleRequirement getRequirement() {
         return switch (this) {
             case CHERRY_LEAVES, PALE_OAK_LEAVES, TINTED_LEAVES -> ParticleRequirement.SERVER_TEAM;
-            case CAMPFIRE_COSY_SMOKE -> RewardDesigns.EVENT_PARTICIPATION_HELLS_BELLS.getRequirement();
+            case CAMPFIRE_COSY_SMOKE -> Unlocks.HELLS_BELLS.get();
             default -> ParticleRequirement.NO_REQUIRMENT;
         };
     }

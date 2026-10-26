@@ -169,9 +169,9 @@ public class ParticleEntry {
         return new LocationMutator(element, offsetX, offsetY, offsetZ);
     }
 
-    // The design's touch with the entry's placement and visibility, or null; touches ignore conditions and timing
+    // The entry's touch with its placement and visibility, or null; touches ignore conditions and timing
     public ParticleElement buildTouch() {
-        ParticleElement touch = design.touch();
+        ParticleElement touch = values.get(TOUCH).element().get();
         if (touch == null) {
             return null;
         }
@@ -181,10 +181,13 @@ public class ParticleEntry {
         return new Always(values.get(VISIBILITY).wrap(touch));
     }
 
-    // Shown only when the design, its chosen options and, for designs that use it, the particle type are unlocked
+    // Shown only when the design, its chosen options, the touch and, for designs that use it, the particle type are unlocked
     @SuppressWarnings("unchecked")
     public boolean isUnlocked(UnlockContext context) {
         if (!design.getRequirement().test(context)) {
+            return false;
+        }
+        if (!TOUCH.requirement(values.get(TOUCH)).test(context)) {
             return false;
         }
         for (Parameter<?> parameter : design.getParameters()) {
@@ -203,7 +206,7 @@ public class ParticleEntry {
     // Particle positions spawned per tick, used for the slot budget
     public double cost() {
         double perTick = design.usesEntryParticle() ? (double) design.points(values) * amount() : design.points(values);
-        return perTick / values.get(INTERVAL);
+        return perTick / values.get(INTERVAL) + values.get(TOUCH).points();
     }
 
     public JsonObject toJson() {
