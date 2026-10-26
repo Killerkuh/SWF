@@ -19,6 +19,7 @@
 
 package de.steamwar.lobby.particle.design;
 
+import de.steamwar.lobby.particle.ParticleRequirement;
 import de.steamwar.lobby.particle.ParticleElement;
 import de.steamwar.lobby.particle.elements.*;
 import de.steamwar.lobby.particle.elements.custom.NonMoving;
@@ -41,6 +42,13 @@ public class EntryParameters {
     public enum Placement {
         WORLD,
         BODY,
+    }
+
+    // Enchanting glyphs can fly between each point and the player instead of floating down
+    public enum GlyphFlight {
+        NORMAL,
+        INTO_PLAYER,
+        OUT_OF_PLAYER,
     }
 
     public enum Movement {
@@ -196,6 +204,12 @@ public class EntryParameters {
     public final DoubleParameter TRAIL_TARGET_X = new DoubleParameter("trailTargetX", "PARTICLE_PARAM_TRAIL_TARGET_X", 0, -5, 5, 0.1);
     public final DoubleParameter TRAIL_TARGET_Y = new DoubleParameter("trailTargetY", "PARTICLE_PARAM_TRAIL_TARGET_Y", 1, -5, 5, 0.1);
     public final DoubleParameter TRAIL_TARGET_Z = new DoubleParameter("trailTargetZ", "PARTICLE_PARAM_TRAIL_TARGET_Z", 0, -5, 5, 0.1);
+    public final ChoiceParameter<GlyphFlight> GLYPH_FLIGHT = ChoiceParameter.ofEnum("glyphFlight", "PARTICLE_PARAM_GLYPH_FLIGHT", GlyphFlight.NORMAL, flight -> false,
+            flight -> switch (flight) {
+                case NORMAL -> ParticleRequirement.NO_REQUIRMENT;
+                case INTO_PLAYER -> Unlocks.WARGEAR_SEASON_PLACEMENT.get();
+                case OUT_OF_PLAYER -> Unlocks.WARGEAR_SEASON.get();
+            });
     public final ChoiceParameter<Placement> PLACEMENT = ChoiceParameter.ofEnum("placement", "PARTICLE_PARAM_PLACEMENT", Placement.WORLD);
     public final ChoiceParameter<TickMode> TICK_MODE = ChoiceParameter.ofEnum("tickMode", "PARTICLE_PARAM_TICK_MODE", TickMode.MOVE);
     public final ChoiceParameter<Movement> MOVEMENT = ChoiceParameter.ofEnum("movement", "PARTICLE_PARAM_MOVEMENT", Movement.ANY);
@@ -205,7 +219,7 @@ public class EntryParameters {
     public final ChoiceParameter<Visibility> VISIBILITY = ChoiceParameter.ofEnum("visibility", "PARTICLE_PARAM_VISIBILITY", Visibility.EVERYONE);
 
     public final List<Parameter<?>> ALL = List.of(
-            PARTICLE, COUNT, SPREAD_X, SPREAD_Y, SPREAD_Z, SPEED, COLORS, BLOCK,
+            PARTICLE, GLYPH_FLIGHT, COUNT, SPREAD_X, SPREAD_Y, SPREAD_Z, SPEED, COLORS, BLOCK,
             TRAIL_DURATION, TRAIL_TARGET_X, TRAIL_TARGET_Y, TRAIL_TARGET_Z,
             OFFSET_X, OFFSET_Y, OFFSET_Z, PLACEMENT, INTERVAL, TICK_MODE,
             MOVEMENT, GLIDING, GROUND, SNEAK, VISIBILITY

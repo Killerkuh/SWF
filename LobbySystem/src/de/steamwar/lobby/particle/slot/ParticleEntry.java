@@ -28,6 +28,7 @@ import de.steamwar.lobby.particle.UnlockContext;
 import de.steamwar.lobby.particle.design.*;
 import de.steamwar.lobby.particle.elements.*;
 import de.steamwar.lobby.particle.elements.touch.AfterJump;
+import de.steamwar.lobby.particle.elements.touch.GlyphPath;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -149,6 +150,10 @@ public class ParticleEntry {
             case ZERO_FLOAT -> (tick, location) -> 0f;
         };
 
+        if (type == ParticleType.ENCHANT && values.get(GLYPH_FLIGHT) != GlyphFlight.NORMAL) {
+            GlyphPath.Direction direction = values.get(GLYPH_FLIGHT) == GlyphFlight.INTO_PLAYER ? GlyphPath.Direction.INTO_PLAYER : GlyphPath.Direction.OUT_OF_PLAYER;
+            return new GlyphPath(direction, spreadX, spreadY, spreadZ, count);
+        }
         if (type.isDust()) {
             return new DustParticle(type.getParticle(), spreadX, spreadY, spreadZ, speed, count, gradient);
         }
@@ -183,7 +188,11 @@ public class ParticleEntry {
                 return false;
             }
         }
-        return !design.usesEntryParticle() || PARTICLE.requirement(values.get(PARTICLE)).test(context);
+        if (!design.usesEntryParticle()) {
+            return true;
+        }
+        ParticleType type = values.get(PARTICLE);
+        return type.getRequirement().test(context) && (type != ParticleType.ENCHANT || GLYPH_FLIGHT.requirement(values.get(GLYPH_FLIGHT)).test(context));
     }
 
     // Particles each point spawns; designs that set their own point count replace the amount with 1
