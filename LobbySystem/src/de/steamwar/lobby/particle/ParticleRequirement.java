@@ -77,6 +77,17 @@ public interface ParticleRequirement {
             return context.getUser().getTeam() != 0;
         }
     };
+    ParticleRequirement EVENT_PARTICIPATION = new ParticleRequirement() {
+        @Override
+        public String getRequirementName(Player player) {
+            return LobbySystem.getMessage().parse("PARTICLE_UNLOCKED_BY_EVENT", player);
+        }
+
+        @Override
+        public boolean test(UnlockContext context) {
+            return !context.getEvents().isEmpty();
+        }
+    }.or(SERVER_TEAM);
     ParticleRequirement EGG_HUNT_EASY = _easterEggHuntDifficulty(EggDifficulty.EASY);
     ParticleRequirement EGG_HUNT_MEDIUM = _easterEggHuntDifficulty(EggDifficulty.MEDIUM);
     ParticleRequirement EGG_HUNT_HARD = _easterEggHuntDifficulty(EggDifficulty.HARD);

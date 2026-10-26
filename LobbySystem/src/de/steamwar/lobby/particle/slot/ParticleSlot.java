@@ -95,6 +95,7 @@ public class ParticleSlot implements ParticleSet {
         JsonElement entries = json.get("entries");
         if (entries != null && entries.isJsonArray()) {
             for (JsonElement element : entries.getAsJsonArray()) {
+                if (slot.entries.size() >= ParticleSlots.MAX_ENTRIES) break;
                 if (!element.isJsonObject()) continue;
                 ParticleEntry entry = ParticleEntry.fromJson(element.getAsJsonObject());
                 if (entry != null) {
