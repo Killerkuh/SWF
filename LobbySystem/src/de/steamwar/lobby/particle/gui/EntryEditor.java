@@ -86,7 +86,9 @@ class EntryEditor {
             Map.entry(Designs.CIRCLE_RISE, Material.LADDER),
             Map.entry(Designs.CIRCLE_RISE_SPEED, Material.RABBIT_FOOT),
             Map.entry(Designs.WING_IMAGE, Material.PHANTOM_MEMBRANE),
-            Map.entry(Designs.WING_SIZE, Material.SCAFFOLDING)
+            Map.entry(Designs.WING_SIZE, Material.SCAFFOLDING),
+            Map.entry(Designs.DRAWN_SHAPE, Material.FEATHER),
+            Map.entry(Designs.WING_DETAIL, Material.AMETHYST_SHARD)
     );
 
     private record Context(Player player, SteamwarUser user, int index, int entryIndex, ParticleSlot slot, ParticleEntry entry) {
