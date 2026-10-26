@@ -40,6 +40,12 @@ public class ParameterValues {
         return this;
     }
 
+    // Puts back values saved with copy()
+    public void restore(ParameterValues saved) {
+        values.clear();
+        values.putAll(saved.values);
+    }
+
     public ParameterValues copy() {
         ParameterValues copy = new ParameterValues();
         copy.values.putAll(values);

@@ -101,13 +101,17 @@ public class Designs {
     public final ChoiceParameter<WingColoring> WING_COLORING = ChoiceParameter.ofEnum("coloring", "PARTICLE_PARAM_WING_COLORING", WingColoring.OVER_TIME);
     // Percent of the points shown each tick; fewer makes the wing twinkle and costs less
     public final IntParameter WING_SPARKLE = new IntParameter("sparkle", "PARTICLE_PARAM_WING_SPARKLE", 100, 10, 100);
+    public final ChoiceParameter<Wing.Motion> WING_MOTION = ChoiceParameter.ofEnum("motion", "PARTICLE_PARAM_WING_MOTION", Wing.Motion.NONE);
+    // Moving wings need to be redrawn often to look smooth; still ones are fine once a second
+    private final int MOVING_WING_INTERVAL = 2;
+    private final int STILL_WING_INTERVAL = 20;
 
-    public final ParticleDesign WING = new ParticleDesign("wing", Material.ELYTRA, "PARTICLE_DESIGN_WING", WING_SHAPE, WING_DETAIL, WING_SIZE, WING_COLORING, WING_SPARKLE) {
+    public final ParticleDesign WING = new ParticleDesign("wing", Material.ELYTRA, "PARTICLE_DESIGN_WING", WING_SHAPE, WING_DETAIL, WING_SIZE, WING_COLORING, WING_SPARKLE, WING_MOTION) {
         @Override
         public ParticleElement build(ParameterValues values, ParticleElement particle) {
             WingShape shape = values.get(WING_SHAPE);
             return new Wing(particle, values.get(WING_SIZE), shape.design(values.get(WING_DETAIL)),
-                    values.get(WING_COLORING) == WingColoring.ALONG_WING, values.get(WING_SPARKLE));
+                    values.get(WING_COLORING) == WingColoring.ALONG_WING, values.get(WING_SPARKLE), values.get(WING_MOTION));
         }
 
         @Override
@@ -126,13 +130,24 @@ public class Designs {
             return values.get(WING_SHAPE).isDrawn();
         }
 
+        @Override
+        public void adjust(Parameter<?> changed, ParameterValues values) {
+            if (changed != WING_MOTION) return;
+            int interval = values.get(EntryParameters.INTERVAL);
+            if (values.get(WING_MOTION) != Wing.Motion.NONE && interval > MOVING_WING_INTERVAL) {
+                values.set(EntryParameters.INTERVAL, MOVING_WING_INTERVAL);
+            } else if (values.get(WING_MOTION) == Wing.Motion.NONE && interval == MOVING_WING_INTERVAL) {
+                values.set(EntryParameters.INTERVAL, STILL_WING_INTERVAL);
+            }
+        }
+
         // Image wings spawn a particle on every pixel, so they start sparse, and sit on the back even while gliding
         @Override
         public void applyDefaults(ParameterValues values) {
             values.set(EntryParameters.COUNT, 1)
                     .set(EntryParameters.SPEED, 0.0)
                     .set(EntryParameters.TICK_MODE, EntryParameters.TickMode.ALWAYS)
-                    .set(EntryParameters.INTERVAL, 20)
+                    .set(EntryParameters.INTERVAL, STILL_WING_INTERVAL)
                     .set(EntryParameters.PLACEMENT, EntryParameters.Placement.BODY);
         }
     };

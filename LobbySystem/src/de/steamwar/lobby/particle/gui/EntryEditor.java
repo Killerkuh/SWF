@@ -89,7 +89,8 @@ class EntryEditor {
             Map.entry(Designs.WING_SIZE, Material.SCAFFOLDING),
             Map.entry(Designs.WING_DETAIL, Material.AMETHYST_SHARD),
             Map.entry(Designs.WING_COLORING, Material.CYAN_DYE),
-            Map.entry(Designs.WING_SPARKLE, Material.AMETHYST_CLUSTER)
+            Map.entry(Designs.WING_SPARKLE, Material.AMETHYST_CLUSTER),
+            Map.entry(Designs.WING_MOTION, Material.FEATHER)
     );
 
     private record Context(Player player, SteamwarUser user, int index, int entryIndex, ParticleSlot slot, ParticleEntry entry) {
@@ -261,9 +262,11 @@ class EntryEditor {
             return true;
         }
         double previousCost = context.slot().cost();
+        ParameterValues saved = context.entry().getValues().copy();
         context.entry().getValues().set(parameter, value);
+        context.entry().getDesign().adjust(parameter, context.entry().getValues());
         if (!SlotEditor.allows(context.user(), context.slot(), previousCost)) {
-            context.entry().getValues().set(parameter, previous);
+            context.entry().getValues().restore(saved);
             LobbySystem.getMessage().send("PARTICLE_SLOT_OVER_BUDGET", context.player());
             return false;
         }

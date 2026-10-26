@@ -72,6 +72,10 @@ public abstract class ParticleDesign {
         return false;
     }
 
+    // Called after a design setting changed, to adjust others that depend on it
+    public void adjust(Parameter<?> changed, ParameterValues values) {
+    }
+
     // Sets the conditions and timing a new entry of this design starts with
     public void applyDefaults(ParameterValues values) {
     }

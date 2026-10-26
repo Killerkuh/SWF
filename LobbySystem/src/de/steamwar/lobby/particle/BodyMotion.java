@@ -26,11 +26,12 @@ import org.bukkit.entity.Player;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-// The direction a player's body faces, worked out the way the Minecraft client turns the body, because the server's
-// own body rotation for players does not follow what other players see. Walking turns the body towards the walking
-// direction, and standing still it only turns once the head looks more than 50 degrees to the side.
+// How a player's body moves: the direction it faces, worked out the way the Minecraft client turns the body, because
+// the server's own body rotation for players does not follow what other players see, and how fast it moves.
+// Walking turns the body towards the walking direction; standing still it only turns once the head looks more than
+// 50 degrees to the side.
 @UtilityClass
-public class BodyYaw {
+public class BodyMotion {
 
     private final float MAX_HEAD_TURN = 50;
     private final double MOVING = 0.0025;
@@ -40,7 +41,10 @@ public class BodyYaw {
     private static class State {
         private float body;
         private double x;
+        private double y;
         private double z;
+        // Blocks per tick, smoothed so single steps do not jerk the wings
+        private double speed;
     }
 
     // Called once per server tick for every online player
@@ -51,6 +55,7 @@ public class BodyYaw {
             state = new State();
             state.body = location.getYaw();
             state.x = location.getX();
+            state.y = location.getY();
             state.z = location.getZ();
             states.put(player, state);
             return;
@@ -58,9 +63,12 @@ public class BodyYaw {
 
         float head = location.getYaw();
         double dx = location.getX() - state.x;
+        double dy = location.getY() - state.y;
         double dz = location.getZ() - state.z;
         state.x = location.getX();
+        state.y = location.getY();
         state.z = location.getZ();
+        state.speed = state.speed * 0.8 + Math.sqrt(dx * dx + dy * dy + dz * dz) * 0.2;
 
         float target = state.body;
         if (dx * dx + dz * dz > MOVING) {
@@ -79,9 +87,15 @@ public class BodyYaw {
     }
 
     // The tracked body direction in degrees, or the head direction for players not tracked yet
-    public float of(Player player) {
+    public float yaw(Player player) {
         State state = states.get(player);
         return state == null ? player.getLocation().getYaw() : state.body;
+    }
+
+    // Smoothed speed in blocks per tick; sprinting is about 0.28, fast elytra flight well above 1
+    public double speed(Player player) {
+        State state = states.get(player);
+        return state == null ? 0 : state.speed;
     }
 
     private float wrap(float degrees) {

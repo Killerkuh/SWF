@@ -20,7 +20,7 @@
 package de.steamwar.lobby.particle.elements;
 
 import de.steamwar.lobby.particle.BodyFrame;
-import de.steamwar.lobby.particle.BodyYaw;
+import de.steamwar.lobby.particle.BodyMotion;
 import de.steamwar.lobby.particle.ParticleElement;
 import de.steamwar.lobby.particle.ParticleTickData;
 import de.steamwar.lobby.particle.WingDesign;
@@ -29,12 +29,27 @@ import org.bukkit.util.Vector;
 
 public class Wing extends DelegatingParticleElement {
 
+    public enum Motion {
+        NONE,
+        FLAP_SLOW,
+        FLAP_FAST,
+        BREATHE,
+    }
+
+    // Wings stand slightly open when idle and open further the faster the player moves
+    private static final double IDLE_OPEN_DEGREES = 5;
+    private static final double MOVING_OPEN_DEGREES = 15;
+    private static final double FULL_OPEN_SPEED = 0.6;
+    private static final double FLAP_DEGREES = 25;
+    private static final double BREATHE_SCALE = 0.08;
+
     private double size;
     private WingDesign wingDesign;
     // Colour each point by its distance from the spine instead of by time
     private boolean colorAlongWing;
     // Share of the points shown each tick, in percent; below 100 the wing twinkles
     private int density = 100;
+    private Motion motion = Motion.NONE;
     private double widest;
 
     public Wing(ParticleElement particleElement, double size, WingDesign wingDesign) {
@@ -43,10 +58,11 @@ public class Wing extends DelegatingParticleElement {
         this.wingDesign = wingDesign;
     }
 
-    public Wing(ParticleElement particleElement, double size, WingDesign wingDesign, boolean colorAlongWing, int density) {
+    public Wing(ParticleElement particleElement, double size, WingDesign wingDesign, boolean colorAlongWing, int density, Motion motion) {
         this(particleElement, size, wingDesign);
         this.colorAlongWing = colorAlongWing;
         this.density = density;
+        this.motion = motion;
         for (Vector vector : wingDesign.getVectors()) {
             widest = Math.max(widest, Math.abs(vector.getX()));
         }
@@ -54,28 +70,46 @@ public class Wing extends DelegatingParticleElement {
 
     @Override
     public void tick(ParticleTickData particleTickData) {
+        double ticks = particleTickData.getDeg() * 10;
+        double open = Math.toRadians(openDegrees(particleTickData, ticks));
+        double cos = Math.cos(open), sin = Math.sin(open);
+        double scale = size * (motion == Motion.BREATHE ? 1 + BREATHE_SCALE * Math.sin(2 * Math.PI * ticks / 40) : 1);
+        double sneak = particleTickData.getPlayer().isSneaking() ? 0.5 : 0;
+
         BodyFrame frame = particleTickData.getFrame();
         if (frame != null) {
             // Half a block behind the back, so the wings stay on the back even while gliding
-            double sneak = particleTickData.getPlayer().isSneaking() ? 0.5 : 0;
             Location base = particleTickData.getLocation();
             for (Vector dVector : wingDesign.getVectors()) {
                 if (hidden()) continue;
-                Vector local = frame.local(dVector.getX() * size, 0.6 + dVector.getY() * size - sneak, -0.5);
+                double out = dVector.getX() * scale;
+                Vector local = frame.local(out * cos, 0.6 + dVector.getY() * scale - sneak, -0.5 - Math.abs(out) * sin);
                 particleElement.tick(shaded(particleTickData, dVector).withLocation(base.clone().add(local)));
             }
             return;
         }
         for (Vector dVector : wingDesign.getVectors()) {
             if (hidden()) continue;
-            Vector vector = new Vector(dVector.getX() * size, 0.6 + dVector.getY() * size - (particleTickData.getPlayer().isSneaking() ? 0.5 : 0), 0.5);
-            vector.rotateAroundY(Math.toRadians(BodyYaw.of(particleTickData.getPlayer()) * -1));
+            double out = dVector.getX() * scale;
+            Vector vector = new Vector(out * cos, 0.6 + dVector.getY() * scale - sneak, 0.5 + Math.abs(out) * sin);
+            vector.rotateAroundY(Math.toRadians(BodyMotion.yaw(particleTickData.getPlayer()) * -1));
             vector.setX(-vector.getX());
             vector.setZ(-vector.getZ());
             Location location = particleTickData.getPlayer().getLocation().clone().add(vector);
             ParticleTickData current = shaded(particleTickData, dVector).withLocation(location);
             particleElement.tick(current);
         }
+    }
+
+    // How far each half is turned back around the spine; flapping swings it back and forth
+    private double openDegrees(ParticleTickData particleTickData, double ticks) {
+        double speed = Math.min(1, BodyMotion.speed(particleTickData.getPlayer()) / FULL_OPEN_SPEED);
+        double open = IDLE_OPEN_DEGREES + (MOVING_OPEN_DEGREES - IDLE_OPEN_DEGREES) * speed;
+        return switch (motion) {
+            case FLAP_SLOW -> open + FLAP_DEGREES * Math.sin(2 * Math.PI * ticks / 20);
+            case FLAP_FAST -> open + FLAP_DEGREES * Math.sin(2 * Math.PI * ticks / 10);
+            default -> open;
+        };
     }
 
     // Full wings never draw a random number, so presets keep their exact look
