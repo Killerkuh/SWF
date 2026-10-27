@@ -25,8 +25,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.entity.Player;
 
 public interface AccessPrivilegeProvider {
-    boolean isEveryonePrivilegedToAccessAllDataWithinChunk(int chunkX, int chunkZ);
-
     /**
      * Resolves everything that can change concurrently about this player once.
      * The result is used for all decisions of one outgoing packet (including all packets of a bundle).
@@ -40,6 +38,11 @@ public interface AccessPrivilegeProvider {
      */
     interface ForPlayer {
         Player getPlayer();
+
+        /**
+         * @return true if nothing within this chunk is restricted for this player, so the chunk may be sent unmodified
+         */
+        boolean canAccessAllDataWithinChunk(int chunkX, int chunkZ);
 
         boolean canAccessPosition(int blockX, int blockY, int blockZ);
 

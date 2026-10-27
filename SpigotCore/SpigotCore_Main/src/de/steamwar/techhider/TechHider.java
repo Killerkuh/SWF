@@ -530,7 +530,7 @@ public class TechHider {
     }
 
     private ClientboundLevelChunkWithLightPacket processChunkWithLight(ForPlayer access, ClientboundLevelChunkWithLightPacket packet) {
-        if (privilegeProvider.isEveryonePrivilegedToAccessAllDataWithinChunk(packet.getX(), packet.getZ())) {
+        if (access.canAccessAllDataWithinChunk(packet.getX(), packet.getZ())) {
             return packet;
         } else {
             return chunkHider.processLevelChunkWithLightPacket(access, packet);

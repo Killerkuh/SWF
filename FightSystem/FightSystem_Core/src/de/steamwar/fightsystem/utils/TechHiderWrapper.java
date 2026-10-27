@@ -51,6 +51,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Set;
@@ -62,8 +63,10 @@ public class TechHiderWrapper extends StateDependent implements Listener {
 
     public static final boolean ENABLED = !Config.OnlyPublicSchematics && !Config.test() && Config.GameModeConfig.Techhider.Active;
 
+    private static final Region[] NO_REGIONS = new Region[0];
+
     @Getter
-    private final ConcurrentHashMap<Player, Region> hiddenRegion = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Player, Region[]> hiddenRegion = new ConcurrentHashMap<>();
     private final HullHider hullHider;
 
     public TechHiderWrapper(HullHider hullHider) {
@@ -98,13 +101,8 @@ public class TechHiderWrapper extends StateDependent implements Listener {
     private AccessPrivilegeProvider newProvider(Set<BlockState> blockStatesToObfuscate, Set<Block> blocksToObfuscate, Set<BlockEntityType<?>> blockEntityTypeToObfuscate) {
         return new AccessPrivilegeProvider() {
             @Override
-            public boolean isEveryonePrivilegedToAccessAllDataWithinChunk(int chunkX, int chunkZ) {
-                return Fight.teams().stream().map(FightTeam::getExtendRegion).allMatch(region -> region.chunkOutside(chunkX, chunkZ));
-            }
-
-            @Override
             public ForPlayer forPlayer(Player p) {
-                return new FightPlayerAccess(p, getHiddenRegion(p), blockStatesToObfuscate, blocksToObfuscate, blockEntityTypeToObfuscate);
+                return new FightPlayerAccess(p, getHiddenRegions(p), blockStatesToObfuscate, blocksToObfuscate, blockEntityTypeToObfuscate);
             }
 
             @Override
@@ -119,22 +117,35 @@ public class TechHiderWrapper extends StateDependent implements Listener {
      */
     private class FightPlayerAccess implements ForPlayer {
         private final Player player;
-        private final Region hiddenRegion;
+        private final Region[] hiddenRegions;
         private final Set<BlockState> blockStatesToObfuscate;
         private final Set<Block> blocksToObfuscate;
         private final Set<BlockEntityType<?>> blockEntityTypeToObfuscate;
 
-        private FightPlayerAccess(Player player, Region hiddenRegion, Set<BlockState> blockStatesToObfuscate, Set<Block> blocksToObfuscate, Set<BlockEntityType<?>> blockEntityTypeToObfuscate) {
+        private FightPlayerAccess(Player player, Region[] hiddenRegions, Set<BlockState> blockStatesToObfuscate, Set<Block> blocksToObfuscate, Set<BlockEntityType<?>> blockEntityTypeToObfuscate) {
             this.player = player;
-            this.hiddenRegion = hiddenRegion;
+            this.hiddenRegions = hiddenRegions;
             this.blockStatesToObfuscate = blockStatesToObfuscate;
             this.blocksToObfuscate = blocksToObfuscate;
             this.blockEntityTypeToObfuscate = blockEntityTypeToObfuscate;
         }
 
+        private boolean isHidden(int blockX, int blockY, int blockZ) {
+            for (Region region : hiddenRegions) {
+                if (region.inRegion(blockX, blockY, blockZ)) return true;
+            }
+            return false;
+        }
+
         @Override
         public Player getPlayer() {
             return player;
+        }
+
+        @Override
+        public boolean canAccessAllDataWithinChunk(int chunkX, int chunkZ) {
+            // Hulls the player may not see lie within the hidden regions, everything outside of them is not critical
+            return Arrays.stream(hiddenRegions).allMatch(region -> region.chunkOutside(chunkX, chunkZ));
         }
 
         @Override
@@ -144,12 +155,12 @@ public class TechHiderWrapper extends StateDependent implements Listener {
 
         @Override
         public boolean canAccessBlock(int blockX, int blockY, int blockZ, Block block) {
-            return !hiddenRegion.inRegion(blockX, blockY, blockZ) || !blocksToObfuscate.contains(block);
+            return !isHidden(blockX, blockY, blockZ) || !blocksToObfuscate.contains(block);
         }
 
         @Override
         public boolean canAccessBlockState(int blockX, int blockY, int blockZ, BlockState blockState) {
-            return !hiddenRegion.inRegion(blockX, blockY, blockZ) || !blockStatesToObfuscate.contains(blockState);
+            return !isHidden(blockX, blockY, blockZ) || !blockStatesToObfuscate.contains(blockState);
         }
 
         // TODO will require entity tracking on the netty thread to prevent future race conditions
@@ -166,7 +177,7 @@ public class TechHiderWrapper extends StateDependent implements Listener {
 
         @Override
         public boolean canAccessBlockEntity(int blockX, int blockY, int blockZ, BlockEntityType<?> type) {
-            return !hiddenRegion.inRegion(blockX, blockY, blockZ) || !blockEntityTypeToObfuscate.contains(type);
+            return !isHidden(blockX, blockY, blockZ) || !blockEntityTypeToObfuscate.contains(type);
         }
     }
 
@@ -177,19 +188,19 @@ public class TechHiderWrapper extends StateDependent implements Listener {
 
     @EventHandler
     public void teamJoin(TeamSpawnEvent e) {
-        e.getFightPlayer().ifPlayer(player -> hiddenRegion.put(player, getHiddenRegion(player)));
+        e.getFightPlayer().ifPlayer(player -> hiddenRegion.put(player, getHiddenRegions(player)));
     }
 
     @EventHandler
     public void boarding(BoardingEvent e) {
-        e.getFightPlayer().ifPlayer(player -> hiddenRegion.put(player, getHiddenRegion(player)));
+        e.getFightPlayer().ifPlayer(player -> hiddenRegion.put(player, getHiddenRegions(player)));
     }
 
     @EventHandler
     public void teamLeave(TeamLeaveEvent e) {
         e.getFightPlayer().ifPlayer(player -> {
             if (player.isOnline()) {
-                hiddenRegion.put(player, getHiddenRegion(player));
+                hiddenRegion.put(player, getHiddenRegions(player));
             }
         });
     }
@@ -210,16 +221,19 @@ public class TechHiderWrapper extends StateDependent implements Listener {
         });
     }
 
-    private Region getHiddenRegion(Player player) {
-        if (Config.isReferee(player)) return Region.EMPTY;
+    private Region[] getHiddenRegions(Player player) {
+        if (Config.isReferee(player)) return NO_REGIONS;
 
         // Single lookup: runs on netty threads, the player can leave the team at any time
         FightPlayer fightPlayer = Fight.getFightPlayer(player);
-        if (fightPlayer == null) return Config.ArenaRegion;
+        if (fightPlayer == null) {
+            // Spectators: both teams, the rest of the arena contains nothing critical
+            return Fight.teams().stream().map(FightTeam::getExtendRegion).toArray(Region[]::new);
+        }
 
-        if (fightPlayer.canEntern()) return Region.EMPTY;
+        if (fightPlayer.canEntern()) return NO_REGIONS;
 
-        return Fight.getOpposite(fightPlayer.getTeam()).getExtendRegion();
+        return new Region[]{Fight.getOpposite(fightPlayer.getTeam()).getExtendRegion()};
     }
 
     private Stream<BlockState> getWaterloggedBlockStates() {
