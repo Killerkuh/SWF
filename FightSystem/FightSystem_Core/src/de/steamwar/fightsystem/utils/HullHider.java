@@ -31,6 +31,7 @@ import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentListener;
 import de.steamwar.fightsystem.states.StateDependentTask;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -70,7 +71,15 @@ public class HullHider implements Listener {
 
     public void initialize(FightTeam team) {
         if (!TechHiderWrapper.ENABLED) return;
-        hullMap.get(team).initialize();
+        Hull hull = hullMap.get(team);
+        hull.initialize();
+
+        // Chunks encoded while the hull was filled as hidden contain obfuscated blocks that are visible now, but no block update is generated for them
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!hull.isViewer(player)) {
+                FightSystem.getTechHider().reloadChunks(player, team.getExtendRegion(), Region.EMPTY);
+            }
+        }
     }
 
     public void fill(FightTeam team, boolean visible) {

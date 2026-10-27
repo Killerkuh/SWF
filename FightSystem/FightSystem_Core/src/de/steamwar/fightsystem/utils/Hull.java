@@ -101,7 +101,7 @@ public class Hull {
         return !isViewer(player) && region.inRegion(location) && !visibility.get(new IntVector(location).toId(region));
     }
 
-    private boolean isViewer(Player player) {
+    public boolean isViewer(Player player) {
         return player != null && viewers.contains(player.getUniqueId());
     }
 
