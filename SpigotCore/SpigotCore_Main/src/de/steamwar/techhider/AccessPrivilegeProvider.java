@@ -27,15 +27,28 @@ import org.bukkit.entity.Player;
 public interface AccessPrivilegeProvider {
     boolean isEveryonePrivilegedToAccessAllDataWithinChunk(int chunkX, int chunkZ);
 
-    boolean isPlayerPrivilegedToAccessPosition(Player p, int blockX, int blockY, int blockZ);
-
-    boolean isPlayerPrivilegedToAccessBlock(Player p, int blockX, int blockY, int blockZ, Block block);
-
-    boolean isPlayerPrivilegedToAccessBlockState(Player p, int blockX, int blockY, int blockZ, BlockState blockState);
-
-    boolean isPlayerPrivilegedToAccessEntity(Player p, int entityId);
-
-    boolean isPlayerPrivilegedToAccessBlockEntity(Player p, int blockX, int blockY, int blockZ, BlockEntityType<?> type);
+    /**
+     * Resolves everything that can change concurrently about this player once.
+     * The result is used for all decisions of one outgoing packet (including all packets of a bundle).
+     */
+    ForPlayer forPlayer(Player p);
 
     boolean isPlayerPrivilegedToPerformAction(Player p);
+
+    /**
+     * What a single player may access, valid for the processing of one outgoing packet.
+     */
+    interface ForPlayer {
+        Player getPlayer();
+
+        boolean canAccessPosition(int blockX, int blockY, int blockZ);
+
+        boolean canAccessBlock(int blockX, int blockY, int blockZ, Block block);
+
+        boolean canAccessBlockState(int blockX, int blockY, int blockZ, BlockState blockState);
+
+        boolean canAccessEntity(int entityId);
+
+        boolean canAccessBlockEntity(int blockX, int blockY, int blockZ, BlockEntityType<?> type);
+    }
 }

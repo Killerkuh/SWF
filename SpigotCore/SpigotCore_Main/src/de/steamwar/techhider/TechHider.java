@@ -19,6 +19,7 @@
 
 package de.steamwar.techhider;
 
+import de.steamwar.techhider.AccessPrivilegeProvider.ForPlayer;
 import com.comphenix.tinyprotocol.TinyProtocol;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -54,7 +55,7 @@ import java.util.function.ToIntFunction;
  */
 public class TechHider {
     private final Set<Class<?>> bypassingPackets;
-    private final Map<Class<? extends Packet<? extends PacketListener>>, BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>>> packetProcessors;
+    private final Map<Class<? extends Packet<? extends PacketListener>>, BiFunction<ForPlayer, Packet<? extends PacketListener>, Packet<? extends PacketListener>>> packetProcessors;
 
     private final BlockState blockStateUsedForObfuscation;
     private final ChunkHider chunkHider;
@@ -65,7 +66,7 @@ public class TechHider {
     public TechHider(Block blockUsedForObfuscation, AccessPrivilegeProvider privilegeProvider) {
         this.blockStateUsedForObfuscation = blockUsedForObfuscation.defaultBlockState();
 
-        this.chunkHider = new ChunkHider(blockUsedForObfuscation, privilegeProvider);
+        this.chunkHider = new ChunkHider(blockUsedForObfuscation);
         this.privilegeProvider = privilegeProvider;
 
         this.bypassingPackets = new HashSet<>(List.of(
@@ -193,12 +194,12 @@ public class TechHider {
                 ClientboundContainerSetSlotPacket.class // 7.1.21 Set Container Slot
         ));
 
-        BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>> tossPacket = (p, packet) -> null;
-        Map<Class<? extends Packet<? extends PacketListener>>, BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>>> processors = new HashMap<>();
+        BiFunction<ForPlayer, Packet<? extends PacketListener>, Packet<? extends PacketListener>> tossPacket = (access, packet) -> null;
+        Map<Class<? extends Packet<? extends PacketListener>>, BiFunction<ForPlayer, Packet<? extends PacketListener>, Packet<? extends PacketListener>>> processors = new HashMap<>();
 
         // --- Entity packets -
         // 7.1.2 Spawn Entity: entity type and position can reveal hidden contraptions.
-        processors.put(ClientboundAddEntityPacket.class, (p, packet) -> this.processAddEntityPacket(p, (ClientboundAddEntityPacket) packet));
+        processors.put(ClientboundAddEntityPacket.class, (access, packet) -> this.processAddEntityPacket(access, (ClientboundAddEntityPacket) packet));
         // 7.1.3 Entity Animation: entity id based signal, keep blocked until entity visibility is modeled.
         processors.put(ClientboundAnimatePacket.class, this.buildEntityPacketProcessor(ClientboundAnimatePacket::getId));
         // 7.1.35 Entity Event: entity id based signal.
@@ -234,43 +235,43 @@ public class TechHider {
         // 7.1.67 Combat Death: entity/player ids and death message context.
         processors.put(ClientboundPlayerCombatKillPacket.class, this.buildEntityPacketProcessor(ClientboundPlayerCombatKillPacket::playerId));
         // 7.1.52/53/55 Update Entity Position/Rotation: entity id and movement signal.
-        processors.put(ClientboundMoveEntityPacket.class, (p, packet) -> this.processMoveEntityPacket(p, (ClientboundMoveEntityPacket) packet));
-        processors.put(ClientboundMoveEntityPacket.Pos.class, (p, packet) -> this.processMoveEntityPacket(p, (ClientboundMoveEntityPacket.Pos) packet));
-        processors.put(ClientboundMoveEntityPacket.Rot.class, (p, packet) -> this.processMoveEntityPacket(p, (ClientboundMoveEntityPacket.Rot) packet));
-        processors.put(ClientboundMoveEntityPacket.PosRot.class, (p, packet) -> this.processMoveEntityPacket(p, (ClientboundMoveEntityPacket.PosRot) packet));
+        processors.put(ClientboundMoveEntityPacket.class, (access, packet) -> this.processMoveEntityPacket(access, (ClientboundMoveEntityPacket) packet));
+        processors.put(ClientboundMoveEntityPacket.Pos.class, (access, packet) -> this.processMoveEntityPacket(access, (ClientboundMoveEntityPacket.Pos) packet));
+        processors.put(ClientboundMoveEntityPacket.Rot.class, (access, packet) -> this.processMoveEntityPacket(access, (ClientboundMoveEntityPacket.Rot) packet));
+        processors.put(ClientboundMoveEntityPacket.PosRot.class, (access, packet) -> this.processMoveEntityPacket(access, (ClientboundMoveEntityPacket.PosRot) packet));
 
         // 7.1.82 Set Head Rotation: entity id and rotation.
-        processors.put(ClientboundRotateHeadPacket.class, (p, packet) -> this.processRotateHeadPacket(p, (ClientboundRotateHeadPacket) packet));
+        processors.put(ClientboundRotateHeadPacket.class, (access, packet) -> this.processRotateHeadPacket(access, (ClientboundRotateHeadPacket) packet));
         // 7.1.76 Remove Entities: entity id visibility side channel.
-        processors.put(ClientboundRemoveEntitiesPacket.class, (p, packet) -> this.processRemoveEntitiesPacket(p, (ClientboundRemoveEntitiesPacket) packet));
+        processors.put(ClientboundRemoveEntitiesPacket.class, (access, packet) -> this.processRemoveEntitiesPacket(access, (ClientboundRemoveEntitiesPacket) packet));
         // 7.1.99 Link Entities: entity relationship signal.
-        processors.put(ClientboundSetEntityLinkPacket.class, (p, packet) -> this.processSetEntityLinkPacket(p, (ClientboundSetEntityLinkPacket) packet));
+        processors.put(ClientboundSetEntityLinkPacket.class, (access, packet) -> this.processSetEntityLinkPacket(access, (ClientboundSetEntityLinkPacket) packet));
 
         // --- Block entity packets ---
         // 7.1.7 Block Entity Data: currently filtered by block position and allowed tile-entity actions.
-        processors.put(ClientboundBlockEntityDataPacket.class, (p, packet) -> processBlockEntityDataPacket(p, (ClientboundBlockEntityDataPacket) packet));
+        processors.put(ClientboundBlockEntityDataPacket.class, (access, packet) -> processBlockEntityDataPacket(access, (ClientboundBlockEntityDataPacket) packet));
         // 7.1.122 Tag Query Response: block-entity query result.
         processors.put(ClientboundTagQueryPacket.class, tossPacket);
 
         // --- Block packets ---
         // 7.1.6 Set Block Destroy Stage: block position and mining progress can reveal activity.
-        processors.put(ClientboundBlockDestructionPacket.class, (p, packet) -> proccessBlockDestructionPacket(p, (ClientboundBlockDestructionPacket) packet));
+        processors.put(ClientboundBlockDestructionPacket.class, (access, packet) -> proccessBlockDestructionPacket(access, (ClientboundBlockDestructionPacket) packet));
         // 7.1.8 Block Action: currently filtered by block position.
-        processors.put(ClientboundBlockEventPacket.class, (p, packet) -> processBlockEventPacket(p, (ClientboundBlockEventPacket) packet));
+        processors.put(ClientboundBlockEventPacket.class, (access, packet) -> processBlockEventPacket(access, (ClientboundBlockEventPacket) packet));
         // 7.1.9 Block Update: currently filtered/obfuscated by block position and block id.
-        processors.put(ClientboundBlockUpdatePacket.class, (p, packet) -> processBlockUpdatePacket(p, (ClientboundBlockUpdatePacket) packet));
+        processors.put(ClientboundBlockUpdatePacket.class, (access, packet) -> processBlockUpdatePacket(access, (ClientboundBlockUpdatePacket) packet));
 
         // --- Chunk packets ---
         // 7.1.45 Chunk Data and Update Light: currently filtered/obfuscated by chunk data processor.
-        processors.put(ClientboundLevelChunkWithLightPacket.class, (p, packet) -> processChunkWithLight(p, (ClientboundLevelChunkWithLightPacket) packet));
+        processors.put(ClientboundLevelChunkWithLightPacket.class, (access, packet) -> processChunkWithLight(access, (ClientboundLevelChunkWithLightPacket) packet));
 
         // --- Section packets ---
         // 7.1.83 Update Section Blocks: currently filtered/obfuscated by section block processor.
-        processors.put(ClientboundSectionBlocksUpdatePacket.class, (p, packet) -> processSectionUpdate(p, (ClientboundSectionBlocksUpdatePacket) packet));
+        processors.put(ClientboundSectionBlocksUpdatePacket.class, (access, packet) -> processSectionUpdate(access, (ClientboundSectionBlocksUpdatePacket) packet));
 
         // --- Particle packets ---
         // 7.1.47 Particle: particle type and position can reveal hidden machinery.
-        processors.put(ClientboundLevelParticlesPacket.class, (p, packet) -> processLevelParticlesPacket(p, (ClientboundLevelParticlesPacket) packet));
+        processors.put(ClientboundLevelParticlesPacket.class, (access, packet) -> processLevelParticlesPacket(access, (ClientboundLevelParticlesPacket) packet));
 
         // --- Sound packets ---
         // 7.1.115 Entity Sound Effect: entity id and sound.
@@ -290,7 +291,7 @@ public class TechHider {
         // 7.1.59 Open Sign Editor: block position.
         processors.put(ClientboundOpenSignEditorPacket.class, buildPositionBasedPacketProcessor(ClientboundOpenSignEditorPacket::getPos));
         // 7.1.37 Explosion: position, affected blocks, and knockback can reveal TNT/tech.
-        processors.put(ClientboundExplodePacket.class, (p, rawPacket) -> {
+        processors.put(ClientboundExplodePacket.class, (access, rawPacket) -> {
             ClientboundExplodePacket packet = (ClientboundExplodePacket) rawPacket;
             Vec3 pos = packet.center();
             int blockX = (int) pos.x;
@@ -298,18 +299,21 @@ public class TechHider {
             int blockZ = (int) pos.z;
 
 
-            return proccessPositionBasedPacket(p, blockX, blockY, blockZ, packet);
+            return proccessPositionBasedPacket(access, blockX, blockY, blockZ, packet);
         });
 
         this.packetProcessors = processors;
 
         TinyProtocol.instance.addGlobalClientboundFilter((player, rawPacket) -> {
             try {
+                // Resolved lazily (login packets arrive before the player is known) and once per outer packet
+                AccessHolder access = new AccessHolder(player);
+
                 if (rawPacket instanceof ClientboundBundlePacket bundlePacket) {
                     List<Packet<? super ClientGamePacketListener>> processedPackets = new ArrayList<>();
 
                     for (Packet<? super ClientGamePacketListener> packet : bundlePacket.subPackets()) {
-                        Packet<? super ClientGamePacketListener> processedPacket = (Packet<? super ClientGamePacketListener>) processPacket(player, packet);
+                        Packet<? super ClientGamePacketListener> processedPacket = (Packet<? super ClientGamePacketListener>) processPacket(access, packet);
 
                         if (processedPacket != null) {
                             processedPackets.add(processedPacket);
@@ -318,7 +322,7 @@ public class TechHider {
 
                     return new ClientboundBundlePacket(processedPackets);
                 } else {
-                    return processPacket(player, rawPacket);
+                    return processPacket(access, rawPacket);
                 }
             } catch (Throwable t) {
                 t.printStackTrace();
@@ -330,89 +334,108 @@ public class TechHider {
         TinyProtocol.instance.addFilter(ServerboundInteractPacket.class, (p, packet) -> privilegeProvider.isPlayerPrivilegedToPerformAction(p) ? packet : null);
     }
 
-    private Packet<?> processPacket(Player player, Packet<?> packet) {
+    private final class AccessHolder {
+        private final Player player;
+        private ForPlayer access;
+
+        private AccessHolder(Player player) {
+            this.player = player;
+        }
+
+        private ForPlayer get() {
+            if (access == null) {
+                access = privilegeProvider.forPlayer(player);
+            }
+            return access;
+        }
+    }
+
+    private Packet<?> processPacket(AccessHolder access, Packet<?> packet) {
         if (bypassingPackets.contains(packet.getClass())) {
             return packet;
-        } else if (packetProcessors.containsKey(packet.getClass())) {
-            return packetProcessors.get(packet.getClass()).apply(player, packet);
+        }
+
+        BiFunction<ForPlayer, Packet<? extends PacketListener>, Packet<? extends PacketListener>> processor = packetProcessors.get(packet.getClass());
+        if (processor != null) {
+            return processor.apply(access.get(), packet);
         } else {
             return null;
         }
     }
 
-    private Packet<? extends PacketListener> processAddEntityPacket(Player player, ClientboundAddEntityPacket packet) {
-        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, packet.getId()) && privilegeProvider.isPlayerPrivilegedToAccessPosition(player, (int) packet.getX(), (int) packet.getY(), (int) packet.getZ())) {
+    private Packet<? extends PacketListener> processAddEntityPacket(ForPlayer access, ClientboundAddEntityPacket packet) {
+        if (access.canAccessEntity(packet.getId()) && access.canAccessPosition((int) packet.getX(), (int) packet.getY(), (int) packet.getZ())) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private Packet<? extends PacketListener> processEntityPacket(Player player, int entityId, Packet<? extends PacketListener> packet) {
-        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, entityId)) {
+    private Packet<? extends PacketListener> processEntityPacket(ForPlayer access, int entityId, Packet<? extends PacketListener> packet) {
+        if (access.canAccessEntity(entityId)) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private <TTargetPacket extends Packet<?>> BiFunction<Player, Packet<? extends PacketListener>, Packet<? extends PacketListener>> buildEntityPacketProcessor(ToIntFunction<TTargetPacket> entityIdExtractor) {
-        return (p, rawPacket) -> {
+    private <TTargetPacket extends Packet<?>> BiFunction<ForPlayer, Packet<? extends PacketListener>, Packet<? extends PacketListener>> buildEntityPacketProcessor(ToIntFunction<TTargetPacket> entityIdExtractor) {
+        return (access, rawPacket) -> {
             TTargetPacket packet = (TTargetPacket) rawPacket;
-            return processEntityPacket(p, entityIdExtractor.applyAsInt(packet), packet);
+            return processEntityPacket(access, entityIdExtractor.applyAsInt(packet), packet);
         };
     }
 
-    private Packet<?> processMoveEntityPacket(Player player, ClientboundMoveEntityPacket packet) {
-        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, packet.entityId)) {
+    private Packet<?> processMoveEntityPacket(ForPlayer access, ClientboundMoveEntityPacket packet) {
+        if (access.canAccessEntity(packet.entityId)) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private Packet<?> processRotateHeadPacket(Player player, ClientboundRotateHeadPacket packet) {
-        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, packet.entityId)) {
+    private Packet<?> processRotateHeadPacket(ForPlayer access, ClientboundRotateHeadPacket packet) {
+        if (access.canAccessEntity(packet.entityId)) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private Packet<?> processRemoveEntitiesPacket(Player player, ClientboundRemoveEntitiesPacket packet) {
+    private Packet<?> processRemoveEntitiesPacket(ForPlayer access, ClientboundRemoveEntitiesPacket packet) {
         IntList entityIdsToRemove = packet.getEntityIds();
 
-        IntList filteredEntitiesToRemove = entityIdsToRemove.intStream().filter((id) -> privilegeProvider.isPlayerPrivilegedToAccessEntity(player, id)).collect(IntArrayList::new, IntList::add, IntList::addAll);
+        IntList filteredEntitiesToRemove = entityIdsToRemove.intStream().filter((id) -> access.canAccessEntity(id)).collect(IntArrayList::new, IntList::add, IntList::addAll);
 
         return new ClientboundRemoveEntitiesPacket(filteredEntitiesToRemove);
     }
 
-    public Packet<?> processSetEntityLinkPacket(Player player, ClientboundSetEntityLinkPacket packet) {
+    public Packet<?> processSetEntityLinkPacket(ForPlayer access, ClientboundSetEntityLinkPacket packet) {
         int fromEntityId = packet.getSourceId();
         int toEntityId = packet.getDestId();
 
-        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, fromEntityId) && privilegeProvider.isPlayerPrivilegedToAccessEntity(player, toEntityId)) {
+        if (access.canAccessEntity(fromEntityId) && access.canAccessEntity(toEntityId)) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private Packet<?> processBlockEventPacket(Player player, ClientboundBlockEventPacket packet) {
+    private Packet<?> processBlockEventPacket(ForPlayer access, ClientboundBlockEventPacket packet) {
         BlockPos blockPos = packet.getPos();
         Block block = packet.getBlock();
         int blockX = blockPos.getX();
         int blockY = blockPos.getY();
         int blockZ = blockPos.getZ();
 
-        if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ) && privilegeProvider.isPlayerPrivilegedToAccessBlock(player, blockX, blockY, blockZ, block)) {
+        if (access.canAccessPosition(blockX, blockY, blockZ) && access.canAccessBlock(blockX, blockY, blockZ, block)) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private Packet<?> processBlockUpdatePacket(Player player, ClientboundBlockUpdatePacket packet) {
+    private Packet<?> processBlockUpdatePacket(ForPlayer access, ClientboundBlockUpdatePacket packet) {
         BlockPos blockPos = packet.getPos();
         BlockState blockState = packet.getBlockState();
         Block block = blockState.getBlock();
@@ -420,41 +443,41 @@ public class TechHider {
         int blockY = blockPos.getY();
         int blockZ = blockPos.getZ();
 
-        if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ) && privilegeProvider.isPlayerPrivilegedToAccessBlock(player, blockX, blockY, blockZ, block) && privilegeProvider.isPlayerPrivilegedToAccessBlockState(player, blockX, blockY, blockZ, blockState)) {
+        if (access.canAccessPosition(blockX, blockY, blockZ) && access.canAccessBlock(blockX, blockY, blockZ, block) && access.canAccessBlockState(blockX, blockY, blockZ, blockState)) {
             return packet;
-        } else if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ)) {
+        } else if (access.canAccessPosition(blockX, blockY, blockZ)) {
             return new ClientboundBlockUpdatePacket(blockPos, blockStateUsedForObfuscation);
         } else {
             return null;
         }
     }
 
-    private Packet<?> processBlockEntityDataPacket(Player player, ClientboundBlockEntityDataPacket packet) {
+    private Packet<?> processBlockEntityDataPacket(ForPlayer access, ClientboundBlockEntityDataPacket packet) {
         BlockPos blockPos = packet.getPos();
         BlockEntityType<?> blockEntityType = packet.getType();
         int blockX = blockPos.getX();
         int blockY = blockPos.getY();
         int blockZ = blockPos.getZ();
 
-        if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ) && privilegeProvider.isPlayerPrivilegedToAccessBlockEntity(player, blockX, blockY, blockZ, blockEntityType)) {
+        if (access.canAccessPosition(blockX, blockY, blockZ) && access.canAccessBlockEntity(blockX, blockY, blockZ, blockEntityType)) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private Packet<?> proccessBlockDestructionPacket(Player player, ClientboundBlockDestructionPacket packet) {
+    private Packet<?> proccessBlockDestructionPacket(ForPlayer access, ClientboundBlockDestructionPacket packet) {
         BlockPos blockPos = packet.getPos();
         int entityBreakingBlockId = packet.getId();
 
-        if (privilegeProvider.isPlayerPrivilegedToAccessEntity(player, entityBreakingBlockId) && privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockPos.getX(), blockPos.getY(), blockPos.getZ())) {
+        if (access.canAccessEntity(entityBreakingBlockId) && access.canAccessPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ())) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private ClientboundSectionBlocksUpdatePacket processSectionUpdate(Player p, ClientboundSectionBlocksUpdatePacket packet) {
+    private ClientboundSectionBlocksUpdatePacket processSectionUpdate(ForPlayer access, ClientboundSectionBlocksUpdatePacket packet) {
         SectionPos sectionPos = packet.sectionPos;
         short[] oldPos = packet.positions;
         BlockState[] oldStates = packet.states;
@@ -471,10 +494,10 @@ public class TechHider {
             int worldY = sectionPos.relativeToBlockY(posShort);
             int worldZ = sectionPos.relativeToBlockZ(posShort);
 
-            if (privilegeProvider.isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ) && privilegeProvider.isPlayerPrivilegedToAccessBlock(p, worldX, worldY, worldZ, block) && privilegeProvider.isPlayerPrivilegedToAccessBlockState(p, worldX, worldY, worldZ, state)) {
+            if (access.canAccessPosition(worldX, worldY, worldZ) && access.canAccessBlock(worldX, worldY, worldZ, block) && access.canAccessBlockState(worldX, worldY, worldZ, state)) {
                 filteredPos.add(posShort);
                 filteredStates.add(state);
-            } else if (privilegeProvider.isPlayerPrivilegedToAccessPosition(p, worldX, worldY, worldZ)) {
+            } else if (access.canAccessPosition(worldX, worldY, worldZ)) {
                 filteredPos.add(posShort);
                 filteredStates.add(blockStateUsedForObfuscation);
             }
@@ -494,43 +517,43 @@ public class TechHider {
         return new ClientboundSectionBlocksUpdatePacket(sectionPos, ShortSets.unmodifiable(new ShortArraySet(newPos)), newStates);
     }
 
-    private Packet<?> processLevelParticlesPacket(Player player, ClientboundLevelParticlesPacket packet) {
+    private Packet<?> processLevelParticlesPacket(ForPlayer access, ClientboundLevelParticlesPacket packet) {
         int blockX = (int) packet.getX();
         int blockY = (int) packet.getY();
         int blockZ = (int) packet.getZ();
 
-        if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ)) {
+        if (access.canAccessPosition(blockX, blockY, blockZ)) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private ClientboundLevelChunkWithLightPacket processChunkWithLight(Player p, ClientboundLevelChunkWithLightPacket packet) {
+    private ClientboundLevelChunkWithLightPacket processChunkWithLight(ForPlayer access, ClientboundLevelChunkWithLightPacket packet) {
         if (privilegeProvider.isEveryonePrivilegedToAccessAllDataWithinChunk(packet.getX(), packet.getZ())) {
             return packet;
         } else {
-            return chunkHider.processLevelChunkWithLightPacket(p, packet);
+            return chunkHider.processLevelChunkWithLightPacket(access, packet);
         }
     }
 
-    private Packet<? extends PacketListener> proccessPositionBasedPacket(Player player, int blockX, int blockY, int blockZ, Packet<? extends PacketListener> packet) {
-        if (privilegeProvider.isPlayerPrivilegedToAccessPosition(player, blockX, blockY, blockZ)) {
+    private Packet<? extends PacketListener> proccessPositionBasedPacket(ForPlayer access, int blockX, int blockY, int blockZ, Packet<? extends PacketListener> packet) {
+        if (access.canAccessPosition(blockX, blockY, blockZ)) {
             return packet;
         } else {
             return null;
         }
     }
 
-    private <TTargetPacket extends Packet<?>> BiFunction<Player, Packet<?>, Packet<?>> buildPositionBasedPacketProcessor(Function<TTargetPacket, BlockPos> positionExtractor) {
-        return (p, rawPacket) -> {
+    private <TTargetPacket extends Packet<?>> BiFunction<ForPlayer, Packet<?>, Packet<?>> buildPositionBasedPacketProcessor(Function<TTargetPacket, BlockPos> positionExtractor) {
+        return (access, rawPacket) -> {
             TTargetPacket packet = (TTargetPacket) rawPacket;
             BlockPos pos = positionExtractor.apply(packet);
             int blockX = pos.getX();
             int blockY = pos.getY();
             int blockZ = pos.getZ();
 
-            return proccessPositionBasedPacket(p, blockX, blockY, blockZ, packet);
+            return proccessPositionBasedPacket(access, blockX, blockY, blockZ, packet);
         };
     }
 }

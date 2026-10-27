@@ -34,9 +34,11 @@ import org.bukkit.util.Vector;
 
 import java.io.File;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
+import java.util.stream.Collectors;
 
 public class Config {
 
@@ -80,7 +82,7 @@ public class Config {
 
     //event parameter
     public static final EventFight EventKampf;
-    private static final Set<Integer> Referees;
+    private static final Set<UUID> Referees;
     public static final int EventTeamBlueID;
     public static final int EventTeamRedID;
     public static final boolean BothTeamsPublic;
@@ -237,7 +239,11 @@ public class Config {
             BothTeamsPublic = EventTeamRedID == 0 && EventTeamBlueID == 0;
             SpectatePort = EventKampf.getSpectatePort() == null ? 0 : EventKampf.getSpectatePort();
             LiveReplay = SpectatePort != 0;
-            Referees = Referee.get(Config.EventKampf.getEventID());
+            Referees = Referee.get(Config.EventKampf.getEventID()).stream()
+                    .map(SteamwarUser::byId)
+                    .filter(Objects::nonNull)
+                    .map(SteamwarUser::getUUID)
+                    .collect(Collectors.toUnmodifiableSet());
 
             Event event = Event.byId(EventKampf.getEventID());
             if (BothTeamsPublic) {
@@ -305,6 +311,6 @@ public class Config {
     }
 
     public static boolean isReferee(Player player) {
-        return Referees.contains(SteamwarUser.get(player.getUniqueId()).getId());
+        return Referees.contains(player.getUniqueId());
     }
 }
