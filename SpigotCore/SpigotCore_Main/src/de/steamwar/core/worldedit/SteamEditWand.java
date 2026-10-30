@@ -19,13 +19,11 @@
 
 package de.steamwar.core.worldedit;
 
+import com.fastasyncworldedit.core.util.TaskManager;
 import com.sk89q.worldedit.LocalSession;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.bukkit.WorldEditPlugin;
 import com.sk89q.worldedit.extension.platform.Actor;
-import com.sk89q.worldedit.function.mask.Mask;
-import com.sk89q.worldedit.function.operation.Operations;
-import com.sk89q.worldedit.function.visitor.RecursiveVisitor;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.RegionSelector;
 import com.sk89q.worldedit.regions.selector.CuboidRegionSelector;
@@ -33,10 +31,12 @@ import com.sk89q.worldedit.regions.selector.limit.PermissiveSelectorLimits;
 import de.steamwar.core.Core;
 import de.steamwar.inventory.SWItem;
 import io.papermc.paper.event.player.PlayerPickBlockEvent;
+import net.minecraft.server.level.ServerLevel;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
+import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -45,8 +45,13 @@ import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
 
 public class SteamEditWand implements Listener {
 
@@ -71,7 +76,7 @@ public class SteamEditWand implements Listener {
         ITEM.setItemMeta(itemMeta);
     }
 
-    private static final int MAX_CONNECTED_DEPTH = 256;
+    private static final long MAX_CONNECTED_NANOS = TimeUnit.MILLISECONDS.toNanos(500);
 
     private boolean checkWand(Player player) {
         ItemStack item = player.getInventory().getItemInMainHand();
@@ -81,6 +86,7 @@ public class SteamEditWand implements Listener {
     }
 
     private final WorldEditPlugin we;
+    private final Set<UUID> selectingConnected = new HashSet<>();
 
     SteamEditWand() {
         we = WorldEditWrapper.getWorldEditPlugin();
@@ -167,9 +173,36 @@ public class SteamEditWand implements Listener {
         Player player = event.getPlayer();
         if (!checkWand(player)) return;
         event.setCancelled(true);
+        if (!selectingConnected.add(player.getUniqueId())) return;
+
+        Block origin = event.getBlock();
+        World world = origin.getWorld();
+        SteamEdit.AdjacentFilter filter = SteamEdit.ADJACENT_FILTERS.apply(origin.getLocation());
+        com.sk89q.worldedit.world.World weWorld = BukkitAdapter.adapt(world);
+        ServerLevel level = ((CraftWorld) world).getHandle();
+        int x = origin.getX(), y = origin.getY(), z = origin.getZ();
+
+        TaskManager.taskManager().async(() -> {
+            BlockVector3[] bounds = null;
+            try {
+                bounds = new ConnectedSearch(weWorld, level, x, y, z, filter)
+                        .run(System.nanoTime() + MAX_CONNECTED_NANOS)
+                        .bounds();
+            } catch (Exception e) {
+                Core.getInstance().getLogger().log(Level.SEVERE, "Could not select connected blocks", e);
+            }
+
+            BlockVector3[] result = bounds;
+            TaskManager.taskManager().task(() -> {
+                selectingConnected.remove(player.getUniqueId());
+                if (result != null && player.isOnline()) selectConnected(player, result);
+            });
+        });
+    }
+
+    private void selectConnected(Player player, BlockVector3[] bounds) {
         LocalSession session = we.getSession(player);
         RegionSelector regionSelector = regionSelector(player, session);
-        BlockVector3[] bounds = connectedBounds(event.getBlock());
 
         boolean primaryChanged = Corner.PRIMARY.changed(regionSelector, bounds[0]);
         boolean secondaryChanged = Corner.SECONDARY.changed(regionSelector, bounds[1]);
@@ -179,38 +212,6 @@ public class SteamEditWand implements Listener {
         if (primaryChanged) Corner.PRIMARY.explain(regionSelector, actor, session, bounds[0]);
         if (secondaryChanged) Corner.SECONDARY.explain(regionSelector, actor, session, bounds[1]);
         WorldEditRenderer.renderPlayer(player);
-    }
-
-    private static BlockVector3[] connectedBounds(Block origin) {
-        World world = origin.getWorld();
-        SteamEdit.AdjacentFilter filter = SteamEdit.ADJACENT_FILTERS.apply(origin.getLocation());
-        BlockVector3 start = BukkitAdapter.asBlockVector(origin.getLocation());
-        BlockVector3[] bounds = {start, start};
-
-        Mask connected = new Mask() {
-            @Override
-            public boolean test(BlockVector3 position) {
-                int x = position.x();
-                int y = position.y();
-                int z = position.z();
-                if (!filter.contains(x, y, z)) return false;
-                Block block = world.getBlockAt(x, y, z);
-                return !block.isEmpty() && !block.isLiquid();
-            }
-
-            @Override
-            public Mask copy() {
-                return this;
-            }
-        };
-        RecursiveVisitor visitor = new RecursiveVisitor(connected, position -> {
-            bounds[0] = bounds[0].getMinimum(position);
-            bounds[1] = bounds[1].getMaximum(position);
-            return true;
-        }, MAX_CONNECTED_DEPTH, world.getMinHeight(), world.getMaxHeight() - 1);
-        visitor.visit(start);
-        Operations.complete(visitor);
-        return bounds;
     }
 
     private enum Corner {
