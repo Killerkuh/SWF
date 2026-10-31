@@ -19,6 +19,7 @@
 
 package de.steamwar.bausystem.features.techhider;
 
+import de.steamwar.bausystem.features.hullhider.HullHiderCommand;
 import de.steamwar.bausystem.features.world.SpectatorListener;
 import de.steamwar.bausystem.features.xray.XrayCommand;
 import de.steamwar.linkage.Linked;
@@ -29,18 +30,20 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The single TechHider of the server. It combines the hiding rules of the spectator techhider, /techhider and /xray per player.
+ * The single TechHider of the server. It combines the hiding rules of the spectator techhider, /techhider and /xray and the hulls of /hullhider per player.
  */
 @Linked
 public class BauTechHider implements AccessPrivilegeProvider {
 
     private static final HidingRule[] NO_RULES = new HidingRule[0];
+    private static final HiddenHull[] NO_HULLS = new HiddenHull[0];
 
     // Injected after construction, until then nothing is hidden
     @LinkedInstance
@@ -49,6 +52,8 @@ public class BauTechHider implements AccessPrivilegeProvider {
     public TechHiderCommand techHiderCommand;
     @LinkedInstance
     public SpectatorListener spectatorListener;
+    @LinkedInstance
+    public HullHiderCommand hullHiderCommand;
 
     public BauTechHider() {
         new TechHider(this);
@@ -56,8 +61,8 @@ public class BauTechHider implements AccessPrivilegeProvider {
 
     @Override
     public ForPlayer forPlayer(Player p) {
-        if (xrayCommand == null || techHiderCommand == null || spectatorListener == null) {
-            return new BauPlayerAccess(p, NO_RULES);
+        if (xrayCommand == null || techHiderCommand == null || spectatorListener == null || hullHiderCommand == null) {
+            return new BauPlayerAccess(p, NO_RULES, NO_HULLS);
         }
 
         // Region rules first: where rules overlap, the first one decides the obfuscation block
@@ -65,7 +70,10 @@ public class BauTechHider implements AccessPrivilegeProvider {
         xrayCommand.addHidingRules(p, rules);
         techHiderCommand.addHidingRules(p, rules);
         spectatorListener.addHidingRules(p, rules);
-        return new BauPlayerAccess(p, rules.toArray(NO_RULES));
+
+        List<HiddenHull> hulls = new ArrayList<>();
+        hullHiderCommand.addHiddenHulls(p, hulls);
+        return new BauPlayerAccess(p, rules.toArray(NO_RULES), hulls.toArray(NO_HULLS));
     }
 
     @Override
@@ -76,7 +84,7 @@ public class BauTechHider implements AccessPrivilegeProvider {
     /**
      * Snapshot of the hiding rules of one player, taken once per outgoing packet on the netty thread.
      */
-    private record BauPlayerAccess(Player player, HidingRule[] rules) implements ForPlayer {
+    private record BauPlayerAccess(Player player, HidingRule[] rules, HiddenHull[] hulls) implements ForPlayer {
 
         @Override
         public Player getPlayer() {
@@ -88,11 +96,17 @@ public class BauTechHider implements AccessPrivilegeProvider {
             for (HidingRule rule : rules) {
                 if (rule.coversChunk(chunkX, chunkZ)) return false;
             }
+            for (HiddenHull hull : hulls) {
+                if (!hull.hull().getRegion().chunkOutside(chunkX, chunkZ)) return false;
+            }
             return true;
         }
 
         @Override
         public boolean canAccessPosition(int blockX, int blockY, int blockZ) {
+            for (HiddenHull hull : hulls) {
+                if (hull.hull().isBlockHidden(player, blockX, blockY, blockZ)) return false;
+            }
             return true;
         }
 
@@ -114,7 +128,10 @@ public class BauTechHider implements AccessPrivilegeProvider {
 
         @Override
         public boolean canAccessEntity(int entityId) {
-            return true;
+            if (hulls.length == 0) return true;
+
+            net.minecraft.world.entity.Entity nmsEntity = ((CraftWorld) player.getWorld()).getHandle().moonrise$getEntityLookup().get(entityId);
+            return nmsEntity == null || canAccessPosition(nmsEntity.getBlockX(), nmsEntity.getBlockY(), nmsEntity.getBlockZ());
         }
 
         @Override
@@ -130,7 +147,10 @@ public class BauTechHider implements AccessPrivilegeProvider {
             for (HidingRule rule : rules) {
                 if (rule.covers(blockX, blockY, blockZ)) return rule.obfuscation().getObfuscationState();
             }
-            // Only asked for positions a rule hides
+            for (HiddenHull hull : hulls) {
+                if (hull.hull().getRegion().contains(blockX, blockY, blockZ)) return hull.obfuscation();
+            }
+            // Only asked for positions a rule or hull hides
             return Blocks.END_STONE.defaultBlockState();
         }
     }

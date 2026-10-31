@@ -45,7 +45,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.logging.Level;
 import java.util.stream.IntStream;
@@ -67,21 +66,22 @@ public class Hull {
     private final HashMap<IntVector, BitSet> visibilityDirections = new HashMap<>(); // Contains the visible directions of each occluding visible block
     private final HashSet<IntVector> uncoveredSurface = new HashSet<>();
 
-    // Players that may see the hull contents (viewers). Everybody else is hidden from it (default deny). Concurrent as it is read on netty threads.
-    private final Set<UUID> viewers = ConcurrentHashMap.newKeySet();
+    private final Viewers viewers;
     private final HashSet<Entity> entities = new HashSet<>();
     private final HashSet<REntity> rentities = new HashSet<>();
 
     /**
      * @param groundVisible whether the bottom layer of the region is uncovered (if the region does not reach the ground)
      * @param hiddenBlocks  blocks that occlude like solid blocks, as the techhider replaces them by an occluding block
+     * @param viewers       which players may see the hull contents, a new instance for every hull
      */
-    public Hull(Plugin plugin, World world, HullRegion region, boolean groundVisible, Set<Material> hiddenBlocks) {
+    public Hull(Plugin plugin, World world, HullRegion region, boolean groundVisible, Set<Material> hiddenBlocks, Viewers viewers) {
         this.plugin = plugin;
         this.world = world;
         this.region = region;
         this.groundVisible = groundVisible;
         this.hiddenBlocks = hiddenBlocks;
+        this.viewers = viewers;
         this.occluding = new BitSet(region.volume());
         this.visibility = new BitSet(region.volume());
 
@@ -103,33 +103,48 @@ public class Hull {
     }
 
     public boolean isViewer(Player player) {
-        return player != null && viewers.contains(player.getUniqueId());
+        return player != null && viewers.isViewer(player);
     }
 
     /**
-     * Hides the hull from this player (removes the viewer), also hiding all entities currently inside it.
-     */
-    public void removeViewer(Player player) {
-        viewers.remove(player.getUniqueId());
-        for (Entity entity : entities) {
-            if (!player.equals(entity)) untrackEntity(player, entity);
-        }
-    }
-
-    /**
-     * Allows this player to see the hull (adds a viewer).
+     * Adds the player to the {@link Viewers}, which decide whether the player may see the hull contents afterwards.
      */
     public void addViewer(Player player) {
-        if (viewers.add(player.getUniqueId())) {
-            for (Entity entity : entities) {
-                trackEntity(player, entity);
-            }
-            // techhider triggers block change sending
-        }
+        boolean wasViewer = isViewer(player);
+        viewers.addViewer(player);
+        updateEntities(player, wasViewer);
     }
 
+    /**
+     * Removes the player from the {@link Viewers}, which decide whether the player may see the hull contents afterwards.
+     */
+    public void removeViewer(Player player) {
+        boolean wasViewer = isViewer(player);
+        viewers.removeViewer(player);
+        updateEntities(player, wasViewer);
+    }
+
+    private void updateEntities(Player player, boolean wasViewer) {
+        if (isViewer(player)) {
+            if (!wasViewer) {
+                for (Entity entity : entities) {
+                    trackEntity(player, entity);
+                }
+            }
+        } else {
+            // Also hides the entities from players that joined after they were hidden
+            for (Entity entity : entities) {
+                if (!player.equals(entity)) untrackEntity(player, entity);
+            }
+        }
+        // techhider triggers block change sending
+    }
+
+    /**
+     * Resets the player to the default viewer state, e.g. when leaving.
+     */
     public void forgetViewer(Player player) {
-        viewers.remove(player.getUniqueId());
+        viewers.removeViewer(player);
     }
 
     public void checkEntity(Entity entity) {

@@ -107,13 +107,18 @@ public class HullHider<K> implements Listener {
         }
     }
 
-    public void setViewer(Player player, K key, boolean viewer) {
-        Hull hull = hullMap.get(key);
-        if (viewer) {
-            hull.addViewer(player);
-        } else {
-            hull.removeViewer(player);
-        }
+    /**
+     * @see Viewers
+     */
+    public void addViewer(Player player, K key) {
+        hullMap.get(key).addViewer(player);
+    }
+
+    /**
+     * @see Viewers
+     */
+    public void removeViewer(Player player, K key) {
+        hullMap.get(key).removeViewer(player);
     }
 
     public void forgetViewer(Player player) {
