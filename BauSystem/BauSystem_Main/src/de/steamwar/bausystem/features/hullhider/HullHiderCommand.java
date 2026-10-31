@@ -32,6 +32,7 @@ import de.steamwar.hullhider.HullRegion;
 import de.steamwar.hullhider.Viewers;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.LinkedInstance;
+import de.steamwar.linkage.LinkedTimer;
 import de.steamwar.techhider.ObfuscationConfig;
 import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.Bukkit;
@@ -55,8 +56,6 @@ public class HullHiderCommand extends SWCommand implements Listener {
 
     public HullHiderCommand() {
         super("hullhider");
-
-        Bukkit.getScheduler().runTaskTimer(BauSystem.getInstance(), this::onTick, 1, 1);
     }
 
     @Linked
@@ -140,6 +139,7 @@ public class HullHiderCommand extends SWCommand implements Listener {
         });
     }
 
+    @LinkedTimer(delay = 1, period = 1)
     private void onTick() {
         if (hidden.isEmpty()) return;
 

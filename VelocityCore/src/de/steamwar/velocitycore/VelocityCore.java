@@ -32,6 +32,7 @@ import de.steamwar.command.*;
 import de.steamwar.linkage.AbstractLinker;
 import de.steamwar.linkage.EventMode;
 import de.steamwar.linkage.LinkedInstance;
+import de.steamwar.linkage.LinkedTimer;
 import de.steamwar.messages.Chatter;
 import de.steamwar.network.packets.PacketHandler;
 import de.steamwar.persistent.ReloadablePlugin;
@@ -162,6 +163,11 @@ public class VelocityCore implements ReloadablePlugin {
                 if (any instanceof PacketHandler) {
                     ((PacketHandler) any).register();
                 }
+            }
+
+            @Override
+            protected void scheduleTimer(Runnable runnable, long delay, long period, LinkedTimer.Unit unit) {
+                schedule(runnable).delay(unit.toTimeUnit(delay), unit.getTimeUnit()).repeat(unit.toTimeUnit(period), unit.getTimeUnit()).schedule();
             }
 
             @Override

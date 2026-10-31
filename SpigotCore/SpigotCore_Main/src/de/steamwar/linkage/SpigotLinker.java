@@ -62,6 +62,11 @@ public class SpigotLinker extends AbstractLinker<JavaPlugin> {
     }
 
     @Override
+    protected void scheduleTimer(Runnable runnable, long delay, long period, LinkedTimer.Unit unit) {
+        Bukkit.getScheduler().runTaskTimer(plugin, runnable, unit.toTicks(delay), unit.toTicks(period));
+    }
+
+    @Override
     protected void unlinkObject(Object any) {
         if (any instanceof Listener) {
             HandlerList.unregisterAll((Listener) any);
