@@ -69,6 +69,7 @@ public class BauTechHider implements AccessPrivilegeProvider {
         List<HidingRule> rules = new ArrayList<>();
         xrayCommand.addHidingRules(p, rules);
         techHiderCommand.addHidingRules(p, rules);
+        hullHiderCommand.addHidingRules(p, rules);
         spectatorListener.addHidingRules(p, rules);
 
         List<HiddenHull> hulls = new ArrayList<>();
