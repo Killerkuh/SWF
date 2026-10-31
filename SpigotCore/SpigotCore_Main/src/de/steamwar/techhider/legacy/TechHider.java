@@ -20,8 +20,8 @@
 package de.steamwar.techhider.legacy;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.techhider.BlockIds;
-import de.steamwar.techhider.ProtocolUtils;
+import de.steamwar.core.BlockIds;
+import de.steamwar.core.ProtocolUtils;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;

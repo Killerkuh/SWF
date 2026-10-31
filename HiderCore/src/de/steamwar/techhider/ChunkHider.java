@@ -19,6 +19,7 @@
 
 package de.steamwar.techhider;
 
+import de.steamwar.core.ProtocolUtils;
 import de.steamwar.techhider.AccessPrivilegeProvider.ForPlayer;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;

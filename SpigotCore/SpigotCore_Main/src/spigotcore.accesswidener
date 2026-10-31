@@ -33,11 +33,10 @@ mutable field net/minecraft/network/protocol/game/ClientboundEntityEventPacket e
 transitive-extendable class net/minecraft/network/protocol/game/ClientboundRotateHeadPacket
 accessible field net/minecraft/network/protocol/game/ClientboundRotateHeadPacket yHeadRot B
 mutable field net/minecraft/network/protocol/game/ClientboundRotateHeadPacket yHeadRot B
-## + TechHider
 accessible field net/minecraft/network/protocol/game/ClientboundRotateHeadPacket entityId I
 mutable field net/minecraft/network/protocol/game/ClientboundRotateHeadPacket entityId I
 
-# For ChunkHider
+# For legacy/ChunkHider
 ## transitive-extendable means that a public no args constructor is added without any super initialization
 transitive-extendable class net/minecraft/network/protocol/game/ClientboundLevelChunkWithLightPacket
 accessible field net/minecraft/network/protocol/game/ClientboundLevelChunkWithLightPacket chunkData Lnet/minecraft/network/protocol/game/ClientboundLevelChunkPacketData;
@@ -55,8 +54,7 @@ accessible field net/minecraft/network/protocol/game/ClientboundLevelChunkPacket
 accessible field net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData$BlockEntityInfo packedXZ I
 accessible field net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData$BlockEntityInfo y I
 
-# For TechHider
-accessible field net/minecraft/network/protocol/game/ClientboundMoveEntityPacket entityId I
+# For legacy/TechHider
 ## transitive-extendable means that a public no args constructor is added without any super initialization
 transitive-extendable class net/minecraft/network/protocol/game/ClientboundSectionBlocksUpdatePacket
 accessible field net/minecraft/network/protocol/game/ClientboundSectionBlocksUpdatePacket sectionPos Lnet/minecraft/core/SectionPos;
@@ -65,7 +63,6 @@ mutable field net/minecraft/network/protocol/game/ClientboundSectionBlocksUpdate
 accessible field net/minecraft/network/protocol/game/ClientboundSectionBlocksUpdatePacket states [Lnet/minecraft/world/level/block/state/BlockState;
 mutable field net/minecraft/network/protocol/game/ClientboundSectionBlocksUpdatePacket states [Lnet/minecraft/world/level/block/state/BlockState;
 
-# For legacy/TechHider
 ## transitive-extendable means that a public no args constructor is added without any super initialization
 transitive-extendable class net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket
 mutable field net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket blockState Lnet/minecraft/world/level/block/state/BlockState;
