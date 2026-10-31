@@ -57,10 +57,10 @@ public class HullHiderCommand extends SWCommand implements Listener {
     public HullHiderCommand() {
         super("hullhider");
 
-        Bukkit.getPluginManager().registerEvents(hullHider, BauSystem.getInstance());
         Bukkit.getScheduler().runTaskTimer(BauSystem.getInstance(), this::onTick, 1, 1);
     }
 
+    @Linked
     private final HullHider<Region> hullHider = new HullHider<>();
     // Read on netty threads by the BauTechHider
     private final Map<Region, HiddenHull> hulls = new ConcurrentHashMap<>();
