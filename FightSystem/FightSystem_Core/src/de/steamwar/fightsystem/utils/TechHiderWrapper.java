@@ -69,8 +69,7 @@ public class TechHiderWrapper extends StateDependent implements Listener {
 
     @Override
     public void enable() {
-        ObfuscationConfig obfuscation = ObfuscationConfig.of(Config.GameModeConfig.Techhider);
-        new TechHider(newProvider(obfuscation));
+        new TechHider(newProvider(hullHider.getObfuscation()));
     }
 
     private AccessPrivilegeProvider newProvider(ObfuscationConfig obfuscation) {

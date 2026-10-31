@@ -103,7 +103,7 @@ public class HullHiderCommand extends SWCommand implements Listener {
 
             // The techhider of the gamemode is applied as well, its hidden blocks occlude as they are replaced by the obfuscation block
             ObfuscationConfig obfuscation = ObfuscationConfig.of(region.getGameModeConfig().Techhider);
-            Hull hull = new Hull(BauSystem.getInstance(), world(), hullRegion, false, region.getGameModeConfig().Techhider.HiddenBlocks, new Viewers.VisibleByDefault());
+            Hull hull = new Hull(BauSystem.getInstance(), world(), hullRegion, false, obfuscation, new Viewers.VisibleByDefault());
             hullHider.addHull(region, hull);
             hulls.put(region, new HiddenHull(hull, obfuscation.getObfuscationState()));
             hidingRules.put(region, HidingRule.of(region.getBuildArea(), obfuscation));

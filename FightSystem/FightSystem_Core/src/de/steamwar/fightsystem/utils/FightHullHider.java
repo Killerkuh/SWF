@@ -33,6 +33,8 @@ import de.steamwar.fightsystem.states.StateDependentTask;
 import de.steamwar.hullhider.Hull;
 import de.steamwar.hullhider.HullHider;
 import de.steamwar.hullhider.Viewers;
+import de.steamwar.techhider.ObfuscationConfig;
+import lombok.Getter;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
@@ -51,13 +53,16 @@ import java.util.function.BiConsumer;
 public class FightHullHider {
 
     private final HullHider<FightTeam> hullHider = new HullHider<>(true);
+    // Shared with the TechHiderWrapper
+    @Getter
+    private final ObfuscationConfig obfuscation = ObfuscationConfig.of(Config.GameModeConfig.Techhider);
 
     public FightHullHider() {
         if (!TechHiderWrapper.ENABLED) return;
 
         Fight.teams().forEach(team -> {
             Region region = team.getSchemRegion();
-            hullHider.addHull(team, new Hull(FightSystem.getPlugin(), Config.world, region.toHullRegion(), region.getMinY() != Config.PlayerRegion.getMinY(), Config.GameModeConfig.Techhider.HiddenBlocks, new Viewers.HiddenByDefault()));
+            hullHider.addHull(team, new Hull(FightSystem.getPlugin(), Config.world, region.toHullRegion(), region.getMinY() != Config.PlayerRegion.getMinY(), obfuscation, new Viewers.HiddenByDefault()));
         });
 
         new StateDependentListener(TechHiderWrapper.ENABLED, FightState.All, new MembershipListener());
