@@ -76,7 +76,7 @@ public abstract class ChatChannel {
      * @return the text put into the chat input when clicking the channel icon to write a single message, null if there is none
      */
     protected String suggestion(Chatter receiver) {
-        return null;
+        return "/chat ";
     }
 
     /**

@@ -102,9 +102,9 @@ public class DirectChannel extends ChatChannel {
     protected Component format(Chatter receiver, Chatter sender, String message) {
         SteamwarUser partner = SteamwarUser.get(partner(sender.user().getUUID()));
         return Component.text()
-                .append(ChatFormat.withTeamHover(receiver, sender.user(), receiver.parse(new Message("CHAT_MSG_SENDER", sender.user()))))
+                .append(ChatFormat.withPlayerInfo(receiver, sender.user(), receiver.parse(new Message("CHAT_MSG_SENDER", sender.user()))))
                 .append(receiver.parse(new Message("CHAT_MSG_SEPARATOR")))
-                .append(ChatFormat.withTeamHover(receiver, partner, receiver.parse(new Message("CHAT_MSG_RECEIVER", partner))))
+                .append(ChatFormat.withPlayerInfo(receiver, partner, receiver.parse(new Message("CHAT_MSG_RECEIVER", partner))))
                 .append(Component.text(" "))
                 .append(receiver.parse(new Message("CHAT_MSG", ChatFormat.highlightMentions(message, "§7", receiver))))
                 .build();

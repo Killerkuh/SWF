@@ -81,10 +81,11 @@ public class LocalChannel extends ChatChannel {
 
     @Override
     protected String suggestion(Chatter receiver) {
+        // Moderators reading a foreign arena write into it directly
         if (isArena() && !ChatManager.onServer(receiver, server)) {
-            return "/chat " + server.getServerInfo().getName() + " msg ";
+            return "/chat " + server.getServerInfo().getName() + " ";
         }
-        return "/local ";
+        return super.suggestion(receiver);
     }
 
     @Override
