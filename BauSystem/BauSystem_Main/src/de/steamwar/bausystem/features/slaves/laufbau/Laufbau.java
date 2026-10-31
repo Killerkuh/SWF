@@ -29,10 +29,14 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class Laufbau {
+
+    private static final Comparator<BlockBoundingBox> BLAST_RESISTANCE = Comparator.comparingDouble(value -> -value.material.getBlastResistance());
+    private static final Comparator<BlockBoundingBox> VOLUME = Comparator.comparingDouble(value -> -value.volume());
 
     private World world;
     private Location pos1;
@@ -61,26 +65,10 @@ public class Laufbau {
         editSession = WorldEditUtils.getEditSession(player);
 
         elements = BlockBoundingBox.elements.stream().filter(blockBoundingBox -> {
-            return !LaufbauUtils.isDeactivated(player, blockBoundingBox);
+            return !LaufbauConfig.STORE.get(player).getDeactivated().contains(blockBoundingBox.getMaterial());
         }).collect(Collectors.toList());
-        if (preferingBlastResistance) {
-            elements.sort((o1, o2) -> {
-                int compared = Double.compare(o1.blockData.getMaterial().getBlastResistance(), o2.blockData.getMaterial().getBlastResistance());
-                if (compared != 0) {
-                    return -compared;
-                }
-                return -Double.compare(o1.volume(), o2.volume());
-            });
-        } else {
-            elements.sort((o1, o2) -> {
-                int compared = Double.compare(o1.volume(), o2.volume());
-                if (compared != 0) {
-                    return -compared;
-                }
-                return -Double.compare(o1.blockData.getMaterial().getBlastResistance(), o2.blockData.getMaterial().getBlastResistance());
-            });
-        }
 
+        elements.sort(preferingBlastResistance ? BLAST_RESISTANCE.thenComparing(VOLUME) : VOLUME.thenComparing(BLAST_RESISTANCE));
         active = new ProcessingTracesState(world, this::inRegion, editSession, elements, factor);
     }
 
@@ -107,19 +95,8 @@ public class Laufbau {
     }
 
     private boolean inRegion(Vector location, int expansion) {
-        if (location.getBlockX() >= pos1.getBlockX() - expansion) {
-            if (location.getBlockY() >= pos1.getBlockY() - expansion) {
-                if (location.getBlockZ() >= pos1.getBlockZ() - expansion) {
-                    if (location.getBlockX() <= pos2.getBlockX() + expansion) {
-                        if (location.getBlockY() <= pos2.getBlockY() + expansion) {
-                            if (location.getBlockZ() <= pos2.getBlockZ() + expansion) {
-                                return true;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return false;
+        return location.getBlockX() >= pos1.getBlockX() - expansion && location.getBlockX() <= pos2.getBlockX() + expansion
+                && location.getBlockY() >= pos1.getBlockY() - expansion && location.getBlockY() <= pos2.getBlockY() + expansion
+                && location.getBlockZ() >= pos1.getBlockZ() - expansion && location.getBlockZ() <= pos2.getBlockZ() + expansion;
     }
 }
