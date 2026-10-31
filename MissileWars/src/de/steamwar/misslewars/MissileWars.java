@@ -19,6 +19,8 @@
 
 package de.steamwar.misslewars;
 
+import de.steamwar.core.Core;
+import de.steamwar.core.WorldIdentifier;
 import de.steamwar.linkage.AbstractLinker;
 import de.steamwar.linkage.SpigotLinker;
 import de.steamwar.misslewars.items.CustomItem;
@@ -55,6 +57,11 @@ public class MissileWars extends JavaPlugin {
     public void onEnable() {
         redTeam = new MWTeam(Config.TeamRedColor, Config.RedSpawn, Config.TeamRedName, Config.RedPortalZ);
         blueTeam = new MWTeam(Config.TeamBlueColor, Config.BlueSpawn, Config.TeamBlueName, Config.BluePortalZ);
+
+        String arenaMap = System.getProperty("arenaMap");
+        if (arenaMap != null) {
+            WorldIdentifier.set("arena/" + Core.getVersion() + "/" + arenaMap);
+        }
 
         SpigotLinker spigotLinker = new SpigotLinker(this, null) {
             @Override

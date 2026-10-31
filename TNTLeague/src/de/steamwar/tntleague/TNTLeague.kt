@@ -47,7 +47,7 @@ class TNTLeague : JavaPlugin() {
 
         val arenaMap = System.getProperty("arenaMap")
         if (arenaMap != null) {
-            WorldIdentifier.set("fight/" + Core.getVersion() + "/" + arenaMap)
+            WorldIdentifier.set("arena/" + Core.getVersion() + "/" + arenaMap)
         }
 
         ReadyCommand.register()

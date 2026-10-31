@@ -85,7 +85,7 @@ public class FightSystem extends JavaPlugin {
 
         String arenaMap = System.getProperty("arenaMap");
         if (arenaMap != null) {
-            WorldIdentifier.set("fight/" + Core.getVersion() + "/" + arenaMap);
+            WorldIdentifier.set("arena/" + Core.getVersion() + "/" + arenaMap);
         }
 
         message = new Message("de.steamwar.fightsystem.FightSystem", FightSystem.class.getClassLoader());
