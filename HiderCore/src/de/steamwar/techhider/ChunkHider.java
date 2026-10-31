@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.entity.Player;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
@@ -44,12 +45,6 @@ public class ChunkHider {
 
     private final int BLOCKS_PER_SECTION = 4096;
     private final int BIOMES_PER_SECTION = 64;
-
-    private final int blockIdUsedForHiding;
-
-    public ChunkHider(Block blockUsedForObfuscation) {
-        blockIdUsedForHiding = Block.BLOCK_STATE_REGISTRY.getId(blockUsedForObfuscation.defaultBlockState());
-    }
 
     private int getLongsRequiredToEncodeEntries(int bitsPerEntry, int entryCount) {
         int entriesPerLong = Long.SIZE / bitsPerEntry;
@@ -89,9 +84,22 @@ public class ChunkHider {
             if (bitsPerBlock == 0) {
                 int sectionBlockId = ProtocolUtils.readVarInt(in);
 
-                out.writeShort(blockCount);
-                out.writeByte(bitsPerBlock);
-                ProtocolUtils.writeVarInt(out, sectionBlockId);
+                int[] blockData = new int[BLOCKS_PER_SECTION];
+                Arrays.fill(blockData, sectionBlockId);
+                int[] obfuscatedBlockData = obfuscateBlockDataArray(access, chunkX, chunkZ, yOffset, blockData);
+
+                if (Arrays.equals(blockData, obfuscatedBlockData)) {
+                    out.writeShort(blockCount);
+                    out.writeByte(bitsPerBlock);
+                    ProtocolUtils.writeVarInt(out, sectionBlockId);
+                } else {
+                    // The client skips sections without non-air blocks, so the count has to include the obfuscation blocks
+                    out.writeShort(countNonAirBlocks(obfuscatedBlockData));
+                    out.writeByte(15);
+                    for (long rawDataSegment : encodeDirectBlockDataArray(obfuscatedBlockData)) {
+                        out.writeLong(rawDataSegment);
+                    }
+                }
             } else if (bitsPerBlock <= BIT_PER_BLOCK_INDIRECTION_LIMIT) {
                 int palletLength = ProtocolUtils.readVarInt(in);
                 int[] pallet = ProtocolUtils.readVarIntArray(in, palletLength);
@@ -198,13 +206,23 @@ public class ChunkHider {
                     if (access.canAccessPosition(worldX, worldY, worldZ) && access.canAccessBlock(worldX, worldY, worldZ, block) && access.canAccessBlockState(worldX, worldY, worldZ, blockState)) {
                         obfuscatedData[blockDataIndex] = blockId;
                     } else {
-                        obfuscatedData[blockDataIndex] = blockIdUsedForHiding;
+                        obfuscatedData[blockDataIndex] = Block.getId(access.getObfuscation(worldX, worldY, worldZ));
                     }
                 }
             }
         }
 
         return obfuscatedData;
+    }
+
+    private int countNonAirBlocks(int[] blockDataArray) {
+        int count = 0;
+        for (int blockId : blockDataArray) {
+            if (!Block.BLOCK_STATE_REGISTRY.byId(blockId).isAir()) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private int[] resolveDirectBlockDataArray(long[] rawDataArray, byte bitsPerBlock) {

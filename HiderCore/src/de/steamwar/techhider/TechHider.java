@@ -36,16 +36,20 @@ import net.minecraft.network.protocol.configuration.ClientboundUpdateEnabledFeat
 import net.minecraft.network.protocol.cookie.ClientboundCookieRequestPacket;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.network.protocol.login.*;
+import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
+import java.util.logging.Level;
 
 /**
  * The TechHider follows the default-deny security principle,
@@ -56,16 +60,14 @@ public class TechHider {
     private final Set<Class<?>> bypassingPackets;
     private final Map<Class<? extends Packet<? extends PacketListener>>, BiFunction<ForPlayer, Packet<? extends PacketListener>, Packet<? extends PacketListener>>> packetProcessors;
 
-    private final BlockState blockStateUsedForObfuscation;
+    private final Set<Class<?>> loggedUnhandledPackets = ConcurrentHashMap.newKeySet();
     private final ChunkHider chunkHider;
 
     private final AccessPrivilegeProvider privilegeProvider;
 
     // TODO handle packet bundle
-    public TechHider(Block blockUsedForObfuscation, AccessPrivilegeProvider privilegeProvider) {
-        this.blockStateUsedForObfuscation = blockUsedForObfuscation.defaultBlockState();
-
-        this.chunkHider = new ChunkHider(blockUsedForObfuscation);
+    public TechHider(AccessPrivilegeProvider privilegeProvider) {
+        this.chunkHider = new ChunkHider();
         this.privilegeProvider = privilegeProvider;
 
         this.bypassingPackets = new HashSet<>(List.of(
@@ -176,6 +178,9 @@ public class TechHider {
                 ClientboundBlockChangedAckPacket.class, // 7.1.5 Acknowledge Block Change
                 ClientboundChunkBatchFinishedPacket.class, // 7.1.12 Chunk Batch Finished (Delimiter)
                 ClientboundChunkBatchStartPacket.class, // 7.1.13 Chunk Batch Start (Delimiter)
+                ClientboundAwardStatsPacket.class, // 7.1.4 Award Statistics: the player's own statistics
+                ClientboundDebugSamplePacket.class, // 7.1.28 Debug Sample: server tick timings
+                ClientboundPongResponsePacket.class, // Ping Response: answer to the client's own ping
                 ClientboundChunksBiomesPacket.class, // 7.1.14 Chunk Biomes
                 ClientboundContainerClosePacket.class, // 7.1.18 Close Container
                 ClientboundSetChunkCacheCenterPacket.class, // 7.1.93 Set Center Chunk
@@ -359,6 +364,9 @@ public class TechHider {
         if (processor != null) {
             return processor.apply(access.get(), packet);
         } else {
+            if (loggedUnhandledPackets.add(packet.getClass())) {
+                Bukkit.getLogger().log(Level.WARNING, "[TechHider] Dropping unhandled packet type " + packet.getClass().getName());
+            }
             return null;
         }
     }
@@ -438,7 +446,7 @@ public class TechHider {
         if (access.canAccessPosition(blockX, blockY, blockZ) && access.canAccessBlock(blockX, blockY, blockZ, block) && access.canAccessBlockState(blockX, blockY, blockZ, blockState)) {
             return packet;
         } else if (access.canAccessPosition(blockX, blockY, blockZ)) {
-            return new ClientboundBlockUpdatePacket(blockPos, blockStateUsedForObfuscation);
+            return new ClientboundBlockUpdatePacket(blockPos, access.getObfuscation(blockX, blockY, blockZ));
         } else {
             return null;
         }
@@ -491,7 +499,7 @@ public class TechHider {
                 filteredStates.add(state);
             } else if (access.canAccessPosition(worldX, worldY, worldZ)) {
                 filteredPos.add(posShort);
-                filteredStates.add(blockStateUsedForObfuscation);
+                filteredStates.add(access.getObfuscation(worldX, worldY, worldZ));
             }
         }
 

@@ -70,7 +70,7 @@ public class TechHiderWrapper extends StateDependent implements Listener {
     @Override
     public void enable() {
         ObfuscationConfig obfuscation = ObfuscationConfig.of(Config.GameModeConfig.Techhider);
-        new TechHider(obfuscation.getObfuscateWith(), newProvider(obfuscation));
+        new TechHider(newProvider(obfuscation));
     }
 
     private AccessPrivilegeProvider newProvider(ObfuscationConfig obfuscation) {
@@ -149,6 +149,11 @@ public class TechHiderWrapper extends StateDependent implements Listener {
         @Override
         public boolean canAccessBlockEntity(int blockX, int blockY, int blockZ, BlockEntityType<?> type) {
             return !isHidden(blockX, blockY, blockZ) || !obfuscation.hidesBlockEntity(type);
+        }
+
+        @Override
+        public BlockState getObfuscation(int blockX, int blockY, int blockZ) {
+            return obfuscation.getObfuscationState();
         }
     }
 

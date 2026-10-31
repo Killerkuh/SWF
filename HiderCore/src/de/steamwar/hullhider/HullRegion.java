@@ -69,6 +69,10 @@ public final class HullRegion {
         return contains(location.getBlockX(), location.getBlockY(), location.getBlockZ());
     }
 
+    public boolean chunkOutside(int chunkX, int chunkZ) {
+        return chunkX < (minX >> 4) || chunkX > ((maxX - 1) >> 4) || chunkZ < (minZ >> 4) || chunkZ > ((maxZ - 1) >> 4);
+    }
+
     /**
      * @return the index of the block within a bitset of {@link #volume()} bits, only valid for contained blocks
      */

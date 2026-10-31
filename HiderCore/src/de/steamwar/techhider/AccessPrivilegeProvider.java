@@ -53,5 +53,10 @@ public interface AccessPrivilegeProvider {
         boolean canAccessEntity(int entityId);
 
         boolean canAccessBlockEntity(int blockX, int blockY, int blockZ, BlockEntityType<?> type);
+
+        /**
+         * @return the block state sent instead of a block this player may not access at this position
+         */
+        BlockState getObfuscation(int blockX, int blockY, int blockZ);
     }
 }

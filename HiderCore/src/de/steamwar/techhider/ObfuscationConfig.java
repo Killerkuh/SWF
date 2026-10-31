@@ -49,6 +49,7 @@ public final class ObfuscationConfig {
     }
 
     private final Block obfuscateWith;
+    private final BlockState obfuscationState;
     private final Set<Block> blocks;
     private final Set<BlockState> blockStates;
     private final Set<BlockEntityType<?>> blockEntityTypes;
@@ -59,6 +60,7 @@ public final class ObfuscationConfig {
      */
     public ObfuscationConfig(Material obfuscateWith, Set<Material> hiddenBlocks, Set<String> hiddenBlockEntities) {
         this.obfuscateWith = CraftMagicNumbers.getBlock(obfuscateWith);
+        this.obfuscationState = this.obfuscateWith.defaultBlockState();
 
         this.blocks = hiddenBlocks.stream()
                 .map(CraftMagicNumbers::getBlock)
