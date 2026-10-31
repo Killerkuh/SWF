@@ -55,7 +55,6 @@ public class WorldEditRenderer implements Listener {
     public WorldEditRenderer() {
         INSTANCE = this;
         we = WorldEditWrapper.getWorldEditPlugin();
-        Bukkit.getPluginManager().registerEvents(this, Core.getInstance());
 
         Bukkit.getScheduler().runTaskTimer(Core.getInstance(), () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
