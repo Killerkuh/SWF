@@ -21,6 +21,8 @@ package de.steamwar.fightsystem.utils;
 
 import de.steamwar.entity.REntity;
 import de.steamwar.fightsystem.Config;
+import de.steamwar.fightsystem.FightSystem;
+import de.steamwar.fightsystem.events.TeamDeathEvent;
 import de.steamwar.fightsystem.fight.Fight;
 import de.steamwar.fightsystem.fight.FightPlayer;
 import de.steamwar.fightsystem.fight.FightTeam;
@@ -29,6 +31,7 @@ import de.steamwar.fightsystem.states.FightState;
 import de.steamwar.fightsystem.states.StateDependentListener;
 import de.steamwar.fightsystem.states.StateDependentTask;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -61,13 +64,22 @@ public class HullHider implements Listener {
         hulls = hullMap.values().toArray(new Hull[0]);
 
 
+        new StateDependentListener(TechHiderWrapper.ENABLED, FightState.All, new MembershipListener());
         new StateDependentListener(TechHiderWrapper.ENABLED, FightState.Schem, this);
         new StateDependentTask(TechHiderWrapper.ENABLED, FightState.Schem, this::onTick, 0, 1);
     }
 
     public void initialize(FightTeam team) {
         if (!TechHiderWrapper.ENABLED) return;
-        hullMap.get(team).initialize();
+        Hull hull = hullMap.get(team);
+        hull.initialize();
+
+        // Chunks encoded while the hull was filled as hidden contain obfuscated blocks that are visible now, but no block update is generated for them
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!hull.isViewer(player)) {
+                FightSystem.getTechHider().reloadChunks(player, team.getExtendRegion(), Region.EMPTY);
+            }
+        }
     }
 
     public void fill(FightTeam team, boolean visible) {
@@ -75,14 +87,26 @@ public class HullHider implements Listener {
         hullMap.get(team).fill(visible);
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onJoin(PlayerJoinEvent e) {
-        updatePlayer(e.getPlayer());
-    }
+    // Registered in every state: players must be hidden from the hulls by default, no matter when they join.
+    private class MembershipListener implements Listener {
+        @EventHandler(priority = EventPriority.HIGH)
+        public void onJoin(PlayerJoinEvent e) {
+            updatePlayer(e.getPlayer());
+        }
 
-    @EventHandler
-    public void onLeave(PlayerQuitEvent e) {
-        removePlayer(e.getPlayer(), false);
+        @EventHandler
+        public void onLeave(PlayerQuitEvent e) {
+            forgetViewer(e.getPlayer());
+        }
+
+        // A dead player loses the right to see the enemy hull again
+        @EventHandler
+        public void onTeamDeath(TeamDeathEvent e) {
+            e.getFightPlayer().ifPlayer(player -> {
+                updatePlayer(player);
+                FightSystem.getTechHider().reloadChunks(player, Fight.getOpposite(e.getFightPlayer().getTeam()).getExtendRegion(), Region.EMPTY);
+            });
+        }
     }
 
     public void updatePlayer(Player player) {
@@ -92,16 +116,16 @@ public class HullHider implements Listener {
         FightPlayer fp = Fight.getFightPlayer(player);
         for (Map.Entry<FightTeam, Hull> hull : hullMap.entrySet()) {
             if (Config.isReferee(player) || hull.getKey() == team || (fp != null && fp.canEntern())) {
-                hull.getValue().removePlayer(player, true);
+                hull.getValue().addViewer(player);
             } else {
-                hull.getValue().addPlayer(player);
+                hull.getValue().removeViewer(player);
             }
         }
     }
 
-    private void removePlayer(Player player, boolean activeRemoval) {
+    private void forgetViewer(Player player) {
         for (Hull hull : hulls) {
-            hull.removePlayer(player, activeRemoval);
+            hull.forgetViewer(player);
         }
     }
 

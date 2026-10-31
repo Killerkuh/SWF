@@ -34,6 +34,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.world.level.block.state.BlockState;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -43,6 +44,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.logging.Level;
 import java.util.stream.IntStream;
@@ -65,7 +67,8 @@ public class Hull {
     private final HashMap<IntVector, BitSet> visibilityDirections = new HashMap<>(); // Contains the visible directions of each occluding visible block
     private final HashSet<IntVector> uncoveredSurface = new HashSet<>();
 
-    private final HashSet<Player> players = new HashSet<>();
+    // Players that may see the hull contents (viewers). Everybody else is hidden from it (default deny). Concurrent as it is read on netty threads.
+    private final Set<UUID> viewers = ConcurrentHashMap.newKeySet();
     private final HashSet<Entity> entities = new HashSet<>();
     private final HashSet<REntity> rentities = new HashSet<>();
 
@@ -75,10 +78,8 @@ public class Hull {
         this.occluding = new BitSet(region.volume());
         this.visibility = new BitSet(region.volume());
 
-        IntVector primaryDirection = new IntVector(0, 0, team.isBlue() == (Config.BlueToRedZ > 0) ? -1 : 1);
         directions = IntStream.range(0, 27)
                 .mapToObj(v -> new IntVector(v % 3 - 1, (v / 3) % 3 - 1, v / 9 - 1))
-                .filter(v -> v.sqLength() == 1 || v.x * primaryDirection.x + v.y * primaryDirection.y + v.z * primaryDirection.z == 1) // Not pointing away from primary direction
                 .toArray(IntVector[]::new);
 
         for (IntVector direction : directions) {
@@ -86,28 +87,29 @@ public class Hull {
         }
     }
 
-    public boolean blockPrecise(Player player, int chunkX, int chunkY, int chunkZ) {
-        return players.contains(player) && !region.chunkSectionOutside(chunkX, chunkY, chunkZ);
-    }
-
     public boolean isBlockHidden(Player player, int x, int y, int z) {
-        return region.inRegion(x, y, z) && players.contains(player) && !visibility.get(((y - region.getMinY()) * region.getSizeZ() + (z - region.getMinZ())) * region.getSizeX() + (x - region.getMinX()));
+        return region.inRegion(x, y, z) && !isViewer(player) && !visibility.get(((y - region.getMinY()) * region.getSizeZ() + (z - region.getMinZ())) * region.getSizeX() + (x - region.getMinX()));
     }
 
-    public boolean isLocationHidden(Player player, Location location) {
-        return players.contains(player) && region.inRegion(location) && !visibility.get(new IntVector(location).toId(region));
+    public boolean isViewer(Player player) {
+        return player != null && viewers.contains(player.getUniqueId());
     }
 
-    public void addPlayer(Player player) {
-        if (players.add(player)) {
-            for (Entity entity : entities) {
-                untrackEntity(player, entity);
-            }
+    /**
+     * Hides the hull from this player (removes the viewer), also hiding all entities currently inside it.
+     */
+    public void removeViewer(Player player) {
+        viewers.remove(player.getUniqueId());
+        for (Entity entity : entities) {
+            if (!player.equals(entity)) untrackEntity(player, entity);
         }
     }
 
-    public void removePlayer(Player player, boolean activeRemoval) {
-        if (players.remove(player) && activeRemoval) {
+    /**
+     * Allows this player to see the hull (adds a viewer).
+     */
+    public void addViewer(Player player) {
+        if (viewers.add(player.getUniqueId())) {
             for (Entity entity : entities) {
                 trackEntity(player, entity);
             }
@@ -115,18 +117,22 @@ public class Hull {
         }
     }
 
+    public void forgetViewer(Player player) {
+        viewers.remove(player.getUniqueId());
+    }
+
     public void checkEntity(Entity entity) {
         Location location = entity.getLocation();
         if (region.inRegion(location) && !visibility.get(new IntVector(location).toId(region))) {
             if (entities.add(entity)) {
-                for (Player player : players) {
-                    untrackEntity(player, entity);
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    if (!isViewer(player) && !player.equals(entity)) untrackEntity(player, entity);
                 }
             }
         } else {
             if (entities.remove(entity)) {
-                for (Player player : players) {
-                    trackEntity(player, entity);
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    if (!isViewer(player) && !player.equals(entity)) trackEntity(player, entity);
                 }
             }
         }
@@ -252,7 +258,7 @@ public class Hull {
                 result = new ClientboundBlockUpdatePacket(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), (BlockState) blockdata[0]);
             }
             Object packet = result;
-            players.forEach(player -> TinyProtocol.instance.sendPacket(player, packet));
+            Bukkit.getOnlinePlayers().stream().filter(player -> !isViewer(player)).forEach(player -> TinyProtocol.instance.sendPacket(player, packet));
         }
     }
 

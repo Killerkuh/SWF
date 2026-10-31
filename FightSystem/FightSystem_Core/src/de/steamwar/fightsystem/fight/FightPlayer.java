@@ -69,8 +69,8 @@ public class FightPlayer {
 
     public void setOut() {
         isOut = true;
+        stopEnternCountdown(); // before the event, so listeners already see canEntern() == false
         Bukkit.getPluginManager().callEvent(new TeamDeathEvent(this));
-        stopEnternCountdown();
         ifAI(AI::stop);
     }
 
