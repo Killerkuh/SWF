@@ -36,7 +36,6 @@ import de.steamwar.techhider.ObfuscationConfig;
 import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -61,7 +60,8 @@ public class HullHiderCommand extends SWCommand implements Listener {
     }
 
     @Linked
-    private final HullHider<Region> hullHider = new HullHider<>();
+    // Only blocks are hidden, entities stay visible
+    private final HullHider<Region> hullHider = new HullHider<>(false);
     // Read on netty threads by the BauTechHider
     private final Map<Region, HiddenHull> hulls = new ConcurrentHashMap<>();
     private final Map<Region, Set<Player>> hidden = new ConcurrentHashMap<>();
@@ -143,9 +143,6 @@ public class HullHiderCommand extends SWCommand implements Listener {
     private void onTick() {
         if (hidden.isEmpty()) return;
 
-        for (Entity entity : world().getEntities()) {
-            hullHider.checkEntity(entity);
-        }
         hullHider.sendUncoveredBlocks();
     }
 

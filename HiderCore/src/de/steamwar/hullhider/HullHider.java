@@ -42,9 +42,17 @@ import java.util.function.BiConsumer;
  */
 public class HullHider<K> implements Listener {
 
+    private final boolean hideEntities;
     private final Map<K, Hull> hullMap = new LinkedHashMap<>();
     // Read on netty threads, replaced on every change
     private volatile Hull[] hulls = new Hull[0];
+
+    /**
+     * @param hideEntities whether entities and REntities inside the hidden part of a hull are hidden from non-viewers as well
+     */
+    public HullHider(boolean hideEntities) {
+        this.hideEntities = hideEntities;
+    }
 
     /**
      * The hull hides everything from non-viewers until it is initialised.
@@ -157,6 +165,8 @@ public class HullHider<K> implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent e) {
+        if (!hideEntities) return;
+
         for (Hull hull : hulls) {
             hull.removeEntity(e.getEntity());
         }
@@ -166,6 +176,8 @@ public class HullHider<K> implements Listener {
      * Has to be called every tick for every entity, as entities can move into or out of the hidden part of a hull.
      */
     public void checkEntity(Entity entity) {
+        if (!hideEntities) return;
+
         for (Hull hull : hulls) {
             hull.checkEntity(entity);
         }
@@ -181,12 +193,16 @@ public class HullHider<K> implements Listener {
     }
 
     public void updateREntity(REntity e) {
+        if (!hideEntities) return;
+
         for (Hull hull : hulls) {
             hull.checkREntity(e);
         }
     }
 
     public void despawnREntity(REntity e) {
+        if (!hideEntities) return;
+
         for (Hull hull : hulls) {
             hull.removeREntity(e);
         }

@@ -52,6 +52,13 @@ public interface AccessPrivilegeProvider {
 
         boolean canAccessEntity(int entityId);
 
+        /**
+         * @return whether the player may see the entity spawning at this position
+         */
+        default boolean canAccessEntitySpawn(int entityId, int blockX, int blockY, int blockZ) {
+            return canAccessEntity(entityId) && canAccessPosition(blockX, blockY, blockZ);
+        }
+
         boolean canAccessBlockEntity(int blockX, int blockY, int blockZ, BlockEntityType<?> type);
 
         /**

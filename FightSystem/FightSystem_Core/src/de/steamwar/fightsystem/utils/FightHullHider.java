@@ -50,7 +50,7 @@ import java.util.function.BiConsumer;
  */
 public class FightHullHider {
 
-    private final HullHider<FightTeam> hullHider = new HullHider<>();
+    private final HullHider<FightTeam> hullHider = new HullHider<>(true);
 
     public FightHullHider() {
         if (!TechHiderWrapper.ENABLED) return;
