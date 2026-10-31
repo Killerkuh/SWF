@@ -23,6 +23,7 @@ import de.steamwar.entity.REntity;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -148,13 +149,13 @@ public class HullHider<K> implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockPhysic(BlockPhysicsEvent e) {
         if (e.getBlock() == e.getSourceBlock() || e.getChangedType() == Material.AIR) {
-            blockUpdate(e.getBlock(), e.getChangedType());
+            blockUpdate(e.getBlock(), e.getChangedBlockData());
         }
     }
 
-    public void blockUpdate(Block block, Material changedType) {
+    public void blockUpdate(Block block, BlockData changedData) {
         for (Hull hull : hulls) {
-            hull.updateBlockVisibility(block, changedType);
+            hull.updateBlockVisibility(block, changedData);
         }
     }
 

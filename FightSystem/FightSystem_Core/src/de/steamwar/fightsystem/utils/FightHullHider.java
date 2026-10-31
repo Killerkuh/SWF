@@ -33,8 +33,8 @@ import de.steamwar.fightsystem.states.StateDependentTask;
 import de.steamwar.hullhider.Hull;
 import de.steamwar.hullhider.HullHider;
 import de.steamwar.hullhider.Viewers;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -119,8 +119,8 @@ public class FightHullHider {
         });
     }
 
-    public void blockUpdate(Block block, Material changedType) {
-        hullHider.blockUpdate(block, changedType);
+    public void blockUpdate(Block block, BlockData changedData) {
+        hullHider.blockUpdate(block, changedData);
     }
 
     public boolean isBlockHidden(Player player, int x, int y, int z) {
