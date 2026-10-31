@@ -20,6 +20,7 @@
 package de.steamwar.fightsystem.utils;
 
 import de.steamwar.core.ProtocolUtils;
+import de.steamwar.hullhider.HullRegion;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.bukkit.Location;
@@ -153,6 +154,10 @@ public class Region {
 
     public boolean inRegion(int x, int y, int z) {
         return in2dRegion(x, z) && minY <= y && y < maxY;
+    }
+
+    public HullRegion toHullRegion() {
+        return new HullRegion(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     public Region intersection(Region other) {

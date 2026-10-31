@@ -67,9 +67,9 @@ public class TechHiderWrapper extends StateDependent implements Listener {
 
     @Getter
     private final ConcurrentHashMap<Player, Region[]> hiddenRegion = new ConcurrentHashMap<>();
-    private final HullHider hullHider;
+    private final FightHullHider hullHider;
 
-    public TechHiderWrapper(HullHider hullHider) {
+    public TechHiderWrapper(FightHullHider hullHider) {
         super(ENABLED, FightState.All);
 
         this.hullHider = hullHider;

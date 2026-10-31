@@ -34,6 +34,7 @@ dependencies {
     compileOnly(libs.nms)
     compileOnly(libs.netty)
     compileOnly(libs.fastutil)
+    compileOnly(libs.authlib)
 }
 
 widener {

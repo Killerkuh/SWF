@@ -17,15 +17,12 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.fightsystem.utils;
+package de.steamwar.hullhider;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
 import com.mojang.authlib.GameProfile;
 import de.steamwar.core.ProtocolWrapper;
 import de.steamwar.entity.REntity;
-import de.steamwar.fightsystem.Config;
-import de.steamwar.fightsystem.FightSystem;
-import de.steamwar.fightsystem.fight.FightTeam;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectArrayMap;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -38,10 +35,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.block.data.CraftBlockData;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -53,13 +52,12 @@ public class Hull {
 
     private static final IntVector[] NO_BRANCHES = new IntVector[0];
 
-    private static boolean isOccluding(Material material) {
-        return material.isOccluding() || Config.GameModeConfig.Techhider.HiddenBlocks.contains(material);
-    }
-
+    private final Plugin plugin;
+    private final World world;
     @Getter
-    private final Region region;
+    private final HullRegion region;
     private final boolean groundVisible;
+    private final Set<Material> hiddenBlocks;
     private final IntVector[] directions;
 
     private final BitSet occluding;
@@ -72,9 +70,16 @@ public class Hull {
     private final HashSet<Entity> entities = new HashSet<>();
     private final HashSet<REntity> rentities = new HashSet<>();
 
-    public Hull(FightTeam team) {
-        this.region = team.getSchemRegion();
-        this.groundVisible = region.getMinY() != Config.PlayerRegion.getMinY();
+    /**
+     * @param groundVisible whether the bottom layer of the region is uncovered (if the region does not reach the ground)
+     * @param hiddenBlocks  blocks that occlude like solid blocks, as the techhider replaces them by an occluding block
+     */
+    public Hull(Plugin plugin, World world, HullRegion region, boolean groundVisible, Set<Material> hiddenBlocks) {
+        this.plugin = plugin;
+        this.world = world;
+        this.region = region;
+        this.groundVisible = groundVisible;
+        this.hiddenBlocks = hiddenBlocks;
         this.occluding = new BitSet(region.volume());
         this.visibility = new BitSet(region.volume());
 
@@ -87,8 +92,12 @@ public class Hull {
         }
     }
 
+    private boolean isOccluding(Material material) {
+        return material.isOccluding() || hiddenBlocks.contains(material);
+    }
+
     public boolean isBlockHidden(Player player, int x, int y, int z) {
-        return region.inRegion(x, y, z) && !isViewer(player) && !visibility.get(((y - region.getMinY()) * region.getSizeZ() + (z - region.getMinZ())) * region.getSizeX() + (x - region.getMinX()));
+        return region.contains(x, y, z) && !isViewer(player) && !visibility.get(region.toIndex(x, y, z));
     }
 
     public boolean isViewer(Player player) {
@@ -123,7 +132,7 @@ public class Hull {
 
     public void checkEntity(Entity entity) {
         Location location = entity.getLocation();
-        if (region.inRegion(location) && !visibility.get(new IntVector(location).toId(region))) {
+        if (region.contains(location) && !visibility.get(new IntVector(location).toId(region))) {
             if (entities.add(entity)) {
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     if (!isViewer(player) && !player.equals(entity)) untrackEntity(player, entity);
@@ -143,11 +152,11 @@ public class Hull {
             TinyProtocol.instance.sendPacket(player, ProtocolWrapper.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.REMOVE, new GameProfile(entity.getUniqueId(), entity.getName()), GameMode.CREATIVE));
         }
 
-        player.showEntity(FightSystem.getPlugin(), entity);
+        player.showEntity(plugin, entity);
     }
 
     public void untrackEntity(Player player, Entity entity) {
-        player.hideEntity(FightSystem.getPlugin(), entity);
+        player.hideEntity(plugin, entity);
 
         if (entity instanceof Player) {
             TinyProtocol.instance.sendPacket(player, ProtocolWrapper.playerInfoPacketConstructor(ProtocolWrapper.PlayerInfoAction.ADD, new GameProfile(entity.getUniqueId(), entity.getName()), GameMode.CREATIVE));
@@ -159,8 +168,8 @@ public class Hull {
     }
 
     public void checkREntity(REntity entity) {
-        Location location = new Location(Config.world, entity.getX(), entity.getY(), entity.getZ());
-        if (region.inRegion(location) && !visibility.get(new IntVector(location).toId(region))) {
+        Location location = new Location(world, entity.getX(), entity.getY(), entity.getZ());
+        if (region.contains(location) && !visibility.get(new IntVector(location).toId(region))) {
             if (rentities.add(entity)) entity.hide(true);
         } else {
             if (rentities.remove(entity)) entity.hide(false);
@@ -191,12 +200,12 @@ public class Hull {
         long start = System.currentTimeMillis();
         region.forEach((x, y, z) -> {
             IntVector block = new IntVector(x, y, z);
-            if (isOccluding(Config.world.getBlockAt(x, y, z).getType())) {
+            if (isOccluding(world.getBlockAt(x, y, z).getType())) {
                 occluding.set(block.toId(region));
             }
         });
         forEachBorder((root, direction) -> uncoverBlocks(new NullList<>(), root, direction));
-        FightSystem.getPlugin().getLogger().log(Level.INFO, () -> "[HullHider] initialisation finished: " + (System.currentTimeMillis() - start) + " ms, visible blocks: " + visibility.cardinality());
+        plugin.getLogger().log(Level.INFO, () -> "[HullHider] initialisation finished: " + (System.currentTimeMillis() - start) + " ms, visible blocks: " + visibility.cardinality());
     }
 
     public void updateBlockVisibility(Block b, Material changedType) {
@@ -235,7 +244,7 @@ public class Hull {
             Object[] blockdata = new Object[changes.size()];
             for (int i = 0; i < blockdata.length; i++) {
                 IntVector change = changes.get(i);
-                blockdata[i] = ((CraftBlockData) Config.world.getBlockData(change.getX(), change.getY(), change.getZ())).getState();
+                blockdata[i] = ((CraftBlockData) world.getBlockData(change.getX(), change.getY(), change.getZ())).getState();
             }
 
             if (changes.size() > 1) {
@@ -332,12 +341,12 @@ public class Hull {
             this.z = location.getBlockZ();
         }
 
-        public boolean notInRegion(Region region) {
-            return !region.inRegion(x, y, z);
+        public boolean notInRegion(HullRegion region) {
+            return !region.contains(x, y, z);
         }
 
-        public int toId(Region region) {
-            return ((y - region.getMinY()) * region.getSizeZ() + (z - region.getMinZ())) * region.getSizeX() + (x - region.getMinX());
+        public int toId(HullRegion region) {
+            return region.toIndex(x, y, z);
         }
 
         public IntVector add(int x, int y, int z) {
