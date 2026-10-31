@@ -90,8 +90,20 @@ public final class HullRegion {
         }
     }
 
+    public void forEachChunk(ChunkConsumer executor) {
+        for (int chunkX = minX >> 4; chunkX <= (maxX - 1) >> 4; chunkX++) {
+            for (int chunkZ = minZ >> 4; chunkZ <= (maxZ - 1) >> 4; chunkZ++) {
+                executor.accept(chunkX, chunkZ);
+            }
+        }
+    }
+
     public interface BlockConsumer {
         void accept(int x, int y, int z);
+    }
+
+    public interface ChunkConsumer {
+        void accept(int chunkX, int chunkZ);
     }
 
     @Override

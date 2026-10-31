@@ -20,6 +20,7 @@
 package de.steamwar.hullhider;
 
 import de.steamwar.entity.REntity;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -45,9 +46,28 @@ public class HullHider<K> implements Listener {
     // Read on netty threads, replaced on every change
     private volatile Hull[] hulls = new Hull[0];
 
+    /**
+     * The hull hides everything from non-viewers until it is initialised.
+     */
     public void addHull(K key, Hull hull) {
         hullMap.put(key, hull);
         hulls = hullMap.values().toArray(new Hull[0]);
+    }
+
+    /**
+     * Stops hiding the hull: shows the entities it hid and resends its chunks to everybody who could not view it.
+     */
+    public void removeHull(K key) {
+        Hull hull = hullMap.remove(key);
+        if (hull == null) return;
+        hulls = hullMap.values().toArray(new Hull[0]);
+
+        hull.reveal();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!hull.isViewer(player)) {
+                hull.resendChunks(player);
+            }
+        }
     }
 
     public Hull getHull(K key) {
@@ -59,7 +79,22 @@ public class HullHider<K> implements Listener {
     }
 
     public void initialize(K key) {
-        hullMap.get(key).initialize();
+        Hull hull = hullMap.get(key);
+        hull.initialize();
+
+        // Chunks encoded while the hull was filled as hidden contain obfuscated blocks that are visible now, but no block update is generated for them
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!hull.isViewer(player)) {
+                hull.resendChunks(player);
+            }
+        }
+    }
+
+    /**
+     * Has to be called after the player became a viewer of the hull or stopped being one.
+     */
+    public void resendChunks(Player player, K key) {
+        hullMap.get(key).resendChunks(player);
     }
 
     public void fill(K key, boolean visible) {
