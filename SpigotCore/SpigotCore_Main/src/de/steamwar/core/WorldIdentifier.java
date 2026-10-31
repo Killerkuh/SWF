@@ -27,6 +27,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
+import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
+
 @Linked
 public class WorldIdentifier {
 
@@ -34,6 +37,10 @@ public class WorldIdentifier {
 
     public static void set(String name) {
         resourceKey = new ResourceKey<>(new ResourceLocation("minecraft", "dimension"), new ResourceLocation("steamwar", name));
+    }
+
+    public static void setArena(String map) {
+        set("arena/" + Core.getVersion() + "/" + HexFormat.of().formatHex(map.getBytes(StandardCharsets.UTF_8)));
     }
 
     public WorldIdentifier() {
