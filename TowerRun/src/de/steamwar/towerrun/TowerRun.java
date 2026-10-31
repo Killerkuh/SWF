@@ -71,7 +71,5 @@ public class TowerRun extends JavaPlugin {
             Bukkit.shutdown();
             return;
         }
-
-        Bukkit.getScheduler().runTaskTimer(this, new FightInfoPacketSender(), 20, 20);
     }
 }

@@ -27,6 +27,7 @@ import de.steamwar.bausystem.features.script.lua.libs.StorageLib;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.core.SWPlayer;
 import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.LinkedTimer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
@@ -47,13 +48,12 @@ import org.luaj.vm2.LuaValue;
 @Linked
 public class EventListener implements Listener {
 
-    static {
-        Bukkit.getScheduler().runTaskTimer(BauSystem.getInstance(), () -> {
-            long millis = System.currentTimeMillis();
-            SWPlayer.allWithSingleComponent(ScriptRunner.ScriptData.class)
-                    .filter(pair -> millis - pair.getComponent().getLastF() > 200)
-                    .forEach(pair -> pair.getComponent().setLastF(Long.MAX_VALUE));
-        }, 1, 1);
+    @LinkedTimer(delay = 1, period = 1)
+    private static void resetLastF() {
+        long millis = System.currentTimeMillis();
+        SWPlayer.allWithSingleComponent(ScriptRunner.ScriptData.class)
+                .filter(pair -> millis - pair.getComponent().getLastF() > 200)
+                .forEach(pair -> pair.getComponent().setLastF(Long.MAX_VALUE));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

@@ -30,6 +30,7 @@ import com.sk89q.worldedit.regions.RegionSelector;
 import com.sk89q.worldedit.world.World;
 import de.steamwar.core.Core;
 import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.LinkedTimer;
 import de.steamwar.linkage.PluginCheck;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -55,12 +56,13 @@ public class WorldEditRenderer implements Listener {
     public WorldEditRenderer() {
         INSTANCE = this;
         we = WorldEditWrapper.getWorldEditPlugin();
+    }
 
-        Bukkit.getScheduler().runTaskTimer(Core.getInstance(), () -> {
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                renderPlayer(player, true);
-            }
-        }, 20, 20);
+    @LinkedTimer(delay = 20, period = 20)
+    private void renderPlayers() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            renderPlayer(player, true);
+        }
     }
 
     public static void renderPlayer(Player player) {

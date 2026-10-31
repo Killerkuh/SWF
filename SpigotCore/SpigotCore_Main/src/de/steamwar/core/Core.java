@@ -26,6 +26,7 @@ import de.steamwar.command.TabCompletionCache;
 import de.steamwar.command.TypeMapper;
 import de.steamwar.core.authlib.SteamwarGameProfileRepository;
 import de.steamwar.linkage.AbstractLinker;
+import de.steamwar.linkage.LinkedTimer;
 import de.steamwar.linkage.SpigotLinker;
 import de.steamwar.message.Message;
 import de.steamwar.network.NetworkReceiver;
@@ -119,15 +120,26 @@ public class Core extends JavaPlugin {
         TinyProtocol.init();
         CheckpointUtils.signalHandler();
 
-        Bukkit.getScheduler().runTaskTimer(this, TabCompletionCache::invalidateOldEntries, 20, 20);
-        Bukkit.getScheduler().runTaskTimer(Core.getInstance(), SteamwarUser::clear, 72000, 72000);
-        Bukkit.getScheduler().runTaskTimer(Core.getInstance(), SchematicNode::clear, 20L * 30, 20L * 30);
-
         try {
             getLogger().log(Level.INFO, "Running on: " + new BufferedReader(new InputStreamReader(Runtime.getRuntime().exec("hostname").getInputStream())).readLine());
         } catch (IOException e) {
             throw new SecurityException("Could not load Hostname", e);
         }
+    }
+
+    @LinkedTimer(delay = 1, period = 1, unit = LinkedTimer.Unit.SECONDS)
+    private void invalidateTabCompletions() {
+        TabCompletionCache.invalidateOldEntries();
+    }
+
+    @LinkedTimer(delay = 1, period = 1, unit = LinkedTimer.Unit.HOURS)
+    private void clearUserCache() {
+        SteamwarUser.clear();
+    }
+
+    @LinkedTimer(delay = 30, period = 30, unit = LinkedTimer.Unit.SECONDS)
+    private void clearSchematicCache() {
+        SchematicNode.clear();
     }
 
     @Override

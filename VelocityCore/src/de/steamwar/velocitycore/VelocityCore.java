@@ -133,7 +133,6 @@ public class VelocityCore implements ReloadablePlugin {
                 return tabCompleter.apply(sender, s);
             }
         });
-        schedule(TabCompletionCache::invalidateOldEntries).repeat(1, TimeUnit.SECONDS).schedule();
 
         initStaticServers();
 
@@ -188,12 +187,6 @@ public class VelocityCore implements ReloadablePlugin {
             return;
         }
 
-        schedule(() -> {
-            SteamwarUser.clear();
-            Team.clear();
-            SteamwarPrefix.clearCache();
-        }).repeat(1, TimeUnit.HOURS).schedule();
-
         DiscordConfig discordConfig = DiscordConfig.load();
         if (discordConfig != null) {
             try {
@@ -202,6 +195,18 @@ public class VelocityCore implements ReloadablePlugin {
                 logger.log(Level.SEVERE, "Could not initialize discord bot", e);
             }
         }
+    }
+
+    @LinkedTimer(delay = 0, period = 1, unit = LinkedTimer.Unit.SECONDS)
+    private void invalidateTabCompletions() {
+        TabCompletionCache.invalidateOldEntries();
+    }
+
+    @LinkedTimer(delay = 0, period = 1, unit = LinkedTimer.Unit.HOURS)
+    private void clearCaches() {
+        SteamwarUser.clear();
+        Team.clear();
+        SteamwarPrefix.clearCache();
     }
 
     @Subscribe

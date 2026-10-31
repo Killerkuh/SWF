@@ -29,11 +29,11 @@ import com.velocitypowered.api.event.player.ServerConnectedEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.proxy.protocol.ProtocolUtils;
 import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.LinkedTimer;
 import de.steamwar.persistent.Storage;
 import de.steamwar.sql.Mod;
 import de.steamwar.sql.SWException;
 import de.steamwar.sql.SteamwarUser;
-import de.steamwar.velocitycore.VelocityCore;
 import de.steamwar.velocitycore.listeners.BasicListener;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -55,20 +55,21 @@ public class FabricModSender extends BasicListener {
 
         neededFabricMods.add("fabricloader");
         neededQuiltMods.add("quilt_loader");
+    }
 
-        VelocityCore.schedule(() -> {
-            synchronized (Storage.fabricExpectPluginMessage) {
-                for (Map.Entry<Player, Long> entry : Storage.fabricExpectPluginMessage.entrySet()) {
-                    if (!Storage.fabricCheckedPlayers.containsKey(entry.getKey())) {
-                        continue;
-                    }
-                    if (System.currentTimeMillis() - entry.getValue() > TimeUnit.SECONDS.toMillis(20)) {
-                        Storage.fabricExpectPluginMessage.remove(entry.getKey());
-                        return;
-                    }
+    @LinkedTimer(delay = 0, period = 1, unit = LinkedTimer.Unit.SECONDS)
+    private void removeExpiredExpectations() {
+        synchronized (Storage.fabricExpectPluginMessage) {
+            for (Map.Entry<Player, Long> entry : Storage.fabricExpectPluginMessage.entrySet()) {
+                if (!Storage.fabricCheckedPlayers.containsKey(entry.getKey())) {
+                    continue;
+                }
+                if (System.currentTimeMillis() - entry.getValue() > TimeUnit.SECONDS.toMillis(20)) {
+                    Storage.fabricExpectPluginMessage.remove(entry.getKey());
+                    return;
                 }
             }
-        }).repeat(1, TimeUnit.SECONDS).schedule();
+        }
     }
 
     public void handlePluginMessage(PluginMessageEvent e) {
