@@ -25,7 +25,6 @@ import de.steamwar.bausystem.features.techhider.TechHiderCommand;
 import de.steamwar.bausystem.features.xray.XrayCommand;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.bausystem.utils.ScoreboardElement;
 import de.steamwar.command.SWCommand;
 import de.steamwar.hullhider.Hull;
 import de.steamwar.hullhider.HullHider;
@@ -53,7 +52,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Hides the inside of the build area hull of a region from the players who toggle it, as the hull hider of a fight would.
  */
 @Linked
-public class HullHiderCommand extends SWCommand implements Listener, ScoreboardElement {
+public class HullHiderCommand extends SWCommand implements Listener {
 
     public HullHiderCommand() {
         super("hullhider");
@@ -161,19 +160,7 @@ public class HullHiderCommand extends SWCommand implements Listener, ScoreboardE
         }
     }
 
-    @Override
-    public ScoreboardGroup getGroup() {
-        return ScoreboardGroup.OTHER;
-    }
-
-    @Override
-    public int order() {
-        return 0;
-    }
-
-    @Override
-    public String get(Region region, Player p) {
-        if (!hidden.getOrDefault(region, Collections.emptySet()).contains(p)) return null;
-        return "§e" + BauSystem.MESSAGE.parse("SCOREBOARD_HULLHIDER", p);
+    public boolean isActive(Region region, Player player) {
+        return hidden.getOrDefault(region, Collections.emptySet()).contains(player);
     }
 }
