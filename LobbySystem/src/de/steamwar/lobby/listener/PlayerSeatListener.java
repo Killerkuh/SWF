@@ -20,7 +20,7 @@
 package de.steamwar.lobby.listener;
 
 import de.steamwar.linkage.Linked;
-import de.steamwar.lobby.LobbySystem;
+import de.steamwar.linkage.LinkedTimer;
 import org.bukkit.*;
 import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.type.Stairs;
@@ -34,7 +34,6 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -46,15 +45,11 @@ public class PlayerSeatListener implements Listener {
 
     private Set<Location> seats = new HashSet<>();
 
-    static {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                for (Arrow arrow : world.getEntitiesByClass(Arrow.class)) {
-                    arrow.setTicksLived(1);
-                }
-            }
-        }.runTaskTimer(LobbySystem.getInstance(), 20 * 60, 20 * 60);
+    @LinkedTimer(delay = 1, period = 1, unit = LinkedTimer.Unit.MINUTES)
+    private static void keepArrows() {
+        for (Arrow arrow : world.getEntitiesByClass(Arrow.class)) {
+            arrow.setTicksLived(1);
+        }
     }
 
     @EventHandler

@@ -20,6 +20,7 @@
 package de.steamwar.teamserver.listener;
 
 import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.LinkedTimer;
 import de.steamwar.teamserver.Builder;
 import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.Bukkit;
@@ -41,13 +42,12 @@ public class FreezeListener implements Listener {
 
     public static boolean freeze = true;
 
-    public FreezeListener() {
-        Bukkit.getScheduler().runTaskTimer(Builder.getInstance(), () -> {
-            if (!freeze) return;
-            Bukkit.getOnlinePlayers().forEach(player -> {
-                Builder.MESSAGE.sendPrefixless("REGION_FREEZE_ENABLED", player, ChatMessageType.ACTION_BAR);
-            });
-        }, 1, 1);
+    @LinkedTimer(delay = 1, period = 1)
+    private void showFreeze() {
+        if (!freeze) return;
+        Bukkit.getOnlinePlayers().forEach(player -> {
+            Builder.MESSAGE.sendPrefixless("REGION_FREEZE_ENABLED", player, ChatMessageType.ACTION_BAR);
+        });
     }
 
     @EventHandler

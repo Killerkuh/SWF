@@ -196,6 +196,8 @@ include(
     "FightSystem:FightSystem_Standalone"
 )
 
+include("HiderCore")
+
 include("KotlinCore")
 
 include("LobbySystem")

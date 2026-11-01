@@ -21,9 +21,9 @@ package de.steamwar.core.events;
 
 import com.comphenix.tinyprotocol.TinyProtocol;
 import de.steamwar.core.Core;
+import de.steamwar.core.ProtocolUtils;
 import de.steamwar.linkage.Linked;
 import de.steamwar.sql.SWException;
-import de.steamwar.techhider.ProtocolUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;

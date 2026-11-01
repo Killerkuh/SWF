@@ -19,11 +19,10 @@
 
 package de.steamwar.bausystem.features.team.boundary;
 
-import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.region.Region;
 import de.steamwar.linkage.Linked;
-import org.bukkit.Bukkit;
+import de.steamwar.linkage.LinkedTimer;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -38,17 +37,16 @@ public class BoundaryViewer implements Listener {
 
     public static Set<Player> viewers = new HashSet<>();
 
-    {
-        Bukkit.getScheduler().runTaskTimer(BauSystem.getInstance(), () -> {
-            if (viewers.isEmpty()) {
-                return;
-            }
-            viewers.forEach(player -> {
-                Region region = Region.getRegion(player.getLocation());
-                if (region.getType().isGlobal()) return;
-                showRegion(region, player);
-            });
-        }, 20, 20);
+    @LinkedTimer(delay = 20, period = 20)
+    private void showBoundaries() {
+        if (viewers.isEmpty()) {
+            return;
+        }
+        viewers.forEach(player -> {
+            Region region = Region.getRegion(player.getLocation());
+            if (region.getType().isGlobal()) return;
+            showRegion(region, player);
+        });
     }
 
     private void showRegion(Region region, Player player) {
