@@ -20,6 +20,7 @@
 package de.steamwar.bausystem.features.region;
 
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.WindChargeInteractMode;
 import de.steamwar.command.SWCommand;
@@ -29,7 +30,7 @@ import org.bukkit.entity.Player;
 @Linked
 public class WindChargeInteractModeCommand extends SWCommand {
     public WindChargeInteractModeCommand() {
-        super("windcharge");
+        super("windchargeinteract");
     }
 
     @Register(description = "REGION_WINDCHARGE_HELP")
@@ -37,8 +38,10 @@ public class WindChargeInteractModeCommand extends SWCommand {
         Region region = Region.getRegion(p.getLocation());
         if (region.getRegionData().get(Flag.WIND_CHARGE_INTERACT).get() == WindChargeInteractMode.DENY) {
             region.getRegionData().set(Flag.WIND_CHARGE_INTERACT, WindChargeInteractMode.ALLOW);
+            RegionUtils.actionBar(region, "REGION_WINDCHARGE_INTERACT_ON");
         } else {
             region.getRegionData().set(Flag.WIND_CHARGE_INTERACT, WindChargeInteractMode.DENY);
+            RegionUtils.actionBar(region, "REGION_WINDCHARGE_INTERACT_OFF");
         }
     }
 }
