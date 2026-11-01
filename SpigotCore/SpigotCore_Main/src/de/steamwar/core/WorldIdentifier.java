@@ -27,8 +27,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
-import java.util.Locale;
-
 @Linked
 public class WorldIdentifier {
 
@@ -39,7 +37,7 @@ public class WorldIdentifier {
     }
 
     public static void setArena(String map) {
-        set("arena/" + Core.getVersion() + "/" + map.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", ""));
+        set("arena/" + Core.getVersion() + "/" + map);
     }
 
     public WorldIdentifier() {
