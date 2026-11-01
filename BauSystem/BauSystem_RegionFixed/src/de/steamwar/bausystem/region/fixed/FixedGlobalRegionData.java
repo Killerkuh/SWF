@@ -37,6 +37,7 @@ public class FixedGlobalRegionData extends RegionData {
         flagMap.put(Flag.COLOR, ColorMode.YELLOW);
         flagMap.put(Flag.PROTECT, ProtectMode.INACTIVE);
         flagMap.put(Flag.WIND_CHARGE_INTERACT, WindChargeInteractMode.ALLOW);
+        flagMap.put(Flag.PROJECTILE_STOPPER, ProjectileStopperMode.ENABLED);
     }
 
     @Override
@@ -47,7 +48,7 @@ public class FixedGlobalRegionData extends RegionData {
         if (flag.oneOf(Flag.ITEMS)) {
             return RegionFlagPolicy.WRITABLE;
         }
-        if (flag.oneOf(Flag.TNT, Flag.FIRE, Flag.FREEZE)) {
+        if (flag.oneOf(Flag.TNT, Flag.FIRE, Flag.FREEZE, Flag.PROJECTILE_STOPPER, Flag.WIND_CHARGE_INTERACT )) {
             return RegionFlagPolicy.WRITABLE;
         }
         return RegionFlagPolicy.NOT_APPLICABLE;
