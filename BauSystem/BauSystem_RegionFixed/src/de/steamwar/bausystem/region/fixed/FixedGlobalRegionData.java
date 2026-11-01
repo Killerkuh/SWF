@@ -21,10 +21,7 @@ package de.steamwar.bausystem.region.fixed;
 
 import de.steamwar.bausystem.region.RegionData;
 import de.steamwar.bausystem.region.RegionFlagPolicy;
-import de.steamwar.bausystem.region.flags.ColorMode;
-import de.steamwar.bausystem.region.flags.Flag;
-import de.steamwar.bausystem.region.flags.ProtectMode;
-import de.steamwar.bausystem.region.flags.TNTMode;
+import de.steamwar.bausystem.region.flags.*;
 import de.steamwar.bausystem.worlddata.WorldData;
 import lombok.NonNull;
 
@@ -39,6 +36,7 @@ public class FixedGlobalRegionData extends RegionData {
         flagMap.put(Flag.TNT, TNTMode.DENY);
         flagMap.put(Flag.COLOR, ColorMode.YELLOW);
         flagMap.put(Flag.PROTECT, ProtectMode.INACTIVE);
+        flagMap.put(Flag.WIND_CHARGE_INTERACT, WindChargeInteractMode.ALLOW);
     }
 
     @Override
