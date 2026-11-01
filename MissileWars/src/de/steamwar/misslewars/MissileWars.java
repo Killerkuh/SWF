@@ -19,6 +19,7 @@
 
 package de.steamwar.misslewars;
 
+import de.steamwar.core.WorldIdentifier;
 import de.steamwar.linkage.AbstractLinker;
 import de.steamwar.linkage.SpigotLinker;
 import de.steamwar.misslewars.items.CustomItem;
@@ -56,6 +57,11 @@ public class MissileWars extends JavaPlugin {
         redTeam = new MWTeam(Config.TeamRedColor, Config.RedSpawn, Config.TeamRedName, Config.RedPortalZ);
         blueTeam = new MWTeam(Config.TeamBlueColor, Config.BlueSpawn, Config.TeamBlueName, Config.BluePortalZ);
 
+        String arenaMap = System.getProperty("arenaMap");
+        if (arenaMap != null) {
+            WorldIdentifier.setArena(arenaMap);
+        }
+
         SpigotLinker spigotLinker = new SpigotLinker(this, null) {
             @Override
             protected void linkObject(Object any) {
@@ -74,8 +80,6 @@ public class MissileWars extends JavaPlugin {
         CustomItem.init();
 
         StateDependent.setupState(fightState);
-
-        Bukkit.getScheduler().runTaskTimer(this, new FightInfoPacketSender(), 20, 20);
 
         Bukkit.getWorlds().forEach(world -> {
             world.setGameRule(GameRule.KEEP_INVENTORY, true);

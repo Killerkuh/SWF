@@ -17,24 +17,27 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.bausystem.features.slaves.laufbau.converter;
+plugins {
+    steamwar.java
+    widener
+}
 
-import de.steamwar.bausystem.config.ConfigConverter;
-import de.steamwar.bausystem.features.slaves.laufbau.LaufbauConfig;
-import de.steamwar.bausystem.features.slaves.laufbau.LaufbauConfigV1;
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
 
-@Deprecated
-public class LaufbauConfigV1ToV2Converter implements ConfigConverter<LaufbauConfigV1, LaufbauConfig> {
+dependencies {
+    compileOnly(project(":SpigotCore", "default"))
 
-    @Override
-    public int version() {
-        return LaufbauConfigV1.VERSION;
-    }
+    compileOnly(libs.paperapi)
+    compileOnly(libs.nms)
+    compileOnly(libs.netty)
+    compileOnly(libs.fastutil)
+    compileOnly(libs.authlib)
+    compileOnly(libs.datafixer)
+}
 
-    @Override
-    public LaufbauConfig convert(LaufbauConfigV1 old) {
-        LaufbauConfig config = new LaufbauConfig();
-        config.getDeactivated().addAll(old.getDeactivated());
-        return config;
-    }
+widener {
+    fromCatalog(libs.nms)
 }

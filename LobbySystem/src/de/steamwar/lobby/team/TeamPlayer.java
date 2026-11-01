@@ -20,6 +20,7 @@
 package de.steamwar.lobby.team;
 
 import de.steamwar.linkage.Linked;
+import de.steamwar.linkage.LinkedTimer;
 import de.steamwar.lobby.LobbySystem;
 import de.steamwar.lobby.display.NPC;
 import de.steamwar.sql.SteamwarUser;
@@ -76,55 +77,58 @@ public class TeamPlayer implements Listener {
         entities.put(name, npc);
     }
 
+    private final AtomicInteger count = new AtomicInteger();
+
     {
         SteamwarUser.getServerTeam().forEach(user -> {
             spawnTeamPlayer(world, user);
         });
 
-        AtomicInteger count = new AtomicInteger();
         LobbySystem.getInstance().getLogger().log(Level.INFO, "Loaded " + entities.size() + " team players");
-        Bukkit.getScheduler().runTaskTimer(LobbySystem.getInstance(), () -> {
-            Collection<Villager> active = world.getEntitiesByClass(Villager.class);
-            if (active.size() > entities.size()) {
-                Set<String> duplicates = new HashSet<>();
-                active.stream()
-                        .filter(villager -> !duplicates.add(villager.getCustomName()))
-                        .forEach(Entity::remove);
-            }
+    }
 
-            count.incrementAndGet();
-            if (count.get() % (20 * 60 * 60) == 0) {
-                count.set(0);
-                List<SteamwarUser> steamwarUsers = SteamwarUser.getServerTeam();
-                AtomicInteger added = new AtomicInteger();
-                steamwarUsers.forEach(user -> {
-                    if (!entities.containsKey(user.getUserName())) {
-                        spawnTeamPlayer(world, user);
-                        added.incrementAndGet();
-                    }
-                });
-                AtomicInteger removed = new AtomicInteger();
-                List<String> names = steamwarUsers.stream().map(SteamwarUser::getUserName).collect(Collectors.toList());
-                new HashSet<>(entities.keySet()).stream().filter(name -> !names.contains(name)).forEach(name -> {
-                    villagers.remove(name).remove();
-                    entities.remove(name).delete();
-                    removed.incrementAndGet();
-                });
-                if (added.get() > 0 || removed.get() > 0) {
-                    LobbySystem.getInstance().getLogger().log(Level.INFO, "Loaded " + added.get() + " team players, removed " + removed.get() + " team players");
-                }
-            }
-            world.getEntitiesByClasses(Villager.class).forEach(entity -> {
-                NPC npc = entities.get(entity.getName());
-                if (npc != null) {
-                    if (illegalLocation(entity.getLocation())) {
-                        entity.teleport(npc.getLocation());
-                        return;
-                    }
-                    npc.setLocation(entity.getLocation());
+    @LinkedTimer(delay = 1, period = 1)
+    private void updateTeamPlayers() {
+        Collection<Villager> active = world.getEntitiesByClass(Villager.class);
+        if (active.size() > entities.size()) {
+            Set<String> duplicates = new HashSet<>();
+            active.stream()
+                    .filter(villager -> !duplicates.add(villager.getCustomName()))
+                    .forEach(Entity::remove);
+        }
+
+        count.incrementAndGet();
+        if (count.get() % (20 * 60 * 60) == 0) {
+            count.set(0);
+            List<SteamwarUser> steamwarUsers = SteamwarUser.getServerTeam();
+            AtomicInteger added = new AtomicInteger();
+            steamwarUsers.forEach(user -> {
+                if (!entities.containsKey(user.getUserName())) {
+                    spawnTeamPlayer(world, user);
+                    added.incrementAndGet();
                 }
             });
-        }, 1L, 1L);
+            AtomicInteger removed = new AtomicInteger();
+            List<String> names = steamwarUsers.stream().map(SteamwarUser::getUserName).collect(Collectors.toList());
+            new HashSet<>(entities.keySet()).stream().filter(name -> !names.contains(name)).forEach(name -> {
+                villagers.remove(name).remove();
+                entities.remove(name).delete();
+                removed.incrementAndGet();
+            });
+            if (added.get() > 0 || removed.get() > 0) {
+                LobbySystem.getInstance().getLogger().log(Level.INFO, "Loaded " + added.get() + " team players, removed " + removed.get() + " team players");
+            }
+        }
+        world.getEntitiesByClasses(Villager.class).forEach(entity -> {
+            NPC npc = entities.get(entity.getName());
+            if (npc != null) {
+                if (illegalLocation(entity.getLocation())) {
+                    entity.teleport(npc.getLocation());
+                    return;
+                }
+                npc.setLocation(entity.getLocation());
+            }
+        });
     }
 
     private boolean illegalLocation(Location location) {

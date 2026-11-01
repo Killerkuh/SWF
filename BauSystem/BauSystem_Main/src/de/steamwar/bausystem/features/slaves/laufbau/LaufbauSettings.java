@@ -21,7 +21,6 @@ package de.steamwar.bausystem.features.slaves.laufbau;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.shared.Pair;
-import de.steamwar.data.CMDs;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.inventory.SWListInv;
 import org.bukkit.Material;
@@ -32,13 +31,11 @@ import java.util.*;
 
 public class LaufbauSettings {
 
-    private static Map<Pair<Material, String>, List<BlockBoundingBox>> groupMap = new LinkedHashMap<>();
+    private static Set<Pair<Material, String>> groups = new LinkedHashSet<>();
 
     static {
         BlockBoundingBox.elements.forEach(blockBoundingBox -> {
-            if (blockBoundingBox.getSwItem() == null) return;
-            String displayName = blockBoundingBox.getSwItem().getItemMeta().getDisplayName();
-            groupMap.computeIfAbsent(new Pair<>(blockBoundingBox.getSwItem().getItemStack().getType(), displayName), k -> new ArrayList<>()).add(blockBoundingBox);
+            groups.add(new Pair<>(blockBoundingBox.getMaterial(), blockBoundingBox.getName()));
         });
     }
 
@@ -50,96 +47,35 @@ public class LaufbauSettings {
     }
 
     public void open() {
-        List<SWListInv.SWListEntry<Map.Entry<Pair<Material, String>, List<BlockBoundingBox>>>> list = new ArrayList<>();
-        for (Map.Entry<Pair<Material, String>, List<BlockBoundingBox>> entry : groupMap.entrySet()) {
-            SWItem swItem = createItem(entry.getKey().getKey(), entry.getKey().getValue(), entry.getValue());
-            list.add(new SWListInv.SWListEntry<>(swItem, entry));
+        List<SWListInv.SWListEntry<Pair<Material, String>>> list = new ArrayList<>();
+        for (Pair<Material, String> group : groups) {
+            list.add(new SWListInv.SWListEntry<>(createItem(group.getKey(), group.getValue()), group));
         }
-        SWListInv<Map.Entry<Pair<Material, String>, List<BlockBoundingBox>>> inv = new SWListInv<>(p, BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_GUI_NAME", p), false, list, (clickType, entry) -> {
-            if (entry.getValue().size() == 1) {
-                LaufbauUtils.toggle(p, entry.getValue().get(0));
-                open();
-                return;
-            }
-            if (clickType.isLeftClick()) {
-                open(entry.getKey());
-                return;
-            }
-            toggle(entry.getValue());
+        SWListInv<Pair<Material, String>> inv = new SWListInv<>(p, BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_GUI_NAME", p), false, list, (clickType, group) -> {
+            toggle(group.getKey());
             open();
         });
         inv.open();
     }
 
-    public void open(Pair<Material, String> key) {
-        List<BlockBoundingBox> blockBoundingBoxes = groupMap.get(key);
-        List<SWListInv.SWListEntry<BlockBoundingBox>> list = new ArrayList<>();
-        for (BlockBoundingBox bb : blockBoundingBoxes) {
-            SWItem swItem = LaufbauUtils.translateItem(bb.getSwItem(), p);
-            ItemMeta itemMeta = swItem.getItemMeta();
-            List<String> lore = new ArrayList<>();
-            if (itemMeta.getLore() != null) {
-                lore = itemMeta.getLore();
-            }
-            lore.add("");
-            lore.add(BauSystem.MESSAGE.parse(LaufbauUtils.isDeactivated(p, bb) ? "LAUFBAU_SETTINGS_INACTIVE" : "LAUFBAU_SETTINGS_ACTIVE", p));
-            itemMeta.setLore(lore);
-            swItem.setItemMeta(itemMeta);
-            list.add(new SWListInv.SWListEntry<>(swItem, bb));
+    public SWItem createItem(Material material, String name) {
+        SWItem swItem = new SWItem(material, name);
+        ItemMeta itemMeta = swItem.getItemMeta();
+        List<String> lore = new ArrayList<>();
+        if (itemMeta != null && itemMeta.getLore() != null) {
+            lore = itemMeta.getLore();
         }
-        SWListInv<BlockBoundingBox> inv = new SWListInv<>(p, BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_GUI_NAME", p), false, list, (clickType, blockBoundingBox) -> {
-            LaufbauUtils.toggle(p, blockBoundingBox);
-            open(key);
-        });
-        inv.setItem(49, new SWItem(Material.ARROW, BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_GUI_BACK", p), clickType -> {
-            open();
-        }).setCustomModelData(CMDs.BACK));
-        inv.open();
+        lore.add("");
+        lore.add(BauSystem.MESSAGE.parse(LaufbauConfig.STORE.get(p).getDeactivated().contains(material) ? "LAUFBAU_SETTINGS_INACTIVE" : "LAUFBAU_SETTINGS_ACTIVE", p));
+        lore.add("");
+        lore.add(BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_TOGGLE", p));
+        if (itemMeta != null) itemMeta.setLore(lore);
+        swItem.setItemMeta(itemMeta);
+        return swItem;
     }
 
-    public SWItem createItem(Material material, String group, List<BlockBoundingBox> blockBoundingBoxes) {
-        if (blockBoundingBoxes.size() == 1) {
-            BlockBoundingBox bb = blockBoundingBoxes.get(0);
-            SWItem swItem = LaufbauUtils.translateItem(bb.getSwItem(), p);
-            ItemMeta itemMeta = swItem.getItemMeta();
-            List<String> lore = new ArrayList<>();
-            if (itemMeta.getLore() != null) {
-                lore = itemMeta.getLore();
-            }
-            lore.add("");
-            lore.add(BauSystem.MESSAGE.parse(LaufbauUtils.isDeactivated(p, bb) ? "LAUFBAU_SETTINGS_INACTIVE" : "LAUFBAU_SETTINGS_ACTIVE", p));
-            lore.add("");
-            lore.add(BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_TOGGLE", p));
-            itemMeta.setLore(lore);
-            swItem.setItemMeta(itemMeta);
-            return swItem;
-        } else {
-            long count = blockBoundingBoxes.stream().filter(bb -> LaufbauUtils.isDeactivated(p, bb)).count();
-            if (count == 0) {
-                return new SWItem(material, BauSystem.MESSAGE.parse(group, p), Arrays.asList("", BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_ACTIVE", p), "", BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_ADVANCED", p), BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_TOGGLE", p)), false, clickType -> {
-                });
-            }
-            if (count == blockBoundingBoxes.size()) {
-                return new SWItem(material, BauSystem.MESSAGE.parse(group, p), Arrays.asList("", BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_INACTIVE", p), "", BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_ADVANCED", p), BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_TOGGLE", p)), false, clickType -> {
-                });
-            }
-            return new SWItem(material, BauSystem.MESSAGE.parse(group, p), Arrays.asList("", BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_MIXED", p, blockBoundingBoxes.size() - count, blockBoundingBoxes.size()), "", BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_ADVANCED", p), BauSystem.MESSAGE.parse("LAUFBAU_SETTINGS_TOGGLE", p)), false, clickType -> {
-            });
-        }
-    }
-
-    public void toggle(List<BlockBoundingBox> blockBoundingBoxes) {
-        long count = blockBoundingBoxes.stream().filter(bb -> LaufbauUtils.isDeactivated(p, bb)).count();
-        if (count != blockBoundingBoxes.size()) {
-            blockBoundingBoxes.forEach(bb -> {
-                if (!LaufbauUtils.isDeactivated(p, bb)) {
-                    LaufbauUtils.toggle(p, bb);
-                }
-            });
-        } else {
-            blockBoundingBoxes.forEach(bb -> {
-                LaufbauUtils.toggle(p, bb);
-            });
-        }
+    public void toggle(Material material) {
+        Set<Material> deactivated = LaufbauConfig.STORE.get(p).getDeactivated();
+        if (!deactivated.remove(material)) deactivated.add(material);
     }
 }

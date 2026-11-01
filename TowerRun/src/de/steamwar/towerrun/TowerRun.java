@@ -20,6 +20,7 @@
 package de.steamwar.towerrun;
 
 import de.steamwar.command.SWCommand;
+import de.steamwar.core.WorldIdentifier;
 import de.steamwar.linkage.AbstractLinker;
 import de.steamwar.linkage.LinkedInstance;
 import de.steamwar.linkage.SpigotLinker;
@@ -56,6 +57,11 @@ public class TowerRun extends JavaPlugin {
             towerGenerator = new TowerGenerator(WorldConfig.TOWER_GENERATOR_CONFIG);
         }
 
+        String arenaMap = System.getProperty("arenaMap");
+        if (arenaMap != null) {
+            WorldIdentifier.setArena(arenaMap);
+        }
+
         SpigotLinker spigotLinker = new SpigotLinker(this, message) {
             @Override
             protected void linkObject(Object any) {
@@ -64,6 +70,7 @@ public class TowerRun extends JavaPlugin {
                 }
             }
         };
+
         try {
             spigotLinker.link();
         } catch (AbstractLinker.LinkException e) {
@@ -71,7 +78,5 @@ public class TowerRun extends JavaPlugin {
             Bukkit.shutdown();
             return;
         }
-
-        Bukkit.getScheduler().runTaskTimer(this, new FightInfoPacketSender(), 20, 20);
     }
 }

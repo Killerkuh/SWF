@@ -45,11 +45,6 @@ public class GlobalChannel extends ChatChannel {
     }
 
     @Override
-    protected String suggestion(Chatter receiver) {
-        return "/global ";
-    }
-
-    @Override
     public Stream<Chatter> readers() {
         return Stream.concat(Stream.of(Chatter.console()), Chatter.allPlayers().filter(ChatManager::readsGlobal).map(Chatter::of).filter(chatter -> ChatManager.reads(chatter, persistId())));
     }

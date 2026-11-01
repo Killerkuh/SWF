@@ -21,10 +21,10 @@ package de.steamwar.bausystem.features.slaves.laufbau;
 
 import de.steamwar.bausystem.config.ConfigStore;
 import de.steamwar.bausystem.config.VersionedConfig;
-import de.steamwar.bausystem.features.slaves.laufbau.converter.LaufbauConfigV1ToV2Converter;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.Material;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -43,14 +43,9 @@ import java.util.Set;
 @Setter
 public class LaufbauConfig implements VersionedConfig {
 
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
 
-    /**
-     * LaufbauConfigV1 is stored as Base64 of gzipped YAPION, the current version as JSON
-     */
     public static final ConfigStore<LaufbauConfig> STORE = new ConfigStore<>(LaufbauConfig.class, VERSION, LaufbauConfig::new)
-            .legacy(s -> !s.startsWith("{"), LaufbauConfigV1::parse)
-            .converter(new LaufbauConfigV1ToV2Converter())
             .userConfig("bausystem-laufbau")
             .removeIf(config -> config.getDeactivated().isEmpty());
 
@@ -58,7 +53,7 @@ public class LaufbauConfig implements VersionedConfig {
     protected int version = VERSION;
 
     /**
-     * Identifiers of the deactivated {@link BlockBoundingBox}es, see {@link LaufbauUtils#identifier(BlockBoundingBox)}
+     * Materials of the deactivated {@link BlockBoundingBox}es
      */
-    protected Set<String> deactivated = new HashSet<>();
+    protected Set<Material> deactivated = new HashSet<>();
 }

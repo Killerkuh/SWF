@@ -82,7 +82,7 @@ public class ChatFormat {
                 prefix.getChatPrefix().length() == 0 ? "§f" : prefix.getChatPrefix() + " ",
                 chatColorCode};
 
-        Component senderPart = withTeamHover(receiver, user, receiver.parse(new Message(format + "_SENDER", params)));
+        Component senderPart = withPlayerInfo(receiver, user, receiver.parse(new Message(format + "_SENDER", params)));
         return Component.text().append(teamPrefix).append(senderPart).append(receiver.parse(new Message(format, params))).build();
     }
 
@@ -104,22 +104,27 @@ public class ChatFormat {
             nameColor = coloredTeamName.length() >= 2 && coloredTeamName.charAt(0) == '§' ? coloredTeamName.substring(0, 2) : "";
         }
 
-        line.append(withTeamHover(receiver, sender.user(), receiver.parse(new Message(senderFormat, nameColor, sender.user()))));
+        line.append(withPlayerInfo(receiver, sender.user(), receiver.parse(new Message(senderFormat, nameColor, sender.user()))));
         line.append(receiver.parse(new Message(format, message)));
         return line.build();
     }
 
     /**
-     * Shows the team of the user when hovering the component, the SteamWar team for server team members using the SW prefix.
+     * Makes a player name suggest {@code /whois} on click and show the team of the player on hover,
+     * the SteamWar team for server team members using the SW prefix. The hover also explains the click.
      */
-    public static Component withTeamHover(Chatter receiver, SteamwarUser user, Component component) {
-        // Players of the public team (id 0) get no hover
-        if (user.getTeam() == 0) return component;
-        if (useSwPrefix(user)) {
-            return component.hoverEvent(HoverEvent.showText(receiver.parse(new Message("CHAT_HOVER_TEAM", "SteamWar", "§e", "S§8W"))));
+    public static Component withPlayerInfo(Chatter receiver, SteamwarUser user, Component component) {
+        Component hover = receiver.parse(new Message("CHAT_HOVER_WHOIS"));
+        // Players of the public team (id 0) show no team
+        if (useSwPrefix(user) && user.getTeam() != 0) {
+            hover = Component.text().append(receiver.parse(new Message("CHAT_HOVER_TEAM", "SteamWar", "§e", "S§8W"))).append(Component.newline()).append(hover).build();
+        } else if (user.getTeam() != 0) {
+            hover = Component.text().append(teamHover(receiver, Team.byId(user.getTeam()))).append(Component.newline()).append(hover).build();
         }
 
-        return component.hoverEvent(HoverEvent.showText(teamHover(receiver, Team.byId(user.getTeam()))));
+        return component
+                .hoverEvent(HoverEvent.showText(hover))
+                .clickEvent(ClickEvent.suggestCommand("/whois " + user.getUserName()));
     }
 
     /**
@@ -152,14 +157,14 @@ public class ChatFormat {
     }
 
     /**
-     * Shows the team of every mentioned player ({@code @name}) on hover, like at the sender name.
+     * Gives every mentioned player ({@code @name}) the same hover and click as the sender name.
      */
     public static Component withMentionHovers(Chatter receiver, Component component) {
         return component.replaceText(TextReplacementConfig.builder()
                 .match(MENTION)
                 .replacement((match, builder) -> {
                     SteamwarUser user = SteamwarUser.get(match.group(1));
-                    return user == null ? builder : withTeamHover(receiver, user, builder.build());
+                    return user == null ? builder : withPlayerInfo(receiver, user, builder.build());
                 })
                 .build());
     }

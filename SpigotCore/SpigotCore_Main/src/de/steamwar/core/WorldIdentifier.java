@@ -36,6 +36,10 @@ public class WorldIdentifier {
         resourceKey = new ResourceKey<>(new ResourceLocation("minecraft", "dimension"), new ResourceLocation("steamwar", name));
     }
 
+    public static void setArena(String map) {
+        set("arena/" + Core.getVersion() + "/" + map);
+    }
+
     public WorldIdentifier() {
         TinyProtocol.instance.addFilter(ClientboundLoginPacket.class, (player, packet) -> {
             if (resourceKey == null) return packet;

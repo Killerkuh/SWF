@@ -19,6 +19,7 @@
 
 package de.steamwar.tntleague
 
+import de.steamwar.core.WorldIdentifier
 import de.steamwar.message.Message
 import de.steamwar.tntleague.command.*
 import de.steamwar.tntleague.events.GlobalListener
@@ -42,6 +43,11 @@ class TNTLeague : JavaPlugin() {
         server.pluginManager.registerEvents(GlobalListener, this)
 
         logger.info("TNTLeague enabled")
+
+        val arenaMap = System.getProperty("arenaMap")
+        if (arenaMap != null) {
+            WorldIdentifier.setArena(arenaMap)
+        }
 
         ReadyCommand.register()
         InviteCommand.register()

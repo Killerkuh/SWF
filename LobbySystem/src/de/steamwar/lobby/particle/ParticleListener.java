@@ -20,7 +20,7 @@
 package de.steamwar.lobby.particle;
 
 import de.steamwar.linkage.Linked;
-import de.steamwar.lobby.LobbySystem;
+import de.steamwar.linkage.LinkedTimer;
 import de.steamwar.lobby.jumpandrun.JumpAndRun;
 import de.steamwar.lobby.listener.PlayerSpawn;
 import de.steamwar.lobby.util.LobbyPlayer;
@@ -49,25 +49,24 @@ public class ParticleListener implements Listener {
 
     private static Map<Player, Integer> movingPlayers = new HashMap<>();
 
-    public ParticleListener() {
-        Bukkit.getScheduler().runTaskTimer(LobbySystem.getInstance(), () -> {
-            movingPlayers.replaceAll((player, integer) -> integer - 1);
-            movingPlayers.entrySet().removeIf(entry -> entry.getValue() <= 0);
-            deg += 0.1;
-            if (deg > 360) deg = 0;
-            Bukkit.getOnlinePlayers().forEach(player -> {
-                if (disabled(player)) return;
-                if (JumpAndRun.isPlayerInJumpAndRun(player)) return;
-                LobbyPlayer lobbyPlayer = LobbyPlayer.getLobbyPlayer(player.getUniqueId());
-                ParticleEnum particle = lobbyPlayer.getParticle();
-                if (particle == null) return;
-                ParticleData particleData = particle.getParticle();
-                ParticleElement particleElement = particleData.getParticleElement();
-                if (particleElement.tickType() == ParticleTickType.ALWAYS) {
-                    particleElement.tick(new ParticleTickData(player.getWorld(), player, deg, movingPlayers.containsKey(player)));
-                }
-            });
-        }, 0, 1);
+    @LinkedTimer(delay = 0, period = 1)
+    private void tickParticles() {
+        movingPlayers.replaceAll((player, integer) -> integer - 1);
+        movingPlayers.entrySet().removeIf(entry -> entry.getValue() <= 0);
+        deg += 0.1;
+        if (deg > 360) deg = 0;
+        Bukkit.getOnlinePlayers().forEach(player -> {
+            if (disabled(player)) return;
+            if (JumpAndRun.isPlayerInJumpAndRun(player)) return;
+            LobbyPlayer lobbyPlayer = LobbyPlayer.getLobbyPlayer(player.getUniqueId());
+            ParticleEnum particle = lobbyPlayer.getParticle();
+            if (particle == null) return;
+            ParticleData particleData = particle.getParticle();
+            ParticleElement particleElement = particleData.getParticleElement();
+            if (particleElement.tickType() == ParticleTickType.ALWAYS) {
+                particleElement.tick(new ParticleTickData(player.getWorld(), player, deg, movingPlayers.containsKey(player)));
+            }
+        });
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
