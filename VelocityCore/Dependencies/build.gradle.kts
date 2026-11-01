@@ -21,6 +21,11 @@ plugins {
     steamwar.java
     steamwar.kotlin
     alias(libs.plugins.shadow)
+    deploy
+}
+
+deploy {
+    artifact(tasks.shadowJar, "DependenciesVelocityCore.jar")
 }
 
 tasks.shadowJar {

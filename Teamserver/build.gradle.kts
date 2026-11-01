@@ -19,6 +19,11 @@
 
 plugins {
     steamwar.java
+    deploy
+}
+
+deploy {
+    artifact(tasks.jar, "Builder.jar")
 }
 
 dependencies {

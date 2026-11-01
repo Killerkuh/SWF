@@ -14,35 +14,31 @@ jobs:
     steps:
       - name: Checkout sources
         uses: actions/checkout@v6
-      - name: Setup Java 8
-        uses: actions/setup-java@v5
         with:
-          distribution: 'temurin'
-          java-version: 8
-      - name: Setup Java 11
-        uses: actions/setup-java@v5
+          fetch-depth: 0
+      - name: Setup build
+        uses: ./.gitea/actions/setup-build
         with:
-          distribution: 'temurin'
-          java-version: 11
-      - name: Setup Java 17
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: 17
-      - name: Setup Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: 21
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-      - name: Setup Maven Repository
-        env:
-          SW_MAVEN_CREDENTIALS: ${{ secrets.SW_MAVEN_CREDENTIALS }}
+          maven-credentials: ${{ secrets.SW_MAVEN_CREDENTIALS }}
+      - name: Determine affected projects
+        id: affected
+        shell: bash
         run: |
-          echo "$SW_MAVEN_CREDENTIALS" > steamwar.properties
+          set -euo pipefail
+
+          base_branch="$(jq -r '.pull_request.base.ref' "$GITHUB_EVENT_PATH")"
+          base="$(git merge-base "origin/${base_branch}" HEAD || true)"
+          bash .gitea/scripts/affected-projects.sh .ci "$base"
       - name: Build with Gradle
-        run: ./gradlew build --no-daemon
+        if: steps.affected.outputs.tasks != ''
+        shell: bash
+        env:
+          TASKS: ${{ steps.affected.outputs.tasks }}
+        run: |
+          set -euo pipefail
+
+          read -ra tasks <<< "$TASKS"
+          ./gradlew "${tasks[@]}" --no-daemon
 
       - name: Merge successful backport PR
         shell: bash

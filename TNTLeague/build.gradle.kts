@@ -19,6 +19,11 @@
 
 plugins {
     steamwar.kotlin
+    deploy
+}
+
+deploy {
+    artifact(tasks.jar)
 }
 
 kotlin {
