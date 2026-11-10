@@ -67,7 +67,6 @@ public class ProjectileStopperListener implements Listener, ScoreboardElement {
 
     private void addEntity(Entity entity) {
         Region region = Region.getRegion(entity.getLocation());
-
         projektileList.computeIfAbsent(region, key -> new HashSet<>()).add(entity);
     }
 
@@ -75,10 +74,12 @@ public class ProjectileStopperListener implements Listener, ScoreboardElement {
     public ScoreboardGroup getGroup() {
         return ScoreboardGroup.REGION;
     }
+
     @Override
     public int order() {
         return 2;
     }
+
     @Override
     public String get(Region region, Player p) {
         if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).is(ProjectileStopperMode.ENABLED)) return null;

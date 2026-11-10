@@ -29,6 +29,7 @@ import org.bukkit.entity.Player;
 
 @Linked
 public class WindChargeInteractModeCommand extends SWCommand {
+
     public WindChargeInteractModeCommand() {
         super("windchargeinteract");
     }

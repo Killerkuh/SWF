@@ -23,19 +23,19 @@ import de.steamwar.bausystem.region.Region;
 import de.steamwar.bausystem.region.RegionUtils;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.ProjectileStopperMode;
-import de.steamwar.command.AbstractSWCommand;
 import de.steamwar.command.SWCommand;
 import de.steamwar.linkage.Linked;
 import org.bukkit.entity.Player;
 
 @Linked
 public class ProjectileStopperCommand extends SWCommand {
+
     public ProjectileStopperCommand() {
         super("projectilestopper");
     }
 
-    @AbstractSWCommand.Register(description = "REGION_PROJECTILE_STOPPER_HELP")
-    public void toggleCommand(@AbstractSWCommand.Validator Player p) {
+    @Register(description = "REGION_PROJECTILE_STOPPER_HELP")
+    public void toggleCommand(@Validator Player p) {
         Region region = Region.getRegion(p.getLocation());
         if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).get() == ProjectileStopperMode.ENABLED) {
             region.getRegionData().set(Flag.PROJECTILE_STOPPER, ProjectileStopperMode.DISABLED);

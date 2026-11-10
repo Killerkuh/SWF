@@ -45,10 +45,12 @@ public class WindChargeInteractModeListener implements Listener, ScoreboardEleme
     public ScoreboardGroup getGroup() {
         return ScoreboardGroup.REGION;
     }
+
     @Override
     public int order() {
         return 2;
     }
+
     @Override
     public String get(Region region, Player p) {
         if (region.getRegionData().get(Flag.WIND_CHARGE_INTERACT).is(WindChargeInteractMode.ALLOW)) return null;
