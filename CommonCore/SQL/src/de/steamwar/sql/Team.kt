@@ -47,6 +47,10 @@ class Team(id: EntityID<Int>) : IntEntity(id) {
             synchronized(teamCache) { teamCache.computeIfAbsent(id) { useDb { Team[id] } } }
 
         @JvmStatic
+        fun getActiveById(id: Int) =
+            useDb { findById(id)?.takeUnless { it.deleted } }
+
+        @JvmStatic
         fun get(name: String) =
             useDb { find { (TeamTable.name.lowerCase() eq name.lowercase() or (TeamTable.kuerzel.lowerCase() eq name.lowercase())) and not(TeamTable.deleted) }.firstOrNull() }
 

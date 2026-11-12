@@ -285,6 +285,16 @@ public class TeamCommand extends SWCommand {
         info(sender, Team.byId(sender.user().getTeam()));
     }
 
+    @Register({"info", "id"})
+    public void infoById(Chatter sender, int teamId) {
+        Team team = Team.getActiveById(teamId);
+        if (team == null) {
+            sender.system("UNKNOWN_TEAM");
+            return;
+        }
+        info(sender, team);
+    }
+
     @Register(value = "info", description = "TEAM_INFO_USAGE")
     public void info(Chatter sender, @ErrorMessage("UNKNOWN_TEAM") Team team) {
         if (team.getMembers().isEmpty()) {
@@ -403,7 +413,7 @@ public class TeamCommand extends SWCommand {
             Team tm = all.get(i);
 
             sender.prefixless("TEAM_LIST_TEAM", new Message("TEAM_LIST_TEAM_HOVER"),
-                    ClickEvent.runCommand("/team info " + tm.getTeamName()), tm.getTeamColor(), tm.getTeamKuerzel(), tm.getTeamName());
+                    ClickEvent.runCommand("/team info id " + tm.getTeamId()), tm.getTeamColor(), tm.getTeamKuerzel(), tm.getTeamName());
         }
 
         Component beforePage = Component

@@ -133,7 +133,7 @@ public class ChatFormat {
     private static Component clickableTeam(Chatter receiver, Team team, Component component) {
         return component
                 .hoverEvent(HoverEvent.showText(receiver.parse(new Message("CHAT_HOVER_TEAM_CLICK", team.getTeamName(), "§" + team.getTeamColor(), team.getTeamKuerzel()))))
-                .clickEvent(ClickEvent.suggestCommand("/team info " + team.getTeamKuerzel()));
+                .clickEvent(ClickEvent.suggestCommand("/team info id " + team.getTeamId()));
     }
 
     private static Component teamHover(Chatter receiver, Team team) {
