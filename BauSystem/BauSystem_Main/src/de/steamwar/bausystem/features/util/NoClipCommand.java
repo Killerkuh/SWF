@@ -45,6 +45,7 @@ public class NoClipCommand extends SWCommand implements Listener {
         @Override
         public void onUnmount(SWPlayer swPlayer) {
             Player player = swPlayer.getPlayer();
+            player.setPose(Pose.STANDING, false);
             showClientGameMode(player, GameMode.CREATIVE, GameMode.CREATIVE);
         }
     }
@@ -62,6 +63,7 @@ public class NoClipCommand extends SWCommand implements Listener {
             player.setGameMode(GameMode.CREATIVE);
             player.setAllowFlight(true);
             player.setFlying(true);
+            player.setPose(Pose.STANDING, true);
             swPlayer.setComponent(new NoClipData());
             BauSystem.MESSAGE.send("OTHER_NOCLIP_SLOT_INFO", player);
             showClientGameMode(player, GameMode.CREATIVE, GameMode.SPECTATOR);
@@ -73,7 +75,6 @@ public class NoClipCommand extends SWCommand implements Listener {
         if (event.getFailReason() != PlayerFailMoveEvent.FailReason.CLIPPED_INTO_BLOCK) return;
         if (!SWPlayer.of(event.getPlayer()).hasComponent(NoClipData.class)) return;
         event.setAllowed(true);
-        event.getPlayer().setPose(Pose.STANDING);
     }
 
     @EventHandler
