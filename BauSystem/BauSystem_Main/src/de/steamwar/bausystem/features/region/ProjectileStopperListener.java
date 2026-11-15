@@ -45,7 +45,8 @@ public class ProjectileStopperListener implements Listener, ScoreboardElement {
 
         projektileList.forEach((region, entities) -> {
             entities.removeIf(entity -> {
-                if (region != Region.getRegion(entity.getLocation())) {
+                if (entity.isDead()) return true;
+                if (region.getArea().inRegion(entity.getLocation(), false)) {
                     if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).getWithDefault() == ProjectileStopperMode.ENABLED) {
                         entity.remove();
                     } else {
