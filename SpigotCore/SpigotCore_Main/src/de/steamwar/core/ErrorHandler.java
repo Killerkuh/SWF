@@ -75,7 +75,7 @@ public class ErrorHandler extends Handler {
 
         try {
             SWException.log(message, stacktrace);
-        } catch (SecurityException e) {
+        } catch (Exception e) {
             Core.getInstance().getLogger().log(Level.INFO, "Could not log error in database", e);
         }
     }
