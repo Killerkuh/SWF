@@ -22,6 +22,11 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 plugins {
     steamwar.kotlin
     alias(libs.plugins.shadow)
+    deploy
+}
+
+deploy {
+    artifact(tasks.shadowJar)
 }
 
 tasks.build {

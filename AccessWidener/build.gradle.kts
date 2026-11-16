@@ -20,6 +20,11 @@
 plugins {
     `java-library`
     alias(libs.plugins.shadow)
+    deploy
+}
+
+deploy {
+    artifact(tasks.shadowJar)
 }
 
 dependencies {

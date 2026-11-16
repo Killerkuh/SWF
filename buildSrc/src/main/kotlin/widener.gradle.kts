@@ -17,6 +17,13 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+plugins {
+    id("affected")
+}
+
+// The AccessWidener jar is only used through a task dependency
+the<AffectedExtension>().withProject(":AccessWidener")
+
 val widener = extensions.create<WidenerExtension>("widener")
 
 widener.accessWidenerFiles.setFrom(

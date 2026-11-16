@@ -20,6 +20,11 @@
 plugins {
     steamwar.java
     widener
+    deploy
+}
+
+deploy {
+    artifact(tasks.jar)
 }
 
 dependencies {

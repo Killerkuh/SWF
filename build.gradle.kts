@@ -19,11 +19,40 @@
 
 plugins {
     base
+    affected
+}
+
+// Files shared by all projects, every project is affected when the root project is
+affected {
+    files.set(
+        listOf(
+            "build.gradle.kts",
+            "settings.gradle.kts",
+            "gradle.properties",
+            "gradlew",
+            "gradlew.bat",
+            "gradle/",
+            "buildSrc/",
+            ".gitea/workflows/",
+            ".gitea/actions/",
+            ".gitea/scripts/",
+        )
+    )
 }
 
 allprojects {
     group = "de.steamwar"
     version = ""
+
+    // Byte identical archives for identical inputs, so CI only deploys jars whose content changed
+    tasks.withType<AbstractArchiveTask>().configureEach {
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
+}
+
+subprojects {
+    apply(plugin = "affected")
 }
 
 tasks.register("0_ClearAllGradle") {
