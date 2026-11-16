@@ -66,6 +66,7 @@ public class BlockBoundingBox {
                 if (!material.isBlock()) return;
                 if (material == Material.WATER) return;
                 if (material == Material.BAMBOO) return;
+                if (material == Material.DRIPSTONE_BLOCK) return;
                 if (material.getBlastResistance() <= 0.0) return;
                 if (material.getBlastResistance() > 9.0) return;
 
