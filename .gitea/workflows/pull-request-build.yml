@@ -38,7 +38,7 @@ jobs:
           set -euo pipefail
 
           read -ra tasks <<< "$TASKS"
-          ./gradlew "${tasks[@]}" --no-daemon
+          ./gradlew "${tasks[@]}" --build-cache
 
       - name: Merge successful backport PR
         shell: bash
