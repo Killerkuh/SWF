@@ -28,7 +28,6 @@ public enum ProjectileStopperMode implements Flag.Value<ProjectileStopperMode> {
     ENABLED("FLAG_PROJECTILE_STOPPER_ENABLED"),
     DISABLED("FLAG_PROJECTILE_STOPPER_DISABLED");
 
-    private static WindChargeInteractMode[] values;
     private final String chatValue;
 
     @Override

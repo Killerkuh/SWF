@@ -37,8 +37,10 @@ public class WindChargeInteractModeListener implements Listener, ScoreboardEleme
     @EventHandler
     public void onExplode(EntityExplodeEvent event) {
         if (event.getEntityType() != EntityType.WIND_CHARGE) return;
-        Region region = Region.getRegion(event.getLocation());
-        if (region.getRegionData().get(Flag.WIND_CHARGE_INTERACT).getWithDefault() != WindChargeInteractMode.ALLOW) event.blockList().clear();
+        event.blockList().removeIf(block -> {
+            Region region = Region.getRegion(block.getLocation());
+            return region.getRegionData().get(Flag.WIND_CHARGE_INTERACT).getWithDefault() != WindChargeInteractMode.ALLOW;
+        });
     }
 
     @Override

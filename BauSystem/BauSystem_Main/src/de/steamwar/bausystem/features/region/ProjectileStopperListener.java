@@ -26,6 +26,7 @@ import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.ProjectileStopperMode;
 import de.steamwar.bausystem.utils.ScoreboardElement;
 import de.steamwar.linkage.Linked;
+import net.minecraft.world.entity.projectile.Projectile;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -46,7 +47,7 @@ public class ProjectileStopperListener implements Listener, ScoreboardElement {
         projektileList.forEach((region, entities) -> {
             entities.removeIf(entity -> {
                 if (entity.isDead()) return true;
-                if (region.getArea().inRegion(entity.getLocation(), false)) {
+                if (!region.getArea().inRegion(entity.getLocation(), false)) {
                     if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).getWithDefault() == ProjectileStopperMode.ENABLED) {
                         entity.remove();
                     } else {
@@ -62,7 +63,7 @@ public class ProjectileStopperListener implements Listener, ScoreboardElement {
 
     @EventHandler
     public void onEntitySpawn(EntitySpawnEvent event) {
-        if (event.getEntityType() != EntityType.WIND_CHARGE && event.getEntityType() != EntityType.ARROW && event.getEntityType() != EntityType.SMALL_FIREBALL) return;
+        if (!(event.getEntityType() == EntityType.WIND_CHARGE || event.getEntityType() == EntityType.FIREBALL || event.getEntityType() == EntityType.SMALL_FIREBALL || event.getEntityType() == EntityType.ARROW || event.getEntityType() == EntityType.SPECTRAL_ARROW || event.getEntityType() == EntityType.BREEZE_WIND_CHARGE || event.getEntityType() == EntityType.SNOWBALL || event.getEntityType() == EntityType.WITHER_SKULL)) return;
         addEntity(event.getEntity());
     }
 
@@ -83,7 +84,7 @@ public class ProjectileStopperListener implements Listener, ScoreboardElement {
 
     @Override
     public String get(Region region, Player p) {
-        if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).is(ProjectileStopperMode.ENABLED)) return null;
+        if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).getWithDefault() == ProjectileStopperMode.ENABLED) return null;
         return "§e" + BauSystem.MESSAGE.parse(Flag.PROJECTILE_STOPPER.getChatValue(), p) + "§8: " + BauSystem.MESSAGE.parse(region.getRegionData().get(Flag.PROJECTILE_STOPPER).getWithDefault().getChatValue(), p);
     }
 }

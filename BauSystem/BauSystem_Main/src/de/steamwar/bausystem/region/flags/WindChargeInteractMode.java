@@ -29,7 +29,6 @@ public enum WindChargeInteractMode implements Flag.Value<WindChargeInteractMode>
     ALLOW("FLAG_WINDCHARGE_INTERACT_ALLOW"),
     DENY("FLAG_WINDCHARGE_INTERACT_DENY");
 
-    private static WindChargeInteractMode[] values;
     private final String chatValue;
 
     @Override
