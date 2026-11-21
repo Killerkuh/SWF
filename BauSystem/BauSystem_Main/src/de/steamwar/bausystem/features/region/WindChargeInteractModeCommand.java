@@ -37,7 +37,7 @@ public class WindChargeInteractModeCommand extends SWCommand {
     @Register(description = "REGION_WINDCHARGE_INTERACT_HELP")
     public void toggleCommand(@Validator Player p) {
         Region region = Region.getRegion(p.getLocation());
-        if (region.getRegionData().get(Flag.WIND_CHARGE_INTERACT).get() == WindChargeInteractMode.DENY) {
+        if (region.getRegionData().get(Flag.WIND_CHARGE_INTERACT).getWithDefault() == WindChargeInteractMode.DENY) {
             region.getRegionData().set(Flag.WIND_CHARGE_INTERACT, WindChargeInteractMode.ALLOW);
             RegionUtils.actionBar(region, "REGION_WINDCHARGE_INTERACT_ON");
         } else {

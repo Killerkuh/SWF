@@ -55,7 +55,7 @@ public class WindChargeInteractModeListener implements Listener, ScoreboardEleme
 
     @Override
     public String get(Region region, Player p) {
-        if (region.getRegionData().get(Flag.WIND_CHARGE_INTERACT).is(WindChargeInteractMode.ALLOW)) return null;
+        if (region.getRegionData().get(Flag.WIND_CHARGE_INTERACT).isWithDefault(WindChargeInteractMode.ALLOW)) return null;
         return "§e" + BauSystem.MESSAGE.parse(Flag.WIND_CHARGE_INTERACT.getChatValue(), p) + "§8: " + BauSystem.MESSAGE.parse(region.getRegionData().get(Flag.WIND_CHARGE_INTERACT).getWithDefault().getChatValue(), p);
     }
 }

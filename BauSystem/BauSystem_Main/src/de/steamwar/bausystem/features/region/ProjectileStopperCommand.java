@@ -37,7 +37,7 @@ public class ProjectileStopperCommand extends SWCommand {
     @Register(description = "REGION_PROJECTILE_STOPPER_HELP")
     public void toggleCommand(@Validator Player p) {
         Region region = Region.getRegion(p.getLocation());
-        if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).get() == ProjectileStopperMode.ENABLED) {
+        if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).getWithDefault() == ProjectileStopperMode.ENABLED) {
             region.getRegionData().set(Flag.PROJECTILE_STOPPER, ProjectileStopperMode.DISABLED);
             RegionUtils.actionBar(region, "REGION_PROJECTILE_STOPPER_OFF");
         } else {
