@@ -97,7 +97,7 @@ public class SchematicCommandUtils {
 
     public static void cachedSchemList(Player player, int chunk) {
         CACHED_LISTS.computeIfPresent(player, (p, cachedSchematicList) -> {
-            renderSchemlist(player, cachedSchematicList.nodes, chunk, null, cachedSchematicList.behavior);
+            renderSchemlist(player, cachedSchematicList.nodes, chunk, cachedSchematicList.parent, cachedSchematicList.behavior);
             return cachedSchematicList.withPage(chunk);
         });
     }
