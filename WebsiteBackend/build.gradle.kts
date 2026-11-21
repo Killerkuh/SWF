@@ -22,6 +22,12 @@ plugins {
     id("io.ktor.plugin") version "2.3.12"
     id("org.jetbrains.kotlin.plugin.serialization") version "2.0.10"
     application
+    deploy
+}
+
+deploy {
+    artifact(tasks.shadowJar, "website-api.jar")
+    afterDeploy("sudo systemctl restart api.service")
 }
 
 kotlin {

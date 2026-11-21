@@ -31,6 +31,7 @@ import io.papermc.paper.event.player.PlayerFailMoveEvent;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Pose;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockCanBuildEvent;
@@ -44,6 +45,7 @@ public class NoClipCommand extends SWCommand implements Listener {
         @Override
         public void onUnmount(SWPlayer swPlayer) {
             Player player = swPlayer.getPlayer();
+            player.setPose(Pose.STANDING, false);
             showClientGameMode(player, GameMode.CREATIVE, GameMode.CREATIVE);
         }
     }
@@ -61,6 +63,7 @@ public class NoClipCommand extends SWCommand implements Listener {
             player.setGameMode(GameMode.CREATIVE);
             player.setAllowFlight(true);
             player.setFlying(true);
+            player.setPose(Pose.STANDING, true);
             swPlayer.setComponent(new NoClipData());
             BauSystem.MESSAGE.send("OTHER_NOCLIP_SLOT_INFO", player);
             showClientGameMode(player, GameMode.CREATIVE, GameMode.SPECTATOR);

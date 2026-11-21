@@ -1,6 +1,12 @@
 plugins {
     steamwar.kotlin
     application
+    deploy
+}
+
+deploy {
+    artifact(tasks.distZip, "sw.zip")
+    afterDeploy("unzip -o sw.zip -d /jars")
 }
 
 kotlin {

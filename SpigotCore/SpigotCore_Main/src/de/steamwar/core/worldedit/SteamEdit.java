@@ -52,6 +52,13 @@ public class SteamEdit {
         boolean contains(int x, int y, int z);
     }
 
+    public record BoxFilter(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) implements AdjacentFilter {
+        @Override
+        public boolean contains(int x, int y, int z) {
+            return x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ;
+        }
+    }
+
     private static final class Command extends SWCommand {
 
         public Command() {

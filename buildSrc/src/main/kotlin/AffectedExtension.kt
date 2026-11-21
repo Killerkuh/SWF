@@ -17,27 +17,26 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.velocitycore.advancements;
+import org.gradle.api.provider.SetProperty
 
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
-
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.URI;
-
-public class Items {
+abstract class AffectedExtension {
 
     /**
-     * Loaded from https://github.com/retrooper/packetevents/blob/2.0/mappings/registries/item.json
+     * Paths relative to the root directory whose changes affect this project, a trailing / matches everything
+     * below a directory. Defaults to the project directory, files of subprojects never affect this project.
      */
-    public static final JsonObject values;
+    abstract val files: SetProperty<String>
 
-    static {
-        try {
-            values = new Gson().fromJson(new BufferedReader(new InputStreamReader(URI.create("https://raw.githubusercontent.com/retrooper/packetevents/refs/heads/2.0/mappings/registries/item.json").toURL().openConnection().getInputStream())), JsonObject.class);
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
+    /**
+     * Projects whose changes affect this project in addition to its project dependencies
+     */
+    abstract val projects: SetProperty<String>
+
+    fun whenChanged(vararg paths: String) {
+        files.addAll(*paths)
+    }
+
+    fun withProject(vararg paths: String) {
+        projects.addAll(*paths)
     }
 }

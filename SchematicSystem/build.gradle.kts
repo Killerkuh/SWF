@@ -21,6 +21,11 @@ plugins {
     `java-library`
     steamwar.java
     alias(libs.plugins.shadow)
+    deploy
+}
+
+deploy {
+    artifact(tasks.shadowJar)
 }
 
 tasks.build {

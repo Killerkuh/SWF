@@ -17,13 +17,60 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import java.util.concurrent.TimeUnit
+
 plugins {
     base
+    affected
+}
+
+// Files shared by all projects, every project is affected when the root project is
+affected {
+    files.set(
+        listOf(
+            "build.gradle.kts",
+            "settings.gradle.kts",
+            "gradle.properties",
+            "gradlew",
+            "gradlew.bat",
+            "gradle/",
+            "buildSrc/",
+            ".gitea/workflows/",
+            ".gitea/actions/",
+            ".gitea/scripts/",
+        )
+    )
 }
 
 allprojects {
     group = "de.steamwar"
     version = ""
+
+    // Byte identical archives for identical inputs, so CI only deploys jars whose content changed
+    tasks.withType<AbstractArchiveTask>().configureEach {
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
+
+    // CI checks RELEASE and SNAPSHOT dependencies for updates, all other dependencies stay cached
+    if (providers.gradleProperty("refreshDynamicVersions").isPresent) {
+        // de.steamwar artifacts are republished under the fixed version RELEASE
+        dependencies.components.all {
+            if (id.version == "RELEASE") {
+                isChanging = true
+            }
+        }
+        configurations.configureEach {
+            resolutionStrategy {
+                cacheDynamicVersionsFor(0, TimeUnit.SECONDS)
+                cacheChangingModulesFor(0, TimeUnit.SECONDS)
+            }
+        }
+    }
+}
+
+subprojects {
+    apply(plugin = "affected")
 }
 
 tasks.register("0_ClearAllGradle") {

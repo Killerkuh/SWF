@@ -146,6 +146,16 @@ public class HullHider<K> implements Listener {
         return false;
     }
 
+    public boolean isEntityHidden(Player player, int entityId) {
+        for (Hull hull : hulls) {
+            if (hull.isEntityHidden(player, entityId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockPhysic(BlockPhysicsEvent e) {
         if (e.getBlock() == e.getSourceBlock() || e.getChangedType() == Material.AIR) {
