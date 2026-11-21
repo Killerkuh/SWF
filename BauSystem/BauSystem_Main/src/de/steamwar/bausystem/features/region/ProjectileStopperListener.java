@@ -26,7 +26,6 @@ import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.ProjectileStopperMode;
 import de.steamwar.bausystem.utils.ScoreboardElement;
 import de.steamwar.linkage.Linked;
-import net.minecraft.world.entity.projectile.Projectile;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -38,27 +37,23 @@ import java.util.*;
 
 @Linked
 public class ProjectileStopperListener implements Listener, ScoreboardElement {
-    private Map<Region, Set<Entity>> projektileList = new HashMap<>();
+    private Map<Entity, Region> entityMap = new HashMap<>();
 
     @EventHandler
     public void onTick(ServerTickEndEvent event) {
-        List<Entity> entitiesToAdd = new ArrayList<>();
-
-        projektileList.forEach((region, entities) -> {
-            entities.removeIf(entity -> {
-                if (entity.isDead()) return true;
-                if (!region.getArea().inRegion(entity.getLocation(), false)) {
-                    if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).getWithDefault() == ProjectileStopperMode.ENABLED) {
-                        entity.remove();
-                    } else {
-                        entitiesToAdd.add(entity);
-                    }
+        entityMap.keySet().removeIf(entity -> {
+            if (entity.isDead()) return true;
+            Region region = entityMap.get(entity);
+            if (!region.getArea().inRegion(entity.getLocation(), false)) {
+                if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).isWithDefault(ProjectileStopperMode.ENABLED)) {
+                    entity.remove();
                     return true;
+                } else {
+                    entityMap.put(entity, Region.getRegion(entity.getLocation()));
                 }
-                return false;
-            });
+            }
+            return false;
         });
-        entitiesToAdd.forEach(this::addEntity);
     }
 
     @EventHandler
@@ -69,7 +64,7 @@ public class ProjectileStopperListener implements Listener, ScoreboardElement {
 
     private void addEntity(Entity entity) {
         Region region = Region.getRegion(entity.getLocation());
-        projektileList.computeIfAbsent(region, key -> new HashSet<>()).add(entity);
+        entityMap.put(entity, region);
     }
 
     @Override
@@ -84,7 +79,7 @@ public class ProjectileStopperListener implements Listener, ScoreboardElement {
 
     @Override
     public String get(Region region, Player p) {
-        if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).getWithDefault() == ProjectileStopperMode.ENABLED) return null;
+        if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).isWithDefault(ProjectileStopperMode.ENABLED)) return null;
         return "§e" + BauSystem.MESSAGE.parse(Flag.PROJECTILE_STOPPER.getChatValue(), p) + "§8: " + BauSystem.MESSAGE.parse(region.getRegionData().get(Flag.PROJECTILE_STOPPER).getWithDefault().getChatValue(), p);
     }
 }
