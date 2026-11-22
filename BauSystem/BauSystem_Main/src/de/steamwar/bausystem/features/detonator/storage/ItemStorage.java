@@ -148,6 +148,9 @@ public class ItemStorage implements DetonatorStorage {
     }
 
     private void internalClear() {
+        if (itemStack == null) {
+            return;
+        }
         ItemMeta meta = itemStack.getItemMeta();
         PersistentDataContainer container = meta.getPersistentDataContainer();
 
@@ -163,6 +166,9 @@ public class ItemStorage implements DetonatorStorage {
     }
 
     private void write(List<Location> locs) {
+        if (itemStack == null) {
+            return;
+        }
         internalClear();
         ItemMeta meta = itemStack.getItemMeta();
         PersistentDataContainer container = meta.getPersistentDataContainer();
@@ -186,6 +192,9 @@ public class ItemStorage implements DetonatorStorage {
     }
 
     private void apply() {
+        if (itemStack == null) {
+            return;
+        }
         p.getInventory().setItem(slot, itemStack);
     }
 }
