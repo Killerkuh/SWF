@@ -42,6 +42,7 @@ public class SpectateCommand extends SWCommand {
         if (mwTeam == null) return;
         if (mwTeam.size() == 1) {
             player.sendMessage("§cDu bist alleine im Team, zuschauen ist daher nicht möglich.");
+            return;
         }
         MissileWars.leave(player);
         player.setGameMode(GameMode.SPECTATOR);
