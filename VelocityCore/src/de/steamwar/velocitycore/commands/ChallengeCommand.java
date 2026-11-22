@@ -53,7 +53,7 @@ public class ChallengeCommand extends SWCommand {
                 challenges.remove(target);
                 challenges.remove(p);
 
-                new ServerStarter().arena(mode, map).blueLeader(sender.getPlayer()).redLeader(target).callback(
+                new ServerStarter().arena(mode, m).blueLeader(sender.getPlayer()).redLeader(target).callback(
                         arena -> Chatter.broadcast().system("CHALLENGE_BROADCAST", new Message("CHALLENGE_BROADCAST_HOVER"), ClickEvent.runCommand("/arena " + arena.getServer().getName()), mode.GameName, p, target)
                 ).start();
             } else {
@@ -78,7 +78,7 @@ public class ChallengeCommand extends SWCommand {
                 messageSender.send("CHALLENGE_OFFLINE");
                 return false;
             }
-            if (sender == value) {
+            if (sender.getPlayer().equals(value)) {
                 messageSender.send("CHALLENGE_SELF");
                 return false;
             }
