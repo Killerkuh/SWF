@@ -20,6 +20,7 @@
 package de.steamwar.bausystem.features.script.lua.libs;
 
 import de.steamwar.bausystem.BauSystem;
+import de.steamwar.bausystem.features.script.ScriptRunner;
 import de.steamwar.inventory.SWInventory;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.linkage.Linked;
@@ -36,7 +37,6 @@ import org.luaj.vm2.lib.VarArgFunction;
 import org.luaj.vm2.lib.ZeroArgFunction;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @Linked
@@ -83,14 +83,7 @@ public class InventoryLib implements LuaLib {
                         }
 
                         LuaFunction handler = args.checkfunction(args.narg());
-                        item.setCallback(clickType -> {
-                            try {
-                                handler.call(LuaValue.valueOf(clickType.name()));
-                            } catch (Exception e) {
-                                String[] sp = e.getMessage().split(":");
-                                BauSystem.MESSAGE.send("SCRIPT_ERROR_CLICK", player, String.join(":", Arrays.copyOfRange(sp, 1, sp.length)));
-                            }
-                        });
+                        item.setCallback(clickType -> ScriptRunner.catchScript("SCRIPT_ERROR_CLICK", player, () -> handler.call(LuaValue.valueOf(clickType.name()))));
 
                         inventory.setItem(slot, item);
                         return LuaValue.NIL;
@@ -104,14 +97,7 @@ public class InventoryLib implements LuaLib {
                         Material material = SWItem.getMaterial(args.checkjstring(2));
                         String name = ChatColor.translateAlternateColorCodes('&', args.checkjstring(3));
                         LuaFunction handler = args.checkfunction(4);
-                        SWItem item = new SWItem(material, name, clickType -> {
-                            try {
-                                handler.call(LuaValue.valueOf(clickType.name()));
-                            } catch (Exception e) {
-                                String[] sp = e.getMessage().split(":");
-                                BauSystem.MESSAGE.send("SCRIPT_ERROR_CLICK", player, String.join(":", Arrays.copyOfRange(sp, 1, sp.length)));
-                            }
-                        });
+                        SWItem item = new SWItem(material, name, clickType -> ScriptRunner.catchScript("SCRIPT_ERROR_CLICK", player, () -> handler.call(LuaValue.valueOf(clickType.name()))));
 
                         if (args.narg() >= 5) {
                             LuaTable lore = args.checktable(5);
@@ -139,14 +125,7 @@ public class InventoryLib implements LuaLib {
                     @Override
                     public LuaValue call(LuaValue arg) {
                         LuaFunction function = arg.checkfunction();
-                        inventory.addCloseRunnable(() -> {
-                            try {
-                                function.call();
-                            } catch (Exception e) {
-                                String[] sp = e.getMessage().split(":");
-                                BauSystem.MESSAGE.send("SCRIPT_ERROR_CLICK", player, String.join(":", Arrays.copyOfRange(sp, 1, sp.length)));
-                            }
-                        });
+                        inventory.addCloseRunnable(() -> ScriptRunner.catchScript("SCRIPT_ERROR_CLICK", player, function::call));
                         return LuaValue.NIL;
                     }
                 });

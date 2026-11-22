@@ -38,7 +38,6 @@ import org.bukkit.inventory.meta.BookMeta;
 import org.luaj.vm2.Globals;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -60,12 +59,8 @@ public class ScriptGUI implements Listener {
         );
 
         Script.list(user).forEach(script -> {
-            try {
-                globals.load(script.getCode()).call();
-            } catch (Exception e) {
-                String[] sp = e.getMessage().split(":");
-                lore.add(BauSystem.MESSAGE.parse("SCRIPT_ERROR_GUI", player, String.join(":", Arrays.copyOfRange(sp, 1, sp.length))));
-            }
+            ScriptRunner.catchScript(() -> globals.load(script.getCode()).call(),
+                    error -> lore.add(BauSystem.MESSAGE.parse("SCRIPT_ERROR_GUI", player, error)));
 
             if (!lore.isEmpty()) {
                 lore.add("");
