@@ -51,7 +51,7 @@ class Fight(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<Fight>(FightTable) {
         @JvmStatic
         fun getById(id: Int) =
-            useDb { get(id) }
+            useDb { findById(id) }
 
         @JvmStatic
         fun create(
