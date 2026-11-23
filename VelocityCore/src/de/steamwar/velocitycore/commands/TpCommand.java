@@ -29,7 +29,6 @@ import de.steamwar.linkage.Linked;
 import de.steamwar.messages.Chatter;
 import de.steamwar.messages.PlayerChatter;
 import de.steamwar.persistent.Bauserver;
-import de.steamwar.persistent.Storage;
 import de.steamwar.persistent.Subserver;
 import de.steamwar.sql.*;
 import de.steamwar.velocitycore.EventStarter;
@@ -39,7 +38,6 @@ import de.steamwar.velocitycore.util.BauLock;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 
 @Linked
@@ -93,9 +91,6 @@ public class TpCommand extends SWCommand {
                         list.add(team.getTeamName());
                         list.add(team.getTeamKuerzel());
                     });
-                }
-                if (Storage.teamServers.containsValue(sender.getPlayer().getCurrentServer().orElseThrow().getServerInfo())) {
-                    Storage.directTabItems.getOrDefault(sender.getPlayer(), Collections.emptyMap()).forEach((uuid, item) -> list.add(item.getProfile().getName()));
                 }
                 return list;
             }
