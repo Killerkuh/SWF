@@ -34,8 +34,8 @@ object AcceptCommand : SWCommand("accept") {
         if (team.leader != target) return
         if (sender !in team.invites) return
 
-        team.invites.remove(target)
-        team.opposite.invites.remove(target)
+        team.invites.remove(sender)
+        team.opposite.invites.remove(sender)
         team.join(sender)
     }
 }
