@@ -37,6 +37,7 @@ import org.luaj.vm2.lib.OneArgFunction;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @UtilityClass
@@ -214,24 +215,41 @@ public class ScriptRunner {
                 .map(scriptData -> scriptData.hotkeys)
                 .orElse(Collections.emptyMap())
                 .getOrDefault(hotkey, Collections.emptyList());
-        catchScript("SCRIPT_ERROR_GLOBAL", player, () -> hotkeys.forEach(luaFunction -> luaFunction.call(LuaValue.valueOf(pressed))));
+        for (LuaFunction luaFunction : hotkeys) {
+            catchScript("SCRIPT_ERROR_GLOBAL", player, () -> luaFunction.call(LuaValue.valueOf(pressed)));
+        }
     }
 
     public static void catchScript(String errorMsg, Player player, Runnable run) {
+        catchScript(run, error -> BauSystem.MESSAGE.send(errorMsg, player, error));
+    }
+
+    public static void catchScript(Runnable run, Consumer<String> onError) {
         try {
             run.run();
-        } catch (Exception e) {
-            String[] sp = e.getMessage().split(":");
-            int index = 0;
-            for (int i = sp.length - 1; i >= 0; i--) {
-                String[] ss = sp[i].split(" ");
-                boolean num = ss[0].chars().mapToObj(Character::isDigit).allMatch(b -> b);
-                if (num && !ss[0].isEmpty()) {
-                    index = i;
-                    break;
-                }
-            }
-            BauSystem.MESSAGE.send(errorMsg, player, String.join(":", Arrays.copyOfRange(sp, index, sp.length)));
+        } catch (Throwable e) {
+            onError.accept(errorDescription(e));
         }
+    }
+
+    private static String errorDescription(Throwable e) {
+        String message = e.getMessage();
+        if (message == null) {
+            return e.getClass().getSimpleName();
+        }
+        if (!(e instanceof LuaError)) {
+            return e.getClass().getSimpleName() + ": " + message;
+        }
+
+        String[] sp = message.split(":");
+        int index = 0;
+        for (int i = sp.length - 1; i >= 0; i--) {
+            String first = sp[i].split(" ")[0];
+            if (!first.isEmpty() && first.chars().allMatch(Character::isDigit)) {
+                index = i;
+                break;
+            }
+        }
+        return String.join(":", Arrays.copyOfRange(sp, index, sp.length));
     }
 }
