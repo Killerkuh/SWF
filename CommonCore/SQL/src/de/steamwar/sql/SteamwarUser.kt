@@ -269,12 +269,9 @@ class SteamwarUser(id: EntityID<Int>) : IntEntity(id) {
 
     fun getOnlinetime() =
         useDb {
-            exec("SELECT SUM(UNIX_TIMESTAMP(EndTime) - UNIX_TIMESTAMP(StartTime)) as Playtime FROM Session WHERE UserID = ${this@SteamwarUser.id.value}") { rs ->
-                return@exec if (rs.next()) {
-                    rs.getBigDecimal("Playtime").toDouble()
-                } else {
-                    0.0
-                }
+            exec("SELECT COALESCE(SUM(UNIX_TIMESTAMP(EndTime) - UNIX_TIMESTAMP(StartTime)), 0) as Playtime FROM Session WHERE UserID = ${this@SteamwarUser.id.value}") { rs ->
+                rs.next()
+                rs.getBigDecimal("Playtime").toDouble()
             }
                 ?: 0.0
         }
