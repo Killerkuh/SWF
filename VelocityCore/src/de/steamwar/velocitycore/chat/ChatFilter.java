@@ -40,7 +40,7 @@ public class ChatFilter {
             return true;
         }
 
-        if (message.replace("§[a-f0-9klmno]", "").trim().isEmpty()) {
+        if (message.replaceAll("§[a-f0-9klmno]", "").trim().isEmpty()) {
             sender.system("CHAT_EMPTY");
             return true;
         }
