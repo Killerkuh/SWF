@@ -41,15 +41,14 @@ public class ProjectileStopperListener implements Listener, ScoreboardElement {
 
     @EventHandler
     public void onTick(ServerTickEndEvent event) {
-        entityMap.keySet().removeIf(entity -> {
-            if (entity.isDead()) return true;
-            Region region = entityMap.get(entity);
-            if (!region.getArea().inRegion(entity.getLocation(), false)) {
-                if (region.getRegionData().get(Flag.PROJECTILE_STOPPER).isWithDefault(ProjectileStopperMode.ENABLED)) {
-                    entity.remove();
+        entityMap.entrySet().removeIf(entityRegionEntry -> {
+            if (entityRegionEntry.getKey().isDead()) return true;
+            if (!entityRegionEntry.getValue().getArea().inRegion(entityRegionEntry.getKey().getLocation(), false)) {
+                if (entityRegionEntry.getValue().getRegionData().get(Flag.PROJECTILE_STOPPER).isWithDefault(ProjectileStopperMode.ENABLED)) {
+                    entityRegionEntry.getKey().remove();
                     return true;
                 } else {
-                    entityMap.put(entity, Region.getRegion(entity.getLocation()));
+                    entityRegionEntry.setValue(Region.getRegion(entityRegionEntry.getKey().getLocation()));
                 }
             }
             return false;
