@@ -185,6 +185,39 @@ public class MixinApplierTest {
     }
 
     @Test
+    public void redirectPassesSelfOfMixinType() throws ReflectiveOperationException {
+        Object calls = create(patch(Calls.class, SelfMixin.class));
+        calls.getClass().getField("field").setInt(calls, 4);
+        assertEquals(2 * 4, call(calls, "scaled", "ab"));
+    }
+
+    @Test
+    public void redirectPassesSelfOfTargetType() throws ReflectiveOperationException {
+        // field = 5, then the read of counter returns field + 1
+        assertEquals(5 + 6, call(create(patch(Calls.class, SelfMixin.class)), "readWrite"));
+    }
+
+    @Test
+    public void selfHasToBeLast() {
+        assertMessage("the @Self parameter has to be the last one", Calls.class, SelfNotLastMixin.class);
+    }
+
+    @Test
+    public void selfHasToBeMixinOrTarget() {
+        assertMessage("the @Self parameter has to be of the mixin type or " + Calls.class.getName(), Calls.class, SelfWrongTypeMixin.class);
+    }
+
+    @Test
+    public void selfNeedsInstanceMethod() {
+        assertMessage("staticLength(Ljava/lang/String;)I is static, it has no instance for @Self", Calls.class, SelfInStaticMixin.class);
+    }
+
+    @Test
+    public void selfNotBeforeSuper() {
+        assertMessage("redirected before super(...), where this cannot be passed as @Self", LengthChild.class, SelfBeforeSuperMixin.class);
+    }
+
+    @Test
     public void redirectMarker() {
         ClassNode marked = patchNode(true, Calls.class, CallsMixin.class);
         assertEquals(List.of("@Redirect.Call java.lang.String.length -> steamwar$some() by " + CallsMixin.class.getName()), marker(method(marked, "other", "(Ljava/lang/String;)I").invisibleAnnotations));
@@ -390,8 +423,28 @@ public class MixinApplierTest {
     }
 
     @Test
-    public void fingerprintsAreNotCheckedByTheAgent() {
+    public void fingerprintsAreIgnoredWithoutCheck() {
         assertNotNull(new MixinApplier(nodes(MissingMixin.class)).apply(bytes(Server.class)));
+    }
+
+    @Test
+    public void agentAcceptsMatchingFingerprint() {
+        assertNotNull(new MixinApplier(nodes(FingerprintedMixin.class), false, MixinApplier.Fingerprints.ENFORCE).apply(bytes(Server.class)));
+    }
+
+    @Test
+    public void agentFailsOnOutdatedFingerprint() {
+        MixinApplier applier = new MixinApplier(nodes(OutdatedMixin.class), false, MixinApplier.Fingerprints.ENFORCE);
+        MixinException e = assertThrows(MixinException.class, () -> applier.apply(bytes(Server.class)));
+        assertTrue(e.getMessage(), e.getMessage().contains("is not the one the mixin was built against"));
+        assertTrue(e.getMessage(), e.getMessage().contains("The server runs a different jar than the build"));
+    }
+
+    @Test
+    public void agentFailsOnMissingFingerprint() {
+        MixinApplier applier = new MixinApplier(nodes(MissingMixin.class), false, MixinApplier.Fingerprints.ENFORCE);
+        MixinException e = assertThrows(MixinException.class, () -> applier.apply(bytes(Server.class)));
+        assertTrue(e.getMessage(), e.getMessage().contains("has no since fingerprint"));
     }
 
     @Test

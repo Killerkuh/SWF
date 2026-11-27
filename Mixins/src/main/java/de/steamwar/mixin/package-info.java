@@ -69,13 +69,16 @@
  *     <li>{@link de.steamwar.mixin.Overwrite}, {@link de.steamwar.mixin.Surround} and
  *     {@link de.steamwar.mixin.ModifyConstant} need the fingerprint of their target method in {@code since}. A new
  *     mixin fails its first build, which prints the value to paste. After that the build fails whenever the target
- *     method changes (e.g. with a Paper update), so the mixin gets reviewed.</li>
+ *     method changes (e.g. with a Paper update), so the mixin gets reviewed. The agent checks the fingerprints
+ *     again on the server and stops it if they differ: the server runs another jar than the build compiled
+ *     against.</li>
  *     <li>Added instance fields are initialized in an {@link de.steamwar.mixin.Initializer}, not with a field
  *     initializer. Static field initializers and static blocks are fine.</li>
  *     <li>Mixins touching constructors or calling {@code super.foo()} have to extend the superclass of the target.</li>
  *     <li>Small changes inside a method do not need an overwrite: {@link de.steamwar.mixin.ModifyConstant} replaces
  *     constants, {@link de.steamwar.mixin.Redirect} method calls and field accesses. Both can target all or some
- *     occurrences ({@code ordinal}) and repeat for several methods.</li>
+ *     occurrences ({@code ordinal}) and repeat for several methods. Redirect handlers are static, a last
+ *     {@link de.steamwar.mixin.Self} parameter gets the target instance.</li>
  *     <li>{@link de.steamwar.mixin.Extendable} removes {@code final} from a class or shadowed method,
  *     {@link de.steamwar.mixin.Priority} orders the mixins of one target.</li>
  *     <li>{@link de.steamwar.mixin.Mutable} on a shadowed field removes its {@code final}. A mixin can have several

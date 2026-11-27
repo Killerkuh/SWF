@@ -113,18 +113,34 @@ public final class MixinApplier {
     private final Set<String> targets = new HashSet<>();
     /** Put {@link Patched} on everything that changes, for the mixed jars of the build */
     private final boolean markChanges;
-    /** Check the since fingerprints of the target methods, in the build */
-    private final boolean checkFingerprints;
+    private final Fingerprints fingerprintCheck;
     private final List<String> fingerprintProblems = new ArrayList<>();
 
-    /** For the agent: no markers, no fingerprint checks */
+    /** How the since fingerprints of the target methods are checked */
+    public enum Fingerprints {
+        /** Not checked */
+        IGNORE,
+        /** Missing and outdated ones are collected in {@link #fingerprintProblems()}, for the build */
+        COLLECT,
+        /**
+         * The first missing or outdated one throws, for the agent: the server runs a different jar than the build
+         * compiled the mixins against
+         */
+        ENFORCE
+    }
+
+    /** No markers, no fingerprint checks */
     public MixinApplier(Collection<ClassNode> mixinNodes) {
-        this(mixinNodes, false, false);
+        this(mixinNodes, false, Fingerprints.IGNORE);
     }
 
     public MixinApplier(Collection<ClassNode> mixinNodes, boolean markChanges, boolean checkFingerprints) {
+        this(mixinNodes, markChanges, checkFingerprints ? Fingerprints.COLLECT : Fingerprints.IGNORE);
+    }
+
+    public MixinApplier(Collection<ClassNode> mixinNodes, boolean markChanges, Fingerprints fingerprintCheck) {
         this.markChanges = markChanges;
-        this.checkFingerprints = checkFingerprints;
+        this.fingerprintCheck = fingerprintCheck;
         for (ClassNode node : mixinNodes) {
             List<String> targets = targetsOf(node);
             if (targets == null) throw new MixinException(node.name.replace('/', '.') + " is not annotated with @Mixin");
@@ -267,7 +283,7 @@ public final class MixinApplier {
 
         Context(ClassNode target) {
             this.target = target;
-            if (checkFingerprints) {
+            if (fingerprintCheck != Fingerprints.IGNORE) {
                 for (MethodNode method : target.methods) {
                     fingerprints.put(method.name + method.desc, fingerprint(method));
                 }
@@ -442,8 +458,9 @@ public final class MixinApplier {
                     throw error("@Redirect " + describe(handler) + ": redirect handlers have to be static methods");
                 }
                 handler.access = (handler.access & ~(Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PRIVATE;
-                for (AnnotationNode call : calls) redirectCall(handler, call);
-                for (AnnotationNode field : fields) redirectField(handler, field);
+                boolean self = selfParameter(source, handler);
+                for (AnnotationNode call : calls) redirectCall(handler, call, self);
+                for (AnnotationNode field : fields) redirectField(handler, field, self);
                 add(handler);
                 mark(handler, "@Redirect");
             }
@@ -470,12 +487,40 @@ public final class MixinApplier {
             }
         }
 
-        private void redirectCall(MethodNode handler, AnnotationNode annotation) {
+        /**
+         * @return whether the last parameter of the redirect handler is annotated with {@link Self}, checks that no
+         * other parameter is and that its type is the mixin or the target
+         */
+        private boolean selfParameter(MethodNode source, MethodNode handler) {
+            List<AnnotationNode>[] annotations = source.invisibleParameterAnnotations;
+            if (annotations == null) return false;
+            Type[] parameters = Type.getArgumentTypes(handler.desc);
+            String selfDesc = Type.getDescriptor(Self.class);
+            boolean self = false;
+            for (int i = 0; i < annotations.length; i++) {
+                if (annotations[i] == null || annotations[i].stream().noneMatch(a -> a.desc.equals(selfDesc))) continue;
+                if (i != parameters.length - 1) throw error("@Redirect " + describe(handler) + ": the @Self parameter has to be the last one");
+                self = true;
+            }
+            if (self && !parameters[parameters.length - 1].getInternalName().equals(target.name)) {
+                throw error("@Redirect " + describe(handler) + ": the @Self parameter has to be of the mixin type or " + target.name.replace('/', '.'));
+            }
+            return self;
+        }
+
+        /** Parameters of the redirect handler without the {@link Self} parameter */
+        private static Type[] redirectedParameters(MethodNode handler, boolean self) {
+            Type[] parameters = Type.getArgumentTypes(handler.desc);
+            return self ? Arrays.copyOf(parameters, parameters.length - 1) : parameters;
+        }
+
+        private void redirectCall(MethodNode handler, AnnotationNode annotation, boolean self) {
             String where = "@Redirect.Call " + describe(handler);
             String owner = ((Type) value(annotation, "owner")).getInternalName();
             String name = (String) value(annotation, "name");
-            Type[] parameters = Type.getArgumentTypes(handler.desc);
+            Type[] parameters = redirectedParameters(handler, self);
             Type returnType = Type.getReturnType(handler.desc);
+            String staticDesc = Type.getMethodDescriptor(returnType, parameters);
             // A virtual call passes its receiver as first parameter
             String virtualDesc = parameters.length > 0 && parameters[0].getSort() >= Type.ARRAY
                     ? Type.getMethodDescriptor(returnType, Arrays.copyOfRange(parameters, 1, parameters.length)) : null;
@@ -487,18 +532,18 @@ public final class MixinApplier {
                 if (!(insn instanceof MethodInsnNode call) || !call.name.equals(name)) continue;
                 boolean isStaticCall = call.getOpcode() == Opcodes.INVOKESTATIC;
                 sameName.add(call.owner.replace('/', '.') + "." + call.name + call.desc + (isStaticCall ? " (static)" : ""));
-                if (call.owner.equals(owner) && call.desc.equals(isStaticCall ? handler.desc : virtualDesc)) matches.add(call);
+                if (call.owner.equals(owner) && call.desc.equals(isStaticCall ? staticDesc : virtualDesc)) matches.add(call);
             }
             String calls = sameName.isEmpty() ? "no calls named " + name : "calls named " + name + ": " + sameName;
             redirect(where, annotation, method, matches, "call " + owner.replace('/', '.') + "." + name + " matching " + describe(handler) + " (" + calls + ")",
-                    "@Redirect.Call " + owner.replace('/', '.') + "." + name, handler);
+                    "@Redirect.Call " + owner.replace('/', '.') + "." + name, handler, self);
         }
 
-        private void redirectField(MethodNode handler, AnnotationNode annotation) {
+        private void redirectField(MethodNode handler, AnnotationNode annotation, boolean self) {
             String where = "@Redirect.Field " + describe(handler);
             String owner = ((Type) value(annotation, "owner")).getInternalName();
             String name = (String) value(annotation, "name");
-            Type[] parameters = Type.getArgumentTypes(handler.desc);
+            Type[] parameters = redirectedParameters(handler, self);
             Type returnType = Type.getReturnType(handler.desc);
 
             boolean write = returnType.getSort() == Type.VOID;
@@ -517,7 +562,7 @@ public final class MixinApplier {
                 opcode = Opcodes.PUTFIELD;
                 fieldType = parameters[1];
             } else {
-                throw error(where + ": has to be T name(), T name(Owner receiver), void name(T value) or void name(Owner receiver, T value)");
+                throw error(where + ": has to be T name(), T name(Owner receiver), void name(T value) or void name(Owner receiver, T value), optionally with a last @Self parameter");
             }
 
             MethodNode method = codeTarget(where, (String) value(annotation, "method"));
@@ -538,17 +583,27 @@ public final class MixinApplier {
                 default -> "write of field ";
             };
             redirect(where, annotation, method, matches, access + owner.replace('/', '.') + "." + name + " " + fieldType.getClassName(),
-                    "@Redirect.Field " + owner.replace('/', '.') + "." + name, handler);
+                    "@Redirect.Field " + owner.replace('/', '.') + "." + name, handler, self);
         }
 
-        private void redirect(String where, AnnotationNode annotation, MethodNode method, List<AbstractInsnNode> matches, String description, String marker, MethodNode handler) {
+        private void redirect(String where, AnnotationNode annotation, MethodNode method, List<AbstractInsnNode> matches, String description, String marker, MethodNode handler, boolean self) {
             if (context.overwritten.contains(method.name + method.desc)) {
                 throw error(where + ": " + describe(method) + " is overwritten, change it in the overwrite");
             }
+            if (self && isStatic(method.access)) throw error(where + ": " + describe(method) + " is static, it has no instance for @Self");
             checkFingerprint(where, method, annotation);
             if (matches.isEmpty()) throw error(where + ": no " + description + " in " + describe(method));
 
-            for (AbstractInsnNode match : select(where, annotation, method, matches, marker.substring(marker.indexOf(' ') + 1))) {
+            List<AbstractInsnNode> selected = select(where, annotation, method, matches, marker.substring(marker.indexOf(' ') + 1));
+            if (self && method.name.equals("<init>")) {
+                // The uninitialized this cannot be passed to a method
+                AbstractInsnNode initCall = findInitCall(method);
+                for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null && insn != initCall; insn = insn.getNext()) {
+                    if (selected.contains(insn)) throw error(where + ": redirected before super(...), where this cannot be passed as @Self");
+                }
+            }
+            for (AbstractInsnNode match : selected) {
+                if (self) method.instructions.insertBefore(match, new VarInsnNode(Opcodes.ALOAD, 0));
                 method.instructions.set(match, new MethodInsnNode(Opcodes.INVOKESTATIC, target.name, handler.name, handler.desc, false));
             }
             mark(method, marker + " -> " + handler.name + "()");
@@ -613,13 +668,23 @@ public final class MixinApplier {
         }
 
         private void checkFingerprint(String where, MethodNode method, AnnotationNode annotation) {
-            if (!checkFingerprints) return;
+            if (fingerprintCheck == Fingerprints.IGNORE) return;
             String actual = context.fingerprints.get(method.name + method.desc);
             Object since = value(annotation, "since");
             String prefix = mixinName() + " -> " + target.name.replace('/', '.') + ": " + where + ": ";
             // Mixins with several targets list one fingerprint per target
             boolean severalTargets = targetsOf.get(mixin.name).size() > 1;
             List<String> accepted = since == null ? List.of() : Arrays.stream(((String) since).split(",")).map(String::strip).filter(v -> !v.isEmpty()).toList();
+            if (fingerprintCheck == Fingerprints.ENFORCE) {
+                if (accepted.isEmpty()) {
+                    throw error(where + ": has no since fingerprint, it was not built by the mixins Gradle plugin");
+                }
+                if (!accepted.contains(actual)) {
+                    throw error(where + ": " + describe(method) + " on this server (fingerprint \"" + actual + "\") is not the one the mixin was built against (since \""
+                            + since + "\"). The server runs a different jar than the build, update the build's server dependency and review the mixin.");
+                }
+                return;
+            }
             if (accepted.isEmpty()) {
                 fingerprintProblems.add(prefix + (severalTargets ? "add \"" + actual + "\" to since (comma separated, one per target)" : "add since = \"" + actual + "\""));
             } else if (!accepted.contains(actual)) {
@@ -999,6 +1064,9 @@ public final class MixinApplier {
         private void prepare(MethodNode method) {
             strip(method.visibleAnnotations);
             strip(method.invisibleAnnotations);
+            if (method.invisibleParameterAnnotations != null) {
+                for (List<AnnotationNode> parameter : method.invisibleParameterAnnotations) strip(parameter);
+            }
 
             for (AbstractInsnNode insn : method.instructions) {
                 if (!(insn instanceof MethodInsnNode call)) continue;

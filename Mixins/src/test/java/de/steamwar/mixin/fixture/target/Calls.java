@@ -39,6 +39,14 @@ public class Calls {
         return s.length();
     }
 
+    public int scaled(String s) {
+        return s.length();
+    }
+
+    public static int staticLength(String s) {
+        return s.length();
+    }
+
     public int readWrite() {
         field = 5;
         counter = 3;

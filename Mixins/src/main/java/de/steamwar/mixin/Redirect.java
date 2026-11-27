@@ -41,6 +41,9 @@ import java.lang.annotation.Target;
  * against: the static type of the receiver, not the class that declares the method. If nothing matches, the build
  * lists the calls of that name in the target method.
  * <p>
+ * The handler gets the target instance (the {@code this} of the target method) with a last parameter annotated with
+ * {@link Self}, it is not part of the redirected descriptor.
+ * <p>
  * Redirecting a call before {@code super(...)} in a constructor is possible, redirecting a field write there is not.
  */
 public final class Redirect {

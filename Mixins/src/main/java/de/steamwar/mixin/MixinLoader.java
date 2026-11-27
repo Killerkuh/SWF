@@ -91,7 +91,7 @@ public final class MixinLoader {
             new ClassReader(bytes).accept(node, ClassReader.EXPAND_FRAMES);
             nodes.add(node);
         }
-        return new MixinApplier(nodes);
+        return new MixinApplier(nodes, false, MixinApplier.Fingerprints.ENFORCE);
     }
 
     private static List<String> readLines(ZipFile zip, ZipEntry entry) throws IOException {
