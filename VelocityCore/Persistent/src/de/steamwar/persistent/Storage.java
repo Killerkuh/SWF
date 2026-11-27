@@ -20,7 +20,6 @@
 package de.steamwar.persistent;
 
 import com.velocitypowered.api.proxy.Player;
-import com.velocitypowered.api.proxy.server.ServerInfo;
 import com.velocitypowered.proxy.protocol.packet.UpsertPlayerInfoPacket;
 import lombok.experimental.UtilityClass;
 
@@ -42,8 +41,6 @@ public class Storage {
     public static final Map<Player, Integer> fabricCheckedPlayers = new HashMap<>();
 
     public static final Map<Player, Long> fabricExpectPluginMessage = new HashMap<>();
-
-    public static final Map<Integer, ServerInfo> teamServers = new HashMap<>(); // TeamID -> ServerInfo map
 
     public static final Map<Player, Map<UUID, UpsertPlayerInfoPacket.Entry>> directTabItems = new HashMap<>();
 

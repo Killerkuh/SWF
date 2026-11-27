@@ -19,7 +19,7 @@
 
 plugins {
     steamwar.java
-    widener
+    mixins
     deploy
 }
 
@@ -38,7 +38,7 @@ dependencies {
     compileOnly(libs.fawe)
 }
 
-widener {
+mixins {
     fromCatalog(libs.nms)
     fromCatalog(libs.paperapi)
 }

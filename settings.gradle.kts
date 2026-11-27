@@ -169,7 +169,7 @@ dependencyResolutionManagement {
 }
 
 include(
-    "AccessWidener"
+    "Mixins"
 )
 
 include(

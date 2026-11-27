@@ -40,7 +40,6 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
 import io.netty.util.ReferenceCountUtil;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import java.util.*;
 import java.util.logging.Level;
@@ -181,13 +180,8 @@ public class Tablist extends ChannelInboundHandlerAdapter {
                 for (UpsertPlayerInfoPacket.Entry entry : packet.getEntries()) {
                     entry.setLatency(1);
                     entry.setChatSession(null);
-
-                    if (!Storage.teamServers.containsValue(connection.getServerInfo())) {
-                        entry.setDisplayName(new ComponentHolder(player.getProtocolVersion(), Component.empty()));
-                        entry.setListed(false);
-                    } else if (entry.getDisplayName() == null) {
-                        entry.setDisplayName(new ComponentHolder(player.getProtocolVersion(), Component.text(entry.getProfile().getName()).color(NamedTextColor.GRAY)));
-                    }
+                    entry.setDisplayName(new ComponentHolder(player.getProtocolVersion(), Component.empty()));
+                    entry.setListed(false);
 
                     synchronized (directTabItems) {
                         directTabItems.put(entry.getProfileId(), entry);
@@ -217,12 +211,7 @@ public class Tablist extends ChannelInboundHandlerAdapter {
             if (packet.getAction() == LegacyPlayerListItemPacket.ADD_PLAYER) {
                 for (LegacyPlayerListItemPacket.Item entry : packet.getItems()) {
                     entry.setLatency(1).setPlayerKey(null);
-
-                    if (!Storage.teamServers.containsValue(connection.getServerInfo())) {
-                        entry.setDisplayName(Component.empty());
-                    } else if (entry.getDisplayName() == null) {
-                        entry.setDisplayName(Component.text(entry.getName()).color(NamedTextColor.GRAY));
-                    }
+                    entry.setDisplayName(Component.empty());
 
                     UpsertPlayerInfoPacket.Entry newEntry = new UpsertPlayerInfoPacket.Entry(entry.getUuid());
                     newEntry.setProfile(new GameProfile(entry.getUuid(), entry.getName(), entry.getProperties()));
