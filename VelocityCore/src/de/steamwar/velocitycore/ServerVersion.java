@@ -107,7 +107,7 @@ public enum ServerVersion {
     private final int versionSuffix;
     private final ProtocolVersion protocolVersion;
     /**
-     * Adding AccessWidener agent and setting System Property (paper.disablePluginRemapping) to true
+     * Adding the Mixins agent and setting System Property (paper.disablePluginRemapping) to true
      */
     private boolean extendedStartup;
 

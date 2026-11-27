@@ -19,15 +19,31 @@
 
 package de.steamwar.entity.mixin;
 
+import de.steamwar.mixin.Accessible;
 import de.steamwar.mixin.Add;
 import de.steamwar.mixin.Mixin;
+import de.steamwar.mixin.Mutable;
+import de.steamwar.mixin.Shadow;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 
+/**
+ * REntity creates the packet empty and sets the fields.
+ */
 @Mixin(ClientboundAnimatePacket.class)
 public abstract class ClientboundAnimatePacketMixin {
 
+    @Shadow
+    @Accessible
+    @Mutable
+    private int id;
+
+    @Shadow
+    @Accessible
+    @Mutable
+    private int action;
+
     /**
-     * Empty packet without any initialization, REntity sets the fields itself.
+     * Empty packet without any initialization.
      */
     @Add
     public ClientboundAnimatePacketMixin() {

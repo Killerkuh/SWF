@@ -80,7 +80,7 @@ open class DevServer : DefaultTask() {
     var worldName: String? = null
 
     /**
-     * Lets the AccessWidener agent write every class it changed (access wideners, mixins) to ~/mixin-export/<template>
+     * Lets the mixin agent (Mixins.jar) write every class it changed to ~/mixin-export/<template>
      * on the host, the directory is emptied on every start.
      */
     @get:Input
@@ -262,7 +262,7 @@ open class DevServer : DefaultTask() {
         }
         devPy.append(" -Dpaper.disablePluginRemapping=true")
         if (debug) devPy.append(" -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:$debugPort")
-        devPy.append(" -javaagent:/jars/AccessWidener.jar=start")
+        devPy.append(" -javaagent:/jars/Mixins.jar=start")
         if (mixinExport) {
             // $HOME is expanded by the remote shell, ~ would not be inside -D
             val exportDir = "\$HOME/mixin-export/$template"

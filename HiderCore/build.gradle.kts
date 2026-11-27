@@ -19,7 +19,7 @@
 
 plugins {
     steamwar.java
-    widener
+    mixins
 }
 
 java {
@@ -38,6 +38,6 @@ dependencies {
     compileOnly(libs.datafixer)
 }
 
-widener {
+mixins {
     fromCatalog(libs.nms)
 }

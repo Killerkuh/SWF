@@ -19,15 +19,26 @@
 
 package de.steamwar.techhider.mixin;
 
+import de.steamwar.mixin.Accessible;
 import de.steamwar.mixin.Add;
 import de.steamwar.mixin.Mixin;
+import de.steamwar.mixin.Mutable;
+import de.steamwar.mixin.Shadow;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 
+/**
+ * ChunkHider creates the packet empty, fills it with a shallow copy and replaces the chunk data.
+ */
 @Mixin(ClientboundLevelChunkWithLightPacket.class)
 public abstract class ClientboundLevelChunkWithLightPacketMixin {
+    @Shadow
+    @Accessible
+    @Mutable
+    private ClientboundLevelChunkPacketData chunkData;
 
     /**
-     * Empty packet without any initialization, ChunkHider fills it with a shallow copy.
+     * Empty packet without any initialization.
      */
     @Add
     public ClientboundLevelChunkWithLightPacketMixin() {

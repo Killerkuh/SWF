@@ -19,15 +19,31 @@
 
 package de.steamwar.entity.mixin;
 
+import de.steamwar.mixin.Accessible;
 import de.steamwar.mixin.Add;
 import de.steamwar.mixin.Mixin;
+import de.steamwar.mixin.Mutable;
+import de.steamwar.mixin.Shadow;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 
+/**
+ * REntity creates the packet empty and sets the fields.
+ */
 @Mixin(ClientboundRotateHeadPacket.class)
 public abstract class ClientboundRotateHeadPacketMixin {
 
+    @Shadow
+    @Accessible
+    @Mutable
+    private int entityId;
+
+    @Shadow
+    @Accessible
+    @Mutable
+    private byte yHeadRot;
+
     /**
-     * Empty packet without any initialization, REntity sets the fields itself.
+     * Empty packet without any initialization.
      */
     @Add
     public ClientboundRotateHeadPacketMixin() {
