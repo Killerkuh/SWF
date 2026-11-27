@@ -20,7 +20,7 @@
 package de.steamwar.techhider.mixin;
 
 import de.steamwar.mixin.Accessible;
-import de.steamwar.mixin.Add;
+import de.steamwar.mixin.CopyConstructor;
 import de.steamwar.mixin.Mixin;
 import de.steamwar.mixin.Mutable;
 import de.steamwar.mixin.Shadow;
@@ -29,7 +29,7 @@ import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import java.util.List;
 
 /**
- * ChunkHider creates the chunk data empty, fills it with a shallow copy and replaces blocks and block entities.
+ * ChunkHider copies the chunk data and replaces blocks and block entities.
  */
 @Mixin(ClientboundLevelChunkPacketData.class)
 public abstract class ClientboundLevelChunkPacketDataMixin {
@@ -44,10 +44,10 @@ public abstract class ClientboundLevelChunkPacketDataMixin {
     private List<?> blockEntitiesData;
 
     /**
-     * Empty chunk data without any initialization.
+     * Shallow copy, generated from the actual fields.
      */
-    @Add
-    public ClientboundLevelChunkPacketDataMixin() {
+    @CopyConstructor
+    public ClientboundLevelChunkPacketDataMixin(ClientboundLevelChunkPacketData original) {
         super();
     }
 }

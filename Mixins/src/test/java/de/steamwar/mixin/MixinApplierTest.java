@@ -271,6 +271,42 @@ public class MixinApplierTest {
     }
 
     @Test
+    public void copyConstructorCopiesEveryField() throws ReflectiveOperationException {
+        Class<?> copyable = patch(Copyable.class, CopyableMixin.class);
+        Object original = create(copyable, "original", 5);
+        assertEquals("initialized", get(original, "steamwar$tag"));
+        copyable.getField("steamwar$tag").set(original, "changed");
+        int instances = (Integer) get(copyable, "instances");
+
+        Object copy = create(copyable, original);
+        assertNotSame(original, copy);
+        // final field, normal field and the field added by the mixin
+        assertEquals("original", call(copy, "name"));
+        assertEquals(5, call(copy, "count"));
+        // the initializer does not run for copies, the value comes from the original
+        assertEquals("changed", get(copy, "steamwar$tag"));
+        // neither does the code of the original constructors
+        assertEquals(instances, get(copyable, "instances"));
+    }
+
+    @Test
+    public void copyConstructorMarker() {
+        ClassNode marked = patchNode(true, Copyable.class, CopyableMixin.class);
+        String desc = "(" + Type.getDescriptor(Copyable.class) + ")V";
+        assertEquals(List.of("@CopyConstructor by " + CopyableMixin.class.getName()), marker(method(marked, "<init>", desc).invisibleAnnotations));
+    }
+
+    @Test
+    public void copyConstructorParameter() {
+        assertMessage("has to take exactly one parameter of type " + Copyable.class.getName(), Copyable.class, CopyWrongParameterMixin.class);
+    }
+
+    @Test
+    public void copyConstructorNeedsObjectSuperclass() {
+        assertMessage("the target extends " + Copyable.class.getName() + ", fields of superclasses cannot be copied", CopyableChild.class, CopySubclassMixin.class);
+    }
+
+    @Test
     public void redirectHandlerHasToBeStatic() {
         assertMessage("redirect handlers have to be static methods", Calls.class, InstanceRedirectMixin.class);
     }

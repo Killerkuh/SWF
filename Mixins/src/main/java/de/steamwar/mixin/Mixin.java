@@ -28,7 +28,7 @@ import java.lang.annotation.Target;
  * Marks a class in the mixin source set (mixinsrc/) as a mixin into the given target class.
  * <p>
  * Every member needs an annotation: {@link Add}, {@link Shadow}, {@link Overwrite}, {@link Surround},
- * {@link Original}, {@link Initializer}, {@link ModifyConstant} or {@link Redirect}. The mixin class itself is never loaded: its bytecode is copied into the
+ * {@link Original}, {@link Initializer}, {@link CopyConstructor}, {@link ModifyConstant} or {@link Redirect}. The mixin class itself is never loaded: its bytecode is copied into the
  * target, references to the mixin type are rewritten to the target type.
  * Write {@code (Target) (Object) this} to use the target type in mixin code.
  * <p>

@@ -219,6 +219,7 @@ public final class MixinApplier {
         applications.forEach(Application::overwrite);
         applications.forEach(Application::modifyConstants);
         applications.forEach(Application::merge);
+        context.fillCopyConstructors();
         context.injectInitializers();
         applications.forEach(Application::mergeStaticInitializer);
         return true;
@@ -244,6 +245,8 @@ public final class MixinApplier {
         final Set<String> overwritten = new HashSet<>();
         /** {@code void name()} methods to call after the super call of every constructor: method name, mixin name */
         final List<String[]> initializers = new ArrayList<>();
+        /** Generated copy constructors, filled once all mixins added their fields */
+        final List<MethodNode> copyConstructors = new ArrayList<>();
 
         Context(ClassNode target) {
             this.target = target;
@@ -254,11 +257,31 @@ public final class MixinApplier {
             }
         }
 
+        /** super(), then this.field = original.field for every instance field of the target */
+        void fillCopyConstructors() {
+            for (MethodNode copy : copyConstructors) {
+                copy.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                copy.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, target.superName, "<init>", "()V", false));
+                for (FieldNode field : target.fields) {
+                    if (isStatic(field.access)) continue;
+                    copy.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    copy.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                    copy.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, target.name, field.name, field.desc));
+                    copy.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, target.name, field.name, field.desc));
+                }
+                copy.instructions.add(new InsnNode(Opcodes.RETURN));
+                copy.maxLocals = 2;
+                copy.maxStack = 3;
+            }
+        }
+
         void injectInitializers() {
             if (initializers.isEmpty()) return;
 
             for (MethodNode method : target.methods) {
                 if (!method.name.equals("<init>")) continue;
+                // A copy takes the initialized fields of its original
+                if (copyConstructors.contains(method)) continue;
                 MethodInsnNode call = findInitCall(method);
                 if (call == null) {
                     throw new MixinException(target.name.replace('/', '.') + ".<init>" + method.desc + ": no super(...) call found");
@@ -686,7 +709,7 @@ public final class MixinApplier {
                     add(method);
                     if ((source.access & Opcodes.ACC_SYNTHETIC) == 0) mark(method, "@Add");
                 } else {
-                    throw error(describe(method) + ": needs @Add, @Shadow, @Overwrite, @Surround, @Original, @Initializer, a @ModifyConstant or a @Redirect");
+                    throw error(describe(method) + ": needs @Add, @Shadow, @Overwrite, @Surround, @Original, @Initializer, @CopyConstructor, a @ModifyConstant or a @Redirect");
                 }
             }
 
@@ -763,7 +786,21 @@ public final class MixinApplier {
         }
 
         private void mergeConstructor(MethodNode source, MethodNode constructor) {
-            if (annotation(source, Shadow.class) != null) {
+            if (annotation(source, CopyConstructor.class) != null) {
+                String desc = "(L" + target.name + ";)V";
+                if (!constructor.desc.equals(desc)) {
+                    throw error("@CopyConstructor " + describe(constructor) + ": has to take exactly one parameter of type " + target.name.replace('/', '.'));
+                }
+                if (!target.superName.equals("java/lang/Object")) {
+                    throw error("@CopyConstructor: the target extends " + target.superName.replace('/', '.') + ", fields of superclasses cannot be copied");
+                }
+                if (findMethod(target, "<init>", desc) != null) throw error("@CopyConstructor: target already has a constructor " + desc);
+
+                MethodNode copy = new MethodNode(constructor.access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED | Opcodes.ACC_PRIVATE), "<init>", desc, null, null);
+                target.methods.add(copy);
+                context.copyConstructors.add(copy);
+                mark(copy, "@CopyConstructor");
+            } else if (annotation(source, Shadow.class) != null) {
                 MethodNode shadowed = findMethod(target, "<init>", constructor.desc);
                 if (shadowed == null) throw error("@Shadow " + describe(constructor) + ": no such constructor in target");
                 if (annotation(source, Accessible.class) != null) makeAccessible(shadowed);
