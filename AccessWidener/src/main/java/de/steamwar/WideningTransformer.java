@@ -19,26 +19,69 @@
 
 package de.steamwar;
 
+import de.steamwar.mixin.MixinApplier;
+
+import java.io.IOException;
 import java.lang.instrument.ClassFileTransformer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.ProtectionDomain;
-import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
- * Transforms class bytecode to apply access widening rules.
+ * Transforms class bytecode while it is loaded: access widening first, then mixins.
  * <p>
- * Also monitors for new plugin ClassLoaders appearing (when plugins load after
- * the agent attaches) and automatically picks up their .accesswidener files.
+ * With {@code -Dsteamwar.mixin.export=<directory>} every class the agent changed is written to that directory as
+ * {@code <internal name>.class}, to inspect it with javap or a decompiler.
  */
 public class WideningTransformer implements ClassFileTransformer {
 
-    private final ClassPatcher patcher;
+    private static final Logger LOG = Logger.getLogger("AccessWidenerAgent");
 
-    public WideningTransformer(List<AccessWidenerEntry> entries) {
-        patcher = new ClassPatcher(entries);
+    public static final String EXPORT_PROPERTY = "steamwar.mixin.export";
+    private static final Path EXPORT = System.getProperty(EXPORT_PROPERTY) == null ? null : Path.of(System.getProperty(EXPORT_PROPERTY));
+
+    private final ClassPatcher patcher;
+    private final MixinApplier mixins;
+
+    /**
+     * @param mixins null if there are no mixins
+     */
+    public WideningTransformer(ClassPatcher patcher, MixinApplier mixins) {
+        this.patcher = patcher;
+        this.mixins = mixins;
     }
 
     @Override
     public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
-        return patcher.patch(className, classfileBuffer);
+        if (className == null) return null;
+
+        byte[] widened = patcher.patch(className, classfileBuffer);
+        if (mixins == null || !mixins.targets().contains(className)) return export(className, widened);
+
+        try {
+            byte[] mixed = mixins.apply(widened != null ? widened : classfileBuffer);
+            LOG.info("[Mixin] Applied mixins to " + className);
+            return export(className, mixed);
+        } catch (Throwable t) {
+            // The JVM ignores exceptions of a ClassFileTransformer and loads the class unpatched. Running without
+            // the mixins (and with plugin code that relies on them) is worse than not running at all.
+            LOG.log(Level.SEVERE, "[Mixin] Failed to apply mixins to " + className + ", halting.", t);
+            Runtime.getRuntime().halt(1);
+            return null;
+        }
+    }
+
+    private static byte[] export(String className, byte[] bytes) {
+        if (EXPORT == null || bytes == null) return bytes;
+        try {
+            Path file = EXPORT.resolve(className + ".class");
+            Files.createDirectories(file.getParent());
+            Files.write(file, bytes);
+        } catch (IOException e) {
+            LOG.warning("[Mixin] Failed to export " + className + " to " + EXPORT + ": " + e.getMessage());
+        }
+        return bytes;
     }
 }

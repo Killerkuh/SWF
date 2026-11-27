@@ -15,22 +15,16 @@ accessible field net/minecraft/server/MinecraftServer services Lnet/minecraft/se
 mutable field net/minecraft/server/MinecraftServer services Lnet/minecraft/server/Services;
 
 # REntity
-## transitive-extendable means that a public no args constructor is added without any super initialization
-transitive-extendable class net/minecraft/network/protocol/game/ClientboundAnimatePacket
 accessible field net/minecraft/network/protocol/game/ClientboundAnimatePacket id I
 mutable field net/minecraft/network/protocol/game/ClientboundAnimatePacket id I
 accessible field net/minecraft/network/protocol/game/ClientboundAnimatePacket action I
 mutable field net/minecraft/network/protocol/game/ClientboundAnimatePacket action I
 
-## transitive-extendable means that a public no args constructor is added without any super initialization
-transitive-extendable class net/minecraft/network/protocol/game/ClientboundEntityEventPacket
 accessible field net/minecraft/network/protocol/game/ClientboundEntityEventPacket entityId I
 mutable field net/minecraft/network/protocol/game/ClientboundEntityEventPacket entityId I
 accessible field net/minecraft/network/protocol/game/ClientboundEntityEventPacket eventId B
 mutable field net/minecraft/network/protocol/game/ClientboundEntityEventPacket eventId B
 
-## transitive-extendable means that a public no args constructor is added without any super initialization
-transitive-extendable class net/minecraft/network/protocol/game/ClientboundRotateHeadPacket
 accessible field net/minecraft/network/protocol/game/ClientboundRotateHeadPacket yHeadRot B
 mutable field net/minecraft/network/protocol/game/ClientboundRotateHeadPacket yHeadRot B
 accessible field net/minecraft/network/protocol/game/ClientboundRotateHeadPacket entityId I

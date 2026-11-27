@@ -27,9 +27,18 @@ deploy {
     artifact(tasks.shadowJar)
 }
 
+java {
+    // The agent runs on the Java 21 servers, plugins compile their mixins against the annotations
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
 dependencies {
-    implementation("org.ow2.asm:asm:9.7")
-    implementation("org.ow2.asm:asm-commons:9.7")
+    implementation("org.ow2.asm:asm:9.8")
+    implementation("org.ow2.asm:asm-tree:9.8")
+    implementation("org.ow2.asm:asm-commons:9.8")
+
+    testImplementation(libs.junit)
 }
 
 tasks.shadowJar {

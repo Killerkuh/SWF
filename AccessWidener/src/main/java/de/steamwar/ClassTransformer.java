@@ -30,13 +30,10 @@ public class ClassTransformer extends ClassVisitor {
 
     private final String internalName;
     private final List<AccessWidenerEntry> entries;
-    private final boolean appendPublicConstructor;
-
-    public ClassTransformer(ClassVisitor cv, String internalName, List<AccessWidenerEntry> entries, boolean appendPublicConstructor) {
+    public ClassTransformer(ClassVisitor cv, String internalName, List<AccessWidenerEntry> entries) {
         super(Opcodes.ASM9, cv);
         this.internalName = internalName;
         this.entries = entries;
-        this.appendPublicConstructor = appendPublicConstructor;
     }
 
     @Override
@@ -45,21 +42,6 @@ public class ClassTransformer extends ClassVisitor {
         for (AccessWidenerEntry e : entries) {
             if (!e.targets(internalName) || !"class".equals(e.memberType())) continue;
             newAccess = applyDirective(e.directive(), newAccess, false);
-        }
-        if (appendPublicConstructor) {
-            MethodVisitor methodVisitor = visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
-            methodVisitor.visitCode();
-            methodVisitor.visitVarInsn(Opcodes.ALOAD, 0);
-            methodVisitor.visitMethodInsn(
-                    Opcodes.INVOKESPECIAL,
-                    "java/lang/Object",
-                    "<init>",
-                    "()V",
-                    false
-            );
-            methodVisitor.visitInsn(Opcodes.RETURN);
-            methodVisitor.visitMaxs(1, 1);
-            methodVisitor.visitEnd();
         }
         super.visit(version, newAccess, name, signature, superName, interfaces);
     }

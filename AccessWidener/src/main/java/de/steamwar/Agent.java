@@ -19,9 +19,13 @@
 
 package de.steamwar;
 
+import de.steamwar.mixin.MixinApplier;
+import de.steamwar.mixin.MixinLoader;
+
 import java.io.File;
 import java.io.IOException;
 import java.lang.instrument.Instrumentation;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
@@ -29,13 +33,13 @@ import java.util.logging.Logger;
 /**
  * Java agent entry point.
  * <p>
- * At JVM startup:  java -javaagent:paper-access-widener-agent.jar -jar server.jar
+ * At JVM startup:  java -javaagent:AccessWidener.jar -jar server.jar
  * <p>
  * On attach the agent:
  * <ol>
  *     <li>Find all .jar files inside the plugins folder</li>
- *     <li>Scan all found jars for *.accesswidener resources</li>
- *     <li>Transform any class during loading</li>
+ *     <li>Scan all found jars for *.accesswidener files and mixins (steamwar-mixins/*.list)</li>
+ *     <li>Transform any class during loading: access widening first, then mixins</li>
  * </ol>
  */
 public class Agent {
@@ -53,23 +57,35 @@ public class Agent {
     private static void init(Instrumentation inst) {
         LOG.info("[AccessWidener] Agent initialising.");
 
-        List<AccessWidenerEntry> entries = new ArrayList<>();
-        File file = new File(new File(".").getAbsoluteFile(), "plugins/");
-        File[] files = file.listFiles();
+        List<Path> pluginJars = new ArrayList<>();
+        File[] files = new File(new File(".").getAbsoluteFile(), "plugins/").listFiles();
         if (files == null) files = new File[0];
         for (File jarFile : files) {
-            if (!jarFile.isFile()) continue;
-            if (!jarFile.getName().endsWith(".jar")) continue;
+            if (jarFile.isFile() && jarFile.getName().endsWith(".jar")) pluginJars.add(jarFile.toPath());
+        }
+
+        List<AccessWidenerEntry> entries = new ArrayList<>();
+        for (Path jar : pluginJars) {
             try {
-                entries.addAll(Utils.findAndParseAccessWideners(jarFile.toPath()));
+                entries.addAll(Utils.findAndParseAccessWideners(jar));
             } catch (IOException e) {
-                LOG.warning("Failed to parse access wideners from " + jarFile.getAbsolutePath());
+                LOG.warning("Failed to parse access wideners from " + jar.toAbsolutePath());
             }
         }
         LOG.info("[AccessWidener] Loaded " + entries.size() + " access wideners.");
 
-        inst.addTransformer(new WideningTransformer(entries), false);
+        ClassPatcher patcher = new ClassPatcher(entries);
+        MixinApplier mixins = MixinLoader.load(pluginJars);
+        if (mixins == null) {
+            LOG.info("[Mixin] No mixins found.");
+        } else {
+            LOG.info("[Mixin] Loaded " + mixins.mixinNames().size() + " mixins for " + mixins.targets().size() + " classes.");
+        }
+
+        String export = System.getProperty(WideningTransformer.EXPORT_PROPERTY);
+        if (export != null) LOG.info("[Mixin] Exporting changed classes to " + Path.of(export).toAbsolutePath());
+
+        inst.addTransformer(new WideningTransformer(patcher, mixins), false);
         LOG.info("[AccessWidener] Agent ready.");
     }
 }
-
