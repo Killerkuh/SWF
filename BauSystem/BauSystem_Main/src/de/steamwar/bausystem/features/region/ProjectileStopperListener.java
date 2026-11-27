@@ -22,6 +22,7 @@ package de.steamwar.bausystem.features.region;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.Region;
+import de.steamwar.bausystem.region.RegionType;
 import de.steamwar.bausystem.region.flags.Flag;
 import de.steamwar.bausystem.region.flags.ProjectileStopperMode;
 import de.steamwar.bausystem.utils.ScoreboardElement;
@@ -43,7 +44,7 @@ public class ProjectileStopperListener implements Listener, ScoreboardElement {
     public void onTick(ServerTickEndEvent event) {
         entityMap.entrySet().removeIf(entityRegionEntry -> {
             if (entityRegionEntry.getKey().isDead()) return true;
-            if (!entityRegionEntry.getValue().getArea().inRegion(entityRegionEntry.getKey().getLocation(), false)) {
+            if (!entityRegionEntry.getValue().getArea().inRegion(entityRegionEntry.getKey().getLocation(), false) || (entityRegionEntry.getValue().getType() == RegionType.GLOBAL && entityRegionEntry.getValue() != Region.getRegion(entityRegionEntry.getKey().getLocation()))) {
                 if (entityRegionEntry.getValue().getRegionData().get(Flag.PROJECTILE_STOPPER).isWithDefault(ProjectileStopperMode.ENABLED)) {
                     entityRegionEntry.getKey().remove();
                     return true;
