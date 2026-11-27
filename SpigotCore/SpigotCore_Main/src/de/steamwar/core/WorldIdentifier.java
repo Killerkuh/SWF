@@ -19,54 +19,25 @@
 
 package de.steamwar.core;
 
-import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.linkage.Linked;
-import net.minecraft.network.protocol.game.ClientboundLoginPacket;
-import net.minecraft.network.protocol.game.CommonPlayerSpawnInfo;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerPlayer;
 
-@Linked
+/**
+ * Sets the dimension key clients get for this server's world (login, respawn, dimension change), see
+ * de.steamwar.core.mixin.ServerPlayerMixin.
+ */
 public class WorldIdentifier {
 
-    private static ResourceKey<Level> resourceKey = null;
+    private WorldIdentifier() {
+        throw new IllegalStateException("Utility class");
+    }
 
     public static void set(String name) {
-        resourceKey = new ResourceKey<>(new ResourceLocation("minecraft", "dimension"), new ResourceLocation("steamwar", name));
+        ServerPlayer.steamwar$worldKey = new ResourceKey<>(new ResourceLocation("minecraft", "dimension"), new ResourceLocation("steamwar", name));
     }
 
     public static void setArena(String map) {
         set("arena/" + Core.getVersion() + "/" + map);
-    }
-
-    public WorldIdentifier() {
-        TinyProtocol.instance.addFilter(ClientboundLoginPacket.class, (player, packet) -> {
-            if (resourceKey == null) return packet;
-
-            return new ClientboundLoginPacket(packet.playerId(),
-                    packet.hardcore(),
-                    packet.levels(),
-                    packet.maxPlayers(),
-                    packet.chunkRadius(),
-                    packet.simulationDistance(),
-                    packet.reducedDebugInfo(),
-                    packet.showDeathScreen(),
-                    packet.doLimitedCrafting(),
-                    new CommonPlayerSpawnInfo(
-                            packet.commonPlayerSpawnInfo().dimensionType(),
-                            resourceKey,
-                            packet.commonPlayerSpawnInfo().seed(),
-                            packet.commonPlayerSpawnInfo().gameType(),
-                            packet.commonPlayerSpawnInfo().previousGameType(),
-                            packet.commonPlayerSpawnInfo().isDebug(),
-                            packet.commonPlayerSpawnInfo().isFlat(),
-                            packet.commonPlayerSpawnInfo().lastDeathLocation(),
-                            packet.commonPlayerSpawnInfo().portalCooldown(),
-                            packet.commonPlayerSpawnInfo().seaLevel()
-                    ),
-                    packet.enforcesSecureChat()
-            );
-        });
     }
 }
