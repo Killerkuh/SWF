@@ -307,6 +307,44 @@ public class MixinApplierTest {
     }
 
     @Test
+    public void extendableClassAndMethods() throws ReflectiveOperationException {
+        Class<?> sealed = patch(Sealed.class, SealedMixin.class);
+        assertFalse(Modifier.isFinal(sealed.getModifiers()));
+        assertFalse(Modifier.isFinal(sealed.getDeclaredMethod("value").getModifiers()));
+        int secret = sealed.getDeclaredMethod("secret").getModifiers();
+        assertTrue(Modifier.isPublic(secret) && !Modifier.isFinal(secret));
+    }
+
+    @Test
+    public void extendableNestedClass() {
+        ClassNode inner = patchNode(false, Sealed.Inner.class, SealedInnerMixin.class);
+        assertEquals(0, inner.access & Opcodes.ACC_FINAL);
+
+        // javac reads the flags of nested classes from the outer class as well
+        ClassNode outer = patchNode(false, Sealed.class, SealedInnerMixin.class);
+        InnerClassNode entry = outer.innerClasses.stream().filter(i -> i.name.equals(Type.getInternalName(Sealed.Inner.class))).findFirst().orElseThrow();
+        assertEquals(0, entry.access & Opcodes.ACC_FINAL);
+    }
+
+    @Test
+    public void extendablePrivateMethodNeedsAccessible() {
+        assertMessage("private methods cannot be overridden, add @Accessible", Sealed.class, ExtendablePrivateMixin.class);
+    }
+
+    @Test
+    public void extendableNeedsShadow() {
+        assertMessage("@Extendable steamwar$value()I: only works on @Shadow methods", Sealed.class, ExtendableWithoutShadowMixin.class);
+    }
+
+    @Test
+    public void priorityDecidesTheOrder() throws ReflectiveOperationException {
+        // Name order: ServerMixin (+1), then ServerMultiplyMixin (*2) wraps it: (5 * 2 + 1) * 2
+        assertEquals(22, call(create(patch(Server.class, ServerMixin.class, ServerMultiplyMixin.class)), "compute", 5));
+        // ServerPriorityMixin (*2) sorts after ServerMixin by name, but priority 500 applies it first: 5 * 2 * 2 + 1
+        assertEquals(21, call(create(patch(Server.class, ServerMixin.class, ServerPriorityMixin.class)), "compute", 5));
+    }
+
+    @Test
     public void redirectHandlerHasToBeStatic() {
         assertMessage("redirect handlers have to be static methods", Calls.class, InstanceRedirectMixin.class);
     }

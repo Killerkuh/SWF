@@ -107,6 +107,8 @@ public final class MixinApplier {
     private final Map<String, List<ClassNode>> byTarget = new HashMap<>();
     /** Classes made public with @Accessible on the mixin class */
     private final Set<String> accessibleClasses = new HashSet<>();
+    /** Classes made non-final with @Extendable on the mixin class */
+    private final Set<String> extendableClasses = new HashSet<>();
     /** All classes to transform: mixin targets and the outer classes of accessible nested classes */
     private final Set<String> targets = new HashSet<>();
     /** Put {@link Patched} on everything that changes, for the mixed jars of the build */
@@ -131,14 +133,19 @@ public final class MixinApplier {
         }
         for (ClassNode node : mixins.values()) {
             boolean accessible = annotation(node.invisibleAnnotations, node.visibleAnnotations, Accessible.class) != null;
+            boolean extendable = annotation(node.invisibleAnnotations, node.visibleAnnotations, Extendable.class) != null;
             for (String target : targetsOf.get(node.name)) {
                 byTarget.computeIfAbsent(target, t -> new ArrayList<>()).add(node);
                 targets.add(target);
-                if (!accessible) continue;
-                accessibleClasses.add(target);
+                if (accessible) accessibleClasses.add(target);
+                if (extendable) extendableClasses.add(target);
                 // javac also reads the access of a nested class from the InnerClasses entry of its outer class
-                if (target.contains("$")) targets.add(target.substring(0, target.lastIndexOf('$')));
+                if ((accessible || extendable) && target.contains("$")) targets.add(target.substring(0, target.lastIndexOf('$')));
             }
+        }
+        // Ascending priority, the list is in name order already and the sort is stable
+        for (List<ClassNode> classMixins : byTarget.values()) {
+            classMixins.sort(Comparator.comparingInt(MixinApplier::priorityOf));
         }
     }
 
@@ -202,7 +209,7 @@ public final class MixinApplier {
      * @return false if the class has no mixins
      */
     public boolean apply(ClassNode target) {
-        boolean innerClassesChanged = makeInnerClassesPublic(target);
+        boolean innerClassesChanged = patchInnerClasses(target);
         List<ClassNode> classMixins = byTarget.get(target.name);
         if (classMixins == null) return innerClassesChanged;
         if ((target.access & Opcodes.ACC_INTERFACE) != 0) {
@@ -225,15 +232,25 @@ public final class MixinApplier {
         return true;
     }
 
-    /** InnerClasses entries of classes made accessible, in any class that lists them */
-    private boolean makeInnerClassesPublic(ClassNode node) {
+    private static int priorityOf(ClassNode mixin) {
+        Object priority = value(annotation(mixin.invisibleAnnotations, mixin.visibleAnnotations, Priority.class), "value");
+        return priority == null ? Priority.DEFAULT : (Integer) priority;
+    }
+
+    /** InnerClasses entries of classes made accessible or extendable, in any class that lists them */
+    private boolean patchInnerClasses(ClassNode node) {
         boolean changed = false;
         for (InnerClassNode inner : node.innerClasses) {
-            if (!accessibleClasses.contains(inner.name)) continue;
-            inner.access = makePublic(inner.access);
-            changed = true;
+            if (accessibleClasses.contains(inner.name)) {
+                inner.access = makePublic(inner.access);
+                changed = true;
+            }
+            if (extendableClasses.contains(inner.name)) {
+                inner.access &= ~Opcodes.ACC_FINAL;
+                changed = true;
+            }
         }
-        if (changed && markChanges) node.invisibleAnnotations = mark(node.invisibleAnnotations, "nested classes made @Accessible");
+        if (changed && markChanges) node.invisibleAnnotations = mark(node.invisibleAnnotations, "nested classes made @Accessible or @Extendable");
         return changed;
     }
 
@@ -664,6 +681,11 @@ public final class MixinApplier {
                 target.access = makePublic(target.access);
                 if (markChanges) target.invisibleAnnotations = Bytecode.mark(target.invisibleAnnotations, "@Accessible by " + mixinName());
             }
+            if (annotation(mixin.invisibleAnnotations, mixin.visibleAnnotations, Extendable.class) != null) {
+                if ((target.access & Opcodes.ACC_INTERFACE) != 0) throw error("@Extendable: interfaces are not final");
+                target.access &= ~Opcodes.ACC_FINAL;
+                if (markChanges) target.invisibleAnnotations = Bytecode.mark(target.invisibleAnnotations, "@Extendable by " + mixinName());
+            }
             for (String itf : remapped.interfaces) {
                 if (target.interfaces.contains(itf)) continue;
                 target.interfaces.add(itf);
@@ -688,6 +710,7 @@ public final class MixinApplier {
                 } else if (annotation(source, Shadow.class) != null) {
                     MethodNode shadowed = targetMethod(method, "@Shadow");
                     if (annotation(source, Accessible.class) != null) makeAccessible(shadowed);
+                    if (annotation(source, Extendable.class) != null) makeExtendable(shadowed);
                 } else if (annotation(source, Original.class) != null) {
                     originalStubs.add(source);
                 } else if (annotation(source, Surround.class) != null) {
@@ -717,6 +740,9 @@ public final class MixinApplier {
                 MethodNode source = mixin.methods.get(i);
                 if (annotation(source, Accessible.class) != null && annotation(source, Shadow.class) == null) {
                     throw error("@Accessible " + describe(remapped.methods.get(i)) + ": only works together with @Shadow");
+                }
+                if (annotation(source, Extendable.class) != null && (annotation(source, Shadow.class) == null || source.name.startsWith("<"))) {
+                    throw error("@Extendable " + describe(remapped.methods.get(i)) + ": only works on @Shadow methods");
                 }
             }
 
@@ -997,6 +1023,16 @@ public final class MixinApplier {
             }
             method.access = makePublic(method.access);
             mark(method, "@Accessible");
+        }
+
+        private void makeExtendable(MethodNode method) {
+            if ((method.access & Opcodes.ACC_PRIVATE) != 0) {
+                throw error("@Extendable " + describe(method) + ": private methods cannot be overridden, add @Accessible");
+            }
+            if (isStatic(method.access)) throw error("@Extendable " + describe(method) + ": static methods cannot be overridden");
+            if ((method.access & Opcodes.ACC_FINAL) == 0) return;
+            method.access &= ~Opcodes.ACC_FINAL;
+            mark(method, "@Extendable");
         }
 
         private void mark(MethodNode method, String change) {

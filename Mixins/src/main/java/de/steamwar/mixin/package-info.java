@@ -76,6 +76,8 @@
  *     <li>Small changes inside a method do not need an overwrite: {@link de.steamwar.mixin.ModifyConstant} replaces
  *     constants, {@link de.steamwar.mixin.Redirect} method calls and field accesses. Both can target all or some
  *     occurrences ({@code ordinal}) and repeat for several methods.</li>
+ *     <li>{@link de.steamwar.mixin.Extendable} removes {@code final} from a class or shadowed method,
+ *     {@link de.steamwar.mixin.Priority} orders the mixins of one target.</li>
  *     <li>{@link de.steamwar.mixin.Mutable} on a shadowed field removes its {@code final}. A mixin can have several
  *     targets, and interfaces it implements are added to the target.</li>
  *     <li>Prefix added members with {@code steamwar$} to stay clear of future Minecraft members.</li>

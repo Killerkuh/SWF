@@ -38,6 +38,8 @@ import java.lang.annotation.Target;
  * <p>
  * A mixin that touches constructors has to extend the superclass of its target, so {@code super(...)} compiles.
  * <p>
+ * Several mixins of one target are applied in the order of their {@link Priority}, then by name.
+ * <p>
  * A mixin with several targets is applied to each of them separately, e.g. to add the same constructor to several
  * packets. {@code since} values then list one fingerprint per target, separated by commas.
  * <p>
