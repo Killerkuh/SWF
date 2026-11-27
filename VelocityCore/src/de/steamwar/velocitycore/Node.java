@@ -110,7 +110,7 @@ public abstract class Node {
         }
         if (version.isExtendedStartup()) {
             cmd.add("-Dpaper.disablePluginRemapping=true");
-            cmd.add("-javaagent:/jars/AccessWidener.jar=start");
+            cmd.add("-javaagent:/jars/Mixins.jar=start");
         }
         cmd.add("-Xshareclasses:nonfatal,name=" + directory.getName());
         cmd.add("-Xmx768M");

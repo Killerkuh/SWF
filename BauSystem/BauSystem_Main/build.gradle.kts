@@ -19,7 +19,7 @@
 
 plugins {
     steamwar.java
-    widener
+    mixins
 }
 
 tasks.compileJava {
@@ -51,6 +51,6 @@ dependencies {
     // implementation(files("$projectDir/../libs/YAPION-SNAPSHOT.jar"))
 }
 
-widener {
+mixins {
     fromCatalog(libs.nms)
 }

@@ -19,7 +19,7 @@
 
 plugins {
     steamwar.java
-    widener
+    mixins
 }
 
 tasks.compileJava {
@@ -61,6 +61,6 @@ dependencies {
     compileOnly(libs.fastutil)
 }
 
-widener {
+mixins {
     fromCatalog(libs.nms)
 }

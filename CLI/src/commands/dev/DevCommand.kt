@@ -166,7 +166,7 @@ class DevCommand : CliktCommand("dev") {
 
     val extendedStartupParams = arrayOf(
         "-Dpaper.disablePluginRemapping=true",
-        "-javaagent:/jars/AccessWidener.jar=start"
+        "-javaagent:/jars/Mixins.jar=start"
     )
 
     val supportedVersionJars = mapOf(

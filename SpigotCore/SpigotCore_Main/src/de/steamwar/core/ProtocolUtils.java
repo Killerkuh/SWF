@@ -21,56 +21,8 @@ package de.steamwar.core;
 
 import io.netty.buffer.ByteBuf;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.BiConsumer;
-import java.util.function.Supplier;
-import java.util.function.UnaryOperator;
-
 public class ProtocolUtils {
     private ProtocolUtils() {
-    }
-
-    public static <T> UnaryOperator<T> shallowCloneGenerator(Class<T> clazz, Supplier<T> supplier) {
-        BiConsumer<T, T> filler = shallowFill(clazz);
-
-        return source -> {
-            T clone = supplier.get();
-            filler.accept(source, clone);
-            return clone;
-        };
-    }
-
-    private static <T> BiConsumer<T, T> shallowFill(Class<T> clazz) {
-        if (clazz == null) {
-            return (source, clone) -> {
-            };
-        }
-
-        BiConsumer superFiller = shallowFill(clazz.getSuperclass());
-
-        Field[] fds = clazz.getDeclaredFields();
-        List<Field> fields = new ArrayList<>();
-        for (Field field : fds) {
-            if (Modifier.isStatic(field.getModifiers())) continue;
-
-            field.setAccessible(true);
-            fields.add(field);
-        }
-
-        return (source, clone) -> {
-            superFiller.accept(source, clone);
-            try {
-                for (Field field : fields) {
-                    field.set(clone, field.get(source));
-                }
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException("Could not set field", e);
-            }
-
-        };
     }
 
     public static int posToChunk(int c) {
