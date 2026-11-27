@@ -49,6 +49,9 @@ import java.util.stream.Collectors;
 @Linked
 public class PistonCalculator implements Listener {
 
+    /** Push limit of the calculator: larger structures than vanilla are shown too, as blocked */
+    private static final int MAX_CALCULATED_PUSH = 256;
+
     private final Map<Player, Long> debounce = new HashMap<>();
     protected final Set<Player> disablePistonCalculator = new HashSet<>();
 
@@ -221,12 +224,16 @@ public class PistonCalculator implements Listener {
                     Direction.valueOf(facing.name()),
                     !pulling
             );
+            // Added by PistonStructureResolverMixin, vanilla resolvers keep MAX_PUSH_DEPTH
+            resolver.steamwar$maxPushDepth = MAX_CALCULATED_PUSH;
             if (!resolver.resolve()) {
                 blocked = true;
                 return;
             }
             resolver.getToPush().forEach(pos -> movedBlocks.add(toLocation(pos)));
             resolver.getToDestroy().forEach(pos -> brokenBlocks.add(toLocation(pos)));
+            // The real piston only moves up to MAX_PUSH_DEPTH blocks, larger structures are shown but blocked
+            if (movedBlocks.size() > PistonStructureResolver.MAX_PUSH_DEPTH) blocked = true;
         }
 
         private Location toLocation(BlockPos pos) {
@@ -284,6 +291,7 @@ public class PistonCalculator implements Listener {
             }
             if (blocked) {
                 text.append("§cBlocked");
+                if (!movedBlocks.isEmpty()) text.append("\n§f").append(movedBlocks.size()).append(" §eBlocks");
             } else {
                 text.append("§f").append(movedBlocks.size()).append(" §eBlocks");
             }
