@@ -21,10 +21,13 @@ package de.steamwar;
 
 import de.steamwar.mixin.applier.MixinApplier;
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.lang.instrument.Instrumentation;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Logger;
 
 /**
@@ -33,8 +36,9 @@ import java.util.logging.Logger;
  * At JVM startup:  java -javaagent:Mixins.jar -jar server.jar
  * <ol>
  *     <li>Find all .jar files inside the plugins folder</li>
- *     <li>Read their mixins (steamwar-mixins/*.list)</li>
- *     <li>Apply them to their target classes while those load</li>
+ *     <li>Read their mixins (steamwar-mixins/*.list) and server types (steamwar-mixins/*.types)</li>
+ *     <li>Apply the mixins to their target classes while those load, and add the server types to the class loader
+ *     of the first server class</li>
  * </ol>
  * The class name must not clash with other agents: all agent jars share the system classpath, so another
  * {@code de.steamwar.Agent} (the old AccessWidener agent) would make the JVM start this agent twice.
@@ -65,15 +69,26 @@ public class MixinAgent {
         }
 
         MixinApplier mixins = MixinLoader.load(pluginJars);
-        if (mixins == null) {
+        Map<String, byte[]> types = MixinLoader.loadServerTypes(pluginJars);
+        if (mixins == null && types.isEmpty()) {
             LOG.info("[Mixin] No mixins found, nothing to transform.");
             return;
         }
-        LOG.info("[Mixin] Loaded " + mixins.mixinNames().size() + " mixins for " + mixins.targets().size() + " classes.");
+        if (mixins != null) LOG.info("[Mixin] Loaded " + mixins.mixinNames().size() + " mixins for " + mixins.targets().size() + " classes.");
+
+        ServerTypes serverTypes = null;
+        if (!types.isEmpty()) {
+            try {
+                serverTypes = ServerTypes.create(types, inst);
+            } catch (IOException e) {
+                throw new UncheckedIOException("[Mixin] Failed to write the server types", e);
+            }
+            LOG.info("[Mixin] Loaded " + types.size() + " server types.");
+        }
 
         String export = System.getProperty(MixinTransformer.EXPORT_PROPERTY);
         if (export != null) LOG.info("[Mixin] Exporting changed classes to " + Path.of(export).toAbsolutePath());
 
-        inst.addTransformer(new MixinTransformer(mixins), false);
+        inst.addTransformer(new MixinTransformer(mixins, serverTypes), false);
     }
 }

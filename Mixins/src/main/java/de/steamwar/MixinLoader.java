@@ -36,8 +36,9 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Reads the mixins of the plugin jars. The build (MixinTool) writes an index per module to
- * {@code steamwar-mixins/<module>.list}, one mixin class per line, so the agent does not have to scan every class.
+ * Reads the mixins and server types of the plugin jars. The build (MixinTool) writes indexes per module to
+ * {@code steamwar-mixins/<module>.list} (mixins) and {@code steamwar-mixins/<module>.types}
+ * ({@link de.steamwar.mixin.ServerType}s), one class per line, so the agent does not have to scan every class.
  */
 public final class MixinLoader {
     private MixinLoader() {
@@ -45,14 +46,42 @@ public final class MixinLoader {
     }
 
     public static final String INDEX_DIRECTORY = "steamwar-mixins/";
+    public static final String MIXIN_INDEX = ".list";
+    public static final String SERVER_TYPE_INDEX = ".types";
 
     private static final Logger LOG = Logger.getLogger("MixinAgent");
+
+    /** The server type index next to a mixin index */
+    public static Path serverTypesIndex(Path mixinIndex) {
+        String name = mixinIndex.getFileName().toString();
+        return mixinIndex.resolveSibling(name.substring(0, name.length() - MIXIN_INDEX.length()) + SERVER_TYPE_INDEX);
+    }
 
     /**
      * @return the applier for all mixins, or null if there are none
      */
     public static MixinApplier load(List<Path> jars) {
-        Map<String, byte[]> mixins = new TreeMap<>();
+        Map<String, byte[]> mixins = read(jars, MIXIN_INDEX, "mixin");
+        if (mixins.isEmpty()) return null;
+
+        List<ClassNode> nodes = new ArrayList<>();
+        for (byte[] bytes : mixins.values()) {
+            ClassNode node = new ClassNode();
+            new ClassReader(bytes).accept(node, ClassReader.EXPAND_FRAMES);
+            nodes.add(node);
+        }
+        return new MixinApplier(nodes, false, MixinApplier.Fingerprints.ENFORCE);
+    }
+
+    /**
+     * @return internal name -> class file of all server types
+     */
+    public static Map<String, byte[]> loadServerTypes(List<Path> jars) {
+        return read(jars, SERVER_TYPE_INDEX, "server type");
+    }
+
+    private static Map<String, byte[]> read(List<Path> jars, String indexSuffix, String kind) {
+        Map<String, byte[]> classes = new TreeMap<>();
         Map<String, Path> origins = new HashMap<>();
 
         for (Path jar : jars) {
@@ -60,7 +89,7 @@ public final class MixinLoader {
                 Enumeration<? extends ZipEntry> entries = zip.entries();
                 while (entries.hasMoreElements()) {
                     ZipEntry entry = entries.nextElement();
-                    if (entry.isDirectory() || !entry.getName().startsWith(INDEX_DIRECTORY) || !entry.getName().endsWith(".list")) continue;
+                    if (entry.isDirectory() || !entry.getName().startsWith(INDEX_DIRECTORY) || !entry.getName().endsWith(indexSuffix)) continue;
 
                     for (String name : readLines(zip, entry)) {
                         ZipEntry classEntry = zip.getEntry(name + ".class");
@@ -72,28 +101,19 @@ public final class MixinLoader {
                             bytes = in.readAllBytes();
                         }
 
-                        // A module shaded into several plugins brings the same mixin several times
-                        byte[] existing = mixins.putIfAbsent(name, bytes);
+                        // A module shaded into several plugins brings the same classes several times
+                        byte[] existing = classes.putIfAbsent(name, bytes);
                         if (existing != null && !Arrays.equals(existing, bytes)) {
-                            throw new MixinException("Different versions of mixin " + name.replace('/', '.') + " in " + origins.get(name).getFileName() + " and " + jar.getFileName());
+                            throw new MixinException("Different versions of " + kind + " " + name.replace('/', '.') + " in " + origins.get(name).getFileName() + " and " + jar.getFileName());
                         }
                         origins.putIfAbsent(name, jar);
                     }
                 }
             } catch (IOException e) {
-                LOG.warning("[Mixin] Failed to read mixins from " + jar.toAbsolutePath() + ": " + e.getMessage());
+                LOG.warning("[Mixin] Failed to read " + kind + "s from " + jar.toAbsolutePath() + ": " + e.getMessage());
             }
         }
-
-        if (mixins.isEmpty()) return null;
-
-        List<ClassNode> nodes = new ArrayList<>();
-        for (byte[] bytes : mixins.values()) {
-            ClassNode node = new ClassNode();
-            new ClassReader(bytes).accept(node, ClassReader.EXPAND_FRAMES);
-            nodes.add(node);
-        }
-        return new MixinApplier(nodes, false, MixinApplier.Fingerprints.ENFORCE);
+        return classes;
     }
 
     private static List<String> readLines(ZipFile zip, ZipEntry entry) throws IOException {

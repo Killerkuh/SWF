@@ -21,6 +21,7 @@ package de.steamwar;
 
 import de.steamwar.mixin.applier.MixinApplier;
 import de.steamwar.mixin.applier.MixinException;
+import de.steamwar.mixin.fixture.servertype.PushListener;
 import de.steamwar.mixin.fixture.valid.PacketMixin;
 import de.steamwar.mixin.fixture.valid.ServerMixin;
 import org.junit.Rule;
@@ -33,6 +34,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -43,6 +45,7 @@ import static org.junit.Assert.*;
 public class MixinLoaderTest {
 
     private static final String PACKET_MIXIN = PacketMixin.class.getName().replace('.', '/');
+    private static final String PUSH_LISTENER = PushListener.class.getName().replace('.', '/');
 
     @Rule
     public TemporaryFolder folder = new TemporaryFolder();
@@ -74,17 +77,42 @@ public class MixinLoaderTest {
         assertTrue(e.getMessage(), e.getMessage().contains("which is not in the jar"));
     }
 
+    @Test
+    public void serverTypesAreLoaded() throws IOException {
+        byte[] type = bytes(PushListener.class);
+        Map<String, byte[]> types = MixinLoader.loadServerTypes(List.of(jar("a.jar", MixinLoader.SERVER_TYPE_INDEX, PUSH_LISTENER, type), jar("b.jar", MixinLoader.SERVER_TYPE_INDEX, PUSH_LISTENER, type)));
+        assertEquals(Set.of(PUSH_LISTENER), types.keySet());
+        assertArrayEquals(type, types.get(PUSH_LISTENER));
+        assertNull(MixinLoader.load(List.of(jar("c.jar", MixinLoader.SERVER_TYPE_INDEX, PUSH_LISTENER, type))));
+    }
+
+    @Test
+    public void differentVersionsOfAServerTypeFail() throws IOException {
+        List<Path> jars = List.of(jar("a.jar", MixinLoader.SERVER_TYPE_INDEX, PUSH_LISTENER, bytes(PushListener.class)), jar("b.jar", MixinLoader.SERVER_TYPE_INDEX, PUSH_LISTENER, bytes(PacketMixin.class)));
+        MixinException e = assertThrows(MixinException.class, () -> MixinLoader.loadServerTypes(jars));
+        assertTrue(e.getMessage(), e.getMessage().contains("Different versions of server type"));
+    }
+
+    @Test
+    public void serverTypesIndexIsNextToTheMixinIndex() {
+        assertEquals(Path.of("index/steamwar-mixins/SpigotCore.types"), MixinLoader.serverTypesIndex(Path.of("index/steamwar-mixins/SpigotCore.list")));
+    }
+
     private Path jar(String name, String mixin, byte[] classBytes) throws IOException {
+        return jar(name, MixinLoader.MIXIN_INDEX, mixin, classBytes);
+    }
+
+    private Path jar(String name, String indexSuffix, String type, byte[] classBytes) throws IOException {
         Path jar = folder.getRoot().toPath().resolve(name);
         try (OutputStream out = Files.newOutputStream(jar); ZipOutputStream zip = new ZipOutputStream(out)) {
             zip.putNextEntry(new ZipEntry("plugin.yml"));
             zip.write("name: test\n".getBytes(StandardCharsets.UTF_8));
-            if (mixin != null) {
-                zip.putNextEntry(new ZipEntry(MixinLoader.INDEX_DIRECTORY + "test.list"));
-                zip.write((mixin + "\n").getBytes(StandardCharsets.UTF_8));
+            if (type != null) {
+                zip.putNextEntry(new ZipEntry(MixinLoader.INDEX_DIRECTORY + "test" + indexSuffix));
+                zip.write((type + "\n").getBytes(StandardCharsets.UTF_8));
             }
             if (classBytes != null) {
-                zip.putNextEntry(new ZipEntry(mixin + ".class"));
+                zip.putNextEntry(new ZipEntry(type + ".class"));
                 zip.write(classBytes);
             }
         }
