@@ -23,7 +23,8 @@ import org.gradle.api.artifacts.component.ModuleComponentIdentifier
  * Mixins (see de.steamwar.mixin.Mixin) live in mixinsrc/. They compile against the library jars and are then applied
  * to them (mixinJars), the main code compiles against the result and can use what the mixins add or make accessible.
  * At runtime the agent (Mixins.jar) applies the same mixins, it finds them through the index file in the
- * plugin jar.
+ * plugin jar. Types annotated with de.steamwar.mixin.ServerType go into the server class loader, the main code
+ * compiles against them (build/mixed/server-types.jar).
  */
 
 plugins {
@@ -91,6 +92,8 @@ val mixinJars = tasks.register<JavaExec>("mixinJars") {
         buildList {
             add(mixinClasses.get().asFile.absolutePath)
             add(mixinIndexFile.get().asFile.absolutePath)
+            // @ServerTypes, the main code compiles against them like against the mixed jars
+            add(mixedDir.get().file("server-types.jar").asFile.absolutePath)
             mixins.inputJars.files.sortedBy { it.name }.forEach {
                 add(it.absolutePath)
                 add(mixedDir.get().file("${it.nameWithoutExtension}-mixed.jar").asFile.absolutePath)

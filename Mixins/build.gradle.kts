@@ -57,3 +57,8 @@ tasks.shadowJar {
 tasks.build {
     dependsOn(tasks.shadowJar)
 }
+
+tasks.test {
+    // The agent opens URLClassLoader.addURL through Instrumentation, the tests run without it
+    jvmArgs("--add-opens", "java.base/java.net=ALL-UNNAMED")
+}

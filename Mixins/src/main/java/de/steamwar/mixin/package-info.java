@@ -61,9 +61,11 @@
  * }</pre>
  * Rules:
  * <ul>
- *     <li>Mixin code may only reference JDK, Minecraft, Bukkit and Paper classes. Plugin classes (including helper,
- *     inner and anonymous classes of the mixin source set) are invisible to the server class loader. Lambdas are
- *     fine.</li>
+ *     <li>Mixin code may only reference JDK, Minecraft, Bukkit and Paper classes and
+ *     {@link de.steamwar.mixin.ServerType}s. Other plugin classes (including helper, inner and anonymous classes of
+ *     the mixin source set) are invisible to the server class loader. Lambdas are fine.</li>
+ *     <li>{@link de.steamwar.mixin.ServerType}s of the mixin source set (classes, interfaces, records, ...) are added
+ *     to the server class loader, mixins and plugin code share them, e.g. as listener interfaces for hooks.</li>
  *     <li>Every member needs an annotation, added members {@link de.steamwar.mixin.Add}. A name clash with the
  *     target fails.</li>
  *     <li>{@link de.steamwar.mixin.Overwrite}, {@link de.steamwar.mixin.Surround} and

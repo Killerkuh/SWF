@@ -39,26 +39,38 @@ public class MixinTransformer implements ClassFileTransformer {
     private static final Logger LOG = Logger.getLogger("MixinAgent");
 
     public static final String EXPORT_PROPERTY = "steamwar.mixin.export";
+    /** Loaded by the server class loader, so the server types get added even without mixins */
+    private static final String SERVER_CLASS = "org/bukkit/Bukkit";
     private static final Path EXPORT = System.getProperty(EXPORT_PROPERTY) == null ? null : Path.of(System.getProperty(EXPORT_PROPERTY));
 
+    /** Null if there are none */
     private final MixinApplier mixins;
+    /** Null if there are none */
+    private final ServerTypes serverTypes;
 
-    public MixinTransformer(MixinApplier mixins) {
+    public MixinTransformer(MixinApplier mixins, ServerTypes serverTypes) {
         this.mixins = mixins;
+        this.serverTypes = serverTypes;
     }
 
     @Override
     public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
-        if (className == null || !mixins.targets().contains(className)) return null;
+        if (className == null) return null;
+        boolean target = mixins != null && mixins.targets().contains(className);
+        if (!target && !(serverTypes != null && SERVER_CLASS.equals(className))) return null;
 
         try {
+            // Before the first mixin target or server class is defined, its code may use the server types
+            if (serverTypes != null && loader != null) serverTypes.injectInto(loader);
+            if (!target) return null;
+
             byte[] mixed = mixins.apply(classfileBuffer);
             LOG.info("[Mixin] Applied mixins to " + className);
             return export(className, mixed);
         } catch (Throwable t) {
             // The JVM ignores exceptions of a ClassFileTransformer and loads the class unpatched. Running without
             // the mixins (and with plugin code that relies on them) is worse than not running at all.
-            LOG.log(Level.SEVERE, "[Mixin] Failed to apply mixins to " + className + ", halting.", t);
+            LOG.log(Level.SEVERE, "[Mixin] Failed to apply mixins or server types to " + className + ", halting.", t);
             Runtime.getRuntime().halt(1);
             return null;
         }

@@ -19,25 +19,31 @@
 
 package de.steamwar;
 
+import de.steamwar.mixin.ServerType;
 import de.steamwar.mixin.applier.MixinApplier;
 import de.steamwar.mixin.applier.MixinException;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.Remapper;
+import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 /**
  * Build step of the mixins Gradle plugin: applies the compiled mixins of a module to its library jars (Minecraft,
- * Paper API), so the main code compiles against what the mixins add, and writes the index the agent reads
- * (see {@link MixinLoader}).
+ * Paper API), so the main code compiles against what the mixins add, and writes the indexes the agent reads
+ * (see {@link MixinLoader}). The {@link ServerType}s go into their own jar, the main code compiles against it.
  * <p>
- * Usage: {@code java -jar Mixins.jar <mixin classes dir> <index file> [<library jar> <output jar>]...}
+ * Usage: {@code java -jar Mixins.jar <mixin classes dir> <index file> <server types jar> [<library jar> <output jar>]...}
  */
 public final class MixinTool {
     private MixinTool() {
@@ -45,39 +51,53 @@ public final class MixinTool {
     }
 
     public static void main(String[] args) throws IOException {
-        if (args.length < 2 || args.length % 2 != 0) {
-            System.err.println("Usage: MixinTool <mixin classes dir> <index file> [<library jar> <output jar>]...");
+        if (args.length < 3 || args.length % 2 != 1) {
+            System.err.println("Usage: MixinTool <mixin classes dir> <index file> <server types jar> [<library jar> <output jar>]...");
             System.exit(1);
         }
 
         try {
-            run(Path.of(args[0]), Path.of(args[1]), Arrays.asList(args).subList(2, args.length));
+            run(Path.of(args[0]), Path.of(args[1]), Path.of(args[2]), Arrays.asList(args).subList(3, args.length));
         } catch (MixinException e) {
             System.err.println("Mixin error: " + e.getMessage());
             System.exit(1);
         }
     }
 
-    private static void run(Path mixinDirectory, Path index, List<String> jars) throws IOException {
-        List<ClassNode> mixins = new ArrayList<>();
-        Set<String> otherClasses = new TreeSet<>();
+    private static void run(Path mixinDirectory, Path index, Path serverTypesJar, List<String> jars) throws IOException {
+        Map<String, ClassNode> classes = new TreeMap<>();
+        Map<String, byte[]> bytes = new HashMap<>();
         if (Files.isDirectory(mixinDirectory)) {
             try (Stream<Path> files = Files.walk(mixinDirectory)) {
                 for (Path file : files.filter(f -> f.toString().endsWith(".class")).toList()) {
                     String fileName = file.getFileName().toString();
                     if (fileName.equals("module-info.class") || fileName.equals("package-info.class")) continue;
 
+                    byte[] classBytes = Files.readAllBytes(file);
                     ClassNode node = new ClassNode();
-                    new ClassReader(Files.readAllBytes(file)).accept(node, ClassReader.EXPAND_FRAMES);
-                    if (MixinApplier.isMixin(node)) {
-                        mixins.add(node);
-                    } else {
-                        otherClasses.add(node.name);
-                    }
+                    new ClassReader(classBytes).accept(node, ClassReader.EXPAND_FRAMES);
+                    classes.put(node.name, node);
+                    bytes.put(node.name, classBytes);
                 }
             }
         }
-        checkReferences(mixins, otherClasses);
+
+        List<ClassNode> mixins = new ArrayList<>();
+        List<ClassNode> serverTypes = new ArrayList<>();
+        Set<String> otherClasses = new TreeSet<>();
+        for (ClassNode node : classes.values()) {
+            boolean serverType = isServerType(node, classes);
+            if (MixinApplier.isMixin(node)) {
+                if (serverType) throw new MixinException(node.name.replace('/', '.') + ": a mixin cannot be a @ServerType");
+                mixins.add(node);
+            } else if (serverType) {
+                serverTypes.add(node);
+            } else {
+                otherClasses.add(node.name);
+            }
+        }
+        checkReferences(mixins, serverTypes, otherClasses);
+        writeServerTypes(serverTypes, bytes, serverTypesJar, MixinLoader.serverTypesIndex(index));
 
         MixinApplier applier = mixins.isEmpty() ? null : new MixinApplier(mixins, true, true);
         Set<String> applied = new HashSet<>();
@@ -116,26 +136,80 @@ public final class MixinTool {
         System.out.println("Applied " + applier.mixinNames().size() + " mixins to " + applied.size() + " classes.");
     }
 
+    /** Annotated with {@link ServerType}, or nested in such a type (also anonymous and local classes) */
+    static boolean isServerType(ClassNode node, Map<String, ClassNode> classes) {
+        if (hasServerTypeAnnotation(node)) return true;
+        ClassNode host = node.nestHostClass == null ? null : classes.get(node.nestHostClass);
+        return host != null && hasServerTypeAnnotation(host);
+    }
+
+    private static boolean hasServerTypeAnnotation(ClassNode node) {
+        String desc = Type.getDescriptor(ServerType.class);
+        for (List<AnnotationNode> annotations : Arrays.asList(node.invisibleAnnotations, node.visibleAnnotations)) {
+            if (annotations != null && annotations.stream().anyMatch(a -> a.desc.equals(desc))) return true;
+        }
+        return false;
+    }
+
+    /** The jar the main code compiles against, and the index the agent reads */
+    private static void writeServerTypes(List<ClassNode> serverTypes, Map<String, byte[]> bytes, Path jar, Path index) throws IOException {
+        Files.deleteIfExists(jar);
+        Files.deleteIfExists(index);
+        if (serverTypes.isEmpty()) return;
+
+        Files.createDirectories(jar.getParent());
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(jar))) {
+            for (ClassNode type : serverTypes) {
+                zip.putNextEntry(new ZipEntry(type.name + ".class"));
+                zip.write(bytes.get(type.name));
+                zip.closeEntry();
+            }
+        }
+        Files.createDirectories(index.getParent());
+        try (OutputStream out = Files.newOutputStream(index)) {
+            for (ClassNode type : serverTypes) out.write((type.name + "\n").getBytes(StandardCharsets.UTF_8));
+        }
+        System.out.println("Server types: " + serverTypes.size());
+    }
+
     /**
-     * Mixin code runs in the target's class loader, which cannot see plugin classes. Classes of the main source set
-     * are not on the mixin classpath anyway, so only the other classes of the mixin source set have to be checked.
+     * Mixin code runs in the target's class loader, which cannot see plugin classes, only server types. Classes of the
+     * main source set are not on the mixin classpath anyway, so only the classes of the mixin source set have to be
+     * checked.
      */
-    static void checkReferences(List<ClassNode> mixins, Set<String> otherClasses) {
+    static void checkReferences(List<ClassNode> mixins, List<ClassNode> serverTypes, Set<String> otherClasses) {
+        Set<String> mixinNames = new HashSet<>();
+        for (ClassNode mixin : mixins) mixinNames.add(mixin.name);
+
         List<String> errors = new ArrayList<>();
         for (ClassNode mixin : mixins) {
-            Set<String> referenced = new TreeSet<>();
-            mixin.accept(new ClassRemapper(new ClassNode(), new Remapper() {
-                @Override
-                public String map(String internalName) {
-                    referenced.add(internalName);
-                    return internalName;
-                }
-            }));
+            Set<String> referenced = references(mixin);
             referenced.retainAll(otherClasses);
             for (String name : referenced) {
-                errors.add(mixin.name.replace('/', '.') + " uses " + name.replace('/', '.') + ", but only mixins of the mixin source set end up in the target (no inner, anonymous or helper classes)");
+                errors.add(mixin.name.replace('/', '.') + " uses " + name.replace('/', '.') + ", but only mixins and @ServerTypes of the mixin source set end up in the server class loader (no other inner, anonymous or helper classes)");
+            }
+        }
+        for (ClassNode type : serverTypes) {
+            for (String name : references(type)) {
+                if (otherClasses.contains(name)) {
+                    errors.add("@ServerType " + type.name.replace('/', '.') + " uses " + name.replace('/', '.') + ", which is not a @ServerType and not in the server class loader");
+                } else if (mixinNames.contains(name)) {
+                    errors.add("@ServerType " + type.name.replace('/', '.') + " uses the mixin " + name.replace('/', '.') + ", mixins only exist in their targets");
+                }
             }
         }
         if (!errors.isEmpty()) throw new MixinException(String.join("\n", errors));
+    }
+
+    private static Set<String> references(ClassNode node) {
+        Set<String> referenced = new TreeSet<>();
+        node.accept(new ClassRemapper(new ClassNode(), new Remapper() {
+            @Override
+            public String map(String internalName) {
+                referenced.add(internalName);
+                return internalName;
+            }
+        }));
+        return referenced;
     }
 }
