@@ -19,6 +19,8 @@
 
 package de.steamwar.mixin;
 
+import de.steamwar.mixin.applier.MixinApplier;
+import de.steamwar.mixin.applier.MixinException;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 
@@ -35,12 +37,12 @@ import static org.junit.Assert.fail;
 /**
  * Applies fixture mixins to fixture targets and loads the result in its own class loader, so the JVM verifies it.
  */
-final class Fixtures {
+public final class Fixtures {
     private Fixtures() {
         throw new IllegalStateException("Utility class");
     }
 
-    static byte[] bytes(Class<?> type) {
+    public static byte[] bytes(Class<?> type) {
         try (InputStream in = Fixtures.class.getClassLoader().getResourceAsStream(type.getName().replace('.', '/') + ".class")) {
             return in.readAllBytes();
         } catch (IOException e) {
@@ -48,31 +50,31 @@ final class Fixtures {
         }
     }
 
-    static ClassNode node(Class<?> type) {
+    public static ClassNode node(Class<?> type) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes(type)).accept(node, ClassReader.EXPAND_FRAMES);
         return node;
     }
 
-    static List<ClassNode> nodes(Class<?>... types) {
+    public static List<ClassNode> nodes(Class<?>... types) {
         return Arrays.stream(types).map(Fixtures::node).toList();
     }
 
-    static ClassNode patchNode(boolean markChanges, Class<?> target, Class<?>... mixins) {
+    public static ClassNode patchNode(boolean markChanges, Class<?> target, Class<?>... mixins) {
         ClassNode node = node(target);
         new MixinApplier(nodes(mixins), markChanges, false).apply(node);
         return node;
     }
 
     /** Fingerprint problems of the build mode */
-    static List<String> fingerprintProblems(Class<?> target, Class<?>... mixins) {
+    public static List<String> fingerprintProblems(Class<?> target, Class<?>... mixins) {
         MixinApplier applier = new MixinApplier(nodes(mixins), false, true);
         applier.apply(node(target));
         return applier.fingerprintProblems();
     }
 
     /** The patched target, defined by a fresh class loader */
-    static Class<?> patch(Class<?> target, Class<?>... mixins) {
+    public static Class<?> patch(Class<?> target, Class<?>... mixins) {
         byte[] patched = new MixinApplier(nodes(mixins)).apply(bytes(target));
         ClassLoader loader = new ClassLoader(Fixtures.class.getClassLoader()) {
             @Override
@@ -91,7 +93,7 @@ final class Fixtures {
         }
     }
 
-    static MixinException fails(Class<?> target, Class<?>... mixins) {
+    public static MixinException fails(Class<?> target, Class<?>... mixins) {
         try {
             new MixinApplier(nodes(mixins)).apply(bytes(target));
         } catch (MixinException e) {
@@ -101,7 +103,7 @@ final class Fixtures {
         return null;
     }
 
-    static Object create(Class<?> type, Object... args) throws ReflectiveOperationException {
+    public static Object create(Class<?> type, Object... args) throws ReflectiveOperationException {
         for (var constructor : type.getDeclaredConstructors()) {
             if (constructor.getParameterCount() != args.length || !matches(constructor.getParameterTypes(), args)) continue;
             constructor.setAccessible(true);
@@ -110,7 +112,7 @@ final class Fixtures {
         throw new NoSuchMethodException(type.getName() + ".<init> with " + args.length + " arguments");
     }
 
-    static Object call(Object target, String name, Object... args) throws ReflectiveOperationException {
+    public static Object call(Object target, String name, Object... args) throws ReflectiveOperationException {
         Class<?> type = target instanceof Class<?> c ? c : target.getClass();
         for (Method method : type.getDeclaredMethods()) {
             if (!method.getName().equals(name) || method.getParameterCount() != args.length || !matches(method.getParameterTypes(), args)) continue;
@@ -120,14 +122,14 @@ final class Fixtures {
         throw new NoSuchMethodException(type.getName() + "." + name);
     }
 
-    static Object get(Object target, String name) throws ReflectiveOperationException {
+    public static Object get(Object target, String name) throws ReflectiveOperationException {
         Class<?> type = target instanceof Class<?> c ? c : target.getClass();
         Field field = type.getDeclaredField(name);
         field.setAccessible(true);
         return field.get(target instanceof Class<?> ? null : target);
     }
 
-    static void set(Class<?> type, String name, Object value) throws ReflectiveOperationException {
+    public static void set(Class<?> type, String name, Object value) throws ReflectiveOperationException {
         Field field = type.getDeclaredField(name);
         field.setAccessible(true);
         field.set(null, value);

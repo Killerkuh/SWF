@@ -46,8 +46,8 @@ tasks.shadowJar {
         attributes(
             "Manifest-Version" to "1.0",
             "Build-Jdk-Spec" to "21",
-            "Main-Class" to "de.steamwar.mixin.MixinTool",
-            "Premain-Class" to "de.steamwar.mixin.MixinAgent",
+            "Main-Class" to "de.steamwar.MixinTool",
+            "Premain-Class" to "de.steamwar.MixinAgent",
             "Can-Retransform-Classes" to "true",
             "Can-Redefine-Classes" to "true",
         )

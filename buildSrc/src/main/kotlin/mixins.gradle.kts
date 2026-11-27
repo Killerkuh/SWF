@@ -80,7 +80,7 @@ val mixinJars = tasks.register<JavaExec>("mixinJars") {
     outputs.dir(mixinIndexDir)
 
     classpath = toolClasspath
-    mainClass.set("de.steamwar.mixin.MixinTool")
+    mainClass.set("de.steamwar.MixinTool")
     dependsOn(agentJar, mixin.classesTaskName)
 
     doFirst {

@@ -25,13 +25,13 @@
  * Every module using the {@code mixins} Gradle plugin has a mixin source set in {@code mixinsrc/}:
  * <ol>
  *     <li>{@code compileMixinJava} compiles the mixins against the library jars.</li>
- *     <li>{@code mixinJars} applies them to the library jars ({@link de.steamwar.mixin.MixinTool}) and writes the
+ *     <li>{@code mixinJars} applies them to the library jars ({@link de.steamwar.MixinTool}) and writes the
  *     index {@code steamwar-mixins/<module>.list}. Errors in a mixin fail the build here.</li>
  *     <li>The main code compiles against the mixed jars, so it can use constructors, fields and methods the mixins
  *     add.</li>
  *     <li>The plugin jar carries the mixin classes and the index. At server start the agent reads the index of every
- *     plugin jar ({@link de.steamwar.mixin.MixinLoader}) and applies the same mixins
- *     ({@link de.steamwar.mixin.MixinApplier}). A failing mixin halts the server.</li>
+ *     plugin jar ({@link de.steamwar.MixinLoader}) and applies the same mixins
+ *     ({@link de.steamwar.mixin.applier.MixinApplier}). A failing mixin halts the server.</li>
  * </ol>
  * In the mixed jars every changed member carries {@link de.steamwar.mixin.Patched}, so the IDE shows which mixin
  * changed it.

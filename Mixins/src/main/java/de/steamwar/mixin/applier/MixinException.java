@@ -17,7 +17,7 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.mixin;
+package de.steamwar.mixin.applier;
 
 /**
  * A mixin is invalid or cannot be applied to its target.

@@ -17,8 +17,10 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.mixin;
+package de.steamwar;
 
+import de.steamwar.mixin.applier.MixinApplier;
+import de.steamwar.mixin.applier.MixinException;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 

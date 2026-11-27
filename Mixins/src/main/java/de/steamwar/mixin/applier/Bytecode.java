@@ -17,8 +17,9 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.mixin;
+package de.steamwar.mixin.applier;
 
+import de.steamwar.mixin.Patched;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
@@ -54,6 +55,17 @@ final class Bytecode {
 
     static AnnotationNode annotation(FieldNode field, Class<?> type) {
         return annotation(field.invisibleAnnotations, field.visibleAnnotations, type);
+    }
+
+    /** A repeatable annotation, given once or in its container */
+    @SuppressWarnings("unchecked")
+    static List<AnnotationNode> repeated(MethodNode method, Class<?> single, Class<?> container) {
+        List<AnnotationNode> annotations = new ArrayList<>();
+        AnnotationNode one = annotation(method, single);
+        if (one != null) annotations.add(one);
+        AnnotationNode many = annotation(method, container);
+        if (many != null) annotations.addAll((List<AnnotationNode>) value(many, "value"));
+        return annotations;
     }
 
     static Object value(AnnotationNode node, String name) {

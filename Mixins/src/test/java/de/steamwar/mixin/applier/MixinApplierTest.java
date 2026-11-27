@@ -17,8 +17,9 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.mixin;
+package de.steamwar.mixin.applier;
 
+import de.steamwar.mixin.Patched;
 import de.steamwar.mixin.fixture.fingerprint.*;
 import de.steamwar.mixin.fixture.invalid.*;
 import de.steamwar.mixin.fixture.target.*;
