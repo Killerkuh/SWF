@@ -17,8 +17,10 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.mixin;
+package de.steamwar;
 
+import de.steamwar.mixin.applier.MixinApplier;
+import de.steamwar.mixin.applier.MixinException;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 
@@ -91,7 +93,7 @@ public final class MixinLoader {
             new ClassReader(bytes).accept(node, ClassReader.EXPAND_FRAMES);
             nodes.add(node);
         }
-        return new MixinApplier(nodes);
+        return new MixinApplier(nodes, false, MixinApplier.Fingerprints.ENFORCE);
     }
 
     private static List<String> readLines(ZipFile zip, ZipEntry entry) throws IOException {

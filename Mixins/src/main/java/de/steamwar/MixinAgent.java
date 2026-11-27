@@ -17,8 +17,9 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.mixin;
+package de.steamwar;
 
+import de.steamwar.mixin.applier.MixinApplier;
 import java.io.File;
 import java.lang.instrument.Instrumentation;
 import java.nio.file.Path;

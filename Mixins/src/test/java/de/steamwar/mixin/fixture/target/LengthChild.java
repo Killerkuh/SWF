@@ -17,13 +17,10 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar.mixin;
+package de.steamwar.mixin.fixture.target;
 
-/**
- * A mixin is invalid or cannot be applied to its target.
- */
-public class MixinException extends RuntimeException {
-    public MixinException(String message) {
-        super(message);
+public class LengthChild extends LengthParent {
+    public LengthChild(String s) {
+        super(s.length());
     }
 }

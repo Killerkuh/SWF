@@ -25,13 +25,13 @@
  * Every module using the {@code mixins} Gradle plugin has a mixin source set in {@code mixinsrc/}:
  * <ol>
  *     <li>{@code compileMixinJava} compiles the mixins against the library jars.</li>
- *     <li>{@code mixinJars} applies them to the library jars ({@link de.steamwar.mixin.MixinTool}) and writes the
+ *     <li>{@code mixinJars} applies them to the library jars ({@link de.steamwar.MixinTool}) and writes the
  *     index {@code steamwar-mixins/<module>.list}. Errors in a mixin fail the build here.</li>
  *     <li>The main code compiles against the mixed jars, so it can use constructors, fields and methods the mixins
  *     add.</li>
  *     <li>The plugin jar carries the mixin classes and the index. At server start the agent reads the index of every
- *     plugin jar ({@link de.steamwar.mixin.MixinLoader}) and applies the same mixins
- *     ({@link de.steamwar.mixin.MixinApplier}). A failing mixin halts the server.</li>
+ *     plugin jar ({@link de.steamwar.MixinLoader}) and applies the same mixins
+ *     ({@link de.steamwar.mixin.applier.MixinApplier}). A failing mixin halts the server.</li>
  * </ol>
  * In the mixed jars every changed member carries {@link de.steamwar.mixin.Patched}, so the IDE shows which mixin
  * changed it.
@@ -69,13 +69,16 @@
  *     <li>{@link de.steamwar.mixin.Overwrite}, {@link de.steamwar.mixin.Surround} and
  *     {@link de.steamwar.mixin.ModifyConstant} need the fingerprint of their target method in {@code since}. A new
  *     mixin fails its first build, which prints the value to paste. After that the build fails whenever the target
- *     method changes (e.g. with a Paper update), so the mixin gets reviewed.</li>
+ *     method changes (e.g. with a Paper update), so the mixin gets reviewed. The agent checks the fingerprints
+ *     again on the server and stops it if they differ: the server runs another jar than the build compiled
+ *     against.</li>
  *     <li>Added instance fields are initialized in an {@link de.steamwar.mixin.Initializer}, not with a field
  *     initializer. Static field initializers and static blocks are fine.</li>
  *     <li>Mixins touching constructors or calling {@code super.foo()} have to extend the superclass of the target.</li>
  *     <li>Small changes inside a method do not need an overwrite: {@link de.steamwar.mixin.ModifyConstant} replaces
  *     constants, {@link de.steamwar.mixin.Redirect} method calls and field accesses. Both can target all or some
- *     occurrences ({@code ordinal}) and repeat for several methods.</li>
+ *     occurrences ({@code ordinal}) and repeat for several methods. Redirect handlers are static, a last
+ *     {@link de.steamwar.mixin.Self} parameter gets the target instance.</li>
  *     <li>{@link de.steamwar.mixin.Extendable} removes {@code final} from a class or shadowed method,
  *     {@link de.steamwar.mixin.Priority} orders the mixins of one target.</li>
  *     <li>{@link de.steamwar.mixin.Mutable} on a shadowed field removes its {@code final}. A mixin can have several
