@@ -17,11 +17,7 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package de.steamwar;
-
-import de.steamwar.mixin.MixinApplier;
-import de.steamwar.mixin.MixinLoader;
-import de.steamwar.mixin.MixinTransformer;
+package de.steamwar.mixin;
 
 import java.io.File;
 import java.lang.instrument.Instrumentation;
@@ -31,7 +27,7 @@ import java.util.List;
 import java.util.logging.Logger;
 
 /**
- * Java agent entry point: applies the mixins of all plugins (see {@link de.steamwar.mixin}).
+ * Java agent entry point: applies the mixins of all plugins (see {@link de.steamwar.mixin the package docs}).
  * <p>
  * At JVM startup:  java -javaagent:Mixins.jar -jar server.jar
  * <ol>
@@ -39,16 +35,27 @@ import java.util.logging.Logger;
  *     <li>Read their mixins (steamwar-mixins/*.list)</li>
  *     <li>Apply them to their target classes while those load</li>
  * </ol>
+ * The class name must not clash with other agents: all agent jars share the system classpath, so another
+ * {@code de.steamwar.Agent} (the old AccessWidener agent) would make the JVM start this agent twice.
  */
-public class Agent {
-    private Agent() {
+public class MixinAgent {
+    private MixinAgent() {
         throw new IllegalStateException("Utility class");
     }
 
     private static final Logger LOG = Logger.getLogger("MixinAgent");
 
+    private static boolean started = false;
+
     // -javaagent: startup
-    public static void premain(String args, Instrumentation inst) {
+    public static synchronized void premain(String args, Instrumentation inst) {
+        // A second -javaagent for this jar would apply every mixin a second time onto already patched classes
+        if (started) {
+            LOG.warning("[Mixin] Agent started more than once, ignoring the repeated start.");
+            return;
+        }
+        started = true;
+
         List<Path> pluginJars = new ArrayList<>();
         File[] files = new File(new File(".").getAbsoluteFile(), "plugins/").listFiles();
         if (files == null) files = new File[0];
