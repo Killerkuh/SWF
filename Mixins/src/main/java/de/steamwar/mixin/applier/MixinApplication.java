@@ -243,7 +243,8 @@ final class MixinApplication {
             return;
         }
         if (accepted.isEmpty()) {
-            applier.fingerprintProblems.add(prefix + (severalTargets ? "add \"" + actual + "\" to since (comma separated, one per target)" : "add since = \"" + actual + "\""));
+            // Names the target method: a repeated annotation on one handler changes several of them
+            applier.fingerprintProblems.add(prefix + "in " + describe(method) + " " + (severalTargets ? "add \"" + actual + "\" to since (comma separated, one per target)" : "add since = \"" + actual + "\""));
         } else if (!accepted.contains(actual)) {
             applier.fingerprintProblems.add(prefix + describe(method) + " changed since \"" + since + "\", review the mixin, then "
                     + (severalTargets ? "replace this target's fingerprint in since with \"" + actual + "\"" : "set since = \"" + actual + "\""));

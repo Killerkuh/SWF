@@ -199,7 +199,7 @@ public class BauSystem extends JavaPlugin implements Listener {
 
             @Override
             public void run() {
-                if (TickManager.impl.isFrozen()) return;
+                if (!TickManager.impl.isGameRunning()) return;
                 if (counter >= delay) {
                     runnable.run();
                     cancel();
@@ -217,7 +217,7 @@ public class BauSystem extends JavaPlugin implements Listener {
 
             @Override
             public void run() {
-                if (TickManager.impl.isFrozen()) return;
+                if (!TickManager.impl.isGameRunning()) return;
                 if (counter >= (first ? delay : period)) {
                     first = false;
                     runnable.run();

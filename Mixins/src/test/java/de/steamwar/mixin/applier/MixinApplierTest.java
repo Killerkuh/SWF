@@ -427,7 +427,7 @@ public class MixinApplierTest {
     public void fingerprintMissing() {
         List<String> problems = fingerprintProblems(Server.class, MissingMixin.class);
         assertEquals(1, problems.size());
-        assertTrue(problems.get(0), problems.get(0).endsWith("@Surround compute(I)I: add since = \"f8376852\""));
+        assertTrue(problems.get(0), problems.get(0).endsWith("@Surround compute(I)I: in compute(I)I add since = \"f8376852\""));
     }
 
     @Test

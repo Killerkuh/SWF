@@ -19,48 +19,31 @@
 
 package de.steamwar.bausystem.utils;
 
-import com.comphenix.tinyprotocol.TinyProtocol;
-import de.steamwar.bausystem.BauSystem;
-import net.minecraft.network.protocol.game.ClientboundTickingStatePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerTickRateManager;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 
 public class TickManager implements Listener {
-    public static final TickManager impl = new TickManager();
-
+    // Before impl: the constructor uses it
     private static final ServerTickRateManager manager = MinecraftServer.getServer().tickRateManager();
 
-    private boolean blockTpsPacket = true;
+    public static final TickManager impl = new TickManager();
+
+    /** Ticks of the current step, vanilla only keeps the remaining ones */
     private int totalSteps;
 
     private TickManager() {
-        TinyProtocol.instance.addFilter(ClientboundTickingStatePacket.class, this::blockPacket);
-    }
-
-    private Object blockPacket(Player player, ClientboundTickingStatePacket packet) {
-        if (blockTpsPacket) {
-            return new ClientboundTickingStatePacket(20, manager.isFrozen());
-        } else {
-            return packet;
-        }
+        setBlockTpsPacket(true);
     }
 
     public boolean canFreeze() {
         return true;
     }
 
+    /** Whether clients are told the tick rate is 20, so their animations stay smooth */
     public void setBlockTpsPacket(boolean block) {
-        blockTpsPacket = block;
-        if (blockTpsPacket) {
-            ClientboundTickingStatePacket packet = new ClientboundTickingStatePacket(20, manager.isFrozen());
-            Bukkit.getOnlinePlayers().forEach(player -> TinyProtocol.instance.sendPacket(player, packet));
-        } else {
-            ClientboundTickingStatePacket packet = new ClientboundTickingStatePacket(manager.tickrate(), manager.isFrozen());
-            Bukkit.getOnlinePlayers().forEach(player -> TinyProtocol.instance.sendPacket(player, packet));
-        }
+        ServerTickRateManager.steamwar$fakeTickRate = block;
+        manager.updateStateToClients();
     }
 
     public void setTickRate(float tickRate) {
@@ -78,6 +61,23 @@ public class TickManager implements Listener {
         manager.setFrozen(freeze);
     }
 
+    /**
+     * Whether the game runs in the current tick: not frozen, or frozen but stepping. Valid from the start of the tick's
+     * game logic on, e.g. in scheduler tasks and ServerTickEndEvent.
+     */
+    public boolean isGameRunning() {
+        return manager.runsNormally();
+    }
+
+    /**
+     * {@link #isGameRunning()} for the tick that is about to run, for ServerTickStartEvent: the server decides it right
+     * after that event, the same way.
+     */
+    public boolean willGameRunThisTick() {
+        return !manager.isFrozen() || manager.frozenTicksToRun() > 0;
+    }
+
+    /** Freezes the game and runs the given number of ticks */
     public void stepTicks(int ticks) {
         if (manager.isSprinting()) {
             manager.stopSprinting();
@@ -87,12 +87,6 @@ public class TickManager implements Listener {
         this.totalSteps = ticks;
         manager.setFrozen(true);
         manager.stepGameIfPaused(ticks);
-        manager.setFrozen(false);
-        Bukkit.getScheduler().runTaskTimer(BauSystem.getInstance(), (bukkitTask) -> {
-            if (manager.isSteppingForward()) return;
-            manager.setFrozen(true);
-            bukkitTask.cancel();
-        }, 1, 1);
     }
 
     public void sprintTicks(int ticks) {
@@ -101,7 +95,6 @@ public class TickManager implements Listener {
         } else if (manager.isSprinting()) {
             manager.stopSprinting();
         }
-        this.totalSteps = ticks;
         manager.requestGameToSprint(ticks, true);
     }
 
@@ -126,10 +119,10 @@ public class TickManager implements Listener {
     }
 
     public long getDoneTicks() {
-        return totalSteps - getRemainingTicks();
+        return getTotalTicks() - getRemainingTicks();
     }
 
     public long getTotalTicks() {
-        return totalSteps;
+        return isSprinting() ? manager.scheduledCurrentSprintTicks : totalSteps;
     }
 }

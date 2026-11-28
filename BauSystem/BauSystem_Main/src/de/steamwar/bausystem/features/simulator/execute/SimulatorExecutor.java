@@ -112,7 +112,7 @@ public class SimulatorExecutor implements Listener {
 
     @EventHandler
     public void onServerTickStart(ServerTickStartEvent event) {
-        if (TickManager.impl.isFrozen()) return;
+        if (!TickManager.impl.willGameRunThisTick()) return;
         tickStartRan = true;
 
         long currentTick = TPSUtils.currentRealTick.get();
