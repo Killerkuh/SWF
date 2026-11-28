@@ -24,6 +24,7 @@ import org.objectweb.asm.tree.ClassNode;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 import static de.steamwar.mixin.applier.Bytecode.annotation;
 import static de.steamwar.mixin.applier.Bytecode.value;
@@ -34,9 +35,13 @@ final class PriorityApplier {
         throw new IllegalStateException("Utility class");
     }
 
-    /** Ascending priority, mixins of the same priority keep their (name) order as the sort is stable */
-    static void sort(List<ClassNode> mixins) {
-        mixins.sort(Comparator.comparingInt(PriorityApplier::priorityOf));
+    /**
+     * Ascending priority, then ascending module level (see {@link MixinApplier#MixinApplier(java.util.Collection,
+     * boolean, MixinApplier.Fingerprints, Map)}), mixins of the same priority and level keep their (name) order as
+     * the sort is stable
+     */
+    static void sort(List<ClassNode> mixins, Map<String, Integer> levels) {
+        mixins.sort(Comparator.comparingInt(PriorityApplier::priorityOf).thenComparingInt(mixin -> levels.getOrDefault(mixin.name, 0)));
     }
 
     private static int priorityOf(ClassNode mixin) {

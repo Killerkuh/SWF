@@ -22,6 +22,9 @@ package de.steamwar;
 import de.steamwar.mixin.applier.MixinApplier;
 import de.steamwar.mixin.applier.MixinException;
 import de.steamwar.mixin.fixture.servertype.PushListener;
+import de.steamwar.mixin.fixture.target.Server;
+import de.steamwar.mixin.fixture.upstream.DownstreamMixin;
+import de.steamwar.mixin.fixture.upstream.UpstreamMixin;
 import de.steamwar.mixin.fixture.valid.PacketMixin;
 import de.steamwar.mixin.fixture.valid.ServerMixin;
 import org.junit.Rule;
@@ -46,6 +49,8 @@ public class MixinLoaderTest {
 
     private static final String PACKET_MIXIN = PacketMixin.class.getName().replace('.', '/');
     private static final String PUSH_LISTENER = PushListener.class.getName().replace('.', '/');
+    private static final String UPSTREAM = UpstreamMixin.class.getName().replace('.', '/');
+    private static final String DOWNSTREAM = DownstreamMixin.class.getName().replace('.', '/');
 
     @Rule
     public TemporaryFolder folder = new TemporaryFolder();
@@ -98,11 +103,38 @@ public class MixinLoaderTest {
         assertEquals(Path.of("index/steamwar-mixins/SpigotCore.types"), MixinLoader.serverTypesIndex(Path.of("index/steamwar-mixins/SpigotCore.list")));
     }
 
+    @Test
+    public void levelsComeFromTheLevelFile() throws IOException {
+        Path upstream = jar("upstream.jar", UPSTREAM, bytes(UpstreamMixin.class));
+        // Without a level DownstreamMixin goes first by name and shadows a field that does not exist yet
+        MixinApplier withoutLevel = MixinLoader.load(List.of(upstream, jar("unleveled.jar", DOWNSTREAM, bytes(DownstreamMixin.class))));
+        assertThrows(MixinException.class, () -> withoutLevel.apply(bytes(Server.class)));
+
+        Path downstream = jar("downstream.jar", MixinLoader.MIXIN_INDEX, DOWNSTREAM, bytes(DownstreamMixin.class), "1\n");
+        assertNotNull(MixinLoader.load(List.of(upstream, downstream)).apply(bytes(Server.class)));
+    }
+
+    @Test
+    public void levelIndexIsNextToTheMixinIndex() {
+        assertEquals(Path.of("index/steamwar-mixins/BauSystem.level"), MixinLoader.levelIndex(Path.of("index/steamwar-mixins/BauSystem.list")));
+    }
+
+    @Test
+    public void invalidLevelsFail() {
+        assertEquals(0, MixinLoader.parseLevel(" \n"));
+        assertEquals(2, MixinLoader.parseLevel("2\n"));
+        assertThrows(MixinException.class, () -> MixinLoader.parseLevel("two"));
+    }
+
     private Path jar(String name, String mixin, byte[] classBytes) throws IOException {
         return jar(name, MixinLoader.MIXIN_INDEX, mixin, classBytes);
     }
 
     private Path jar(String name, String indexSuffix, String type, byte[] classBytes) throws IOException {
+        return jar(name, indexSuffix, type, classBytes, null);
+    }
+
+    private Path jar(String name, String indexSuffix, String type, byte[] classBytes, String level) throws IOException {
         Path jar = folder.getRoot().toPath().resolve(name);
         try (OutputStream out = Files.newOutputStream(jar); ZipOutputStream zip = new ZipOutputStream(out)) {
             zip.putNextEntry(new ZipEntry("plugin.yml"));
@@ -110,6 +142,10 @@ public class MixinLoaderTest {
             if (type != null) {
                 zip.putNextEntry(new ZipEntry(MixinLoader.INDEX_DIRECTORY + "test" + indexSuffix));
                 zip.write((type + "\n").getBytes(StandardCharsets.UTF_8));
+            }
+            if (level != null) {
+                zip.putNextEntry(new ZipEntry(MixinLoader.INDEX_DIRECTORY + "test" + MixinLoader.LEVEL_INDEX));
+                zip.write(level.getBytes(StandardCharsets.UTF_8));
             }
             if (classBytes != null) {
                 zip.putNextEntry(new ZipEntry(type + ".class"));

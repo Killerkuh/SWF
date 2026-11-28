@@ -17,34 +17,19 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import org.gradle.api.Project
 import org.gradle.api.artifacts.MinimalExternalModuleDependency
-import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.provider.Provider
-import javax.inject.Inject
+import org.gradle.api.provider.SetProperty
 
 abstract class MixinExtension {
 
-    @get:Inject
-    abstract val project: Project
-
-    /** Library jars the mixins of this module patch, the main code compiles against the patched copies */
-    abstract val inputJars: ConfigurableFileCollection
+    /**
+     * Libraries the mixins of this module patch, as "group:name" of a compile classpath dependency. The main code
+     * compiles against the patched copies, so does the code of projects with mixins building on this one.
+     */
+    abstract val libraries: SetProperty<String>
 
     fun fromCatalog(vararg dependencies: Provider<MinimalExternalModuleDependency>) {
-        dependencies.map { dependency ->
-            project.provider {
-                val dep = dependency.get()
-
-                project.configurations.getByName("compileClasspath")
-                    .resolvedConfiguration
-                    .resolvedArtifacts
-                    .first {
-                        it.moduleVersion.id.module.group == dep.module.group &&
-                                it.moduleVersion.id.module.name == dep.module.name
-                    }
-                    .file
-            }
-        }.let { inputJars.from(it) }
+        dependencies.forEach { dependency -> libraries.add(dependency.map { "${it.module.group}:${it.module.name}" }) }
     }
 }

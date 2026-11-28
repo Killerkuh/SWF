@@ -22,21 +22,107 @@ package de.steamwar;
 import de.steamwar.mixin.applier.MixinException;
 import de.steamwar.mixin.fixture.invalid.HelperReferenceMixin;
 import de.steamwar.mixin.fixture.servertype.*;
+import de.steamwar.mixin.fixture.target.Server;
+import de.steamwar.mixin.fixture.upstream.DownstreamMixin;
+import de.steamwar.mixin.fixture.upstream.UpstreamMixin;
 import de.steamwar.mixin.fixture.valid.ServerMixin;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.objectweb.asm.tree.ClassNode;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
-import static de.steamwar.mixin.Fixtures.node;
-import static de.steamwar.mixin.Fixtures.nodes;
+import static de.steamwar.mixin.Fixtures.*;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 public class MixinToolTest {
+
+    @Rule
+    public TemporaryFolder folder = new TemporaryFolder();
+
+    @Test
+    public void upstreamMixinsAreAppliedWithTheOwnOnes() throws IOException, ReflectiveOperationException {
+        Path root = folder.getRoot().toPath();
+        MixinTool.Upstream upstream = upstream(root);
+        Path library = library(root);
+
+        Path index = root.resolve("index/steamwar-mixins/downstream.list");
+        MixinTool.Module module = new MixinTool.Module(classes(root.resolve("downstream"), DownstreamMixin.class), index, root.resolve("mixed/server-types.jar"));
+        Path mixed = root.resolve("mixed/server-mixed.jar");
+        MixinTool.run(module, List.of(upstream), List.of(library.toString(), mixed.toString()));
+
+        // UpstreamMixin first, although DownstreamMixin sorts before it by name
+        assertEquals(11, call(define(Server.class, serverClass(mixed)), "steamwar$next"));
+        // The index only lists the own mixins, upstream ones come with their own plugin
+        assertEquals(List.of(name(DownstreamMixin.class)), Files.readAllLines(index));
+        assertEquals("1", Files.readString(MixinLoader.levelIndex(index)).strip());
+        assertFalse(Files.exists(root.resolve("mixed/server-types.jar")));
+    }
+
+    @Test
+    public void onlyUpstreamMixinsWriteNoIndex() throws IOException, ReflectiveOperationException {
+        Path root = folder.getRoot().toPath();
+        Path mixed = root.resolve("upstream-mixed/server-mixed.jar");
+        MixinTool.run(null, List.of(upstream(root)), List.of(library(root).toString(), mixed.toString()));
+        assertEquals(10, get(define(Server.class, serverClass(mixed)), "steamwar$counter"));
+    }
+
+    @Test
+    public void withoutMixinsNoMixedJarsAreWritten() throws IOException {
+        Path root = folder.getRoot().toPath();
+        Path mixed = root.resolve("mixed/server-mixed.jar");
+        Files.createDirectories(mixed.getParent());
+        Files.writeString(mixed, "stale");
+        MixinTool.run(null, List.of(), List.of(library(root).toString(), mixed.toString()));
+        assertFalse(Files.exists(mixed));
+    }
+
+    private static MixinTool.Upstream upstream(Path root) throws IOException {
+        Path index = root.resolve("upstream-index/steamwar-mixins/upstream.list");
+        Files.createDirectories(index.getParent());
+        Files.writeString(index, name(UpstreamMixin.class) + "\n");
+        return new MixinTool.Upstream(classes(root.resolve("upstream"), UpstreamMixin.class), index);
+    }
+
+    private static Path classes(Path dir, Class<?> type) throws IOException {
+        Path file = dir.resolve(name(type) + ".class");
+        Files.createDirectories(file.getParent());
+        Files.write(file, bytes(type));
+        return dir;
+    }
+
+    private static Path library(Path root) throws IOException {
+        Path jar = root.resolve("server.jar");
+        try (OutputStream out = Files.newOutputStream(jar); ZipOutputStream zip = new ZipOutputStream(out)) {
+            zip.putNextEntry(new ZipEntry(name(Server.class) + ".class"));
+            zip.write(bytes(Server.class));
+        }
+        return jar;
+    }
+
+    private static byte[] serverClass(Path jar) throws IOException {
+        try (FileSystem fs = FileSystems.newFileSystem(jar)) {
+            return Files.readAllBytes(fs.getPath(name(Server.class) + ".class"));
+        }
+    }
+
+    private static String name(Class<?> type) {
+        return type.getName().replace('.', '/');
+    }
 
     @Test
     public void helperClassesAreRejected() {

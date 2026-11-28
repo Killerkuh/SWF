@@ -99,6 +99,15 @@ public final class MixinApplier {
     }
 
     public MixinApplier(Collection<ClassNode> mixinNodes, boolean markChanges, Fingerprints fingerprintCheck) {
+        this(mixinNodes, markChanges, fingerprintCheck, Map.of());
+    }
+
+    /**
+     * @param levels mixin -> level of its module: how many modules with mixins the module builds on. Mixins of equal
+     *               {@link de.steamwar.mixin.Priority} are applied in ascending level, so the mixins of a module see
+     *               what the modules it builds on changed. Missing mixins have level 0.
+     */
+    public MixinApplier(Collection<ClassNode> mixinNodes, boolean markChanges, Fingerprints fingerprintCheck, Map<String, Integer> levels) {
         this.markChanges = markChanges;
         this.fingerprintCheck = fingerprintCheck;
         for (ClassNode node : mixinNodes) {
@@ -114,7 +123,7 @@ public final class MixinApplier {
             }
             for (AnnotationApplier applier : appliers) applier.register(this, node, targetsOf.get(node.name));
         }
-        for (List<ClassNode> classMixins : byTarget.values()) PriorityApplier.sort(classMixins);
+        for (List<ClassNode> classMixins : byTarget.values()) PriorityApplier.sort(classMixins, levels);
     }
 
     public static boolean isMixin(ClassNode node) {

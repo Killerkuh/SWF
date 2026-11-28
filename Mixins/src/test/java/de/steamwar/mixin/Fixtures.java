@@ -75,7 +75,11 @@ public final class Fixtures {
 
     /** The patched target, defined by a fresh class loader */
     public static Class<?> patch(Class<?> target, Class<?>... mixins) {
-        byte[] patched = new MixinApplier(nodes(mixins)).apply(bytes(target));
+        return define(target, new MixinApplier(nodes(mixins)).apply(bytes(target)));
+    }
+
+    /** The patched bytes of the target, defined by a fresh class loader */
+    public static Class<?> define(Class<?> target, byte[] patched) {
         ClassLoader loader = new ClassLoader(Fixtures.class.getClassLoader()) {
             @Override
             protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {

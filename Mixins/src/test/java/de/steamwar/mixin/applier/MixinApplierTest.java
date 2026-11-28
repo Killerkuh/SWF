@@ -23,6 +23,7 @@ import de.steamwar.mixin.Patched;
 import de.steamwar.mixin.fixture.fingerprint.*;
 import de.steamwar.mixin.fixture.invalid.*;
 import de.steamwar.mixin.fixture.target.*;
+import de.steamwar.mixin.fixture.upstream.*;
 import de.steamwar.mixin.fixture.valid.*;
 import org.junit.Test;
 import org.objectweb.asm.Label;
@@ -32,6 +33,7 @@ import org.objectweb.asm.tree.*;
 
 import java.lang.reflect.Modifier;
 import java.util.List;
+import java.util.Map;
 import java.util.function.IntSupplier;
 import java.util.function.UnaryOperator;
 
@@ -376,6 +378,29 @@ public class MixinApplierTest {
         assertEquals(22, call(create(patch(Server.class, ServerMixin.class, ServerMultiplyMixin.class)), "compute", 5));
         // ServerPriorityMixin (*2) sorts after ServerMixin by name, but priority 500 applies it first: 5 * 2 * 2 + 1
         assertEquals(21, call(create(patch(Server.class, ServerMixin.class, ServerPriorityMixin.class)), "compute", 5));
+    }
+
+    @Test
+    public void levelDecidesTheOrderOfEqualPriorities() throws ReflectiveOperationException {
+        // ServerMixin (+1) has the higher level, so ServerMultiplyMixin (*2) goes first and ServerMixin wraps it: 5 * 2 * 2 + 1
+        byte[] patched = new MixinApplier(nodes(ServerMixin.class, ServerMultiplyMixin.class), false, MixinApplier.Fingerprints.IGNORE, Map.of(name(ServerMixin.class), 1)).apply(bytes(Server.class));
+        assertEquals(21, call(create(define(Server.class, patched)), "compute", 5));
+        // Priority wins over the level: ServerPriorityMixin (*2, priority 500) still goes first
+        patched = new MixinApplier(nodes(ServerMixin.class, ServerPriorityMixin.class), false, MixinApplier.Fingerprints.IGNORE, Map.of(name(ServerPriorityMixin.class), 5)).apply(bytes(Server.class));
+        assertEquals(21, call(create(define(Server.class, patched)), "compute", 5));
+    }
+
+    @Test
+    public void higherLevelsShadowWhatLowerLevelsAdd() throws ReflectiveOperationException {
+        // By name DownstreamMixin goes first, the field it shadows does not exist yet
+        assertMessage("@Shadow field steamwar$counter I: no such field in target", Server.class, DownstreamMixin.class, UpstreamMixin.class);
+
+        byte[] patched = new MixinApplier(nodes(DownstreamMixin.class, UpstreamMixin.class), false, MixinApplier.Fingerprints.IGNORE, Map.of(name(DownstreamMixin.class), 1)).apply(bytes(Server.class));
+        assertEquals(11, call(define(Server.class, patched), "steamwar$next"));
+    }
+
+    private static String name(Class<?> type) {
+        return type.getName().replace('.', '/');
     }
 
     @Test

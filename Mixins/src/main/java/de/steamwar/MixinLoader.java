@@ -39,6 +39,8 @@ import java.util.zip.ZipFile;
  * Reads the mixins and server types of the plugin jars. The build (MixinTool) writes indexes per module to
  * {@code steamwar-mixins/<module>.list} (mixins) and {@code steamwar-mixins/<module>.types}
  * ({@link de.steamwar.mixin.ServerType}s), one class per line, so the agent does not have to scan every class.
+ * {@code steamwar-mixins/<module>.level} holds the number of modules with mixins the module builds on, its mixins are
+ * applied after theirs (see {@link de.steamwar.mixin.Priority}).
  */
 public final class MixinLoader {
     private MixinLoader() {
@@ -48,20 +50,42 @@ public final class MixinLoader {
     public static final String INDEX_DIRECTORY = "steamwar-mixins/";
     public static final String MIXIN_INDEX = ".list";
     public static final String SERVER_TYPE_INDEX = ".types";
+    public static final String LEVEL_INDEX = ".level";
 
     private static final Logger LOG = Logger.getLogger("MixinAgent");
 
     /** The server type index next to a mixin index */
     public static Path serverTypesIndex(Path mixinIndex) {
+        return sibling(mixinIndex, SERVER_TYPE_INDEX);
+    }
+
+    /** The level file next to a mixin index */
+    public static Path levelIndex(Path mixinIndex) {
+        return sibling(mixinIndex, LEVEL_INDEX);
+    }
+
+    private static Path sibling(Path mixinIndex, String suffix) {
         String name = mixinIndex.getFileName().toString();
-        return mixinIndex.resolveSibling(name.substring(0, name.length() - MIXIN_INDEX.length()) + SERVER_TYPE_INDEX);
+        return mixinIndex.resolveSibling(name.substring(0, name.length() - MIXIN_INDEX.length()) + suffix);
+    }
+
+    /** The level in a level file, 0 for modules without one */
+    public static int parseLevel(String content) {
+        String level = content.strip();
+        if (level.isEmpty()) return 0;
+        try {
+            return Integer.parseInt(level);
+        } catch (NumberFormatException e) {
+            throw new MixinException("Invalid mixin level \"" + level + "\"");
+        }
     }
 
     /**
      * @return the applier for all mixins, or null if there are none
      */
     public static MixinApplier load(List<Path> jars) {
-        Map<String, byte[]> mixins = read(jars, MIXIN_INDEX, "mixin");
+        Map<String, Integer> levels = new HashMap<>();
+        Map<String, byte[]> mixins = read(jars, MIXIN_INDEX, "mixin", levels);
         if (mixins.isEmpty()) return null;
 
         List<ClassNode> nodes = new ArrayList<>();
@@ -70,17 +94,18 @@ public final class MixinLoader {
             new ClassReader(bytes).accept(node, ClassReader.EXPAND_FRAMES);
             nodes.add(node);
         }
-        return new MixinApplier(nodes, false, MixinApplier.Fingerprints.ENFORCE);
+        return new MixinApplier(nodes, false, MixinApplier.Fingerprints.ENFORCE, levels);
     }
 
     /**
      * @return internal name -> class file of all server types
      */
     public static Map<String, byte[]> loadServerTypes(List<Path> jars) {
-        return read(jars, SERVER_TYPE_INDEX, "server type");
+        return read(jars, SERVER_TYPE_INDEX, "server type", new HashMap<>());
     }
 
-    private static Map<String, byte[]> read(List<Path> jars, String indexSuffix, String kind) {
+    /** @param levels filled with class -> level of its module */
+    private static Map<String, byte[]> read(List<Path> jars, String indexSuffix, String kind, Map<String, Integer> levels) {
         Map<String, byte[]> classes = new TreeMap<>();
         Map<String, Path> origins = new HashMap<>();
 
@@ -91,7 +116,12 @@ public final class MixinLoader {
                     ZipEntry entry = entries.nextElement();
                     if (entry.isDirectory() || !entry.getName().startsWith(INDEX_DIRECTORY) || !entry.getName().endsWith(indexSuffix)) continue;
 
+                    String levelEntryName = entry.getName().substring(0, entry.getName().length() - indexSuffix.length()) + LEVEL_INDEX;
+                    ZipEntry levelEntry = zip.getEntry(levelEntryName);
+                    int level = levelEntry == null ? 0 : parseLevel(String.join("\n", readLines(zip, levelEntry)));
+
                     for (String name : readLines(zip, entry)) {
+                        levels.put(name, level);
                         ZipEntry classEntry = zip.getEntry(name + ".class");
                         if (classEntry == null) {
                             throw new MixinException(jar.getFileName() + ": " + entry.getName() + " lists " + name + ", which is not in the jar");

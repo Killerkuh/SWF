@@ -39,75 +39,130 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Build step of the mixins Gradle plugin: applies the compiled mixins of a module to its library jars (Minecraft,
- * Paper API), so the main code compiles against what the mixins add, and writes the indexes the agent reads
- * (see {@link MixinLoader}). The {@link ServerType}s go into their own jar, the main code compiles against it.
+ * Build step of the mixins Gradle plugin: applies the compiled mixins of a module and of all modules it builds on to
+ * its library jars (Minecraft, Paper API), so the main code compiles against what the mixins add, and writes the
+ * indexes the agent reads (see {@link MixinLoader}). The {@link ServerType}s go into their own jar, the main code
+ * compiles against it.
  * <p>
- * Usage: {@code java -jar Mixins.jar <mixin classes dir> <index file> <server types jar> [<library jar> <output jar>]...}
+ * The mixins of all modules are applied together and in the same order as on the server, so the mixed jars are what
+ * the server runs if it has these plugins.
+ * <p>
+ * Usage: {@code java -jar Mixins.jar [--mixins <classes dir> <index file> <server types jar>]
+ * [--upstream <classes dir> <index file>]... [<library jar> <output jar>]...}
+ * <ul>
+ *     <li>{@code --mixins}: the mixins and server types of the module, their indexes are written</li>
+ *     <li>{@code --upstream}: the compiled mixins and the index of a module this one builds on, also transitively.
+ *     The level of the module is the number of these.</li>
+ *     <li>Without any mixins no mixed jars are written</li>
+ * </ul>
  */
 public final class MixinTool {
     private MixinTool() {
         throw new IllegalStateException("Utility class");
     }
 
+    private static final String USAGE = "Usage: MixinTool [--mixins <classes dir> <index file> <server types jar>] [--upstream <classes dir> <index file>]... [<library jar> <output jar>]...";
+
+    /** The own mixins of the module, null if only the mixins of upstream modules are applied */
+    record Module(Path classes, Path index, Path serverTypesJar) {}
+
+    record Upstream(Path classes, Path index) {}
+
     public static void main(String[] args) throws IOException {
-        if (args.length < 3 || args.length % 2 != 1) {
-            System.err.println("Usage: MixinTool <mixin classes dir> <index file> <server types jar> [<library jar> <output jar>]...");
+        Module module = null;
+        List<Upstream> upstreams = new ArrayList<>();
+        List<String> jars = new ArrayList<>();
+        try {
+            for (int i = 0; i < args.length; i++) {
+                switch (args[i]) {
+                    case "--mixins" -> {
+                        if (module != null) throw new IllegalArgumentException("--mixins given twice");
+                        module = new Module(Path.of(args[++i]), Path.of(args[++i]), Path.of(args[++i]));
+                    }
+                    case "--upstream" -> upstreams.add(new Upstream(Path.of(args[++i]), Path.of(args[++i])));
+                    default -> jars.add(args[i]);
+                }
+            }
+            if (jars.size() % 2 != 0) throw new IllegalArgumentException("library jars need an output jar each");
+        } catch (IndexOutOfBoundsException | IllegalArgumentException e) {
+            System.err.println(USAGE);
             System.exit(1);
         }
 
         try {
-            run(Path.of(args[0]), Path.of(args[1]), Path.of(args[2]), Arrays.asList(args).subList(3, args.length));
+            run(module, upstreams, jars);
         } catch (MixinException e) {
             System.err.println("Mixin error: " + e.getMessage());
             System.exit(1);
         }
     }
 
-    private static void run(Path mixinDirectory, Path index, Path serverTypesJar, List<String> jars) throws IOException {
-        Map<String, ClassNode> classes = new TreeMap<>();
-        Map<String, byte[]> bytes = new HashMap<>();
-        if (Files.isDirectory(mixinDirectory)) {
-            try (Stream<Path> files = Files.walk(mixinDirectory)) {
-                for (Path file : files.filter(f -> f.toString().endsWith(".class")).toList()) {
-                    String fileName = file.getFileName().toString();
-                    if (fileName.equals("module-info.class") || fileName.equals("package-info.class")) continue;
+    static void run(Module module, List<Upstream> upstreams, List<String> jars) throws IOException {
+        List<ClassNode> mixins = new ArrayList<>();
+        Map<String, Integer> levels = new HashMap<>();
+        int level = upstreams.size();
 
-                    byte[] classBytes = Files.readAllBytes(file);
-                    ClassNode node = new ClassNode();
-                    new ClassReader(classBytes).accept(node, ClassReader.EXPAND_FRAMES);
-                    classes.put(node.name, node);
-                    bytes.put(node.name, classBytes);
+        if (module != null) {
+            Map<String, ClassNode> classes = new TreeMap<>();
+            Map<String, byte[]> bytes = new HashMap<>();
+            if (Files.isDirectory(module.classes())) {
+                try (Stream<Path> files = Files.walk(module.classes())) {
+                    for (Path file : files.filter(f -> f.toString().endsWith(".class")).toList()) {
+                        String fileName = file.getFileName().toString();
+                        if (fileName.equals("module-info.class") || fileName.equals("package-info.class")) continue;
+
+                        byte[] classBytes = Files.readAllBytes(file);
+                        ClassNode node = readClass(classBytes);
+                        classes.put(node.name, node);
+                        bytes.put(node.name, classBytes);
+                    }
                 }
             }
-        }
 
-        List<ClassNode> mixins = new ArrayList<>();
-        List<ClassNode> serverTypes = new ArrayList<>();
-        Set<String> otherClasses = new TreeSet<>();
-        for (ClassNode node : classes.values()) {
-            boolean serverType = isServerType(node, classes);
-            if (MixinApplier.isMixin(node)) {
-                if (serverType) throw new MixinException(node.name.replace('/', '.') + ": a mixin cannot be a @ServerType");
-                mixins.add(node);
-            } else if (serverType) {
-                serverTypes.add(node);
-            } else {
-                otherClasses.add(node.name);
+            List<ClassNode> serverTypes = new ArrayList<>();
+            Set<String> otherClasses = new TreeSet<>();
+            for (ClassNode node : classes.values()) {
+                boolean serverType = isServerType(node, classes);
+                if (MixinApplier.isMixin(node)) {
+                    if (serverType) throw new MixinException(node.name.replace('/', '.') + ": a mixin cannot be a @ServerType");
+                    mixins.add(node);
+                    levels.put(node.name, level);
+                } else if (serverType) {
+                    serverTypes.add(node);
+                } else {
+                    otherClasses.add(node.name);
+                }
+            }
+            checkReferences(mixins, serverTypes, otherClasses);
+            writeServerTypes(serverTypes, bytes, module.serverTypesJar(), MixinLoader.serverTypesIndex(module.index()));
+        }
+        List<String> ownMixins = mixins.stream().map(mixin -> mixin.name).sorted().toList();
+
+        for (Upstream upstream : upstreams) {
+            if (!Files.exists(upstream.index())) continue;
+            Path levelFile = MixinLoader.levelIndex(upstream.index());
+            int upstreamLevel = Files.exists(levelFile) ? MixinLoader.parseLevel(Files.readString(levelFile)) : 0;
+            for (String name : Files.readAllLines(upstream.index())) {
+                name = name.strip();
+                if (name.isEmpty()) continue;
+                Path classFile = upstream.classes().resolve(name + ".class");
+                if (!Files.exists(classFile)) throw new MixinException(upstream.index() + " lists " + name + ", which is not in " + upstream.classes());
+                mixins.add(readClass(Files.readAllBytes(classFile)));
+                levels.put(name, upstreamLevel);
             }
         }
-        checkReferences(mixins, serverTypes, otherClasses);
-        writeServerTypes(serverTypes, bytes, serverTypesJar, MixinLoader.serverTypesIndex(index));
 
-        MixinApplier applier = mixins.isEmpty() ? null : new MixinApplier(mixins, true, true);
+        MixinApplier applier = mixins.isEmpty() ? null : new MixinApplier(mixins, true, MixinApplier.Fingerprints.COLLECT, levels);
         Set<String> applied = new HashSet<>();
         for (int i = 0; i < jars.size(); i += 2) {
             Path input = Path.of(jars.get(i));
             Path output = Path.of(jars.get(i + 1));
-            Files.createDirectories(output.getParent());
-            Files.copy(input, output, StandardCopyOption.REPLACE_EXISTING);
+            Files.deleteIfExists(output);
+            // Without mixins the main code compiles against the library jars themselves
             if (applier == null) continue;
 
+            Files.createDirectories(output.getParent());
+            Files.copy(input, output);
             try (FileSystem fs = FileSystems.newFileSystem(output)) {
                 for (String target : applier.targets()) {
                     Path classFile = fs.getPath(target + ".class");
@@ -119,7 +174,10 @@ public final class MixinTool {
             }
         }
 
-        Files.deleteIfExists(index);
+        if (module != null) {
+            Files.deleteIfExists(module.index());
+            Files.deleteIfExists(MixinLoader.levelIndex(module.index()));
+        }
         if (applier == null) return;
 
         Set<String> missing = new TreeSet<>(applier.targets());
@@ -131,9 +189,18 @@ public final class MixinTool {
             throw new MixinException("since fingerprints of " + applier.fingerprintProblems().size() + " mixin changes need an update:\n  " + String.join("\n  ", applier.fingerprintProblems()));
         }
 
-        Files.createDirectories(index.getParent());
-        Files.write(index, (String.join("\n", applier.mixinNames()) + "\n").getBytes(StandardCharsets.UTF_8));
-        System.out.println("Applied " + applier.mixinNames().size() + " mixins to " + applied.size() + " classes.");
+        if (module != null && !ownMixins.isEmpty()) {
+            Files.createDirectories(module.index().getParent());
+            Files.write(module.index(), (String.join("\n", ownMixins) + "\n").getBytes(StandardCharsets.UTF_8));
+            if (level > 0) Files.writeString(MixinLoader.levelIndex(module.index()), level + "\n");
+        }
+        System.out.println("Applied " + ownMixins.size() + " mixins and " + (applier.mixinNames().size() - ownMixins.size()) + " upstream mixins to " + applied.size() + " classes.");
+    }
+
+    private static ClassNode readClass(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, ClassReader.EXPAND_FRAMES);
+        return node;
     }
 
     /** Annotated with {@link ServerType}, or nested in such a type (also anonymous and local classes) */

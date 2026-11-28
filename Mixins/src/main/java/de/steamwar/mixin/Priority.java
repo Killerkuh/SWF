@@ -25,9 +25,11 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Order of the mixins of one target: they are applied in ascending priority, equal priorities by class name.
+ * Order of the mixins of one target: they are applied in ascending priority. Of equal priorities the mixins of the
+ * modules other modules build on go first (SpigotCore before BauSystem), then they are sorted by class name.
  * A later mixin builds on the earlier ones: its {@link Surround} wraps theirs, so a higher priority means the outer
- * wrapper. Without this annotation a mixin has priority {@value #DEFAULT}.
+ * wrapper, and it can {@link Shadow} what they {@link Add}. Without this annotation a mixin has priority
+ * {@value #DEFAULT}.
  */
 @Retention(RetentionPolicy.CLASS)
 @Target(ElementType.TYPE)
