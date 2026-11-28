@@ -25,7 +25,7 @@ import de.steamwar.bausystem.configplayer.Config;
 import de.steamwar.bausystem.features.autostart.AutostartListener;
 import de.steamwar.bausystem.features.detonator.storage.DetonatorStorage;
 import de.steamwar.bausystem.features.detonator.storage.ItemStorage;
-import de.steamwar.core.SWPlayer;
+import de.steamwar.core.PlayerComponent;
 import de.steamwar.entity.RBlockDisplay;
 import de.steamwar.entity.REntityServer;
 import de.steamwar.entity.RInteraction;
@@ -49,7 +49,7 @@ import java.util.*;
 @UtilityClass
 public class Detonator {
 
-    public class DetonatorComponent implements SWPlayer.Component {
+    public class DetonatorComponent implements PlayerComponent {
         private final REntityServer entities = new REntityServer();
 
         @Getter
@@ -57,12 +57,12 @@ public class Detonator {
         private boolean hasUpdated = false;
 
         @Override
-        public void onMount(SWPlayer player) {
-            entities.addPlayer(player.getPlayer());
+        public void onMount(Player player) {
+            entities.addPlayer(player);
         }
 
         @Override
-        public void onUnmount(SWPlayer player) {
+        public void onUnmount(Player player) {
             entities.close();
         }
     }
@@ -72,7 +72,7 @@ public class Detonator {
     }
 
     public static void showDetonator(Player p, List<Location> locs) {
-        DetonatorComponent detonatorComponent = SWPlayer.of(p).getComponentOrDefault(DetonatorComponent.class, DetonatorComponent::new);
+        DetonatorComponent detonatorComponent = p.steamwar$getComponentOrDefault(DetonatorComponent.class, DetonatorComponent::new);
         locs.forEach(location -> {
             RBlockDisplay blockDisplay = new RBlockDisplay(detonatorComponent.entities, location);
             blockDisplay.setBlock(Material.RED_STAINED_GLASS.createBlockData());
@@ -86,11 +86,11 @@ public class Detonator {
     }
 
     public static void hideDetonator(Player p) {
-        SWPlayer.of(p).removeComponent(DetonatorComponent.class);
+        p.steamwar$removeComponent(DetonatorComponent.class);
     }
 
     public static boolean hasActiveDetonatorShow(Player p) {
-        return SWPlayer.of(p).hasComponent(DetonatorComponent.class);
+        return p.steamwar$hasComponent(DetonatorComponent.class);
     }
 
     public static void activateDetonator(DetonatorStorage detonator) {

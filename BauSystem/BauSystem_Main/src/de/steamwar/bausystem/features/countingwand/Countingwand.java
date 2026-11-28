@@ -22,7 +22,7 @@ package de.steamwar.bausystem.features.countingwand;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.region.Point;
 import de.steamwar.bausystem.utils.ItemUtils;
-import de.steamwar.core.SWPlayer;
+import de.steamwar.core.PlayerComponent;
 import de.steamwar.inventory.SWItem;
 import lombok.Data;
 import lombok.experimental.UtilityClass;
@@ -37,7 +37,7 @@ import java.util.Arrays;
 public class Countingwand {
 
     @Data
-    public class CountingWandComponent implements SWPlayer.Component {
+    public class CountingWandComponent implements PlayerComponent {
         private Point pos1;
         private Point pos2;
 
@@ -72,15 +72,14 @@ public class Countingwand {
     }
 
     public void checkSelection(final Point point, final boolean pos1, final Player p) {
-        SWPlayer player = SWPlayer.of(p);
-        CountingWandComponent countingWandComponent = player.getComponentOrDefault(CountingWandComponent.class, CountingWandComponent::new);
+        CountingWandComponent countingWandComponent = p.steamwar$getComponentOrDefault(CountingWandComponent.class, CountingWandComponent::new);
         if (countingWandComponent.setPosition(pos1, point)) {
             Point point1 = countingWandComponent.pos1;
             Point point2 = countingWandComponent.pos2;
             int amount = (Math.abs(point1.getX() - point2.getX()) + 1) * (Math.abs(point1.getY() - point2.getY()) + 1) * (Math.abs(point1.getZ() - point2.getZ()) + 1);
-            String dimension = player.using(BauSystem.MESSAGE).parse("COUNTINGWAND_MESSAGE_VOLUME", amount);
-            String volume = player.parse("COUNTINGWAND_MESSAGE_DIMENSION", Math.abs(point1.getX() - point2.getX()) + 1, Math.abs(point1.getY() - point2.getY()) + 1, Math.abs(point1.getZ() - point2.getZ()) + 1);
-            player.sendMessage(pos1 ? "COUNTINGWAND_MESSAGE_RCLICK" : "COUNTINGWAND_MESSAGE_LCLICK", point.getX(), point.getY(), point.getZ(), dimension, volume);
+            String dimension = BauSystem.MESSAGE.parse("COUNTINGWAND_MESSAGE_VOLUME", p, amount);
+            String volume = BauSystem.MESSAGE.parse("COUNTINGWAND_MESSAGE_DIMENSION", p, Math.abs(point1.getX() - point2.getX()) + 1, Math.abs(point1.getY() - point2.getY()) + 1, Math.abs(point1.getZ() - point2.getZ()) + 1);
+            BauSystem.MESSAGE.send(pos1 ? "COUNTINGWAND_MESSAGE_RCLICK" : "COUNTINGWAND_MESSAGE_LCLICK", p, point.getX(), point.getY(), point.getZ(), dimension, volume);
         }
     }
 }

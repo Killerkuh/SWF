@@ -1,6 +1,6 @@
 package de.steamwar.cursor;
 
-import de.steamwar.core.SWPlayer;
+import de.steamwar.core.PlayerComponent;
 import de.steamwar.entity.REntity;
 import de.steamwar.entity.REntityServer;
 import de.steamwar.entity.RFallingBlockEntity;
@@ -25,7 +25,7 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 @Getter
-public class Cursor implements SWPlayer.Component {
+public class Cursor implements PlayerComponent {
     private final World WORLD = Bukkit.getWorlds().get(0);
 
     private final REntityServer targetServer;
@@ -64,7 +64,7 @@ public class Cursor implements SWPlayer.Component {
         cursorServer = new REntityServer();
         cursorServer.addPlayer(owner);
 
-        SWPlayer.of(owner).setComponent(this);
+        owner.steamwar$setComponent(this);
     }
 
     public void renderDeduplicated() {
@@ -121,7 +121,7 @@ public class Cursor implements SWPlayer.Component {
     }
 
     @Override
-    public void onUnmount(SWPlayer player) {
+    public void onUnmount(Player player) {
         cursorServer.close();
     }
 

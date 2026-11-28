@@ -22,6 +22,7 @@ package de.steamwar.mixin.applier;
 import de.steamwar.mixin.Patched;
 import de.steamwar.mixin.fixture.fingerprint.*;
 import de.steamwar.mixin.fixture.invalid.*;
+import de.steamwar.mixin.fixture.itf.*;
 import de.steamwar.mixin.fixture.target.*;
 import de.steamwar.mixin.fixture.upstream.*;
 import de.steamwar.mixin.fixture.valid.*;
@@ -31,10 +32,13 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
 
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import static de.steamwar.mixin.Fixtures.*;
@@ -595,6 +599,49 @@ public class MixinApplierTest {
     public void notAMixin() {
         MixinException e = assertThrows(MixinException.class, () -> new MixinApplier(nodes(Server.class)));
         assertTrue(e.getMessage(), e.getMessage().contains("is not annotated with @Mixin"));
+    }
+
+    /** An implementation of the patched interface whose name() returns the given name */
+    private static Object named(Class<?> named, String name) {
+        return Proxy.newProxyInstance(named.getClassLoader(), new Class<?>[]{named},
+                (proxy, method, args) -> method.isDefault() ? InvocationHandler.invokeDefault(proxy, method, args) : name);
+    }
+
+    @Test
+    public void interfaceMixinsAddDefaultStaticAndPrivateMethods() throws ReflectiveOperationException {
+        Class<?> named = patch(Named.class, NamedMixin.class);
+        Object world = named(named, "World");
+        assertEquals("Hello World", named.getMethod("steamwar$greeting").invoke(world));
+        assertEquals("Hello World", ((Supplier<?>) named.getMethod("steamwar$lazyGreeting").invoke(world)).get());
+        assertEquals("World+Moon", named.getMethod("steamwar$joined", named).invoke(world, named(named, "Moon")));
+        assertEquals("World+Moon", named.getMethod("steamwar$join", named, named).invoke(null, world, named(named, "Moon")));
+        assertTrue(Modifier.isPrivate(named.getDeclaredMethod("steamwar$prefix").getModifiers()));
+    }
+
+    @Test
+    public void interfaceMixinsDoNotAddTheirTargetAsSuperinterface() {
+        assertEquals(List.of(), patchNode(false, Named.class, NamedMixin.class).interfaces);
+    }
+
+    @Test
+    public void interfacesNeedInterfaceMixins() {
+        assertMessage("the target is an interface, the mixin has to be an interface too", Named.class, ClassIntoInterfaceMixin.class);
+        assertMessage("the mixin is an interface, the target is not", Server.class, InterfaceIntoClassMixin.class);
+    }
+
+    @Test
+    public void interfaceMixinsHaveNoFields() {
+        assertMessage("field STEAMWAR$GREETING: interface mixins cannot have fields", Named.class, InterfaceFieldMixin.class);
+    }
+
+    @Test
+    public void interfaceMixinsOnlyAddAndShadow() {
+        assertMessage("@Overwrite name()Ljava/lang/String;: interface mixins only support @Add and @Shadow", Named.class, InterfaceOverwriteMixin.class);
+    }
+
+    @Test
+    public void interfaceMixinsAddNoAbstractMethods() {
+        assertMessage("@Add steamwar$greeting()Ljava/lang/String;: needs a body", Named.class, AbstractAddMixin.class);
     }
 
     private static void assertMessage(String expected, Class<?> target, Class<?>... mixins) {

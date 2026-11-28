@@ -25,7 +25,7 @@ import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.utils.BauMemberUpdateEvent;
 import de.steamwar.command.SWCommand;
 import de.steamwar.core.ProtocolWrapper;
-import de.steamwar.core.SWPlayer;
+import de.steamwar.core.PlayerComponent;
 import de.steamwar.linkage.Linked;
 import io.papermc.paper.event.player.PlayerFailMoveEvent;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
@@ -41,10 +41,9 @@ import org.bukkit.event.player.PlayerToggleFlightEvent;
 @Linked
 public class NoClipCommand extends SWCommand implements Listener {
 
-    public static class NoClipData implements SWPlayer.Component {
+    public static class NoClipData implements PlayerComponent {
         @Override
-        public void onUnmount(SWPlayer swPlayer) {
-            Player player = swPlayer.getPlayer();
+        public void onUnmount(Player player) {
             player.setPose(Pose.STANDING, false);
             showClientGameMode(player, GameMode.CREATIVE, GameMode.CREATIVE);
         }
@@ -56,15 +55,14 @@ public class NoClipCommand extends SWCommand implements Listener {
 
     @Register
     public void genericCommand(@Validator Player player) {
-        SWPlayer swPlayer = SWPlayer.of(player);
-        if (swPlayer.hasComponent(NoClipData.class)) {
-            swPlayer.removeComponent(NoClipData.class);
+        if (player.steamwar$hasComponent(NoClipData.class)) {
+            player.steamwar$removeComponent(NoClipData.class);
         } else {
             player.setGameMode(GameMode.CREATIVE);
             player.setAllowFlight(true);
             player.setFlying(true);
             player.setPose(Pose.STANDING, true);
-            swPlayer.setComponent(new NoClipData());
+            player.steamwar$setComponent(new NoClipData());
             BauSystem.MESSAGE.send("OTHER_NOCLIP_SLOT_INFO", player);
             showClientGameMode(player, GameMode.CREATIVE, GameMode.SPECTATOR);
         }
@@ -73,18 +71,18 @@ public class NoClipCommand extends SWCommand implements Listener {
     @EventHandler
     public void onPlayerFailMove(PlayerFailMoveEvent event) {
         if (event.getFailReason() != PlayerFailMoveEvent.FailReason.CLIPPED_INTO_BLOCK) return;
-        if (!SWPlayer.of(event.getPlayer()).hasComponent(NoClipData.class)) return;
+        if (!event.getPlayer().steamwar$hasComponent(NoClipData.class)) return;
         event.setAllowed(true);
     }
 
     @EventHandler
     public void onBauMemberUpdate(BauMemberUpdateEvent event) {
-        event.getNewSpectator().forEach(player -> SWPlayer.of(player).removeComponent(NoClipData.class));
+        event.getNewSpectator().forEach(player -> player.steamwar$removeComponent(NoClipData.class));
     }
 
     @EventHandler
     public void onPlayerGameModeChange(PlayerGameModeChangeEvent event) {
-        if (SWPlayer.of(event.getPlayer()).hasComponent(NoClipData.class)) {
+        if (event.getPlayer().steamwar$hasComponent(NoClipData.class)) {
             event.setCancelled(true);
         }
     }
@@ -92,14 +90,14 @@ public class NoClipCommand extends SWCommand implements Listener {
     @EventHandler
     public void onBlock(BlockCanBuildEvent event) {
         if (event.getPlayer() == null) return;
-        if (SWPlayer.of(event.getPlayer()).hasComponent(NoClipData.class)) {
+        if (event.getPlayer().steamwar$hasComponent(NoClipData.class)) {
             event.setBuildable(true);
         }
     }
 
     @EventHandler
     public void onPlayerToggleFlight(PlayerToggleFlightEvent event) {
-        if (SWPlayer.of(event.getPlayer()).hasComponent(NoClipData.class)) {
+        if (event.getPlayer().steamwar$hasComponent(NoClipData.class)) {
             event.setCancelled(true);
             event.getPlayer().setFlying(true);
         }

@@ -24,7 +24,6 @@ import de.steamwar.bausystem.Permission;
 import de.steamwar.bausystem.SWUtils;
 import de.steamwar.bausystem.features.detonator.storage.DetonatorStorage;
 import de.steamwar.bausystem.features.detonator.storage.ItemStorage;
-import de.steamwar.core.SWPlayer;
 import de.steamwar.linkage.Linked;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -41,7 +40,7 @@ import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 public class DetonatorListener implements Listener {
 
     static void addLocationToDetonator(Location location, Player p) {
-        SWPlayer.of(p).getComponent(Detonator.DetonatorComponent.class).ifPresent(detonatorComponent -> detonatorComponent.setHasUpdated(true));
+        p.steamwar$getComponent(Detonator.DetonatorComponent.class).ifPresent(detonatorComponent -> detonatorComponent.setHasUpdated(true));
         Detoblock detoblock = Detonator.getBlock(location.getBlock());
         if (detoblock == Detoblock.INVALID) {
             SWUtils.sendToActionbar(p, BauSystem.MESSAGE.parse("DETONATOR_INVALID_BLOCK", p));
@@ -80,7 +79,7 @@ public class DetonatorListener implements Listener {
             event.setCancelled(true);
             DetonatorStorage detonator = new ItemStorage(event.getPlayer());
             Detonator.activateDetonator(detonator);
-            SWPlayer.of(event.getPlayer()).getComponent(Detonator.DetonatorComponent.class).ifPresent(detonatorComponent -> detonatorComponent.setHasUpdated(true));
+            event.getPlayer().steamwar$getComponent(Detonator.DetonatorComponent.class).ifPresent(detonatorComponent -> detonatorComponent.setHasUpdated(true));
         }
     }
 
@@ -96,8 +95,8 @@ public class DetonatorListener implements Listener {
             Detonator.showDetonator(event.getPlayer(), new ItemStorage(event.getPlayer()).getLocations());
             return;
         }
-        Detonator.DetonatorComponent component = SWPlayer.of(event.getPlayer())
-                .getComponentAndFilter(Detonator.DetonatorComponent.class, Detonator.DetonatorComponent::isHasUpdated)
+        Detonator.DetonatorComponent component = event.getPlayer().steamwar$getComponent(Detonator.DetonatorComponent.class)
+                .filter(Detonator.DetonatorComponent::isHasUpdated)
                 .orElse(null);
         if (component == null) return;
         component.setHasUpdated(false);
@@ -109,13 +108,13 @@ public class DetonatorListener implements Listener {
     public void onPlayerItemHeld(PlayerItemHeldEvent event) {
         if (!Permission.BUILD.hasPermission(event.getPlayer())) return;
         if (!Detonator.isDetonator(event.getPlayer().getInventory().getItemInMainHand())) return;
-        SWPlayer.of(event.getPlayer()).getComponent(Detonator.DetonatorComponent.class).ifPresent(detonatorComponent -> detonatorComponent.setHasUpdated(true));
+        event.getPlayer().steamwar$getComponent(Detonator.DetonatorComponent.class).ifPresent(detonatorComponent -> detonatorComponent.setHasUpdated(true));
     }
 
     @EventHandler
     public void onPlayerSwapHandItems(PlayerSwapHandItemsEvent event) {
         if (!Permission.BUILD.hasPermission(event.getPlayer())) return;
         if (!(Detonator.isDetonator(event.getMainHandItem()) || Detonator.isDetonator(event.getOffHandItem()))) return;
-        SWPlayer.of(event.getPlayer()).getComponent(Detonator.DetonatorComponent.class).ifPresent(detonatorComponent -> detonatorComponent.setHasUpdated(true));
+        event.getPlayer().steamwar$getComponent(Detonator.DetonatorComponent.class).ifPresent(detonatorComponent -> detonatorComponent.setHasUpdated(true));
     }
 }

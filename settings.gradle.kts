@@ -33,6 +33,18 @@ private val isInCi by lazy { Os.isFamily(Os.FAMILY_UNIX) && ProcessBuilder("host
 
 dependencyResolutionManagement {
     repositories {
+        // The library jars with the mixins applied, written by the mixins Gradle plugin (buildSrc/mixins.gradle.kts)
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "mixed"
+                    url = rootDir.resolve("build/mixed-repo").toURI()
+                }
+            }
+            filter {
+                includeGroupByRegex("steamwar-mixed(-upstream)?\\..*")
+            }
+        }
         maven {
             url = URI("https://m2.dv8tion.net/releases")
             content {

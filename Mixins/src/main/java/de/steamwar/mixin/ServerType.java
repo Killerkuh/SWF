@@ -41,8 +41,8 @@ import java.lang.annotation.Target;
  * }
  * }</pre>
  * Plugin code uses the same type: plugin class loaders ask the server class loader first, so there is only one copy
- * (with one set of static fields), even though the type is also in the plugin jar. The main code of the module
- * compiles against it, other modules through the plugin jar.
+ * (with one set of static fields), even though the type is also in the plugin jar. The main code of the module and of
+ * the modules building on it compiles against the mixin source set, so the IDE shows the type's source and usages.
  * <p>
  * Like mixin code, a server type may only use JDK, Minecraft, Bukkit and Paper types and other server types, not
  * plugin classes or mixins. It stays loaded when the plugin is disabled, reset static state in {@code onDisable}.

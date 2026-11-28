@@ -25,6 +25,7 @@ import de.steamwar.mixin.fixture.servertype.*;
 import de.steamwar.mixin.fixture.target.Server;
 import de.steamwar.mixin.fixture.upstream.DownstreamMixin;
 import de.steamwar.mixin.fixture.upstream.UpstreamMixin;
+import de.steamwar.mixin.fixture.usage.UsesMixin;
 import de.steamwar.mixin.fixture.valid.ServerMixin;
 import org.junit.Rule;
 import org.junit.Test;
@@ -61,7 +62,7 @@ public class MixinToolTest {
         Path library = library(root);
 
         Path index = root.resolve("index/steamwar-mixins/downstream.list");
-        MixinTool.Module module = new MixinTool.Module(classes(root.resolve("downstream"), DownstreamMixin.class), index, root.resolve("mixed/server-types.jar"));
+        MixinTool.Module module = new MixinTool.Module(classes(root.resolve("downstream"), DownstreamMixin.class), index);
         Path mixed = root.resolve("mixed/server-mixed.jar");
         MixinTool.run(module, List.of(upstream), List.of(library.toString(), mixed.toString()));
 
@@ -70,7 +71,6 @@ public class MixinToolTest {
         // The index only lists the own mixins, upstream ones come with their own plugin
         assertEquals(List.of(name(DownstreamMixin.class)), Files.readAllLines(index));
         assertEquals("1", Files.readString(MixinLoader.levelIndex(index)).strip());
-        assertFalse(Files.exists(root.resolve("mixed/server-types.jar")));
     }
 
     @Test
@@ -122,6 +122,27 @@ public class MixinToolTest {
 
     private static String name(Class<?> type) {
         return type.getName().replace('.', '/');
+    }
+
+    @Test
+    public void mainCodeCannotUseMixins() throws IOException {
+        Path root = folder.getRoot().toPath();
+        Path main = classes(root.resolve("main"), UsesMixin.class);
+        Path index = root.resolve("index/steamwar-mixins/module.list");
+        Files.createDirectories(index.getParent());
+        Files.writeString(index, name(ServerMixin.class) + "\n");
+        MixinException e = assertThrows(MixinException.class, () -> MixinTool.checkUsages(List.of(main), List.of(index, root.resolve("missing.list"))));
+        assertEquals(UsesMixin.class.getName() + " uses the mixin " + ServerMixin.class.getName() + ", mixins only exist in their targets: use the target class", e.getMessage());
+    }
+
+    @Test
+    public void mainCodeWithoutMixinUsagesPasses() throws IOException {
+        Path root = folder.getRoot().toPath();
+        Path main = classes(root.resolve("main"), UsesMixin.class);
+        Path index = root.resolve("index/steamwar-mixins/module.list");
+        Files.createDirectories(index.getParent());
+        Files.writeString(index, name(DownstreamMixin.class) + "\n");
+        MixinTool.checkUsages(List.of(main, root.resolve("no-kotlin")), List.of(index));
     }
 
     @Test

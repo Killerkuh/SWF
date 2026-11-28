@@ -20,7 +20,6 @@ package de.steamwar.bausystem.features.util;
 
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.command.SWCommand;
-import de.steamwar.core.SWPlayer;
 import de.steamwar.linkage.Linked;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
@@ -40,9 +39,8 @@ public class GamemodeCommand extends SWCommand {
 
     @Register
     public void genericCommand(final Player p) {
-        SWPlayer swPlayer = SWPlayer.of(p);
-        if (swPlayer.hasComponent(NoClipCommand.NoClipData.class)) {
-            swPlayer.removeComponent(NoClipCommand.NoClipData.class);
+        if (p.steamwar$hasComponent(NoClipCommand.NoClipData.class)) {
+            p.steamwar$removeComponent(NoClipCommand.NoClipData.class);
             return;
         }
         if (p.getGameMode() == GameMode.CREATIVE) {
@@ -54,7 +52,7 @@ public class GamemodeCommand extends SWCommand {
 
     @Register
     public void gamemodeCommand(final Player p, final GameMode gameMode) {
-        SWPlayer.of(p).removeComponent(NoClipCommand.NoClipData.class);
+        p.steamwar$removeComponent(NoClipCommand.NoClipData.class);
         p.setGameMode(gameMode);
     }
 }

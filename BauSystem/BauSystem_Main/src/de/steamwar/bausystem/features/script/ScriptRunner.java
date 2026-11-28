@@ -23,7 +23,7 @@ import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.features.script.lua.CommandRegister;
 import de.steamwar.bausystem.features.script.lua.SteamWarGlobalLuaPlugin;
 import de.steamwar.bausystem.features.script.lua.SteamWarPlatform;
-import de.steamwar.core.SWPlayer;
+import de.steamwar.core.PlayerComponent;
 import de.steamwar.sql.Script;
 import de.steamwar.sql.SteamwarUser;
 import lombok.Getter;
@@ -48,7 +48,7 @@ public class ScriptRunner {
     // Key   -> bau-script-<BUCH NAME>
     // Value -> <LUA Script>
 
-    public class ScriptData implements SWPlayer.Component {
+    public class ScriptData implements PlayerComponent {
         private Map<SteamWarGlobalLuaPlugin.EventType, List<LuaFunction>> events = new EnumMap<>(SteamWarGlobalLuaPlugin.EventType.class);
         private Map<Hotkey, List<LuaFunction>> hotkeys = new HashMap<>();
         private Map<String, CommandRegister> commands = new HashMap<>();
@@ -66,7 +66,7 @@ public class ScriptRunner {
     }
 
     public Set<String> getCommandsOfPlayer(Player player) {
-        return SWPlayer.of(player).getComponentOrDefault(ScriptData.class, ScriptData::new).commands.keySet();
+        return player.steamwar$getComponentOrDefault(ScriptData.class, ScriptData::new).commands.keySet();
     }
 
     public static void runScript(String script, Player player) {
@@ -81,8 +81,7 @@ public class ScriptRunner {
 
     public static void createGlobalScript(List<String> scripts, Player player) {
         remove(player);
-        SWPlayer swPlayer = SWPlayer.of(player);
-        ScriptData scriptData = swPlayer.getComponentOrDefault(ScriptData.class, ScriptData::new);
+        ScriptData scriptData = player.steamwar$getComponentOrDefault(ScriptData.class, ScriptData::new);
         Globals globals = SteamWarPlatform.createGlobalGlobals(player,
                 (s, luaFunction) -> scriptData.events.computeIfAbsent(s, s1 -> new ArrayList<>()).add(luaFunction),
                 (s, luaFunction) -> scriptData.hotkeys.computeIfAbsent(Hotkey.fromString(s), s1 -> new ArrayList<>()).add(luaFunction),
@@ -94,11 +93,11 @@ public class ScriptRunner {
     }
 
     public static void remove(Player player) {
-        SWPlayer.of(player).removeComponent(ScriptData.class);
+        player.steamwar$removeComponent(ScriptData.class);
     }
 
     public static void callEvent(Player player, SteamWarGlobalLuaPlugin.EventType event, LuaValue eventValue, Event wrappedEvent) {
-        List<LuaFunction> luaFunctions = SWPlayer.of(player).getComponent(ScriptData.class)
+        List<LuaFunction> luaFunctions = player.steamwar$getComponent(ScriptData.class)
                 .map(scriptData -> scriptData.events)
                 .orElse(Collections.emptyMap())
                 .getOrDefault(event, Collections.emptyList());
@@ -144,7 +143,7 @@ public class ScriptRunner {
     }
 
     public static boolean callCommand(Player player, String command, String[] argsArray) {
-        CommandRegister commandRegister = SWPlayer.of(player).getComponent(ScriptData.class)
+        CommandRegister commandRegister = player.steamwar$getComponent(ScriptData.class)
                 .map(scriptData -> scriptData.commands)
                 .orElse(Collections.emptyMap())
                 .get(command);
@@ -211,7 +210,7 @@ public class ScriptRunner {
 
     public static void callHotkey(int mods, int key, Player player, boolean pressed) {
         Hotkey hotkey = Hotkey.fromChar(key, mods);
-        List<LuaFunction> hotkeys = SWPlayer.of(player).getComponent(ScriptData.class)
+        List<LuaFunction> hotkeys = player.steamwar$getComponent(ScriptData.class)
                 .map(scriptData -> scriptData.hotkeys)
                 .orElse(Collections.emptyMap())
                 .getOrDefault(hotkey, Collections.emptyList());

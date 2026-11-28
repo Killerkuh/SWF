@@ -34,7 +34,8 @@
  *     ({@link de.steamwar.mixin.applier.MixinApplier}). A failing mixin halts the server.</li>
  * </ol>
  * In the mixed jars every changed member carries {@link de.steamwar.mixin.Patched}, so the IDE shows which mixin
- * changed it.
+ * changed it. For libraries with a sources jar, {@code <name>-mixed-sources.jar} next to the mixed jar has the library
+ * sources with the mixin changes written in (added members with their Javadoc, comments for the others).
  * <pre>{@code
  * @Mixin(ClientboundAnimatePacket.class)
  * public abstract class ClientboundAnimatePacketMixin {
@@ -85,6 +86,8 @@
  *     {@link de.steamwar.mixin.Priority} orders the mixins of one target.</li>
  *     <li>{@link de.steamwar.mixin.Mutable} on a shadowed field removes its {@code final}. A mixin can have several
  *     targets, and interfaces it implements are added to the target.</li>
+ *     <li>Mixins into interfaces are interfaces and only {@link de.steamwar.mixin.Add} methods with a body and
+ *     {@link de.steamwar.mixin.Shadow} methods, see {@link de.steamwar.mixin.Mixin}.</li>
  *     <li>Prefix added members with {@code steamwar$} to stay clear of future Minecraft members.</li>
  *     <li>A static field holding a plugin lambda keeps the plugin loaded, reset it in {@code onDisable}.</li>
  * </ul>

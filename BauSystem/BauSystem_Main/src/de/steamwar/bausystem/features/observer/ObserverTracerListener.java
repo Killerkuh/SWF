@@ -22,7 +22,6 @@ package de.steamwar.bausystem.features.observer;
 import de.steamwar.bausystem.BauSystem;
 import de.steamwar.bausystem.Permission;
 import de.steamwar.bausystem.utils.BauMemberUpdateEvent;
-import de.steamwar.core.SWPlayer;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.LinkedTimer;
 import org.bukkit.Bukkit;
@@ -46,10 +45,10 @@ public class ObserverTracerListener implements Listener {
 
     @LinkedTimer(delay = 15, period = 15)
     private void showTracers() {
-        SWPlayer.allWithSingleComponent(ObserverTracer.class).forEach(pair -> {
-            if (pair.getSwPlayer().getPlayer().getGameMode() != GameMode.SPECTATOR) return;
-            pair.getComponent().show();
-        });
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getGameMode() != GameMode.SPECTATOR) continue;
+            player.steamwar$getComponent(ObserverTracer.class).ifPresent(ObserverTracer::show);
+        }
     }
 
     @EventHandler
@@ -57,15 +56,13 @@ public class ObserverTracerListener implements Listener {
         if (!Permission.BUILD.hasPermission(event.getPlayer())) return;
         if (!enabled.contains(event.getPlayer())) return;
         if (event.getClickedBlock() == null) return;
-        ObserverTracer observerTracer = SWPlayer.of(event.getPlayer()).getComponent(ObserverTracer.class).orElse(null);
+        ObserverTracer observerTracer = event.getPlayer().steamwar$getComponent(ObserverTracer.class).orElse(null);
         if (observerTracer != null) {
             Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
                 if (!observerTracer.trace()) {
                     createNew(event);
                 }
-                SWPlayer.allWithSingleComponent(ObserverTracer.class).forEach(pair -> {
-                    pair.getComponent().trace();
-                });
+                Player.steamwar$allComponents(ObserverTracer.class).forEach(ObserverTracer::trace);
             }, 1L);
         } else {
             createNew(event);
@@ -79,13 +76,13 @@ public class ObserverTracerListener implements Listener {
         if (event.getClickedBlock().getType() == Material.OBSERVER) {
             ObserverTracer observerTracer = new ObserverTracer(event.getPlayer(), event.getClickedBlock());
             observerTracer.trace();
-            SWPlayer.of(event.getPlayer()).setComponent(observerTracer);
+            event.getPlayer().steamwar$setComponent(observerTracer);
         }
     }
 
     @EventHandler
     public void onBauMemberUpdate(BauMemberUpdateEvent event) {
-        event.getNewBuilder().forEach(player -> SWPlayer.of(player).removeComponent(ObserverTracer.class));
+        event.getNewBuilder().forEach(player -> player.steamwar$removeComponent(ObserverTracer.class));
     }
 
     @EventHandler

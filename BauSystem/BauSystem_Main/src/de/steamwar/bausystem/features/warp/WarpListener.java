@@ -20,7 +20,7 @@
 package de.steamwar.bausystem.features.warp;
 
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.core.SWPlayer;
+import de.steamwar.core.PlayerComponent;
 import de.steamwar.entity.RArmorStand;
 import de.steamwar.entity.REntityServer;
 import de.steamwar.linkage.Linked;
@@ -45,18 +45,18 @@ import java.util.Map;
 @Linked
 public class WarpListener implements Listener {
 
-    public static class WarpComponent implements SWPlayer.Component {
+    public static class WarpComponent implements PlayerComponent {
         private REntityServer server;
         private List<Location> selected = new ArrayList<>();
 
         @Override
-        public void onMount(SWPlayer player) {
+        public void onMount(Player player) {
             server = new REntityServer();
-            server.addPlayer(player.getPlayer());
+            server.addPlayer(player);
         }
 
         @Override
-        public void onUnmount(SWPlayer player) {
+        public void onUnmount(Player player) {
             server.close();
         }
     }
@@ -81,11 +81,10 @@ public class WarpListener implements Listener {
     }
 
     private void reshow(Player p, Material material, boolean sneaking) {
-        SWPlayer swPlayer = SWPlayer.of(p);
-        swPlayer.removeComponent(WarpComponent.class);
+        p.steamwar$removeComponent(WarpComponent.class);
         if (material != Material.COMPASS) return;
 
-        WarpComponent warpComponent = swPlayer.getComponentOrDefault(WarpComponent.class, WarpComponent::new);
+        WarpComponent warpComponent = p.steamwar$getComponentOrDefault(WarpComponent.class, WarpComponent::new);
         Vector current = p.getLocation().clone().add(p.getLocation().getDirection().multiply(5)).toVector();
 
         Map<String, Location> locations = new HashMap<>();
@@ -129,7 +128,7 @@ public class WarpListener implements Listener {
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (event.getPlayer().getInventory().getItemInMainHand().getType() != Material.COMPASS) return;
         if (event.getAction() != Action.RIGHT_CLICK_AIR) return;
-        WarpComponent warpComponent = SWPlayer.of(event.getPlayer()).getComponent(WarpComponent.class).orElse(null);
+        WarpComponent warpComponent = event.getPlayer().steamwar$getComponent(WarpComponent.class).orElse(null);
         if (warpComponent == null || warpComponent.selected.size() != 1) return;
         Location location = warpComponent.selected.get(0);
         event.getPlayer().teleport(location);

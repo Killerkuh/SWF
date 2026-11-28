@@ -38,7 +38,6 @@ import de.steamwar.bausystem.features.simulator.gui.SimulatorGui;
 import de.steamwar.bausystem.features.simulator.gui.base.SimulatorBaseGui;
 import de.steamwar.bausystem.utils.BauMemberUpdateEvent;
 import de.steamwar.bausystem.utils.ItemUtils;
-import de.steamwar.core.SWPlayer;
 import de.steamwar.cursor.Cursor;
 import de.steamwar.entity.REntity;
 import de.steamwar.entity.REntityServer;
@@ -194,12 +193,11 @@ public class SimulatorCursor implements Listener {
 
     private static Cursor getOrCreateCursor(Player player, Simulator simulator, CursorType type) {
         REntityServer targetServer = simulator == null ? emptyTargetServers.computeIfAbsent(player, __ -> new REntityServer()) : SimulatorWatcher.getEntityServerOfSimulator(simulator);
-        SWPlayer swPlayer = SWPlayer.of(player);
-        Optional<Cursor> activeCursor = swPlayer.getComponent(Cursor.class);
+        Optional<Cursor> activeCursor = player.steamwar$getComponent(Cursor.class);
 
         Cursor cursor = activeCursor.orElse(null);
         if (cursor == null || cursor.getTargetServer() != targetServer) {
-            swPlayer.removeComponent(Cursor.class);
+            player.steamwar$removeComponent(Cursor.class);
             cursor = new Cursor(
                     targetServer,
                     player,
@@ -218,8 +216,8 @@ public class SimulatorCursor implements Listener {
     }
 
     private static synchronized boolean removeCursor(Player player) {
-        Optional<Cursor> cursor = SWPlayer.of(player).getComponent(Cursor.class);
-        cursor.ifPresent(__ -> SWPlayer.of(player).removeComponent(Cursor.class));
+        Optional<Cursor> cursor = player.steamwar$getComponent(Cursor.class);
+        cursor.ifPresent(__ -> player.steamwar$removeComponent(Cursor.class));
         REntityServer emptyTargetServer = emptyTargetServers.remove(player);
         if (emptyTargetServer != null) {
             emptyTargetServer.close();

@@ -88,7 +88,8 @@ final class MixinApplication {
     void merge() {
         applier.appliers.forEach(annotationApplier -> annotationApplier.mergeClass(this));
         for (String itf : remapped.interfaces) {
-            if (target.interfaces.contains(itf)) continue;
+            // An interface mixin may extend its target to use its methods
+            if (itf.equals(target.name) || target.interfaces.contains(itf)) continue;
             target.interfaces.add(itf);
             markClass("implements " + itf.replace('/', '.'));
         }

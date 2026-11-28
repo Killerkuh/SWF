@@ -25,7 +25,6 @@ import de.steamwar.bausystem.features.script.ScriptRunner;
 import de.steamwar.bausystem.features.script.lua.SteamWarGlobalLuaPlugin;
 import de.steamwar.bausystem.features.script.lua.libs.StorageLib;
 import de.steamwar.bausystem.region.Region;
-import de.steamwar.core.SWPlayer;
 import de.steamwar.linkage.Linked;
 import de.steamwar.linkage.LinkedTimer;
 import org.bukkit.Bukkit;
@@ -51,9 +50,9 @@ public class EventListener implements Listener {
     @LinkedTimer(delay = 1, period = 1)
     private static void resetLastF() {
         long millis = System.currentTimeMillis();
-        SWPlayer.allWithSingleComponent(ScriptRunner.ScriptData.class)
-                .filter(pair -> millis - pair.getComponent().getLastF() > 200)
-                .forEach(pair -> pair.getComponent().setLastF(Long.MAX_VALUE));
+        Player.steamwar$allComponents(ScriptRunner.ScriptData.class)
+                .filter(scriptData -> millis - scriptData.getLastF() > 200)
+                .forEach(scriptData -> scriptData.setLastF(Long.MAX_VALUE));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -73,7 +72,7 @@ public class EventListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onPlayerSwapHandItems(PlayerSwapHandItemsEvent event) {
         if (!Permission.BUILD.hasPermission(event.getPlayer())) return;
-        ScriptRunner.ScriptData scriptData = SWPlayer.of(event.getPlayer()).getComponentOrDefault(ScriptRunner.ScriptData.class, ScriptRunner.ScriptData::new);
+        ScriptRunner.ScriptData scriptData = event.getPlayer().steamwar$getComponentOrDefault(ScriptRunner.ScriptData.class, ScriptRunner.ScriptData::new);
         if (scriptData.getLastF() != Long.MAX_VALUE) {
             Bukkit.getScheduler().runTaskLater(BauSystem.getInstance(), () -> {
                 ScriptRunner.callEvent(event.getPlayer(), SteamWarGlobalLuaPlugin.EventType.DoubleSwap, LuaValue.NIL, event);
@@ -108,7 +107,7 @@ public class EventListener implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (!Permission.BUILD.hasPermission(event.getPlayer())) return;
-        ScriptRunner.ScriptData scriptData = SWPlayer.of(event.getPlayer()).getComponentOrDefault(ScriptRunner.ScriptData.class, ScriptRunner.ScriptData::new);
+        ScriptRunner.ScriptData scriptData = event.getPlayer().steamwar$getComponentOrDefault(ScriptRunner.ScriptData.class, ScriptRunner.ScriptData::new);
         if (scriptData.isIgnore()) {
             scriptData.setIgnore(false);
             return;
@@ -182,7 +181,7 @@ public class EventListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onPlayerDropItem(PlayerDropItemEvent event) {
         if (!Permission.BUILD.hasPermission(event.getPlayer())) return;
-        ScriptRunner.ScriptData scriptData = SWPlayer.of(event.getPlayer()).getComponentOrDefault(ScriptRunner.ScriptData.class, ScriptRunner.ScriptData::new);
+        ScriptRunner.ScriptData scriptData = event.getPlayer().steamwar$getComponentOrDefault(ScriptRunner.ScriptData.class, ScriptRunner.ScriptData::new);
         scriptData.setIgnore(true);
         LuaTable table = new LuaTable();
         table.set("type", event.getItemDrop().getItemStack().getType().name());

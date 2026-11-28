@@ -22,7 +22,6 @@ package de.steamwar.mixin.applier;
 import de.steamwar.mixin.Mixin;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
-import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -62,6 +61,8 @@ public final class MixinApplier {
      * code changes go before the surrounds, which rename the original methods.
      */
     final List<AnnotationApplier> appliers = List.of(
+            // Claims nothing, only checks what interface mixins may do
+            new InterfaceApplier(),
             new OverwriteApplier(),
             new ModifyConstantApplier(),
             new RedirectApplier(),
@@ -158,6 +159,17 @@ public final class MixinApplier {
         targets.add(className);
     }
 
+    /** Internal names of the mixins of the target, in the order they are applied */
+    public List<String> mixinsOf(String target) {
+        List<ClassNode> classMixins = byTarget.get(target);
+        return classMixins == null ? List.of() : classMixins.stream().map(mixin -> mixin.name).toList();
+    }
+
+    /** Internal names of the targets of the mixin */
+    public List<String> targetsOfMixin(String mixin) {
+        return targetsOf.getOrDefault(mixin, List.of());
+    }
+
     /** Internal names of all mixins */
     public Set<String> mixinNames() {
         return Collections.unmodifiableSet(mixins.keySet());
@@ -197,9 +209,6 @@ public final class MixinApplier {
         boolean innerClassesChanged = patchInnerClasses(target);
         List<ClassNode> classMixins = byTarget.get(target.name);
         if (classMixins == null) return innerClassesChanged;
-        if ((target.access & Opcodes.ACC_INTERFACE) != 0) {
-            throw new MixinException(target.name.replace('/', '.') + ": mixins into interfaces are not supported");
-        }
 
         MixinTarget mixinTarget = new MixinTarget(this, target);
         List<MixinApplication> applications = new ArrayList<>();

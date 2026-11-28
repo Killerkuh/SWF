@@ -24,7 +24,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marker the build puts on everything mixins changed in the mixed jars (build/mixed/), so the patched Minecraft
+ * Marker the build puts on everything mixins changed in the mixed jars (build/mixed-repo/ of the root project), so the patched Minecraft
  * classes show in the IDE what a mixin added or replaced, and which mixin did it. Never present at runtime.
  * <p>
  * Only MixinTool writes it into class files: the empty {@link Target} makes javac reject it on every declaration.

@@ -26,7 +26,7 @@ import de.steamwar.bausystem.features.loader.elements.LoaderInteractionElement;
 import de.steamwar.bausystem.features.loader.elements.impl.LoaderTNT;
 import de.steamwar.bausystem.features.loader.elements.impl.LoaderWait;
 import de.steamwar.bausystem.shared.EnumDisplay;
-import de.steamwar.core.SWPlayer;
+import de.steamwar.core.PlayerComponent;
 import de.steamwar.inventory.SWAnvilInv;
 import de.steamwar.inventory.SWItem;
 import de.steamwar.inventory.SWListInv;
@@ -46,14 +46,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class Loader implements Listener, SWPlayer.Component {
+public class Loader implements Listener, PlayerComponent {
 
     public static Loader getLoader(Player player) {
-        return SWPlayer.of(player).getComponent(Loader.class).orElse(null);
+        return player.steamwar$getComponent(Loader.class).orElse(null);
     }
 
     public static void newLoader(Player player) {
-        SWPlayer.of(player).setComponent(new Loader(player));
+        player.steamwar$setComponent(new Loader(player));
     }
 
     private final Player p;
@@ -141,13 +141,13 @@ public class Loader implements Listener, SWPlayer.Component {
     public void stop() {
         end();
         if (getLoader(p) == this) {
-            SWPlayer.of(p).removeComponent(Loader.class);
+            p.steamwar$removeComponent(Loader.class);
         }
     }
 
     // Also called when the loader is replaced by a new one
     @Override
-    public void onUnmount(SWPlayer player) {
+    public void onUnmount(Player player) {
         end();
     }
 

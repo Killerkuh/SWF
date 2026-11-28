@@ -45,6 +45,31 @@ import java.lang.annotation.Target;
  * <p>
  * Interfaces the mixin implements are added to the target, e.g. {@code implements IntSupplier} together with an
  * {@link Add}ed {@code getAsInt()}. Like everything mixin code uses, they have to be visible to the server class loader.
+ * <p>
+ * Mixins into interfaces (e.g. Bukkit's {@code Player}) are interfaces themselves and may only {@link Add} methods with
+ * a body (default, static and private ones) and {@link Shadow} methods. The mixin may extend its target to use its
+ * methods and pass {@code this} as the target. A default method that only an implementation can provide throws, and a
+ * mixin of the implementing class (e.g. {@code CraftPlayer}) {@link Add}s the override:
+ * <pre>{@code
+ * @Mixin(Player.class)
+ * public interface PlayerMixin extends Player {
+ *     @Add
+ *     default int steamwar$ping() {
+ *         throw new UnsupportedOperationException(getClass().getName() + " has no SteamWar ping");
+ *     }
+ * }
+ *
+ * @Mixin(CraftPlayer.class)
+ * public abstract class CraftPlayerMixin {
+ *     @Shadow public native ServerPlayer getHandle();
+ *
+ *     @Add
+ *     public int steamwar$ping() {
+ *         return getHandle().connection.latency();
+ *     }
+ * }
+ * }</pre>
+ * The library jar of the interface (e.g. the Paper API) has to be in {@code mixins { fromCatalog(...) }}.
  */
 @Retention(RetentionPolicy.CLASS)
 @Target({ElementType.TYPE})
