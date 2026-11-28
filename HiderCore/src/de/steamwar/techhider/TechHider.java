@@ -37,6 +37,7 @@ import net.minecraft.network.protocol.cookie.ClientboundCookieRequestPacket;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.network.protocol.login.*;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
+import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -71,6 +72,9 @@ public class TechHider {
         this.privilegeProvider = privilegeProvider;
 
         this.bypassingPackets = new HashSet<>(List.of(
+                // --- 4.1.x Status Protocol ---
+                ClientboundStatusResponsePacket.class, // 4.1.1 Status Response
+
                 // --- 5.1.x Login Protocol ---
                 ClientboundLoginDisconnectPacket.class, // 5.1.1 Disconnect
                 ClientboundHelloPacket.class, // 5.1.2 Encryption Request
