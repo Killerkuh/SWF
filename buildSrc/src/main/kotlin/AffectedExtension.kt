@@ -28,12 +28,22 @@ abstract class AffectedExtension {
     abstract val files: SetProperty<String>
 
     /**
+     * Watched paths whose changes cannot change what other projects compile against, in the same format as [files].
+     * They rebuild this project and the projects bundling it, but not the projects only compiling against it.
+     */
+    abstract val internalFiles: SetProperty<String>
+
+    /**
      * Projects whose changes affect this project in addition to its project dependencies
      */
     abstract val projects: SetProperty<String>
 
     fun whenChanged(vararg paths: String) {
         files.addAll(*paths)
+    }
+
+    fun internal(vararg paths: String) {
+        internalFiles.addAll(*paths)
     }
 
     fun withProject(vararg paths: String) {

@@ -60,7 +60,7 @@ fi
 
 args=(-q --build-cache checkAffected -PciDir="$state")
 if [[ "$deploy" == "true" ]]; then
-  args+=(deployInfo -PrefreshDynamicVersions)
+  args+=(deployInfo)
 fi
 ./gradlew "${args[@]}"
 

@@ -24,34 +24,51 @@ affected.files.add(projectDir.relativeTo(rootDir).invariantSeparatorsPath + "/")
 
 // Reads changed-files and previous-dependency-versions from the CI directory, without changed-files everything is affected.
 // Writes the reasons this project is affected and its dependency versions back for the CI scripts.
+// The result is "affected", "internal" (only changes that dependents compiling against this project cannot see) or "unaffected".
 tasks.register("checkAffected") {
     group = "help"
     description = "Checks whether this project has to be rebuilt because of the changes described in -PciDir"
     notCompatibleWithConfigurationCache("Inspects the project model and resolves configurations")
 
+    // Upstream project -> whether this project bundles it (or uses it in another way than only compiling against it)
     val upstreamProjects = provider {
-        val projectDependencies = project.configurations
-            .flatMap { it.dependencies.withType<ProjectDependency>() }
-            .map { it.path }
+        val bundles = mutableMapOf<String, Boolean>()
+        for (configuration in project.configurations) {
+            val compileOnly = configuration.name.endsWith("compileOnly", ignoreCase = true)
+            for (dependency in configuration.dependencies.withType<ProjectDependency>()) {
+                bundles[dependency.path] = bundles[dependency.path] == true || !compileOnly
+            }
+        }
+        affected.projects.get().forEach { bundles[it] = true }
         // The root project watches the files shared by all projects
-        val rootProject = listOfNotNull(project.rootProject.path.takeIf { project.rootProject.plugins.hasPlugin("affected") })
-        (projectDependencies + affected.projects.get() + rootProject).toSet() - project.path
+        if (project.rootProject.plugins.hasPlugin("affected")) {
+            bundles[project.rootProject.path] = true
+        }
+        bundles - project.path
     }
-    dependsOn(upstreamProjects.map { paths -> paths.map { "$it:checkAffected" } })
+    dependsOn(upstreamProjects.map { upstreams -> upstreams.keys.map { "$it:checkAffected" } })
 
     doLast {
         val ciDir = project.ciDir ?: throw GradleException("checkAffected requires -PciDir")
         fun resultFile(target: Project) = target.layout.buildDirectory.file("affected/result").get().asFile
 
+        // Reasons that may change what dependents compile against, and reasons that cannot
         val reasons = mutableListOf<String>()
+        val internalReasons = mutableListOf<String>()
+        fun matches(file: String, paths: Collection<String>) = paths.any { file == it || (it.endsWith("/") && file.startsWith(it)) }
 
         val changedFiles = ciDir.resolve("changed-files")
         if (changedFiles.exists()) {
             val subprojectDirs = project.subprojects.map { it.projectDir.relativeTo(project.rootDir).invariantSeparatorsPath + "/" }
             val watched = affected.files.get()
+            val internal = affected.internalFiles.get()
             for (changedFile in changedFiles.readLines().filter { it.isNotBlank() }) {
-                if (watched.any { changedFile == it || (it.endsWith("/") && changedFile.startsWith(it)) } && subprojectDirs.none { changedFile.startsWith(it) }) {
-                    reasons += "$changedFile changed"
+                if (matches(changedFile, watched) && subprojectDirs.none { changedFile.startsWith(it) }) {
+                    if (matches(changedFile, internal)) {
+                        internalReasons += "$changedFile changed (internal)"
+                    } else {
+                        reasons += "$changedFile changed"
+                    }
                 }
             }
         } else {
@@ -81,20 +98,22 @@ tasks.register("checkAffected") {
             }
         }
 
-        for (upstream in upstreamProjects.get()) {
-            if (resultFile(project.project(upstream)).readText().trim() == "affected") {
-                reasons += if (upstream == project.rootProject.path) "root project affected" else "depends on $upstream"
+        for ((upstream, bundles) in upstreamProjects.get()) {
+            when (resultFile(project.project(upstream)).readText().trim()) {
+                "affected" -> reasons += if (upstream == project.rootProject.path) "root project affected" else "depends on $upstream"
+                "internal" -> if (bundles) internalReasons += "bundles $upstream"
             }
         }
 
         resultFile(project).apply {
             parentFile.mkdirs()
-            writeText(if (reasons.isEmpty()) "unaffected" else "affected")
+            writeText(if (reasons.isNotEmpty()) "affected" else if (internalReasons.isNotEmpty()) "internal" else "unaffected")
         }
+        val allReasons = reasons + internalReasons
         // Projects without anything to build only pass their state on to their dependents
-        project.writeCiFile("affected", if (project != project.rootProject && project.tasks.findByName("build") != null) reasons else emptyList())
-        if (reasons.isNotEmpty()) {
-            logger.quiet("${if (project == project.rootProject) "Root project" else project.path}: ${reasons.joinToString(", ")}")
+        project.writeCiFile("affected", if (project != project.rootProject && project.tasks.findByName("build") != null) allReasons else emptyList())
+        if (allReasons.isNotEmpty()) {
+            logger.quiet("${if (project == project.rootProject) "Root project" else project.path}: ${allReasons.joinToString(", ")}")
         }
     }
 }

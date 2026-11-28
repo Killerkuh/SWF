@@ -34,6 +34,8 @@ plugins {
 
 // The agent jar is only used through a task dependency
 the<AffectedExtension>().withProject(":Mixins")
+// What mixins add only exists in the mixed jars of this project, projects compiling against it cannot see it
+the<AffectedExtension>().internal(projectDir.relativeTo(rootDir).invariantSeparatorsPath + "/mixinsrc/")
 // Projects are configured alphabetically, its shadowJar task has to exist before it is referenced below
 evaluationDependsOn(":Mixins")
 

@@ -82,7 +82,8 @@ jobs:
           set -euo pipefail
 
           read -ra tasks <<< "$TASKS"
-          ./gradlew "${tasks[@]}" --build-cache
+          # Only the build needs the latest uploads of RELEASE and SNAPSHOT dependencies, their versions never change
+          ./gradlew "${tasks[@]}" --build-cache -PrefreshDynamicVersions
 
       # Only jars whose content differs from the deployed one, so dependents that merely compile against a change stay untouched
       - name: Stage changed artifacts
