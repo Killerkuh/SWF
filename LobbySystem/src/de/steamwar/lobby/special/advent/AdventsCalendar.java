@@ -68,6 +68,7 @@ public class AdventsCalendar {
     }
 
     public static boolean active() {
+        if (true) return false;
         LocalDate localDate = LocalDate.now();
         Month month = localDate.getMonth();
         return month == Month.DECEMBER;
