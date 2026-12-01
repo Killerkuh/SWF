@@ -20,6 +20,7 @@
 package de.steamwar.fightsystem.commands;
 
 import de.steamwar.entity.RBlockDisplay;
+import de.steamwar.entity.REntity;
 import de.steamwar.entity.REntityServer;
 import de.steamwar.fightsystem.ArenaMode;
 import de.steamwar.fightsystem.Config;
@@ -41,15 +42,13 @@ import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.List;
-
 @Linked
 public class HiderHighlightCommand extends FightSWCommand {
 
     private static final BlockData HIGHLIGHT = Material.RED_STAINED_GLASS.createBlockData();
     private static final Transformation TRANSFORM = new Transformation(new Vector3f(-0.005f), new Quaternionf(), new Vector3f(1.01f), new Quaternionf());
 
-    private REntityServer entityServer = new REntityServer();
+    private final REntityServer entityServer = new REntityServer();
 
     public HiderHighlightCommand() {
         super(ArenaMode.Check, FightState.All, "hiderhighlight");
@@ -69,9 +68,7 @@ public class HiderHighlightCommand extends FightSWCommand {
     }
 
     private int rebuild() {
-        List<Player> viewers = entityServer.getPlayers();
-        entityServer.close();
-        entityServer = new REntityServer();
+        entityServer.getEntities().forEach(REntity::die);
 
         ObfuscationConfig obfuscation = FightSystem.getHullHider().getObfuscation();
         ServerLevel level = ((CraftWorld) Config.world).getHandle();
@@ -93,8 +90,6 @@ public class HiderHighlightCommand extends FightSWCommand {
                 }
             }
         }
-
-        viewers.forEach(entityServer::addPlayer);
         return highlighted;
     }
 }
