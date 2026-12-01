@@ -173,41 +173,56 @@ public class EventCommand extends SWCommand {
         }
     }
 
-    private int sendEventPage(Chatter sender, Event event, int page) {
-        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(sender.parseToPlain("EVENT_DATE_FORMAT"));
-        Map<String, List<EventFight>> dates = EventFight.getEvent(event.getEventID()).stream().collect(Collectors.groupingBy(p -> p.getStartTime().toLocalDateTime().format(dateTimeFormatter)));
-        if (dates.size() >= page) {
-            sender.system("EVENT_CURRENT_EVENT", event.getEventName());
-            DateTimeFormatter format = DateTimeFormatter.ofPattern(sender.parseToPlain("EVENT_TIME_FORMAT"));
-            for (EventFight eventFight : dates.get(dates.keySet().toArray()[page - 1])) {
-                Team blue = Team.byId(eventFight.getTeamBlue());
-                Team red = Team.byId(eventFight.getTeamRed());
-                Component finalfightline = sender.parse("EVENT_CURRENT_FIGHT_1", eventFight.getStartTime().toLocalDateTime().format(format), blue.getTeamColor(), blue.getTeamKuerzel());
-                finalfightline = finalfightline.clickEvent(ClickEvent.runCommand("/team info " + blue.getTeamName()));
-                Component vs = sender.parse("EVENT_CURRENT_FIGHT_VS");
-                finalfightline = finalfightline.append(vs);
-                Component redteam = sender.parse("EVENT_CURRENT_FIGHT_2", red.getTeamColor(), red.getTeamKuerzel());
-                redteam = redteam.clickEvent(ClickEvent.runCommand("/team info " + red.getTeamName()));
-                finalfightline = finalfightline.append(redteam);
+    private static final int LINES_PER_PAGE = 11;
 
-                if (eventFight.hasFinished()) {
-                    Component ergebnis;
-                    switch (eventFight.getErgebnis()) {
-                        case 1:
-                            ergebnis = sender.parse("EVENT_CURRENT_FIGHT_WIN", blue.getTeamColor(), blue.getTeamKuerzel());
-                            break;
-                        case 2:
-                            ergebnis = sender.parse("EVENT_CURRENT_FIGHT_WIN", red.getTeamColor(), red.getTeamKuerzel());
-                            break;
-                        default:
-                            ergebnis = sender.parse("EVENT_CURRENT_FIGHT_DRAW");
-                    }
-                    finalfightline = finalfightline.append(ergebnis);
-                }
-                sender.sendMessage(finalfightline);
+    private int sendEventPage(Chatter sender, Event event, int page) {
+        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern(sender.parseToPlain("EVENT_DATE_FORMAT"));
+        DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern(sender.parseToPlain("EVENT_TIME_FORMAT"));
+
+        List<List<Runnable>> pages = new ArrayList<>();
+        String currentPageDate = null;
+        for (EventFight eventFight : EventFight.getEvent(event.getEventID())) {
+            String date = eventFight.getStartTime().toLocalDateTime().format(dateFormat);
+            int linesNeeded = date.equals(currentPageDate) ? 1 : 2;
+            if (pages.isEmpty() || pages.getLast().size() + linesNeeded > LINES_PER_PAGE) {
+                pages.add(new ArrayList<>());
+                currentPageDate = null;
             }
+            List<Runnable> currentPage = pages.getLast();
+            if (!date.equals(currentPageDate)) {
+                currentPage.add(() -> sender.prefixless("EVENT_CURRENT_DATE", date));
+                currentPageDate = date;
+            }
+            currentPage.add(() -> sendFightLine(sender, eventFight, timeFormat));
         }
-        return dates.size();
+
+        if (page >= 1 && page <= pages.size()) {
+            sender.system("EVENT_CURRENT_EVENT", event.getEventName());
+            pages.get(page - 1).forEach(Runnable::run);
+        }
+        return pages.size();
+    }
+
+    private void sendFightLine(Chatter sender, EventFight eventFight, DateTimeFormatter format) {
+        Team blue = Team.byId(eventFight.getTeamBlue());
+        Team red = Team.byId(eventFight.getTeamRed());
+        Component finalfightline = sender.parse("EVENT_CURRENT_FIGHT_1", eventFight.getStartTime().toLocalDateTime().format(format), blue.getTeamColor(), blue.getTeamKuerzel());
+        finalfightline = finalfightline.clickEvent(ClickEvent.runCommand("/team info " + blue.getTeamName()));
+        Component vs = sender.parse("EVENT_CURRENT_FIGHT_VS");
+        finalfightline = finalfightline.append(vs);
+        Component redteam = sender.parse("EVENT_CURRENT_FIGHT_2", red.getTeamColor(), red.getTeamKuerzel());
+        redteam = redteam.clickEvent(ClickEvent.runCommand("/team info " + red.getTeamName()));
+        finalfightline = finalfightline.append(redteam);
+
+        if (eventFight.hasFinished()) {
+            Component ergebnis = switch (eventFight.getErgebnis()) {
+                case 1 -> sender.parse("EVENT_CURRENT_FIGHT_WIN", blue.getTeamColor(), blue.getTeamKuerzel());
+                case 2 -> sender.parse("EVENT_CURRENT_FIGHT_WIN", red.getTeamColor(), red.getTeamKuerzel());
+                default -> sender.parse("EVENT_CURRENT_FIGHT_DRAW");
+            };
+            finalfightline = finalfightline.append(ergebnis);
+        }
+        sender.sendMessage(finalfightline);
     }
 
     protected static TypeMapper<Event> eventTypeMapper() {
